@@ -121,6 +121,7 @@ Details: [docs/architecture.md](docs/architecture.md), [DISCLAIMER.md](DISCLAIME
 * [Tutorial](docs/tutorial.md): first certificate, first theorem
 * [Certificate format](docs/certificate-format.md)
 * [Architecture](docs/architecture.md) · [Roadmap](docs/roadmap.md)
+* [State of the art and related projects](docs/state-of-the-art.md)
 * [Examples](examples/README.md)
 * Paper: [`docs/paper/engfacts.tex`](docs/paper/engfacts.tex) (build:
   `cd docs/paper && latexmk -lualatex engfacts.tex`)

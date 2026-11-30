@@ -82,7 +82,8 @@ ordered fields and finite sums. \EF{} builds on both.
 
 \paragraph{Contributions.}
 \begin{itemize}
-\item A small, documented Lean~4 library of engineering models in which
+\item To our knowledge, the first Lean library for machine-checked structural
+  statics, and a small, documented Lean~4 library of engineering models in which
   structural invariants (index ranges, distinct element endpoints, non-empty
   attached supports, matching signal dimensions, physical dimensions) are
   enforced by types (Sections~\ref{sec:core}--\ref{sec:civil}).
@@ -351,20 +352,73 @@ engineering judgement, design codes or independent checks
 (\code{DISCLAIMER.md}). We regard misleading statements as soundness bugs of
 the highest priority.
 
-\section{Related work}
+\section{Related work}\label{sec:related}
 
-Mathlib~\cite{mathlib2020} provides the mathematical substrate; SciLean
-(T.~Sk\v{r}ivan) explores scientific computing in Lean and is a planned
-integration target once toolchain versions align. KeYmaera~X~\cite{fulton2015keymaerax}
-verifies hybrid-system models of controllers; \EF{} is complementary,
-focusing on finite-dimensional algebraic models and certificate checking
-rather than differential dynamic logic. CompCert~\cite{leroy2009compcert}
-shows that end-to-end verified tools are feasible; certifying
-algorithms~\cite{mcconnell2011certifying} and verified checkers such as
+A detailed survey, with links and the level of verification of each entry,
+is maintained in \code{docs/state-of-the-art.md}; we summarise it here.
+
+\paragraph{Science and engineering in Lean.} Mathlib~\cite{mathlib2020}
+provides the mathematical substrate. SciLean (T.~Sk\v{r}ivan) explores
+scientific computing in Lean and is a planned integration target once
+toolchain versions align. Physlib, formerly HepLean~\cite{toobysmith2025heplean},
+digitalises physics results by subject area. Linear elliptic PDE theory,
+the eventual basis of continuum mechanics, has recently been formalised in
+Lean~4~\cite{sotofranco2026elliptic}. None of these projects addresses
+structural statics or engineering certificates.
+
+\paragraph{Units of measure.} Typed units go back at least to
+Kennedy~\cite{kennedy2010units}. Isabelle/HOL has a mature treatment of the
+ISQ and SI~\cite{foster2023units}. In Lean~4, Bobbin et al.\ formalise
+dimensions as an abelian group and prove the Buckingham $\Pi$
+theorem~\cite{bobbin2025dimensional}, and the \code{lean-units} package offers a
+practical, \code{Float}-based unit system. \EF's \code{Dim} is deliberately
+minimal; converging on a shared Lean units library is preferable to growing
+another one.
+
+\paragraph{Control.} Formal control theory is most developed outside Lean:
+HOL~Light formalisations of Laplace transforms and transfer
+functions~\cite{rashid2017linear}, the Coq proof of an inverted-pendulum
+controller~\cite{rouhling2018pendulum}, KeYmaera~X~\cite{fulton2015keymaerax}
+and VeriPhy, which compiles verified hybrid-system models into verified
+controller executables~\cite{bohrer2018veriphy}, and credible autocoding,
+which carries Lyapunov invariants from Simulink models into annotated C
+code~\cite{wang2016credible}. In Lean, Doll and Shames recently laid
+foundations for Lyapunov and input--output stability, including a small-gain
+theorem~\cite{doll2026control}, and \code{lyapunov-odes-lean} proves
+Lyapunov theorems for autonomous ODEs~\cite{cassie2026lyapunov}. \EF{} is
+complementary: it targets finite-dimensional LTI realisations, interconnection
+semantics, and exactly checkable certificates rather than general topological
+stability theory.
+
+\paragraph{Structural mechanics.} An early attempt applied theorem proving
+to truss analysis~\cite{lakmazaheri1990truss}. The mathematical foundations
+of the finite element method are being formalised in
+Coq~\cite{boldo2017laxmilgram}. We found no formalisation of truss
+equilibrium, support conditions, or rigidity results such as Maxwell's
+rule~\cite{maxwell1864frames} or Laman's theorem in any modern proof
+assistant. In engineering practice, credibility of computational solid
+mechanics rests on verification and validation processes~\cite{asme2006vv10},
+which \EF{} complements but does not replace.
+
+\paragraph{Certificate checking.} Certifying
+algorithms~\cite{mcconnell2011certifying}, proof-carrying
+code~\cite{necula1997pcc} and verified checkers such as
 cake\_lpr~\cite{tan2021cakelpr} show that checking answers is often far
-cheaper. Flocq~\cite{boldo2011flocq} formalizes floating point in Coq; we
-currently avoid floating point on the trusted side altogether. Typed units of
-measure go back at least to Kennedy~\cite{kennedy2010units}.
+cheaper than verifying solvers; CompCert~\cite{leroy2009compcert} shows that
+end-to-end verified tools are feasible. The closest sibling of \EF{} is
+LeanVIPR, a Lean~4 checker for mixed-integer programming certificates
+proved sound and terminating~\cite{song2026leanvipr}. The vorc tool turns
+floating-point ILP answers into exact rational certificates by cascaded
+continued-fraction rationalisation~\cite{szeider2026vorc}, the same pattern
+as our notebook. Lean also supports SMT proof reconstruction~\cite{mohamed2025leansmt}
+and LP duality theory~\cite{dvorak2024duality}.
+
+\paragraph{Floating point.} Flocq~\cite{boldo2011flocq} and
+LAProof~\cite{kellison2023laproof} give machine-checked rounding-error
+analyses in Coq/Rocq, and Immler's verified ODE solver certified the Lorenz
+attractor computations in Isabelle~\cite{immler2018ode}. Lean floating-point
+libraries are still early, which is why \EF{} keeps floating point out of the
+trusted base.
 
 \section{Limitations and future work}
 

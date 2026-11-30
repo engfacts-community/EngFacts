@@ -11,6 +11,23 @@
   global force and moment balance.
 - Cert: JSON truss certificates, proof-carrying `VerifiedTruss`, CLI.
 
+## Priorities from the state-of-the-art survey
+
+See [state-of-the-art.md](state-of-the-art.md) §9. In short:
+
+1. **Civil (unoccupied territory, highest novelty):** equilibrium matrix and
+   rank, Maxwell's rule proved necessary, Laman's theorem (Henneberg moves),
+   static-determinacy certificates, LP-based limit analysis (building on Lean
+   LP duality).
+2. **Control:** exact Lyapunov/LMI certificate checker over ℚ (LDLᵀ), reusing
+   ideas from `leanprover/sos`; align definitions with Doll & Shames'
+   control library rather than duplicating general stability theory.
+3. **Units:** freeze `Core.Units`; work towards a shared Lean units library
+   with Bobbin et al., `lean-units` and Physlib.
+4. **Certificates:** follow the VIPR recipe (versioned format, corpus,
+   reference + verified checker); cascaded continued-fraction rationalisation
+   (as in vorc) in the Python helper.
+
 ## Next
 - **Graph**: completeness of `connectedFromB` (`Connected → checker = true`),
   making it a decision procedure (`Decidable g.Connected`).
