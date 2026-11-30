@@ -10,39 +10,79 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   lean:
-    name: Lean build, tests, axioms
+    name: Lean build, tests, axiom audit
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install elan
-        run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-
-      - name: Cache .lake
-        uses: actions/cache@v4
+      # Installs elan, fetches the prebuilt Mathlib cache, runs `lake build` and `lake test`.
+      - uses: leanprover/lean-action@v1
         with:
-          path: .lake
-          key: lake-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
-          restore-keys: lake-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+          use-mathlib-cache: true
+          build: true
+          test: true
 
-      - name: Fetch Mathlib cache
-        run: lake exe cache get
+      - name: Axiom audit (no sorry, no native_decide, standard axioms only)
+        run: lake env lean --run scripts/CheckAxioms.lean
 
-      - name: Forbid sorry / admit / native_decide
-        run: |
-          if grep -rnwE 'sorry|admit|native_decide' EngFacts EngFacts.lean Tests; then
-            echo "::error::sorry/admit/native_decide found"; exit 1
-          fi
-
-      - name: Build library
-        run: lake build
-
-      - name: Build tests
-        run: lake test
-
-      - name: Certificate corpus and language examples
+  examples:
+    name: Certificates from Python, C++, Java, Rust
+    needs: lean
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: true
+          build: true
+          test: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Certificate corpus and all language examples
         run: examples/run_all.sh
+
+  notebook:
+    name: Execute the Jupyter notebook
+    needs: lean
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: true
+          build: true
+          test: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet nbconvert ipykernel numpy matplotlib
+      - name: Run notebook top to bottom
+        working-directory: examples/python
+        run: jupyter nbconvert --to notebook --execute --output-dir "$RUNNER_TEMP" EngFacts_truss_certificates.ipynb
+
+  paper:
+    name: Build the paper
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: xu-cheng/latex-action@v3
+        with:
+          root_file: engfacts.tex
+          working_directory: docs/paper
+          latexmk_use_lualatex: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engfacts-paper
+          path: docs/paper/engfacts.pdf

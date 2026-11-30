@@ -10,8 +10,9 @@ Core.Bounds (Mathlib)     Civil.Mesh ── Civil.Boundary ── Civil.Equilibr
                                                             Civil.Statics           │
                                                                   │                 │
                                                           Civil.Determinacy ──── Cert.Stability
-Control.StateSpace ── Control.Stability                                    CheckCert.lean (run by scripts/engfacts-check)
+Control.StateSpace ── Control.Stability ── Control.Lyapunov ── Cert.Lyapunov
         └──────────── Control.Feedback
+                                    CheckCert.lean (run by scripts/engfacts-check) imports all Cert.*
 ```
 
 `Core.Units` and `Core.Graph` depend only on Lean core, so they build in

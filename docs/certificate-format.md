@@ -6,6 +6,7 @@ EngFacts reads two kinds of certificates, distinguished by the `kind` field:
 |---|---|---|
 | `"truss-equilibrium"` (or absent) | a given state is in static equilibrium | [Equilibrium certificates](#equilibrium-certificates) |
 | `"truss-stability"` | the truss carries every load (or is a mechanism) | [Stability certificates](#stability-certificates) |
+| `"dlti-lyapunov"` | `x[k+1] = A x[k]` is exponentially stable | [Lyapunov certificates](#lyapunov-certificates) |
 
 Any other `kind` is rejected.
 
@@ -112,18 +113,20 @@ the solutions of `S (q, r) = −P`.
 
 * **`rightInverse` `G`**: rows ordered like the columns of `S`, columns like
   the rows of `S`. Accepted iff `S · G = I` exactly. Proves that every load
-  `P` is carried, by `q, r = G(−P)` (`Boundary.loadCarrying_of_mul_eq_one`).
-  If moreover `m + r = d·n` and `G · S = I`, the verdict is **determinate**:
-  the equilibrium state is unique for every load
-  (`Boundary.determinate_of_inverse`). Otherwise the verdict is **stable**
-  (stable and statically indeterminate, i.e. with redundancy).
+  `P` is carried, by `q, r = G(−P)` (`Boundary.loadCarrying_of_submatrix`).
+  If moreover `m + r = d·n`, the verdict is **determinate**: the equilibrium
+  state is unique for every load (`Boundary.determinate_of_loadCarrying_of_count`;
+  over a field, determinate ⇔ carries every load ∧ `m + r = d·n`). Otherwise
+  the verdict is **stable** (stable and statically indeterminate, i.e. with
+  redundancy).
 * **`mechanism` `u`**: displacement of each node. Accepted iff `u ≠ 0`, `u`
   vanishes at every restrained DOF, and no element lengthens to first order:
   `⟨x_v − x_u, u_v − u_u⟩ = 0`. Proves (by virtual work) that some load cannot
   be carried at all (`Boundary.not_loadCarrying_of_mechanism`).
 
-The two outcomes exclude each other (proved). For exact rational data,
-exactly one certificate exists: compute it with
+The two outcomes exclude each other, and for exact rational data exactly one
+certificate exists (both proved: `Boundary.loadCarrying_iff_no_mechanism`).
+Compute it with
 `examples/python/engfacts_cert.py` (`stability_certificate`), which uses
 `G = Sᵀ(S Sᵀ)⁻¹` or a vector of the left null space of `S`.
 
@@ -145,6 +148,58 @@ singular `S` still gets a valid (huge) `G`. See [DISCLAIMER.md](../DISCLAIMER.md
 | `mechanism: element j changes length` | `u` stretches element `j` |
 
 Shape, mesh and support errors are as for equilibrium certificates.
+
+# Lyapunov certificates
+
+A Lyapunov certificate claims that the discrete-time linear system
+`x[k+1] = A x[k]` is exponentially stable. Schema:
+[`schemas/dlti-lyapunov.schema.json`](../schemas/dlti-lyapunov.schema.json);
+authoritative definitions: `EngFacts/Control/Lyapunov.lean`,
+`EngFacts/Cert/Lyapunov.lean`.
+
+### Fields
+
+| Field | Type | Meaning |
+|---|---|---|
+| `kind` | `"dlti-lyapunov"` | required |
+| `A` | `n × n` rationals | system matrix (for a controller: the closed loop, e.g. `A − B K`) |
+| `P` | `n × n` rationals | Lyapunov matrix, `V(x) = xᵀ P x` |
+| `epsilon` | rational `ε` | must be `> 0` |
+| `rho` | rational `ρ` | contraction rate, `0 ≤ ρ < 1` |
+| `L1`, `D1` | `n × n`, `n` | `P − ε I = L1 · diag(D1) · L1ᵀ`, `D1 ≥ 0` |
+| `L2`, `D2` | `n × n`, `n` | `ρ P − Aᵀ P A = L2 · diag(D2) · L2ᵀ`, `D2 ≥ 0` |
+
+All identities are checked **exactly**. `P` need not be symmetric and `L1`,
+`L2` need not be triangular: any factorisation with a nonnegative diagonal
+proves semidefiniteness.
+
+### What it proves
+
+For every initial state `x₀`, with `x_k = Aᵏ x₀` and `V(x) = xᵀ P x`:
+
+* `V(x_k) ≤ ρᵏ V(x₀)` (`LyapunovCert.Valid.decay`);
+* `(x_k)ᵢ² ≤ ρᵏ V(x₀) / ε` for every component `i` (`Valid.sq_le`);
+* every component tends to `0` (`Valid.tendsto_zero`).
+
+`examples/python/lyapunov.py` produces certificates: it solves
+`AᵀPA − P = −I` exactly (so `P ≽ I`), and uses `ε = 1/2`,
+`ρ = 1 − 1/(2·trace P)` and exact `LDLᵀ` factorisations. You may supply your
+own `P` (for example from a floating-point LMI solver, rationalised): the
+checker arbitrates.
+
+**Limits.** Exact linear model only: sampling, quantisation, saturation,
+delays, floating-point controller implementation and model uncertainty are
+not covered. See [DISCLAIMER.md](../DISCLAIMER.md).
+
+### Error messages
+
+| Message | Cause |
+|---|---|
+| `A: expected n rows ...`, `D1: expected n entries ...` | shape (`n` is the number of rows of `A`) |
+| `epsilon must be > 0` / `rho must satisfy 0 ≤ rho < 1` | scalars |
+| `D1[i] is negative` / `D2[i] is negative` | diagonal sign |
+| `P - epsilon·I ≠ L1·diag(D1)·L1ᵀ` | first factorisation wrong |
+| `rho·P - Aᵀ·P·A ≠ L2·diag(D2)·L2ᵀ` | second factorisation wrong (e.g. certificate for another `A`) |
 
 ## Versioning
 

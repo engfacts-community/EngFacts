@@ -30,7 +30,7 @@
 \newcommand{\code}[1]{\texttt{#1}}
 
 \title{\EF: Machine-Checked Engineering Facts\\ and Certificate Checking in Lean~4}
-\author{Luca Dall'Olio\\ \small\url{https://github.com/OWNER/EngFacts}}
+\author{Luca Dall'Olio\\ \small\url{https://github.com/ldallolio/EngFact}}
 \date{Preprint, version 0.1 --- November 2026}
 
 \begin{document}
@@ -48,7 +48,7 @@ dependent types with machine-checked theorems, and turns them into
 \emph{proof-carrying certificate checkers}: an external solver in any
 language emits a small JSON certificate with exact rationals, and Lean either
 returns a value that contains a proof of the claimed property or a precise
-diagnostic. The current version comprises about 1{,}880 lines of Lean with 96 theorems,
+diagnostic. The current version comprises about 2{,}380 lines of Lean with 121 theorems,
 no \code{sorry} and no \code{native\_decide}, depends only on Lean's standard
 axioms, and ships integrations for Python (including a Jupyter notebook that
 certifies a floating-point solve), C++, Java and Rust. We describe the design,
@@ -87,10 +87,13 @@ ordered fields and finite sums. \EF{} builds on both.
   structural invariants (index ranges, distinct element endpoints, non-empty
   attached supports, matching signal dimensions, physical dimensions) are
   enforced by types (Sections~\ref{sec:core}--\ref{sec:civil}).
-\item Exact, mutually exclusive certificates for structural stability (a
-  right inverse of the statics matrix) and for mechanisms (a virtual
-  displacement), with Maxwell's rule proved necessary
-  (Section~\ref{sec:civil}).
+\item Exact certificates for structural stability (a right inverse of the
+  statics matrix) and for mechanisms (a virtual displacement), proved
+  mutually exclusive and, over a field, complete; Maxwell's rule proved
+  necessary (Section~\ref{sec:civil}).
+\item Exact Lyapunov certificates for discrete-time linear systems, with
+  proved exponential decay, explicit transient bounds and convergence
+  (Section~\ref{sec:control}).
 \item A proof-carrying certificate checker with a language-neutral JSON
   format and a command-line interface (Section~\ref{sec:cert}).
 \item Reference integrations in Python, C++, Java and Rust, and a notebook
@@ -178,6 +181,31 @@ The quadratic Lyapunov test (the matrix inequality $A^\top P A \preceq P$
 familiar from LMI methods~\cite{boyd1994lmi}) is proved to imply that
 $V(x)=x^\top P x$ is non-increasing along $x \mapsto Ax$.
 
+\paragraph{Exact Lyapunov certificates.} Numerical LMI solvers return
+floating-point matrices that only approximately satisfy the inequalities.
+We instead check a certificate with exact rationals: a matrix $P$, scalars
+$\varepsilon > 0$ and $0 \le \rho < 1$, and two factorisations
+$P - \varepsilon I = L_1 D_1 L_1^\top$ and
+$\rho P - A^\top P A = L_2 D_2 L_2^\top$ with nonnegative diagonal $D_i$.
+Each factorisation is a sum-of-squares proof of semidefiniteness
+($x^\top L D L^\top x = \sum_i D_i (L^\top x)_i^2$), so the check is two
+matrix identities and $2n$ sign tests. Neither symmetry of $P$ nor
+triangularity of $L_i$ is needed for soundness. We prove, over any ordered
+field,
+\begin{lstlisting}
+theorem Valid.decay (h : c.Valid A) (x) (k : ℕ) :
+    quadForm c.P ((A ^ k).mulVec x) ≤ c.rho ^ k * quadForm c.P x
+theorem Valid.sq_le (h : c.Valid A) (x) (k) (i) :
+    ((A ^ k).mulVec x) i ^ 2 ≤ c.rho ^ k * quadForm c.P x / c.eps
+theorem Valid.tendsto_zero (h : c.Valid A) (x) (i) :   -- e.g. over ℚ
+    Tendsto (fun k => ((A ^ k).mulVec x) i) atTop (nhds 0)
+\end{lstlisting}
+that is, exponential decay of $V$ with certified rate $\rho$, an explicit
+bound on every state component, and convergence to the origin, which also
+apply to the zero-input trajectories of the state-space systems above. The untrusted producer solves
+$A^\top P A - P = -I$ exactly and factorises; a $2\times 2$ closed loop is
+checked by \code{decide +kernel} in the test suite.
+
 \paragraph{Interconnections.} Series, parallel and static output-feedback
 connections are defined by block matrices, and each realisation is proved to
 agree with the block-diagram semantics, e.g.
@@ -260,7 +288,13 @@ theorem determinate_of_inverse (h1 : S * G = 1) (h2 : G * S = 1) :
 theorem not_loadCarrying_of_mechanism (hu : B.IsMechanism u)
     (hne : u ≠ 0) : ¬ B.LoadCarrying
 \end{lstlisting}
-The two certificates exclude each other. This mirrors Farkas-style
+The two certificates exclude each other, and over a field exactly one
+exists: mechanisms are precisely the vectors of the left kernel of $S$, and
+if $S$ is not surjective a nonzero linear functional vanishing on its range
+yields one (\code{loadCarrying\_iff\_no\_mechanism}). Over a field the truss
+is moreover statically determinate iff it carries every load and
+$m + r = dn$ (\code{determinate\_iff}), so determinacy costs no second
+matrix product. This mirrors Farkas-style
 certificates in linear programming: whichever answer is true, a small
 witness exists (for exact data, $G = S^\top (S S^\top)^{-1}$ or a vector of
 the left kernel of $S$), it is found by an untrusted program, and checking
@@ -292,8 +326,13 @@ reaction, equilibrium).
 
 A second certificate kind, \code{truss-stability}, carries either a right
 inverse or a mechanism mode. Its verifier returns a \code{VerifiedStable}
-(holding proofs of $S G = I$ and, when claimed, of $G S = I$) or a
-\code{VerifiedMechanism}; the command-line tool reports \emph{determinate},
+(holding a proof that every load is carried and, when $m + r = dn$, of
+determinacy) or a \code{VerifiedMechanism}. For speed, $S$ is evaluated once
+into arrays, the copy is checked against $S$ entry by entry, and the product
+is formed with columns indexed by $\mathrm{Fin}\,m \oplus \mathrm{Fin}\,r$; a
+reindexing lemma transfers the result. A third kind, \code{dlti-lyapunov},
+carries the Lyapunov certificates of Section~\ref{sec:control}. The
+command-line tool reports \emph{determinate},
 \emph{stable} or \emph{mechanism}, and on failure the first mismatching
 entry of $S G$ or the member that the claimed mode stretches.
 
@@ -362,13 +401,18 @@ binaries, each module compiled in 9--21\,s on a shared, heavily loaded
 4-core workstation. Checking one certificate through the interpreter took
 6--8\,s with a warm file cache; checking eight Warren trusses (3 to 17 nodes)
 in a single call took 13\,s. The time is dominated by loading the Lean
-environment, so certificates should be batched. Stability certificates
-need two matrix products in the interpreter: for Warren trusses with 26, 42
-and 62 degrees of freedom, checking took 3.7, 5.5 and 10.1\,s.
+environment, so certificates should be batched. A stability certificate
+needs one matrix product in the interpreter: for Warren trusses with 26, 42,
+62 and 102 degrees of freedom, checking took 3.2, 4.5, 5.1 and 14.0\,s
+(including about 2.5\,s of start-up). Lyapunov certificates for the
+examples ($n \le 3$) are checked in under 5\,s. Continuous integration
+builds the library, runs the tests, audits the axioms of all EngFacts
+declarations, runs every language example and the notebook, and builds
+this paper; a weekly workflow records checking times for growing sizes.
 Avoiding a native executable was a deliberate choice: linking one requires
 compiling all imported Mathlib modules to object code (about 8{,}700 C files
 in our configuration), which is too costly for a shared machine and
-unnecessary for checking. All 96 library theorems depend only on
+unnecessary for checking. All 121 library theorems depend only on
 \code{propext}, \code{Quot.sound} and \code{Classical.choice}.
 
 \begin{table}[t]
@@ -383,15 +427,17 @@ Core.Graph (Lean core only) & 149 & 8 & sound connectivity checker \\
 Control.StateSpace & 134 & 11 & superposition, $A^k x_0$, CT equilibria \\
 Control.Stability & 101 & 7 & invariance, ranking functions, quadratic test \\
 Control.Feedback & 113 & 7 & series/parallel/feedback realisations \\
+Control.Lyapunov & 186 & 12 & exact Lyapunov certificates, decay \\
 Civil.Mesh & 81 & 1 & positive element length \\
 Civil.Boundary & 92 & 2 & restraint counting \\
 Civil.Equilibrium & 150 & 8 & force and moment balance \\
 Civil.Statics & 205 & 12 & virtual work, Maxwell's rule necessary \\
-Civil.Determinacy & 208 & 13 & stability, determinacy, mechanisms \\
+Civil.Determinacy & 400 & 25 & stability alternative, determinacy \\
 Cert.Schema & 178 & 2 & proof-carrying verification \\
-Cert.Stability & 197 & 3 & stability certificates \\
+Cert.Stability & 205 & 2 & stability certificates \\
+Cert.Lyapunov & 122 & 2 & Lyapunov certificates \\
 \midrule
-Total & 1{,}875 & 96 & \\
+Total & 2{,}383 & 121 & \\
 \bottomrule
 \end{tabular}
 \caption{\EF{} modules. Theorem counts include \code{@[simp]} lemmas.}\label{tab:modules}
@@ -491,12 +537,11 @@ trusted base.
 \section{Limitations and future work}
 
 \EF{} is still a vertical slice. Planned work includes: completeness of the
-connectivity checker; completeness of the stability certificates (the
-Fredholm alternative) and faster checking for large trusses; Laman's
+connectivity checker; sparse checking for large trusses; Laman's
 theorem; frames with rotational degrees of freedom; strength and
-buckling checks with typed units; exact Lyapunov certificates for discrete
-LTI systems (checking $P \succ 0$ and $P - A^\top P A \succ 0$ over
-$\mathbb{Q}$); controllability and observability; certificates with explicit
+buckling checks with typed units; Lyapunov certificates in continuous time
+and for robust and performance properties (e.g.\ $\mathcal{H}_\infty$
+bounds via the bounded-real lemma); controllability and observability; certificates with explicit
 floating-point error budgets; generation of kernel-checked Lean files from
 certificates; migration to Lean's module system; and a SciLean bridge.
 

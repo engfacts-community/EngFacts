@@ -21,6 +21,7 @@ All four programs emit byte-identical certificates for the same truss.
 | `java/` | Java ≥ 11 | `BigInteger` rationals | `java WarrenTruss.java 4` |
 | `rust/` | Rust 2021, no crates | checked `i128` rationals | `cargo run --release -- 4` |
 | `python/truss_stability.py` | Python, stdlib only | exact rank analysis | `python3 truss_stability.py` |
+| `python/lyapunov.py` | Python, stdlib only | exact Lyapunov equation + `LDLᵀ` | `python3 lyapunov.py` |
 | `certificates/` | JSON | — | `../scripts/engfacts-check certificates/*.json` |
 
 Run everything and check the expected outcomes:
@@ -62,9 +63,38 @@ cert = stability_certificate(warren_truss(6))   # exact; right inverse or mechan
 print(check([cert])[0].verdict)                 # 'determinate'
 ```
 
-Checking takes about 2.5 s of start-up plus the matrix products, done in the
-Lean interpreter (about 10 s in total for a 62-DOF truss); batch several
-certificates per call.
+Checking takes about 2.5 s of start-up plus one matrix product in the Lean
+interpreter (about 5 s in total for a 62-DOF truss, 14 s for 102 DOFs); batch
+several certificates per call. `scripts/benchmark.py` measures this for
+growing sizes (run weekly in CI).
+
+## Lyapunov certificates (control)
+
+`python/lyapunov.py` certifies three discrete-time systems: a forward-Euler
+mass-spring-damper, a sampled double integrator under state feedback
+`u = −Kx` (certificate for the closed loop `A − BK`), and a coupled 3-state
+system. It shows that no certificate is produced for an unstable system and
+that tampered certificates are rejected.
+
+| File | Outcome |
+|---|---|
+| `valid_lyapunov_mass_spring_damper.json` | exponentially stable, `ρ ≈ 0.991` |
+| `valid_lyapunov_double_integrator_feedback.json` | exponentially stable, `ρ ≈ 0.892` |
+| `valid_lyapunov_coupled3.json` | exponentially stable, `ρ ≈ 0.888` |
+| `invalid_lyapunov_wrong_system.json` | rejected: the certificate does not fit this (unstable) `A` |
+| `invalid_lyapunov_rho_one.json` | rejected: `ρ = 1` |
+| `invalid_lyapunov_negative_pivot.json` | rejected: negative `D2` entry |
+
+```python
+from fractions import Fraction as F
+from engfacts_cert import lyapunov_certificate, check
+A = [[F(1, 2), F(1, 4)], [F(0), F(1, 2)]]
+print(check([lyapunov_certificate(A)])[0].rho)   # certified contraction rate
+```
+
+The certified `ρ` is a valid rate, not the best one: the default recipe is
+simple and always works for stable `A`; pass your own `P`, `eps`, `rho` for
+tighter rates.
 
 ## Writing your own producer
 

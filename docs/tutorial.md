@@ -6,7 +6,7 @@ This tutorial takes about 20 minutes. It assumes no prior Lean experience.
 
 ```bash
 curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh
-git clone https://github.com/OWNER/EngFacts && cd EngFacts
+git clone https://github.com/ldallolio/EngFact && cd EngFact
 lake exe cache get     # downloads prebuilt Mathlib (~5 GB); never skip this
 lake build
 ```

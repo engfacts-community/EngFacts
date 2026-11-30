@@ -1,4 +1,5 @@
 import EngFacts.Cert.Stability
+import EngFacts.Cert.Lyapunov
 
 /-!
 # `engfacts-check`: command-line certificate checker
@@ -9,9 +10,10 @@ Run through the wrapper (no native build of Mathlib required):
 scripts/engfacts-check [--json] CERT.json [CERT.json ...]
 ```
 
-Two certificate kinds are recognised by the `kind` field:
-`truss-equilibrium` (the default when `kind` is absent) and `truss-stability`
-(see `EngFacts/Cert/Stability.lean`).
+Three certificate kinds are recognised by the `kind` field:
+`truss-equilibrium` (the default when `kind` is absent), `truss-stability`
+(see `EngFacts/Cert/Stability.lean`) and `dlti-lyapunov` (see
+`EngFacts/Cert/Lyapunov.lean`).
 
 Exit status: `0` all certificates verified, `1` at least one rejected,
 `2` usage or I/O error.
@@ -19,7 +21,8 @@ Exit status: `0` all certificates verified, `1` at least one rejected,
 With `--json`, one JSON object per certificate is printed per line:
 `{"file": ..., "ok": true, "kind": ..., "nodes": n, "dim": d, "elements": m}`
 (stability certificates add `"verdict"`: `"stable"`, `"determinate"` or
-`"mechanism"`), or
+`"mechanism"`; Lyapunov certificates report `"verdict": "exponentially-stable"`,
+`"states"` and `"rho"`), or
 `{"file": ..., "ok": false, "error": "..."}`.
 
 The guarantee: on `ok`, a `VerifiedTruss` / `VerifiedStability` value was
@@ -36,9 +39,11 @@ def usage : String :=
   "  kind = truss-equilibrium (default): nodal equilibrium of a claimed solution\n" ++
   "  kind = truss-stability: right inverse of [A | E] (stable / determinate)\n" ++
   "                          or a mechanism mode (cannot carry every load)\n" ++
+  "  kind = dlti-lyapunov:   Lyapunov certificate for x[k+1] = A x[k]\n" ++
+  "                          (exponential stability with rate rho)\n" ++
   "Exit status: 0 = all verified, 1 = some rejected, 2 = usage/IO error.\n\n" ++
   "A verified certificate means the stated model is mathematically consistent\n" ++
-  "(first-order, pin-jointed, exact coordinates). It is NOT a statement that a real structure is safe. See DISCLAIMER.md."
+  "(first-order, pin-jointed, exact coordinates; exact linear model). It is NOT a statement that a real structure is safe. See DISCLAIMER.md."
 
 def main (args : List String) : IO UInt32 := do
   if args.isEmpty || args.contains "--help" || args.contains "-h" then
@@ -60,7 +65,17 @@ def main (args : List String) : IO UInt32 := do
       else
         IO.println s!"{if ok then "OK  " else "FAIL"} {path}{text}"
     let kind := (certKind contents).toOption.getD "truss-equilibrium"
-    if kind == "truss-stability" then
+    if kind == "dlti-lyapunov" then
+      match verifyLyapunovJson contents with
+      | .ok V =>
+        let rho := toString V.cert.rho
+        report true [("kind", kind), ("verdict", "exponentially-stable"), ("states", V.n),
+          ("rho", rho)]
+          s!"  (exponentially stable: V(x_k) ≤ rho^k V(x_0), rho = {rho}; states = {V.n})"
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "truss-stability" then
       match verifyStabilityJson contents with
       | .ok (.stable V) =>
         let verdict := if V.determinate then "determinate" else "stable"

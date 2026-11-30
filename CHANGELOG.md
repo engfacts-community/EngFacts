@@ -19,6 +19,20 @@ All notable changes to EngFacts are documented here. The format follows
   are rejected. Schema `schemas/truss-stability.schema.json`.
 - Python: `stability_certificate` (exact rank analysis) and
   `examples/python/truss_stability.py`; seven new corpus certificates.
+- Completeness of stability certificates over a field (Fredholm
+  alternative, `loadCarrying_iff_no_mechanism`, `exists_rightInverse_iff`)
+  and `determinate_iff` (carries every load ∧ `m + r = d n`); faster
+  stability checking (cached statics matrix, single product, reindexing
+  lemma `loadCarrying_of_submatrix`).
+- `Control.Lyapunov` / `Cert.Lyapunov`: exact Lyapunov certificates for
+  `x[k+1] = A x[k]` (`dlti-lyapunov` JSON), with exponential decay,
+  per-component transient bounds and convergence to 0; Python producer
+  `examples/python/lyapunov.py`, six corpus files, schema
+  `schemas/dlti-lyapunov.schema.json`; kernel-checked example in the tests.
+- `scripts/CheckAxioms.lean`: audits the axioms of every EngFacts
+  declaration; `scripts/benchmark.py`: checking-time scaling.
+- GitHub Actions: Lean build/tests/axiom audit, language examples, notebook,
+  paper (artifact); weekly benchmarks. README badges.
 - Smoke tests: matrix form of the triangle solution, a four-bar square
   proved to be a mechanism, a kernel-checked sway mechanism of a square that
   passes Maxwell's count, JSON stability checks.

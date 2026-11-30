@@ -36,7 +36,8 @@ scripts/engfacts-check examples/certificates/*.json
 On shared machines, `nice -n 19 lake build` keeps the build polite.
 
 To audit axioms of a theorem: `#print axioms EngFacts.Mesh.Equilibrium.force_balance`
-should list only `propext`, `Quot.sound`, `Classical.choice`.
+should list only `propext`, `Quot.sound`, `Classical.choice`. To audit the
+whole library (as CI does): `lake env lean --run scripts/CheckAxioms.lean`.
 
 ## Pull request checklist
 

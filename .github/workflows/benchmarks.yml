@@ -1,0 +1,30 @@
+name: Benchmarks
+
+# Expensive checks that do not need to run on every push: certificate
+# checking times for growing trusses and state dimensions.
+on:
+  schedule:
+    - cron: "17 3 * * 1"   # Mondays 03:17 UTC
+  workflow_dispatch:
+    inputs:
+      max_panels:
+        description: "Largest Warren truss (panels) for stability certificates"
+        default: "40"
+
+permissions:
+  contents: read
+
+jobs:
+  scaling:
+    name: Certificate checking scaling
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: true
+          build: true
+          test: false
+      - name: Run benchmarks
+        run: python3 scripts/benchmark.py --max-panels "${{ github.event.inputs.max_panels || '40' }}" | tee -a "$GITHUB_STEP_SUMMARY"

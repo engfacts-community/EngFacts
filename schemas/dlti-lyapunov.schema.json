@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ldallolio/EngFact/schemas/dlti-lyapunov.schema.json",
+  "title": "EngFacts Lyapunov certificate for x[k+1] = A x[k]",
+  "description": "Structural shape only. Sizes and the exact identities are checked by engfacts-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "A",
+    "P",
+    "epsilon",
+    "rho",
+    "L1",
+    "D1",
+    "L2",
+    "D2"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "matrix": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "dlti-lyapunov"
+    },
+    "A": {
+      "$ref": "#/$defs/matrix"
+    },
+    "P": {
+      "$ref": "#/$defs/matrix"
+    },
+    "epsilon": {
+      "$ref": "#/$defs/rat"
+    },
+    "rho": {
+      "$ref": "#/$defs/rat"
+    },
+    "L1": {
+      "$ref": "#/$defs/matrix"
+    },
+    "D1": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "L2": {
+      "$ref": "#/$defs/matrix"
+    },
+    "D2": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    }
+  }
+}

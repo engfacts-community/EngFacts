@@ -9,8 +9,9 @@ elements, supports; no loads) and **one** of:
 
 * `rightInverse`: a rational matrix `G` with `m + r` rows and `d·n` columns,
   claimed to satisfy `[A | E] · G = I`. If it does, the truss can carry every
-  nodal load (`Boundary.loadCarrying_of_mul_eq_one`). If also `G · [A | E] = I`,
-  the truss is statically determinate (`Boundary.determinate_of_inverse`).
+  nodal load (`Boundary.loadCarrying_of_submatrix`). If moreover
+  `m + r = d · n`, the truss is statically determinate
+  (`Boundary.determinate_of_loadCarrying_of_count`).
 * `mechanism`: a rational displacement field `u` (`n` rows of length `d`),
   claimed to be a nonzero infinitesimal mechanism. If it is, some load cannot
   be carried (`Boundary.not_loadCarrying_of_mechanism`).
@@ -23,6 +24,14 @@ Row and column order of `G`:
 As for equilibrium certificates, soundness is by construction: the
 `VerifiedStable` / `VerifiedMechanism` values carry proofs. The row order only
 affects whether a correct `G` is *accepted*, never what an accepted `G` proves.
+
+**Completeness.** Over `ℚ`, every truss has exactly one of the two
+certificates (`Boundary.loadCarrying_iff_no_mechanism`).
+
+**Performance.** `S` is evaluated once into arrays (`S'`), the copy is checked
+entry by entry against `S`, and the product `S' · G = I` then runs on arrays
+with columns indexed by `Fin m ⊕ Fin r`, avoiding repeated enumeration of the
+restrained DOFs.
 -/
 
 open Lean
@@ -65,23 +74,17 @@ structure VerifiedStable where
   mesh : Mesh n d ℚ
   /-- Boundary conditions. -/
   bc : Boundary mesh
-  /-- The right inverse. -/
-  G : Matrix (Fin mesh.numElements ⊕ bc.RDOF) (Fin n × Fin d) ℚ
-  /-- **Proof** that `G` is a right inverse. -/
-  rightInv : bc.staticsMatrix * G = 1
-  /-- Whether `G` was also verified to be a left inverse. -/
+  /-- **Proof** that the truss carries every load (from the checked right inverse). -/
+  loadCarrying : bc.LoadCarrying
+  /-- Whether the truss was also shown to be statically determinate. -/
   determinate : Bool
-  /-- **Proof** of the left-inverse claim when `determinate = true`. -/
-  determinate_spec : determinate = true → G * bc.staticsMatrix = 1
-
-/-- Every verified-stable truss carries every load. -/
-theorem VerifiedStable.loadCarrying (V : VerifiedStable) : V.bc.LoadCarrying :=
-  V.bc.loadCarrying_of_mul_eq_one V.G V.rightInv
+  /-- **Proof** of determinacy when `determinate = true`. -/
+  determinate_spec : determinate = true → bc.Determinate
 
 /-- A verified-determinate truss is statically determinate. -/
 theorem VerifiedStable.isDeterminate (V : VerifiedStable) (h : V.determinate = true) :
     V.bc.Determinate :=
-  V.bc.determinate_of_inverse V.G V.rightInv (V.determinate_spec h)
+  V.determinate_spec h
 
 /-- A verified mechanism certificate: the truss cannot carry every load. -/
 structure VerifiedMechanism where
@@ -143,29 +146,34 @@ def verifyStability (c : StabilityCert) : Except String VerifiedStability := do
   | some _, some _ => throw "give either rightInverse or mechanism, not both"
   | none, none => throw "missing rightInverse or mechanism"
   | some rows, none =>
-    let restrained := dofs.filter fun p => decide (bc.Restrained p.1 p.2)
-    let r := restrained.length
+    let rdofs : Array bc.RDOF := (dofs.filterMap fun p =>
+      if h : bc.Restrained p.1 p.2 then some ⟨p, h⟩ else none).toArray
+    let r := rdofs.size
     checkMatrix "rightInverse" rows (m + r) (d * n)
-    -- position of each restrained DOF among the reaction rows (flat index → row)
-    let rank : Array Nat := Id.run do
-      let mut a := Array.replicate (n * d) 0
-      for p in restrained, t in [0:r] do
-        a := a.set! (p.1.val * d + p.2.val) (m + t)
-      return a
-    let G : Matrix (Fin m ⊕ bc.RDOF) (Fin n × Fin d) ℚ := fun x p =>
-      let row := match x with
-        | .inl j => j.val
-        | .inr s => rank.getD (s.1.1.val * d + s.1.2.val) 0
-      entry rows row (p.1.val * d + p.2.val)
-    if hG : bc.staticsMatrix * G = 1 then
-      let det := m + r == d * n && decide (G * bc.staticsMatrix = 1)
-      have hdet : det = true → G * bc.staticsMatrix = 1 := fun h => by
-        simp only [det, Bool.and_eq_true, decide_eq_true_eq] at h
-        exact h.2
-      pure (.stable ⟨n, d, mesh, bc, G, hG, det, hdet⟩)
-    else
-      let msg := (firstMismatch dofs bc.staticsMatrix G dofName).getD "mismatch"
-      throw s!"rightInverse: [A | E] · G ≠ I ({msg})"
+    -- columns of `S` indexed by `Fin m ⊕ Fin r` (restrained DOFs in sorted order)
+    let f : Fin m ⊕ Fin r → Fin m ⊕ bc.RDOF := Sum.map id fun t => rdofs[t]
+    let col : Fin m ⊕ Fin r → Nat := fun c => match c with
+      | .inl j => j.val
+      | .inr t => m + t.val
+    let flat : Fin n × Fin d → Nat := fun p => p.1.val * d + p.2.val
+    -- evaluate `S` once into arrays
+    let Sarr : Array (Array ℚ) := (dofs.map fun p =>
+      ((List.finRange m).map (fun j => bc.staticsMatrix p (.inl j)) ++
+        (List.finRange r).map (fun t => bc.staticsMatrix p (.inr rdofs[t]))).toArray).toArray
+    let S' : Matrix (Fin n × Fin d) (Fin m ⊕ Fin r) ℚ := fun p c =>
+      (Sarr.getD (flat p) #[]).getD (col c) 0
+    let G' : Matrix (Fin m ⊕ Fin r) (Fin n × Fin d) ℚ := fun c p => entry rows (col c) (flat p)
+    if hS : S' = bc.staticsMatrix.submatrix id f then
+      if hG : S' * G' = 1 then
+        have carries : bc.LoadCarrying := bc.loadCarrying_of_submatrix f G' (hS ▸ hG)
+        let det := decide (m + bc.numRestraints = d * n)
+        have hdet : det = true → bc.Determinate := fun h =>
+          bc.determinate_of_loadCarrying_of_count carries (of_decide_eq_true h)
+        pure (.stable ⟨n, d, mesh, bc, carries, det, hdet⟩)
+      else
+        let msg := (firstMismatch dofs S' G' dofName).getD "mismatch"
+        throw s!"rightInverse: [A | E] · G ≠ I ({msg})"
+    else throw "internal error: cached statics matrix differs (please report)"
   | none, some rows =>
     checkMatrix "mechanism" rows n d
     let u : Fin n → Fin d → ℚ := fun i k => entry rows i k

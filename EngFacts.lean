@@ -11,3 +11,5 @@ import EngFacts.Cert.Schema
 import EngFacts.Civil.Statics
 import EngFacts.Civil.Determinacy
 import EngFacts.Cert.Stability
+import EngFacts.Control.Lyapunov
+import EngFacts.Cert.Lyapunov

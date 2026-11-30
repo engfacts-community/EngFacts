@@ -1,5 +1,10 @@
 # EngFacts
 
+[![CI](https://github.com/ldallolio/EngFact/actions/workflows/ci.yml/badge.svg)](https://github.com/ldallolio/EngFact/actions/workflows/ci.yml)
+[![Lean 4](https://img.shields.io/badge/Lean-v4.36.0-blue)](https://lean-lang.org)
+[![Mathlib](https://img.shields.io/badge/Mathlib-v4.36.0-blue)](https://github.com/leanprover-community/mathlib4)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
+
 **Machine-checked engineering facts and certificate checkers in Lean 4.**
 
 EngFacts formalizes engineering models (control systems and structural
@@ -61,15 +66,18 @@ Then follow the **[tutorial](docs/tutorial.md)**.
 | `Control.StateSpace` | `StateSpace R σ ι ο`, `DLTI R n m p`, `ContLTI` | superposition, free/forced split, `x_k = Aᵏ x₀`, CT equilibria |
 | `Control.Stability` | invariant sets, Lyapunov functions | sublevel invariance, ranking-function reachability, quadratic test `AᵀPA ≼ P` |
 | `Control.Feedback` | series, parallel, output feedback | realisations agree with block-diagram semantics |
+| `Control.Lyapunov` | exact Lyapunov certificates (`P`, `ε`, `ρ`, two `LDLᵀ` factorisations) | **exponential decay** `V(x_k) ≤ ρᵏ V(x₀)`, transient bound per state, **convergence to 0** |
 | `Civil.Mesh` | `Mesh n d R` | positive element length |
 | `Civil.Boundary` | `Support`, `Boundary`, Maxwell count | at least one restraint |
 | `Civil.Equilibrium` | force-density nodal equilibrium | **global force balance**, **2D moment balance**, checker soundness |
 | `Civil.Statics` | equilibrium matrix `A`, statics matrix `[A ∣ E]` | **virtual work**, **Maxwell's rule proved necessary**, mechanism detection |
-| `Civil.Determinacy` | stability, determinacy, mechanisms | right inverse ⇒ carries every load; two-sided inverse ⇒ **statically determinate** (and `m + r = d n`); mechanism ⇒ some load cannot be carried |
+| `Civil.Determinacy` | stability, determinacy, mechanisms | right inverse ⇒ carries every load; mechanism ⇒ some load cannot be carried; over a field **exactly one exists** (Fredholm alternative); determinate ⇔ carries every load ∧ `m + r = d n` |
 | `Cert.Schema` | JSON equilibrium certificates, `VerifiedTruss` | soundness by construction |
 | `Cert.Stability` | JSON stability / mechanism certificates | soundness by construction |
+| `Cert.Lyapunov` | JSON Lyapunov certificates | soundness by construction |
 
-96 theorems in about 1,880 lines of Lean.
+121 theorems in about 2,380 lines of Lean. CI audits the axioms of all ~900
+declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
 
@@ -81,14 +89,18 @@ Then follow the **[tutorial](docs/tutorial.md)**.
 | Java | [`examples/java`](examples/java) | single file, `BigInteger` |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128` |
 
-Two certificate kinds: **equilibrium** (a claimed solution is in equilibrium)
-and **stability** (the truss carries every load, with a right inverse of
-`[A ∣ E]`, or is a mechanism, with a mechanism mode); see
-[`examples/python/truss_stability.py`](examples/python/truss_stability.py).
+Three certificate kinds:
+
+| `kind` | Claim | Example producer |
+|---|---|---|
+| `truss-equilibrium` | a claimed state is in static equilibrium | all languages |
+| `truss-stability` | the truss carries every load (right inverse of `[A ∣ E]`) or is a mechanism | [`truss_stability.py`](examples/python/truss_stability.py) |
+| `dlti-lyapunov` | `x[k+1] = A x[k]` is exponentially stable with rate `ρ` | [`lyapunov.py`](examples/python/lyapunov.py) |
 
 Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
-[equilibrium](schemas/truss-certificate.schema.json) and
-[stability](schemas/truss-stability.schema.json)), run
+[equilibrium](schemas/truss-certificate.schema.json),
+[stability](schemas/truss-stability.schema.json) and
+[Lyapunov](schemas/dlti-lyapunov.schema.json)), run
 `scripts/engfacts-check [--json] FILE...`, read the exit status
 (`0` verified, `1` rejected, `2` error).
 
@@ -117,7 +129,8 @@ for no benefit to checking.
 ## Trust model (short version)
 
 * **Kernel-checked**: all theorems, and `decide +kernel` claims on fixed data
-  (see `Tests/Smoke.lean` and the tutorial).
+  (see `Tests/Smoke.lean` and the tutorial). CI checks that every EngFacts
+  declaration depends only on the three standard axioms.
 * **Proof-carrying**: `Cert.verify` returns a `VerifiedTruss` that contains a
   proof of validity. Trusted additionally: the JSON-to-object mapping in
   `EngFacts/Cert/Schema.lean` and the Lean runtime.
@@ -153,7 +166,7 @@ teaching or engineering work, please cite it.
   author       = {Luca Dall'Olio},
   title        = {{EngFacts}: Machine-Checked Engineering Facts and Certificate Checking in {Lean}~4},
   year         = {2026},
-  howpublished = {\url{https://github.com/OWNER/EngFacts}},
+  howpublished = {\url{https://github.com/ldallolio/EngFact}},
   note         = {Version 0.1.0}
 }
 ```

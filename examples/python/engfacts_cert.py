@@ -8,7 +8,9 @@ This module is dependency-free (standard library only). It provides
 * ``to_certificate``    -- the JSON certificate format read by ``engfacts-check``;
 * ``check``             -- run the Lean checker and return structured results;
 * ``stability_certificate`` -- exact rank analysis of the statics matrix, returning
-  either a right inverse (the truss carries every load) or a mechanism mode.
+  either a right inverse (the truss carries every load) or a mechanism mode;
+* ``lyapunov_certificate`` -- exact Lyapunov certificate for ``x[k+1] = A x[k]``
+  (discrete Lyapunov equation, exact LDLᵀ factorisations).
 
 The equilibrium model is the force-density formulation used by
 ``EngFacts.Civil.Equilibrium``: element ``e = (u, v)`` with force density ``q_e``
@@ -274,6 +276,98 @@ def stability_certificate(p: TrussProblem) -> dict:
     return cert
 
 
+# ---------------------------------------------------------------------------
+# Lyapunov certificates for x[k+1] = A x[k] (kind = "dlti-lyapunov")
+# ---------------------------------------------------------------------------
+
+Mat = list[list[Fraction]]
+
+
+def _frac_matrix(A: Sequence[Sequence[Fraction | int | str]]) -> Mat:
+    return [[Fraction(x) for x in row] for row in A]
+
+
+def dlyap_exact(A: Sequence[Sequence[Fraction]], Q: Sequence[Sequence[Fraction]] | None = None) -> Mat:
+    """Exact solution ``P`` of ``Aᵀ P A − P = −Q`` (default ``Q = I``).
+
+    Solves the ``n² × n²`` linear system with exact Gauss–Jordan elimination;
+    fine for the small state dimensions of typical controllers."""
+    A = _frac_matrix(A)
+    n = len(A)
+    Q = _frac_matrix(Q) if Q is not None else [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
+    idx = lambda k, l: k * n + l
+    N = n * n
+    M = [[Fraction(0)] * N for _ in range(N)]
+    rhs = [Fraction(0)] * N
+    for i in range(n):
+        for j in range(n):
+            row = idx(i, j)
+            for k in range(n):
+                for l in range(n):
+                    M[row][idx(k, l)] += A[k][i] * A[l][j]
+            M[row][row] -= 1
+            rhs[row] = -Q[i][j]
+    sol = gauss_solve(M, rhs)
+    return [[sol[idx(i, j)] for j in range(n)] for i in range(n)]
+
+
+def ldl(M: Sequence[Sequence[Fraction]]) -> tuple[Mat, list[Fraction]]:
+    """Exact ``M = L·diag(D)·Lᵀ`` for a symmetric positive definite ``M``.
+
+    ``L`` is unit lower triangular. Raises ``ValueError`` if a pivot is not
+    positive (``M`` is not positive definite)."""
+    M = _frac_matrix(M)
+    n = len(M)
+    L = [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
+    D = [Fraction(0)] * n
+    for j in range(n):
+        D[j] = M[j][j] - sum((L[j][k] ** 2 * D[k] for k in range(j)), Fraction(0))
+        if D[j] <= 0:
+            raise ValueError(f"not positive definite (pivot {j} = {D[j]})")
+        for i in range(j + 1, n):
+            L[i][j] = (M[i][j] - sum((L[i][k] * L[j][k] * D[k] for k in range(j)), Fraction(0))) / D[j]
+    return L, D
+
+
+def lyapunov_certificate(A: Sequence[Sequence[Fraction | int | str]],
+                         P: Sequence[Sequence[Fraction]] | None = None,
+                         eps: Fraction | None = None, rho: Fraction | None = None) -> dict:
+    """Build a ``dlti-lyapunov`` certificate for ``x[k+1] = A x[k]``.
+
+    By default ``P`` solves ``AᵀPA − P = −I`` exactly, so ``P ≽ I``; then
+    ``ε = 1/2`` and ``ρ = 1 − 1/(2·trace P)`` always work. ``P``, ``ε`` and ``ρ``
+    can be supplied instead (e.g. a rationalised floating-point ``P``).
+    Raises ``ValueError`` when no certificate is found (e.g. ``A`` unstable).
+    """
+    A = _frac_matrix(A)
+    n = len(A)
+    P = _frac_matrix(P) if P is not None else dlyap_exact(A)
+    I = [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
+    if eps is None:
+        eps = Fraction(1, 2)
+    if rho is None:
+        tr = sum((P[i][i] for i in range(n)), Fraction(0))
+        if tr <= 0:
+            raise ValueError("P is not positive definite: no certificate (is A unstable?)")
+        rho = 1 - 1 / (2 * tr)
+    eps, rho = Fraction(eps), Fraction(rho)
+    M1 = [[P[i][j] - eps * I[i][j] for j in range(n)] for i in range(n)]
+    AtPA = _matmul(_matmul(_transpose(A), P), A)
+    M2 = [[rho * P[i][j] - AtPA[i][j] for j in range(n)] for i in range(n)]
+    try:
+        L1, D1 = ldl(M1)
+        L2, D2 = ldl(M2)
+    except ValueError as e:
+        raise ValueError(f"no Lyapunov certificate with these parameters: {e}") from None
+    m = lambda X: [[_rat(x) for x in row] for row in X]
+    return {
+        "kind": "dlti-lyapunov",
+        "A": m(A), "P": m(P), "epsilon": _rat(eps), "rho": _rat(rho),
+        "L1": m(L1), "D1": [_rat(x) for x in D1],
+        "L2": m(L2), "D2": [_rat(x) for x in D2],
+    }
+
+
 @dataclass
 class CheckResult:
     """Outcome of checking one certificate."""
@@ -284,8 +378,10 @@ class CheckResult:
     nodes: int | None = None
     elements: int | None = None
     kind: str | None = None
-    #: for stability certificates: "stable", "determinate" or "mechanism"
+    #: "stable", "determinate", "mechanism" (trusses) or "exponentially-stable"
     verdict: str | None = None
+    #: Lyapunov certificates: the certified contraction rate, as "num/den"
+    rho: str | None = None
 
 
 def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
@@ -312,7 +408,8 @@ def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
     for line in proc.stdout.splitlines():
         o = json.loads(line)
         results.append(CheckResult(o["file"], o["ok"], o.get("error"), o.get("nodes"),
-                                   o.get("elements"), o.get("kind"), o.get("verdict")))
+                                   o.get("elements"), o.get("kind"), o.get("verdict"),
+                                   o.get("rho")))
     return results
 
 

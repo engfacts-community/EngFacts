@@ -196,7 +196,7 @@ example : ¬ sq2BC.LoadCarrying :=
 /-- Stability certificate for the triangle (right inverse, from Python). -/
 def triStability : String := "{\"kind\":\"truss-stability\",\"dim\":2,\"coords\":[[{\"num\":0,\"den\":1},{\"num\":0,\"den\":1}],[{\"num\":2,\"den\":1},{\"num\":0,\"den\":1}],[{\"num\":1,\"den\":1},{\"num\":1,\"den\":1}]],\"elements\":[{\"u\":0,\"v\":2},{\"u\":1,\"v\":2},{\"u\":0,\"v\":1}],\"supports\":[{\"node\":0,\"restrained\":[true,true]},{\"node\":1,\"restrained\":[false,true]}],\"rightInverse\":[[{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":-1,\"den\":2},{\"num\":-1,\"den\":2}],[{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":1,\"den\":2},{\"num\":-1,\"den\":2}],[{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":-1,\"den\":2},{\"num\":0,\"den\":1},{\"num\":-1,\"den\":4},{\"num\":1,\"den\":4}],[{\"num\":1,\"den\":1},{\"num\":0,\"den\":1},{\"num\":1,\"den\":1},{\"num\":0,\"den\":1},{\"num\":1,\"den\":1},{\"num\":0,\"den\":1}],[{\"num\":0,\"den\":1},{\"num\":1,\"den\":1},{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":1,\"den\":2},{\"num\":1,\"den\":2}],[{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":1,\"den\":1},{\"num\":-1,\"den\":2},{\"num\":1,\"den\":2}]]}"
 
-#guard (Cert.verifyStabilityJson triStability matches .ok (.stable ⟨_, _, _, _, _, _, true, _⟩))
+#guard (Cert.verifyStabilityJson triStability matches .ok (.stable ⟨_, _, _, _, _, true, _⟩))
 
 -- A perturbed inverse is rejected.
 #guard (Cert.verifyStabilityJson (triStability.replace "[[{\"num\":0" "[[{\"num\":1")
@@ -209,5 +209,34 @@ def triStability : String := "{\"kind\":\"truss-stability\",\"dim\":2,\"coords\"
 -- Unknown kinds are not confused with equilibrium certificates.
 #guard Cert.certKind triStability == .ok "truss-stability"
 #guard Cert.certKind goodCert == .ok "truss-equilibrium"
+
+
+/-! ## Lyapunov certificates (discrete-time LTI) -/
+
+open StateSpace in
+/-- Closed loop of the sampled double integrator with `K = (1/4, 7/8)`. -/
+def diA : Matrix (Fin 2) (Fin 2) ℚ := !![(7/8 : ℚ), (9/16 : ℚ); (-1/4 : ℚ), (1/8 : ℚ)]
+
+open StateSpace in
+/-- Its Lyapunov certificate (produced by `examples/python/lyapunov.py`). -/
+def diCert : LyapunovCert (Fin 2) ℚ where
+  P := !![(281/108 : ℚ), (85/72 : ℚ); (85/72 : ℚ), (97/48 : ℚ)]
+  eps := (1/2 : ℚ)
+  rho := (1781/1997 : ℚ)
+  L₁ := !![(1 : ℚ), (0 : ℚ); (255/454 : ℚ), (1 : ℚ)]
+  D₁ := ![(227/108 : ℚ), (4673/5448 : ℚ)]
+  L₂ := !![(1 : ℚ), (0 : ℚ); (-51/287 : ℚ), (1 : ℚ)]
+  D₂ := ![(1435/1997 : ℚ), (869717/1146278 : ℚ)]
+
+/-- Kernel-checked validity. -/
+theorem diCert_valid : diCert.Valid diA := by decide +kernel
+
+/-- Hence every state of the closed loop converges to zero. -/
+example (x : Fin 2 → ℚ) (i : Fin 2) :
+    Filter.Tendsto (fun k => ((diA ^ k).mulVec x) i) Filter.atTop (nhds 0) :=
+  diCert_valid.tendsto_zero x i
+
+/-- A certificate for a stable system does not certify an unstable one. -/
+example : ¬ diCert.Valid !![(11/10 : ℚ), 1/10; 0, 9/10] := by decide +kernel
 
 end EngFacts.Tests

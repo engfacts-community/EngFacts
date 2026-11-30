@@ -53,6 +53,11 @@ It does **not** establish that:
   pin-jointed model with exact coordinates. A nearly singular truss is
   still "stable" in this sense; strength, buckling, deflection and
   imperfection sensitivity are not addressed;
+* a system certified **exponentially stable** by a Lyapunov certificate is
+  stable in practice: the statement concerns the exact linear model
+  `x[k+1] = A x[k]`; sampling, quantisation, saturation, delays, nonlinear
+  effects, model uncertainty and the controller's floating-point
+  implementation are not covered;
 * the software that produced or will consume the certificate is correct, or
   that the certificate you checked is the one actually used.
 

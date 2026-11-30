@@ -1,3 +1,5 @@
+import Mathlib.LinearAlgebra.Dual.Lemmas
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import EngFacts.Civil.Statics
 
 /-!
@@ -22,9 +24,16 @@ work on `u` can be equilibrated (`Boundary.not_loadCarrying_of_mechanism`).
 This holds over any commutative ring.
 
 The two certificates exclude each other (`Boundary.not_mechanism_of_mul_eq_one`).
-Over a field, exactly one of them exists (Fredholm alternative: a mechanism is
-a nonzero vector in the kernel of `Sᵀ`); that completeness direction is not
-needed for soundness and is not formalized here.
+Over a field, exactly one of them exists (Fredholm alternative,
+`Boundary.loadCarrying_iff_no_mechanism`, `Boundary.exists_rightInverse_iff`):
+mechanisms are exactly the vectors of the left kernel of `S`
+(`Boundary.isMechanism_iff_vecMul`). So for exact rational data the checker
+can always be given a certificate one way or the other.
+
+Over a field, a truss is statically determinate iff it carries every load and
+`m + r = d · n` (`Boundary.determinate_iff`); the checker uses this instead of
+a second matrix product. `Boundary.loadCarrying_of_submatrix` lets the
+checker work with any column indexing of `S` (e.g. `Fin m ⊕ Fin r`).
 
 Scope: this is **first-order (infinitesimal) statics of a pin-jointed model**
 with exact coordinates. It says nothing about member strength, buckling,
@@ -202,6 +211,189 @@ theorem Determinate.count_eq (h : B.Determinate) :
   unfold MaxwellCount at hge
   rw [Nat.mul_comm] at hle
   omega
+
+end Boundary
+
+/-! ## Completeness: the Fredholm alternative -/
+
+namespace Boundary
+
+variable {M : Mesh n d R} (B : Boundary M)
+
+/-- Element columns of `uᵀ S` are minus the elongations of `u`. -/
+theorem vecMul_staticsMatrix_inl (u : Fin n × Fin d → R) (j : Fin M.numElements) :
+    (u ᵥ* B.staticsMatrix) (Sum.inl j) = -M.elongation (fun i k => u (i, k)) (M.elem j) := by
+  have hw := M.work_contrib (M.elem j) 1 (fun i k => u (i, k))
+  rw [one_mul] at hw
+  rw [← hw]
+  simp only [vecMul, dotProduct, staticsMatrix, Matrix.fromCols_apply_inl, Mesh.eqMatrix,
+    Fintype.sum_prod_type]
+  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun k _ => mul_comm _ _
+
+/-- Reaction columns of `uᵀ S` read off `u` at the restrained DOF. -/
+theorem vecMul_staticsMatrix_inr (u : Fin n × Fin d → R) (s : B.RDOF) :
+    (u ᵥ* B.staticsMatrix) (Sum.inr s) = u s.1 := by
+  simp [vecMul, dotProduct, staticsMatrix, reactMatrix]
+
+/-- Mechanisms are exactly the (unflattened) vectors of the left kernel of `S`. -/
+theorem isMechanism_iff_vecMul (u : Fin n × Fin d → R) :
+    B.IsMechanism (fun i k => u (i, k)) ↔ u ᵥ* B.staticsMatrix = 0 := by
+  constructor
+  · rintro ⟨hfix, hel⟩
+    funext c
+    cases c with
+    | inl j => rw [vecMul_staticsMatrix_inl, hel j, neg_zero, Pi.zero_apply]
+    | inr s => rw [vecMul_staticsMatrix_inr, Pi.zero_apply]; exact hfix _ _ s.2
+  · intro h
+    refine ⟨fun i k hik => ?_, fun j => ?_⟩
+    · have := congrFun h (Sum.inr ⟨(i, k), hik⟩)
+      rwa [vecMul_staticsMatrix_inr] at this
+    · have := congrFun h (Sum.inl j)
+      rw [vecMul_staticsMatrix_inl, Pi.zero_apply] at this
+      exact neg_eq_zero.mp this
+
+/-- A truss that carries every load has a right inverse (over any commutative
+ring): solve for each unit load. -/
+theorem exists_rightInverse_of_loadCarrying (h : B.LoadCarrying) :
+    ∃ G : Matrix (Fin M.numElements ⊕ B.RDOF) (Fin n × Fin d) R, B.staticsMatrix * G = 1 := by
+  have hs : ∀ p : Fin n × Fin d, ∃ x, B.staticsMatrix *ᵥ x = Pi.single p 1 := by
+    intro p
+    obtain ⟨q, r, he, ha⟩ := h fun i k => -((Pi.single p (1 : R) : Fin n × Fin d → R) (i, k))
+    refine ⟨Sum.elim q (B.restrict r), ?_⟩
+    rw [TrussSolution.Valid.staticsMatrix_mulVec (S := ⟨q, _, r⟩) ⟨he, ha⟩]
+    funext p'
+    simp
+  choose X hX using hs
+  refine ⟨Matrix.of fun x p => X p x, ?_⟩
+  ext p' p
+  calc (B.staticsMatrix * Matrix.of fun x p => X p x) p' p
+      = (B.staticsMatrix *ᵥ X p) p' := by simp [Matrix.mul_apply, Matrix.mulVec, dotProduct]
+    _ = (Pi.single p (1 : R) : Fin n × Fin d → R) p' := by rw [hX]
+    _ = (1 : Matrix (Fin n × Fin d) (Fin n × Fin d) R) p' p := by
+      simp [Pi.single_apply, Matrix.one_apply]
+
+/-- Multiplying by `S` with columns selected through `f` is multiplying by `S`
+after summing the coefficients of each column. -/
+theorem submatrix_mulVec {ι : Type} [Fintype ι] (f : ι → Fin M.numElements ⊕ B.RDOF)
+    (x : ι → R) :
+    B.staticsMatrix.submatrix id f *ᵥ x =
+      B.staticsMatrix *ᵥ fun c => ∑ i, if f i = c then x i else 0 := by
+  funext a
+  simp only [mulVec, dotProduct, submatrix_apply, id, Finset.mul_sum, mul_ite, mul_zero]
+  rw [Finset.sum_comm]
+  simp [Finset.sum_ite_eq]
+
+/-- **Stability certificate, reindexed.** A right inverse of any column
+selection of `S` (for example, columns indexed by `Fin m ⊕ Fin r` instead of
+`Fin m ⊕ RDOF`) also proves that every load is carried. Used by the fast
+checker. -/
+theorem loadCarrying_of_submatrix {ι : Type} [Fintype ι] (f : ι → Fin M.numElements ⊕ B.RDOF)
+    (G : Matrix ι (Fin n × Fin d) R) (hG : B.staticsMatrix.submatrix id f * G = 1) :
+    B.LoadCarrying := by
+  intro P
+  let x := G *ᵥ fun p => -P p.1 p.2
+  refine ⟨_, _, B.equilibrium_of_mulVec (fun c => ∑ i, if f i = c then x i else 0) P ?_,
+    B.extend_admissible _⟩
+  rw [← submatrix_mulVec, Matrix.mulVec_mulVec, hG, Matrix.one_mulVec]
+
+end Boundary
+
+namespace Boundary
+
+variable {K : Type} [Field K] {M : Mesh n d K} (B : Boundary M)
+
+theorem mulVecLin_surjective (h : B.LoadCarrying) :
+    Function.Surjective B.staticsMatrix.mulVecLin := by
+  intro y
+  obtain ⟨q, r, heq, hr⟩ := h fun i k => -y (i, k)
+  refine ⟨Sum.elim q (B.restrict r), ?_⟩
+  rw [Matrix.mulVecLin_apply,
+    TrussSolution.Valid.staticsMatrix_mulVec (S := ⟨q, _, r⟩) ⟨heq, hr⟩]
+  funext p
+  simp
+
+/-- **Completeness of mechanism certificates** (over a field). If a truss
+cannot carry every load, a nonzero mechanism exists. -/
+theorem exists_mechanism_of_not_loadCarrying (h : ¬ B.LoadCarrying) :
+    ∃ u, B.IsMechanism u ∧ u ≠ 0 := by
+  have hns : ¬ Function.Surjective B.staticsMatrix.mulVecLin := by
+    intro hs
+    apply h
+    intro P
+    obtain ⟨x, hx⟩ := hs fun p => -P p.1 p.2
+    rw [Matrix.mulVecLin_apply] at hx
+    exact ⟨_, _, B.equilibrium_of_mulVec x P hx, B.extend_admissible _⟩
+  have hlt : LinearMap.range B.staticsMatrix.mulVecLin < ⊤ :=
+    lt_top_iff_ne_top.2 fun he => hns (LinearMap.range_eq_top.1 he)
+  obtain ⟨φ, hφ, hmap⟩ := Submodule.exists_dual_map_eq_bot_of_lt_top hlt inferInstance
+  let u : Fin n × Fin d → K := fun p => φ (Pi.single p 1)
+  have hφu : ∀ y, φ y = u ⬝ᵥ y := by
+    intro y
+    conv_lhs => rw [← Finset.univ_sum_single y]
+    rw [map_sum]
+    simp only [dotProduct, u]
+    refine Finset.sum_congr rfl fun p _ => ?_
+    have hs : Pi.single p (y p) = y p • (Pi.single p (1 : K) : Fin n × Fin d → K) := by
+      ext q
+      simp only [Pi.smul_apply, Pi.single_apply, smul_eq_mul]
+      split_ifs <;> simp
+    rw [hs, map_smul, smul_eq_mul, mul_comm]
+  have hvec : u ᵥ* B.staticsMatrix = 0 := by
+    funext c
+    have h1 : φ (B.staticsMatrix.mulVecLin (Pi.single c 1)) = 0 := by
+      have hm : φ (B.staticsMatrix.mulVecLin (Pi.single c 1)) ∈
+          (LinearMap.range B.staticsMatrix.mulVecLin).map φ :=
+        Submodule.mem_map_of_mem (LinearMap.mem_range_self _ _)
+      rw [hmap] at hm
+      simpa using hm
+    rw [hφu, Matrix.mulVecLin_apply, dotProduct_mulVec, dotProduct_single, mul_one] at h1
+    simpa using h1
+  refine ⟨fun i k => u (i, k), (B.isMechanism_iff_vecMul u).2 hvec, fun hu => hφ ?_⟩
+  ext y
+  have hu' : u = 0 := funext fun p => congrFun (congrFun hu p.1) p.2
+  simp [hφu, hu']
+
+/-- **Stability alternative** (over a field): a truss carries every load iff
+it has no nonzero mechanism. Exactly one of the two certificates exists. -/
+theorem loadCarrying_iff_no_mechanism :
+    B.LoadCarrying ↔ ∀ u, B.IsMechanism u → u = 0 := by
+  constructor
+  · intro h u hu
+    by_contra hne
+    exact B.not_loadCarrying_of_mechanism hu hne h
+  · intro h
+    by_contra hc
+    obtain ⟨u, hu, hne⟩ := B.exists_mechanism_of_not_loadCarrying hc
+    exact hne (h u hu)
+
+/-- A right inverse exists iff the truss carries every load. -/
+theorem exists_rightInverse_iff :
+    (∃ G : Matrix (Fin M.numElements ⊕ B.RDOF) (Fin n × Fin d) K, B.staticsMatrix * G = 1) ↔
+      B.LoadCarrying :=
+  ⟨fun ⟨G, hG⟩ => B.loadCarrying_of_mul_eq_one G hG, B.exists_rightInverse_of_loadCarrying⟩
+
+/-- **Determinacy from the count** (over a field): a truss that carries every
+load and has exactly `m + r = d · n` unknowns is statically determinate. -/
+theorem determinate_of_loadCarrying_of_count (h : B.LoadCarrying)
+    (hc : M.numElements + B.numRestraints = d * n) : B.Determinate := by
+  have hinj : Function.Injective B.staticsMatrix.mulVecLin := by
+    refine (LinearMap.injective_iff_surjective_of_finrank_eq_finrank ?_).2
+      (B.mulVecLin_surjective h)
+    simp only [Module.finrank_fintype_fun_eq_card, Fintype.card_prod, Fintype.card_sum,
+      Fintype.card_fin, card_RDOF]
+    rw [hc, Nat.mul_comm]
+  refine ⟨h, fun P q₁ r₁ q₂ r₂ e₁ a₁ e₂ a₂ => ?_⟩
+  have v₁ := TrussSolution.Valid.staticsMatrix_mulVec (S := ⟨q₁, P, r₁⟩) ⟨e₁, a₁⟩
+  have v₂ := TrussSolution.Valid.staticsMatrix_mulVec (S := ⟨q₂, P, r₂⟩) ⟨e₂, a₂⟩
+  have hx : Sum.elim q₁ (B.restrict r₁) = Sum.elim q₂ (B.restrict r₂) :=
+    hinj (by simp only [Matrix.mulVecLin_apply]; rw [v₁, v₂])
+  refine ⟨funext fun j => congrFun hx (Sum.inl j), B.eq_of_restrict_eq a₁ a₂ ?_⟩
+  exact funext fun s => congrFun hx (Sum.inr s)
+
+/-- Static determinacy, characterised: carries every load, and `m + r = d · n`. -/
+theorem determinate_iff :
+    B.Determinate ↔ B.LoadCarrying ∧ M.numElements + B.numRestraints = d * n :=
+  ⟨fun h => ⟨h.1, h.count_eq⟩, fun h => B.determinate_of_loadCarrying_of_count h.1 h.2⟩
 
 end Boundary
 
