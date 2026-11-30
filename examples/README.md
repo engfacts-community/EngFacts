@@ -72,9 +72,10 @@ cert = stability_certificate(warren_truss(6))   # exact; right inverse or mechan
 print(check([cert])[0].verdict)                 # 'determinate'
 ```
 
-Checking takes about 2.5 s of start-up plus one **sparse** matrix product in
-the Lean interpreter: under 1 s beyond start-up for a 102-DOF truss, about
-3 s for 162 DOFs. Batch several certificates per call. `scripts/benchmark.py` measures this for
+Checking takes about 1.4 s of start-up plus one **sparse** matrix product in
+the Lean interpreter: 2.1 s in total for a 162-DOF truss (measured on a
+GitHub-hosted runner; the previous dense checker took 14.1 s). Batch several
+certificates per call: eight small trusses in one call also take 1.4 s. `scripts/benchmark.py` measures this for
 growing sizes (run weekly in CI).
 
 ## Lyapunov certificates (control)

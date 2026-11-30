@@ -70,6 +70,10 @@ jobs:
       - name: Run notebook top to bottom
         working-directory: examples/python
         run: jupyter nbconvert --to notebook --execute --output-dir "$RUNNER_TEMP" EngFacts_truss_certificates.ipynb
+      - uses: actions/upload-artifact@v7
+        with:
+          name: executed-notebook
+          path: ${{ runner.temp }}/EngFacts_truss_certificates.ipynb
 
   paper:
     name: Build the paper

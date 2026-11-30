@@ -401,23 +401,45 @@ rationalisation heuristic is itself untrusted; the checker arbitrates.
 
 \section{Evaluation}\label{sec:eval}
 
-Table~\ref{tab:modules} summarises the library. On top of cached Mathlib
-binaries, each module compiled in 9--21\,s on a shared, heavily loaded
-4-core workstation. Checking one certificate through the interpreter took
-6--8\,s with a warm file cache; checking eight Warren trusses (3 to 17 nodes)
-in a single call took 13\,s. The time is dominated by loading the Lean
-environment, so certificates should be batched. A stability certificate
-needs one product $S G$ in the interpreter. With a dense product, a Warren
-truss with 102 degrees of freedom took about 11.5\,s beyond start-up.
-Exploiting sparsity (each row of $S$ has nonzeros only for the members at
-one node and its reaction; the checker verifies that all other entries
-vanish and sums over the rest, justified by a one-line lemma) reduced this
-to under 1\,s, and to about 2.7\,s for 162 degrees of freedom, measured on
-the loaded machine where start-up alone took 5.3\,s. Lyapunov certificates for the
-examples ($n \le 3$) are checked in under 5\,s. Continuous integration
-builds the library, runs the tests, audits the axioms of all EngFacts
-declarations, runs every language example and the notebook, and builds
-this paper; a weekly workflow records checking times for growing sizes.
+Table~\ref{tab:modules} summarises the library. All timings below were
+measured on GitHub-hosted runners (4 cores, AMD EPYC~9V74) by the project's
+continuous integration and benchmark workflows. On top of the prebuilt
+Mathlib cache, every module compiles in under 2.5\,s; the whole Lean job
+(fetching the Mathlib cache, building, running the tests) takes about 2
+minutes, and auditing the axioms of all 899 EngFacts declarations about
+22\,s. Checking one small certificate through the interpreter takes 1.4\,s,
+almost all of it loading the Lean environment; eight Warren trusses (3 to 17
+nodes) in a single call also take 1.4\,s, so certificates should be batched.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{rrrrr}
+\toprule
+Panels & DOFs & Equilibrium & Stability (dense) & Stability (sparse) \\
+\midrule
+2 & 10 & 1.4 & 1.6 & 1.4 \\
+10 & 42 & 1.4 & 1.8 & 1.5 \\
+20 & 82 & 1.4 & 3.3 & 1.6 \\
+30 & 122 & 1.5 & 7.0 & 1.8 \\
+40 & 162 & 1.6 & 14.1 & 2.1 \\
+\bottomrule
+\end{tabular}
+\caption{Checking time in seconds for Warren truss certificates, one
+certificate per call (including about 1.4\,s of start-up), on a
+GitHub-hosted runner. ``Dense'' is the previous stability checker,
+benchmarked from its commit.}\label{tab:bench}
+\end{table}
+
+A stability certificate needs one product $S G$ in the interpreter.
+Table~\ref{tab:bench} shows the effect of exploiting sparsity: each row of
+$S$ has nonzeros only for the members at one node and its reaction, so the
+checker verifies that all other entries vanish and sums over the rest,
+justified by a one-line lemma. For 162 degrees of freedom the work beyond
+start-up drops from about 12.7\,s to 0.7\,s. Lyapunov certificates for
+random stable systems with 2 to 8 states are checked in 1.5--1.7\,s.
+Continuous integration builds the library, runs the tests, audits the
+axioms, runs every language example and the notebook, and builds this
+paper; a weekly workflow records the checking times above.
 Avoiding a native executable was a deliberate choice: linking one requires
 compiling all imported Mathlib modules to object code (about 8{,}700 C files
 in our configuration), which is too costly for a shared machine and

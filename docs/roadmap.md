@@ -29,8 +29,8 @@
   decay, transient bounds, convergence to 0; Python producer and corpus.
 - Tooling: GitHub Actions (build, tests, axiom audit of every declaration,
   all language examples, notebook, paper; weekly benchmarks).
-- Civil: **sparse** stability checking (`mul_eq_sum_support`): checking a
-  162-DOF truss costs about 3 s beyond start-up.
+- Civil: **sparse** stability checking (`mul_eq_sum_support`): a 162-DOF
+  truss is checked in 2.1 s instead of 14.1 s (GitHub-hosted runner).
 - Examples: stability and Lyapunov certificate producers in **C++, Java and
   Rust** (content-identical to the Python producer).
 
