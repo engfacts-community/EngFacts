@@ -1,0 +1,67 @@
+# Contributing to EngFacts
+
+Thank you for helping! EngFacts aims to be a community library where
+engineers and formalizers meet: engineers bring models, invariants and real
+workflows; formalizers bring proofs and infrastructure. Both are equally
+welcome, and so are documentation, examples, and bug reports.
+
+## Ground rules
+
+1. **No `sorry`, `admit` or `native_decide`** in `EngFacts/` or `Tests/`.
+   If a theorem is not proved yet, do not state it as a theorem: state the
+   specification as a `def ... : Prop`, prove what you can, and open an
+   issue for the rest. Work-in-progress belongs on a branch or in a draft PR.
+2. **Statements matter more than proofs.** Every public definition and
+   theorem needs a docstring saying, in engineering language, what it means
+   and what it does *not* mean (units, sign conventions, idealisations).
+   Reviewers will spend most of their time on statements.
+3. **Exact first.** Prefer formulations over `ℤ`/`ℚ`/arbitrary rings or
+   fields that are exactly checkable; floating point belongs in certificates
+   with explicit error handling.
+4. **Small imports.** Import the specific Mathlib files you need, never
+   `import Mathlib`. Modules that need only Lean core stay Mathlib-free.
+5. **Every Bool checker has a soundness theorem** linking it to the `Prop`.
+6. Code is contributed under the Apache License 2.0 (inbound = outbound);
+   by opening a PR you confirm you have the right to do so.
+
+## Development setup
+
+```bash
+lake exe cache get          # prebuilt Mathlib (never build Mathlib from source)
+lake build                  # library
+lake test                   # Tests/ (all checks run at build time)
+scripts/engfacts-check examples/certificates/*.json
+```
+
+On shared machines, `nice -n 19 lake build` keeps the build polite.
+
+To audit axioms of a theorem: `#print axioms EngFacts.Mesh.Equilibrium.force_balance`
+should list only `propext`, `Quot.sound`, `Classical.choice`.
+
+## Pull request checklist
+
+- [ ] `lake build` and `lake test` pass with no warnings in changed files
+- [ ] no `sorry` / `admit` / `native_decide`
+- [ ] docstrings for all new public declarations, including scope/limitations
+- [ ] a test in `Tests/` (a `decide +kernel` example or a `#guard`)
+- [ ] docs updated (`README.md` status table, `docs/`, `CHANGELOG.md`)
+- [ ] if the certificate format changed: `docs/certificate-format.md`, the JSON
+      schema, and all language examples updated
+
+## Labels
+
+* **`soundness`**: a statement is wrong, misleading, or easy to misuse. Highest
+  priority; see `DISCLAIMER.md`.
+* `new-domain`: proposals for new engineering areas (please start with an issue
+  describing the model, its assumptions and a reference textbook).
+* `good first issue`, `docs`, `examples`, `cert-format`.
+
+## Naming and style
+
+Follow the Mathlib naming conventions (`lowerCamelCase` defs, `snake_case`
+theorems, `UpperCamelCase` types and `Prop`-valued structures). Keep
+lines ≤ 100 characters. Namespaces: `EngFacts.<Domain>`.
+
+## Code of conduct
+
+Participation is governed by `CODE_OF_CONDUCT.md`.

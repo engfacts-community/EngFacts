@@ -1,0 +1,22 @@
+# Lean / Lake
+.lake/
+*.olean
+
+# Example outputs
+examples/python/out/
+examples/cpp/warren_truss
+examples/cpp/*.json
+examples/java/*.json
+examples/rust/target/
+examples/rust/*.json
+__pycache__/
+.ipynb_checkpoints/
+
+# Paper build
+docs/paper/build/
+docs/paper/build.log
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

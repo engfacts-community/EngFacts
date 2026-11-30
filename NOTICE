@@ -1,0 +1,14 @@
+EngFacts
+Copyright 2026 Luca Dall'Olio and the EngFacts contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+EngFacts is provided "AS IS", without warranties or conditions of any kind.
+It is not a substitute for professional engineering judgement, design codes,
+or independent design checks. See DISCLAIMER.md.
+
+This product depends on Mathlib (https://github.com/leanprover-community/mathlib4),
+Copyright the Mathlib contributors, licensed under the Apache License 2.0.
+
+If you use EngFacts in academic or professional work, please cite it
+(see CITATION.cff).

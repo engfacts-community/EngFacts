@@ -1,0 +1,24 @@
+name = "EngFacts"
+version = "0.1.0"
+defaultTargets = ["EngFacts"]
+testDriver = "Tests"
+# Mathlib uses the Lean module system; EngFacts files are deliberately not
+# modules yet (keeps definitions transparent to `decide`). See docs/roadmap.md.
+allowNonModules = true
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "EngFacts"
+
+[[lean_lib]]
+name = "Tests"
+globs = ["Tests.+"]

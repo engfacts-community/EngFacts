@@ -1,0 +1,145 @@
+import EngFacts
+import Mathlib.LinearAlgebra.Matrix.Notation
+
+/-!
+# Smoke / regression tests
+
+Everything here is checked when `Tests` is built (`lake build Tests` or
+`lake test`): `decide +kernel` goals are checked by the kernel, and `#guard` fails
+the build if its Boolean is `false`.
+-/
+
+open EngFacts
+
+namespace EngFacts.Tests
+
+/-! ## Units -/
+
+/-- Hooke's law with exact integers: 2 N/m × 3 m = 6 N. -/
+example : (hooke (⟨2⟩ : Stiffness Int) (⟨3⟩ : Length Int)).val = 6 := rfl
+
+example : Dim.force ≠ Dim.length := by decide
+
+/-- Adding a length to a force is rejected by the elaborator. -/
+example : True := by
+  fail_if_success
+    have := (⟨1⟩ : Length Int) + (⟨1⟩ : Force Int)
+  trivial
+
+/-! ## Graph connectivity (Bool checker → Prop via soundness) -/
+
+/-- A triangle on 3 vertices. -/
+def tri : FinGraph 3 :=
+  ⟨[⟨0, 1, by decide⟩, ⟨1, 2, by decide⟩, ⟨0, 2, by decide⟩]⟩
+
+example : tri.Connected :=
+  tri.connected_of_connectedFrom (tri.connectedFromB_sound 0 (by decide))
+
+/-- Two disjoint vertices are *not* reported connected. -/
+example : (⟨[]⟩ : FinGraph 2).connectedFromB 0 = false := by decide
+
+/-! ## Control: discrete LTI -/
+
+/-- Discretised double integrator (unit step) over `ℤ`. -/
+def dblInt : DLTI ℤ 2 1 1 where
+  A := !![1, 1; 0, 1]
+  B := !![0; 1]
+  C := !![1, 0]
+  D := 0
+
+/-- Unforced: from `(0, 1)` the position grows by 1 per step. -/
+example : dblInt.traj ![0, 1] 0 3 = ![3, 1] := by decide +kernel
+
+/-- The closed form `A^k x₀` matches the simulated free response. -/
+example : dblInt.traj ![0, 1] 0 3 = (dblInt.A ^ 3).mulVec ![0, 1] :=
+  dblInt.traj_zero_input _ _
+
+/-- Series connection: types force the inner dimension to match (1 = 1 here). -/
+example : StateSpace ℤ (Fin 2 ⊕ Fin 2) (Fin 1) (Fin 1) := StateSpace.series dblInt dblInt
+
+/-- Output feedback `u = -y + v` around the double integrator. -/
+example : (dblInt.outputFeedback !![-1]).A = !![1, 1; -1, 1] := by decide +kernel
+
+/-! ## Stability: ranking function -/
+
+/-- Countdown reaches 0 within `x` steps. -/
+example (x : ℕ) : ∃ k ≤ x, (fun y : ℕ => y - 1)^[k] x ∈ ({0} : Set ℕ) :=
+  reaches_of_rank id {0} (fun y hy => by simp at hy; simp; omega) x
+
+/-! ## Civil: a 3-bar triangular truss
+
+```
+        2 (1,1)
+       / \
+      /   \
+ 0 (0,0)───1 (2,0)
+  pinned    roller (y)
+```
+Load `(0, -4)` at node 2. Exact solution: `q = (-2, -2, 1)`, reactions
+`(0, 2)` at nodes 0 and 1. Integers keep `decide` fast in the kernel.
+-/
+
+/-- The truss geometry. -/
+def triMesh : Mesh 3 2 ℤ :=
+  Mesh.ofDecide ![![0, 0], ![2, 0], ![1, 1]]
+    [⟨0, 2, by decide⟩, ⟨1, 2, by decide⟩, ⟨0, 1, by decide⟩]
+
+/-- Pinned at node 0, vertical roller at node 1. -/
+def triBC : Boundary triMesh where
+  supports := [Support.pinned 0 (by decide), Support.roller 1 1]
+  nonempty := by simp
+  attached := by decide
+
+/-- The claimed equilibrium state. -/
+def triSol : TrussSolution triBC where
+  q := ![-2, -2, 1]
+  P := ![0, 0, ![0, -4]]
+  r := ![![0, 2], ![0, 2], 0]
+
+/-- Kernel-checked validity. -/
+theorem triSol_valid : triSol.Valid := by decide +kernel +kernel
+
+/-- Hence global force balance (from the general theorem). -/
+example : ∑ i, (triSol.P i + triSol.r i) = 0 := triSol_valid.1.force_balance
+
+/-- Maxwell count: `m + r = 3 + 3 ≥ 2·3`. -/
+example : triBC.MaxwellCount := by decide +kernel
+
+/-- A wrong solution is rejected. -/
+example : ¬ ({ triSol with q := ![-2, -2, 2] } : TrussSolution triBC).Valid := by decide +kernel
+
+/-! ## Certificates (JSON, exact rationals) -/
+
+/-- Same truss, unscaled load `(0, -2)`, so `q₃ = 1/2`. -/
+def goodCert : String := "{
+  \"dim\": 2,
+  \"coords\": [[{\"num\":0,\"den\":1},{\"num\":0,\"den\":1}],
+               [{\"num\":2,\"den\":1},{\"num\":0,\"den\":1}],
+               [{\"num\":1,\"den\":1},{\"num\":1,\"den\":1}]],
+  \"elements\": [{\"u\":0,\"v\":2,\"q\":{\"num\":-1,\"den\":1}},
+                 {\"u\":1,\"v\":2,\"q\":{\"num\":-1,\"den\":1}},
+                 {\"u\":0,\"v\":1,\"q\":{\"num\":1,\"den\":2}}],
+  \"loads\": [[{\"num\":0,\"den\":1},{\"num\":0,\"den\":1}],
+              [{\"num\":0,\"den\":1},{\"num\":0,\"den\":1}],
+              [{\"num\":0,\"den\":1},{\"num\":-2,\"den\":1}]],
+  \"supports\": [{\"node\":0,\"restrained\":[true,true]},
+                 {\"node\":1,\"restrained\":[false,true]}],
+  \"reactions\": [[{\"num\":0,\"den\":1},{\"num\":1,\"den\":1}],
+                  [{\"num\":0,\"den\":1},{\"num\":1,\"den\":1}],
+                  [{\"num\":0,\"den\":1},{\"num\":0,\"den\":1}]]
+}"
+
+#guard Cert.checkJson goodCert
+
+/-- Wrong force density on the bottom chord. -/
+def badCert : String := goodCert.replace "\"num\":1,\"den\":2" "\"num\":1,\"den\":3"
+
+#guard !Cert.checkJson badCert
+#guard (Cert.verifyJson badCert matches .error "nodal equilibrium fails")
+
+-- A reaction on an unrestrained DOF (horizontal at the roller) is rejected.
+#guard !Cert.checkJson (goodCert.replace
+  "[{\"num\":0,\"den\":1},{\"num\":1,\"den\":1}],\n                  [{\"num\":0,\"den\":1}"
+  "[{\"num\":0,\"den\":1},{\"num\":1,\"den\":1}],\n                  [{\"num\":5,\"den\":1}")
+
+end EngFacts.Tests

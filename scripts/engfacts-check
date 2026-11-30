@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# engfacts-check: verify EngFacts JSON certificates.
+#
+#   scripts/engfacts-check CERT.json [CERT.json ...]
+#
+# Exit status: 0 = all certificates verified, 1 = at least one rejected,
+#              2 = usage / environment error.
+#
+# Runs CheckCert.lean in the Lean interpreter against the prebuilt .olean
+# files (no native compilation of Mathlib needed). Requires `lake build`
+# to have been run once in the repository.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+if [ ! -d "$ROOT/.lake/build/lib/lean/EngFacts" ]; then
+  echo "engfacts-check: EngFacts is not built; run 'lake exe cache get && lake build' in $ROOT" >&2
+  exit 2
+fi
+LP="$ROOT/.lake/build/lib/lean"
+for p in "$ROOT"/.lake/packages/*/.lake/build/lib/lean; do LP="$LP:$p"; done
+LEAN_PATH="$LP" exec "${LEAN:-lean}" --run "$ROOT/CheckCert.lean" "$@"

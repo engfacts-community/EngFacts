@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lean:
+    name: Lean build, tests, axioms
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Cache .lake
+        uses: actions/cache@v4
+        with:
+          path: .lake
+          key: lake-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: lake-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+
+      - name: Fetch Mathlib cache
+        run: lake exe cache get
+
+      - name: Forbid sorry / admit / native_decide
+        run: |
+          if grep -rnwE 'sorry|admit|native_decide' EngFacts EngFacts.lean Tests; then
+            echo "::error::sorry/admit/native_decide found"; exit 1
+          fi
+
+      - name: Build library
+        run: lake build
+
+      - name: Build tests
+        run: lake test
+
+      - name: Certificate corpus and language examples
+        run: examples/run_all.sh

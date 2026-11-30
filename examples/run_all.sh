@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Run every EngFacts example and check expected outcomes.
+#
+#   examples/run_all.sh            # all languages that are installed
+#   SKIP="java rust" examples/run_all.sh
+#
+# Requires `lake exe cache get && lake build` at the repository root.
+# Languages whose toolchain is missing are skipped (reported, not failed).
+set -uo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export ENGFACTS_HOME="$(cd "$HERE/.." && pwd)"
+CHECK="$ENGFACTS_HOME/scripts/engfacts-check"
+SKIP="${SKIP:-}"
+fail=0; summary=()
+
+skip() { [[ " $SKIP " == *" $1 "* ]]; }
+record() { summary+=("$1: $2"); if [[ "$2" == FAIL* ]]; then fail=1; fi; return 0; }
+
+# 1. Certificate corpus: valid_* must verify, invalid_* must be rejected.
+corpus_ok=PASS
+while read -r line; do
+  file=$(sed -E 's/.*"file":"([^"]*)".*/\1/' <<<"$line")
+  ok=$([[ "$line" == *'"ok":true'* ]] && echo true || echo false)
+  case "$(basename "$file")" in
+    valid_*)   [[ $ok == true ]]  || { echo "expected VERIFIED: $file"; corpus_ok=FAIL; } ;;
+    invalid_*) [[ $ok == false ]] || { echo "expected REJECTED: $file"; corpus_ok=FAIL; } ;;
+  esac
+done < <("$CHECK" --json "$HERE"/certificates/*.json)
+record corpus "$corpus_ok"
+
+# 2. Language examples (each exits 0 iff original verified and tampered rejected).
+if ! skip python && command -v python3 >/dev/null; then
+  (cd "$HERE/python" && python3 warren_truss.py 4 >/dev/null) && record python PASS || record python FAIL
+else record python SKIPPED; fi
+
+if ! skip cpp && command -v "${CXX:-g++}" >/dev/null; then
+  (cd "$HERE/cpp" && make -s warren_truss && ./warren_truss 4 >/dev/null) && record cpp PASS || record cpp FAIL
+else record cpp SKIPPED; fi
+
+if ! skip java && command -v java >/dev/null; then
+  (cd "$HERE/java" && java WarrenTruss.java 4 >/dev/null) && record java PASS || record java FAIL
+else record java SKIPPED; fi
+
+if ! skip rust && command -v cargo >/dev/null; then
+  (cd "$HERE/rust" && cargo run -q --release -- 4 >/dev/null) && record rust PASS || record rust FAIL
+else record rust SKIPPED; fi
+
+printf '%s\n' "${summary[@]}"
+exit $fail

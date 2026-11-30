@@ -1,0 +1,394 @@
+\documentclass[11pt,a4paper]{article}
+
+% Compile with LuaLaTeX (latexmk -lualatex): listings needs one token per Unicode character.
+\usepackage{fontspec}
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+% --- Lean listings (Unicode rendered directly by the DejaVu Sans Mono font) --
+\lstdefinelanguage{lean}{
+  morekeywords={def,theorem,structure,where,inductive,namespace,end,variable,
+    instance,abbrev,by,fun,let,if,then,else,match,with,import,open,example,
+    deriving,do,pure,throw,unless,Prop,Type},
+  sensitive=true, morecomment=[l]{--}, morecomment=[s]{/-}{-/},
+  morestring=[b]"}
+\lstset{language=lean, basicstyle=\ttfamily\small, keywordstyle=\color{blue!60!black}\bfseries,
+  commentstyle=\color{green!40!black}\itshape, columns=fullflexible, keepspaces=true,
+  frame=single, framerule=0.3pt, rulecolor=\color{black!30}, xleftmargin=4pt, xrightmargin=4pt,
+  aboveskip=6pt, belowskip=6pt, upquote=true
+}
+
+\newcommand{\EF}{\textsc{EngFacts}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{\EF: Machine-Checked Engineering Facts\\ and Certificate Checking in Lean~4}
+\author{Luca Dall'Olio\\ \small\url{https://github.com/OWNER/EngFacts}}
+\date{Preprint, version 0.1 --- November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Engineering software is mostly imperative, numerical and unverified, yet its
+outputs end up in bridges, buildings and control loops. We present \EF, an
+open-source Lean~4 library that takes a pragmatic route to raising the
+assurance of such software \emph{without rewriting it}. \EF{} formalizes
+engineering models (dimensional quantities, finite graphs, linear
+state-space systems, Lyapunov and ranking-function arguments,
+interconnections, pin-jointed trusses, supports and static equilibrium) as
+dependent types with machine-checked theorems, and turns them into
+\emph{proof-carrying certificate checkers}: an external solver in any
+language emits a small JSON certificate with exact rationals, and Lean either
+returns a value that contains a proof of the claimed property or a precise
+diagnostic. Version~0.1 comprises about 1{,}260 lines of Lean with 68 theorems,
+no \code{sorry} and no \code{native\_decide}, depends only on Lean's standard
+axioms, and ships integrations for Python (including a Jupyter notebook that
+certifies a floating-point solve), C++, Java and Rust. We describe the design,
+the trust model, and, at length, what a verified certificate does \emph{not}
+mean.
+\end{abstract}
+
+\section{Introduction}
+
+Numerical errors in engineering analysis have caused real failures: the
+concrete gravity base of the Sleipner~A platform sank in 1991 after an
+inaccurate finite element analysis underestimated shear
+stresses~\cite{jakobsen1994sleipner}. Engineering practice counters such risks
+with codes, safety factors, independent checks and professional
+responsibility. Formal methods can contribute a complementary safeguard, but
+re-implementing industrial solvers in a proof assistant is unrealistic.
+
+\EF{} adopts the \emph{certifying algorithms}
+viewpoint~\cite{mcconnell2011certifying}: instead of verifying a solver, verify
+each \emph{answer}. A solver that outputs a structural equilibrium state can
+also output a certificate (the state itself, in exact arithmetic) whose
+validity is cheap to check. If the checker is formally verified, a successful
+check is trustworthy regardless of how the answer was found. This is the same
+idea that underlies proof-carrying code~\cite{necula1997pcc} and verified
+proof checkers for SAT solvers~\cite{tan2021cakelpr}.
+
+Lean~4~\cite{demoura2021lean4} is well suited to this: it is simultaneously a
+dependently typed proof assistant and an efficient functional programming
+language, and its library Mathlib~\cite{mathlib2020} supplies linear algebra,
+ordered fields and finite sums. \EF{} builds on both.
+
+\paragraph{Contributions.}
+\begin{itemize}
+\item A small, documented Lean~4 library of engineering models in which
+  structural invariants (index ranges, distinct element endpoints, non-empty
+  attached supports, matching signal dimensions, physical dimensions) are
+  enforced by types (Sections~\ref{sec:core}--\ref{sec:civil}).
+\item A proof-carrying certificate checker with a language-neutral JSON
+  format and a command-line interface (Section~\ref{sec:cert}).
+\item Reference integrations in Python, C++, Java and Rust, and a notebook
+  that certifies a floating-point solution (Section~\ref{sec:integration}).
+\item An explicit trust model and responsible-use guidance
+  (Section~\ref{sec:trust}).
+\end{itemize}
+
+\section{Design principles}\label{sec:design}
+
+\paragraph{Types carry invariants.} Node indices are \code{Fin n}; an edge
+stores a proof $u \neq v$; a mesh stores a proof that no element has zero
+length; a boundary stores proofs that it is non-empty and attached. Ill-formed
+objects cannot be constructed. Because the proof fields are propositions, they
+are erased by the compiler and cost nothing at runtime.
+
+\paragraph{Specification as \code{Prop}, checking as \code{Bool}, linked by
+soundness.} Every computable checker comes with a theorem stating that a
+\code{true} result implies the specification. For finite decidable properties
+the checker \emph{is} the \code{Decidable} instance, and soundness is
+immediate.
+
+\paragraph{Exact first.} Formulations are polynomial in the data wherever
+possible, so they hold over any commutative ring and can be decided exactly
+over $\mathbb{Z}$ or $\mathbb{Q}$. Floating point appears only on the
+untrusted side of a certificate.
+
+\paragraph{Generic carriers and small imports.} Models are stated over
+arbitrary rings and finite index types. Two foundational modules depend only
+on Lean core; others import individual Mathlib files.
+
+\section{Core}\label{sec:core}
+
+\paragraph{Dimensions.} A \code{Dim} records integer exponents of length,
+mass and time; \code{Quantity d}~$\alpha$ tags a value with a dimension.
+Addition is defined only within a dimension, multiplication combines
+dimensions, and dimension identities are decided by the kernel:
+\begin{lstlisting}
+theorem stiffness_mul_length : stiffness * length = force := by decide
+def hooke [Mul α] (k : Stiffness α) (δ : Length α) : Force α :=
+  (k * δ).cast Dim.stiffness_mul_length
+\end{lstlisting}
+Adding a length to a force is a type error, and our test suite checks that
+the elaborator rejects it. This follows the tradition of units-of-measure
+type systems~\cite{kennedy2010units}.
+
+\paragraph{Bounds.} Subtypes \code{Pos}, \code{NonNeg}, \code{InRange} carry
+positivity and range proofs; \code{PosUnit} carries a positive conversion
+factor, with proved round-trip lemmas.
+
+\paragraph{Finite graphs.} \code{FinGraph n} has edges between distinct
+vertices of \code{Fin n}. Reachability is an inductive proposition; a
+computable fixpoint checker \code{connectedFromB} is proved sound:
+\begin{lstlisting}
+theorem connectedFromB_sound (s : Fin n) (h : g.connectedFromB s = true) :
+    g.ConnectedFrom s
+\end{lstlisting}
+
+\section{Control systems}\label{sec:control}
+
+A linear time-invariant system is a record of four Mathlib matrices whose
+shapes are fixed by finite index types for states~$\sigma$, inputs~$\iota$
+and outputs~$o$:
+\begin{lstlisting}
+structure StateSpace (R) [CommRing R] (σ ι ο : Type) [Fintype σ] [Fintype ι] where
+  A : Matrix σ σ R
+  B : Matrix σ ι R
+  C : Matrix ο σ R
+  D : Matrix ο ι R
+\end{lstlisting}
+We prove superposition of trajectories, the free/forced decomposition, and
+that the zero-input response is $A^k x_0$. For continuous time we define the
+solution predicate $\forall t,\ \dot x(t) = A x(t) + B u(t)$ via Mathlib's
+\code{HasDerivAt} and prove that equilibria are constant solutions.
+
+\paragraph{Stability.} For an arbitrary step map $f$ we prove that sublevel
+sets of a non-increasing Lyapunov function~\cite{lyapunov1992} are forward
+invariant, that the function is bounded along trajectories, and a
+finite-time reachability theorem for ranking functions:
+\begin{lstlisting}
+theorem reaches_of_rank (V : X → ℕ) (T : Set X)
+    (hdec : ∀ x, x ∉ T → V (f x) < V x) : ∀ x, ∃ k ≤ V x, f^[k] x ∈ T
+\end{lstlisting}
+The quadratic Lyapunov test (the matrix inequality $A^\top P A \preceq P$
+familiar from LMI methods~\cite{boyd1994lmi}) is proved to imply that
+$V(x)=x^\top P x$ is non-increasing along $x \mapsto Ax$.
+
+\paragraph{Interconnections.} Series, parallel and static output-feedback
+connections are defined by block matrices, and each realisation is proved to
+agree with the block-diagram semantics, e.g.
+\begin{lstlisting}
+theorem series_step : (series G₁ G₂).step (Sum.elim x₁ x₂) u =
+    Sum.elim (G₁.step x₁ u) (G₂.step x₂ (G₁.output x₁ u))
+\end{lstlisting}
+Because the input type of $G_2$ \emph{is} the output type of $G_1$,
+dimension mismatches are compile-time errors.
+
+\section{Structural engineering}\label{sec:civil}
+
+A \code{Mesh n d R} pairs node coordinates in $R^d$ with a \code{FinGraph n}
+and a non-degeneracy proof; over an ordered field every element has positive
+squared length. Supports restrain non-empty sets of translational degrees of
+freedom; a \code{Boundary} is a non-empty list of supports on attached nodes.
+Maxwell's counting rule~\cite{maxwell1864frames,calladine1978maxwell} is
+provided as a decidable predicate.
+
+\paragraph{Force-density equilibrium.} Following the force density
+method~\cite{schek1974fdm}, element $e=(u,v)$ carries $q_e = N_e/L_e$
+(positive in tension) and exerts $q_e(x_v-x_u)$ on $u$ and $q_e(x_u-x_v)$ on
+$v$. Nodal equilibrium reads
+\[
+  \sum_{e} \mathrm{contrib}_e(i) + P_i + r_i = 0 \qquad \text{for every node } i,
+\]
+which is \emph{polynomial} in all data: no lengths, no square roots, exactly
+checkable over $\mathbb{Q}$. We prove Newton's third law per element and the
+global consequences:
+\begin{lstlisting}
+theorem Equilibrium.force_balance (h : M.Equilibrium q P r) :
+    ∑ i, (P i + r i) = 0
+theorem Equilibrium.moment_balance (h : M.Equilibrium q P r) :   -- d = 2
+    ∑ i, cross2 (M.coords i) (P i + r i) = 0
+\end{lstlisting}
+Reaction admissibility (reactions only on restrained DOFs) completes the
+validity predicate \code{TrussSolution.Valid}, which is decidable.
+
+\section{Certificates}\label{sec:cert}
+
+The raw certificate (Fig.~\ref{fig:flow}) is untrusted JSON with rationals
+encoded as integer pairs. The function \code{verify} checks shapes and index
+ranges, constructs the typed mesh, boundary and solution through smart
+constructors that discharge the proof obligations by decision procedures, and
+decides validity. Its result type is the key design decision:
+\begin{lstlisting}
+structure VerifiedTruss where
+  n d  : ℕ
+  mesh : Mesh n d ℚ
+  bc   : Boundary mesh
+  sol  : TrussSolution bc
+  valid : sol.Valid        -- a proof, erased at runtime
+\end{lstlisting}
+A \code{VerifiedTruss} cannot exist without a proof of \code{valid}, so
+soundness holds by construction, and every library theorem applies to it,
+e.g.\ \code{VerifiedTruss.force\_balance}. Failures return one of nine
+specific diagnostics (shape, zero denominator, index out of range, self-loop,
+zero-length element, bad support, empty or detached boundary, inadmissible
+reaction, equilibrium).
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[node distance=6mm and 9mm, every node/.style={font=\small},
+  box/.style={draw, rounded corners, align=center, minimum height=9mm, inner sep=4pt},
+  >={Stealth}]
+\node[box, fill=red!8] (solver) {untrusted solver\\ \scriptsize Python / C++ / Java / Rust\\ \scriptsize float or exact};
+\node[box, right=of solver] (json) {certificate\\ \scriptsize JSON, exact $\mathbb{Q}$};
+\node[box, fill=green!8, right=of json] (verify) {\code{Cert.verify}\\ \scriptsize Lean};
+\node[box, fill=green!8, above right=2mm and 9mm of verify] (ok) {\code{VerifiedTruss}\\ \scriptsize data + proof};
+\node[box, below right=2mm and 9mm of verify] (err) {diagnostic\\ \scriptsize \code{Except String}};
+\node[box, fill=green!8, right=of ok] (thm) {theorems apply\\ \scriptsize force/moment balance};
+\draw[->] (solver) -- (json); \draw[->] (json) -- (verify);
+\draw[->] (verify) -- (ok); \draw[->] (verify) -- (err); \draw[->] (ok) -- (thm);
+\end{tikzpicture}}
+\caption{Certificate flow. Only the green components are trusted.}\label{fig:flow}
+\end{figure}
+
+\paragraph{Two levels of assurance.} (i)~For fixed designs, the claim can be
+stated as a theorem and proved by \code{decide +kernel}, so the Lean kernel
+itself evaluates the checker; our tests do this for a 3-bar truss and for
+trajectories of a discretised double integrator. (ii)~For certificates
+arriving at run time, \code{scripts/engfacts-check} runs \code{verify} in
+Lean's interpreter. Here the guarantee is that the verified \code{verify}
+function produced a proof-carrying value, under the additional assumption
+that the Lean runtime executes it faithfully. We deliberately never use
+\code{native\_decide}, which would add the compiler to the kernel-level trusted
+base.
+
+\section{Cross-language integration}\label{sec:integration}
+
+The integration surface is deliberately minimal: write JSON, run
+\code{engfacts-check [--json] files...}, read the exit status (0 verified,
+1 rejected, 2 usage error) or one JSON result per line. We provide one
+reference program per language that solves the same parametric Warren truss
+by exact rational Gauss--Jordan elimination: Python
+(\code{fractions}), C++ (64-bit rationals with \code{\_\_int128} overflow
+detection), Java (\code{BigInteger}), and Rust (checked \code{i128}). Each one
+emits a certificate, has it verified, then tampers with one force density and
+confirms the rejection.
+
+The four programs produce byte-identical certificates. During development,
+the Rust version did not: a sign bug in its \code{gcd} left some fractions
+unreduced (e.g.\ $60/6$). The Lean checker correctly \emph{accepted} that
+certificate, because $60/6 = 10$ and the checked property is semantic, not
+syntactic. The bug was found by the byte comparison, a useful reminder of what
+the checker guarantees (the claimed state is an equilibrium) and what it does
+not (that the producing program is correct).
+
+\paragraph{Certifying floating-point results.} The notebook
+\code{EngFacts\_truss\_certificates.ipynb} solves a 6-panel Warren truss of
+height $7/10$ with \code{numpy} in double precision. Converting each double to
+its exact rational value yields a certificate that is \emph{rejected}: the
+floating-point state is not an exact equilibrium of the exactly specified
+structure. Rounding to nearby fractions with small denominators yields a
+certificate that is accepted and coincides with the exact solution. The
+rationalisation heuristic is itself untrusted; the checker arbitrates.
+
+\section{Evaluation}\label{sec:eval}
+
+Table~\ref{tab:modules} summarises the library. On top of cached Mathlib
+binaries, each module compiled in 9--21\,s on a shared, heavily loaded
+4-core workstation. Checking one certificate through the interpreter took
+6--8\,s with a warm file cache; checking eight Warren trusses (3 to 17 nodes)
+in a single call took 13\,s. The time is dominated by loading the Lean
+environment, so certificates should be batched.
+Avoiding a native executable was a deliberate choice: linking one requires
+compiling all imported Mathlib modules to object code (about 8{,}700 C files
+in our configuration), which is too costly for a shared machine and
+unnecessary for checking. All 68 library theorems depend only on
+\code{propext}, \code{Quot.sound} and \code{Classical.choice}.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrl}
+\toprule
+Module & Lines & Theorems & Highlights \\
+\midrule
+Core.Units (Lean core only) & 177 & 16 & dimension algebra, Hooke's law typing \\
+Core.Bounds & 90 & 6 & positivity closure, unit round trip \\
+Core.Graph (Lean core only) & 149 & 8 & sound connectivity checker \\
+Control.StateSpace & 134 & 11 & superposition, $A^k x_0$, CT equilibria \\
+Control.Stability & 101 & 7 & invariance, ranking functions, quadratic test \\
+Control.Feedback & 113 & 7 & series/parallel/feedback realisations \\
+Civil.Mesh & 81 & 1 & positive element length \\
+Civil.Boundary & 92 & 2 & restraint counting \\
+Civil.Equilibrium & 150 & 8 & force and moment balance \\
+Cert.Schema & 172 & 2 & proof-carrying verification \\
+\midrule
+Total & 1{,}259 & 68 & \\
+\bottomrule
+\end{tabular}
+\caption{\EF{} v0.1. Theorem counts include \code{@[simp]} lemmas.}\label{tab:modules}
+\end{table}
+
+\section{Trust model and responsible use}\label{sec:trust}
+
+The trusted base of a kernel-level result is the Lean kernel, three standard
+axioms, and, crucially, the \emph{statements} of the definitions and
+theorems: a correct proof of the wrong statement is worthless. For run-time
+checking, the JSON parser, the field-to-object mapping in
+\code{Cert/Schema.lean} and the Lean runtime are added. The external solvers
+are never trusted.
+
+We stress the limits, because \emph{engineering can bite}. A verified
+certificate shows that a stated mathematical model is internally consistent.
+It does not show that the model represents the real structure (geometry,
+joints, supports, load paths, units), that the loads and load combinations
+are right, or that the structure is safe: strength, buckling, fatigue,
+deflection, connections, dynamics and code compliance are outside the current
+models. The same applies to control: linear time-invariant models say nothing
+about saturation, delays, quantisation or implementation. \EF{} is
+distributed under the Apache~2.0 license without warranty, and its
+documentation states explicitly that it is not a substitute for qualified
+engineering judgement, design codes or independent checks
+(\code{DISCLAIMER.md}). We regard misleading statements as soundness bugs of
+the highest priority.
+
+\section{Related work}
+
+Mathlib~\cite{mathlib2020} provides the mathematical substrate; SciLean
+(T.~Sk\v{r}ivan) explores scientific computing in Lean and is a planned
+integration target once toolchain versions align. KeYmaera~X~\cite{fulton2015keymaerax}
+verifies hybrid-system models of controllers; \EF{} is complementary,
+focusing on finite-dimensional algebraic models and certificate checking
+rather than differential dynamic logic. CompCert~\cite{leroy2009compcert}
+shows that end-to-end verified tools are feasible; certifying
+algorithms~\cite{mcconnell2011certifying} and verified checkers such as
+cake\_lpr~\cite{tan2021cakelpr} show that checking answers is often far
+cheaper. Flocq~\cite{boldo2011flocq} formalizes floating point in Coq; we
+currently avoid floating point on the trusted side altogether. Typed units of
+measure go back at least to Kennedy~\cite{kennedy2010units}.
+
+\section{Limitations and future work}
+
+Version~0.1 is a vertical slice. Planned work includes: completeness of the
+connectivity checker; the equilibrium matrix and a proof of the necessity of
+Maxwell's rule; frames with rotational degrees of freedom; strength and
+buckling checks with typed units; exact Lyapunov certificates for discrete
+LTI systems (checking $P \succ 0$ and $P - A^\top P A \succ 0$ over
+$\mathbb{Q}$); controllability and observability; certificates with explicit
+floating-point error budgets; generation of kernel-checked Lean files from
+certificates; migration to Lean's module system; and a SciLean bridge.
+
+\section{Conclusion}
+
+\EF{} shows that a few hundred lines of dependent types and proofs can turn
+ordinary engineering solvers, in any language, into producers of checkable
+evidence, at negligible cost to their authors. We invite engineers and
+formalizers to contribute models, checkers and integrations.
+
+\paragraph{Availability and citation.} \EF{} is open source under the
+Apache~2.0 license. If you use it, please cite this paper and the software
+version (\code{CITATION.cff}).
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

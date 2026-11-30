@@ -1,0 +1,207 @@
+"""engfacts_cert: build EngFacts truss certificates in Python and check them with Lean.
+
+This module is dependency-free (standard library only). It provides
+
+* ``TrussProblem``      -- geometry, connectivity, loads and supports (exact ``Fraction``s);
+* ``warren_truss``      -- a parametric, statically determinate example structure;
+* ``solve_exact``       -- exact rational solve of the nodal equilibrium equations;
+* ``to_certificate``    -- the JSON certificate format read by ``engfacts-check``;
+* ``check``             -- run the Lean checker and return structured results.
+
+The equilibrium model is the force-density formulation used by
+``EngFacts.Civil.Equilibrium``: element ``e = (u, v)`` with force density ``q_e``
+(axial force / length, tension positive) pushes node ``u`` with ``q_e (x_v - x_u)``
+and node ``v`` with ``q_e (x_u - x_v)``. Nodal equilibrium:
+
+    internal(i) + P(i) + r(i) = 0     for every node i.
+
+IMPORTANT: a verified certificate establishes that the *stated mathematical model*
+is consistent. It does not establish that a physical structure is safe; see
+DISCLAIMER.md at the repository root.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import tempfile
+from dataclasses import dataclass, field
+from fractions import Fraction
+from pathlib import Path
+from typing import Iterable, Sequence
+
+Vec = list[Fraction]
+
+#: Repository root (override with the ENGFACTS_HOME environment variable).
+ENGFACTS_HOME = Path(os.environ.get("ENGFACTS_HOME", Path(__file__).resolve().parents[2]))
+
+
+@dataclass
+class TrussProblem:
+    """A pin-jointed truss: node coordinates, elements, loads and supports."""
+
+    coords: list[Vec]
+    elements: list[tuple[int, int]]
+    loads: list[Vec]
+    #: ``(node, restrained_flags)``, one flag per spatial dimension.
+    supports: list[tuple[int, list[bool]]] = field(default_factory=list)
+
+    @property
+    def n(self) -> int:
+        return len(self.coords)
+
+    @property
+    def dim(self) -> int:
+        return len(self.coords[0]) if self.coords else 0
+
+    def restrained_dofs(self) -> list[tuple[int, int]]:
+        """Distinct restrained ``(node, dof)`` pairs, in support order."""
+        seen: list[tuple[int, int]] = []
+        for node, flags in self.supports:
+            for k, f in enumerate(flags):
+                if f and (node, k) not in seen:
+                    seen.append((node, k))
+        return seen
+
+
+def warren_truss(panels: int, load: Fraction | int = -10, height: Fraction | int = 1) -> TrussProblem:
+    """Warren truss with ``panels`` panels of width 2.
+
+    Bottom nodes ``0..panels`` at ``(2i, 0)``; top nodes ``panels+1 ..`` at
+    ``(2i+1, height)``. Pinned at node 0, vertical roller at node ``panels``,
+    vertical load ``load`` at every top node.
+    """
+    if panels < 1:
+        raise ValueError("panels must be >= 1")
+    F = Fraction
+    bottom = [[F(2 * i), F(0)] for i in range(panels + 1)]
+    top = [[F(2 * i + 1), F(height)] for i in range(panels)]
+    coords = bottom + top
+    t = lambda i: panels + 1 + i  # index of top node i
+    elements: list[tuple[int, int]] = []
+    elements += [(i, i + 1) for i in range(panels)]          # bottom chord
+    elements += [(t(i), t(i + 1)) for i in range(panels - 1)]  # top chord
+    for i in range(panels):                                    # diagonals
+        elements += [(i, t(i)), (t(i), i + 1)]
+    loads = [[F(0), F(0)] for _ in coords]
+    for i in range(panels):
+        loads[t(i)] = [F(0), F(load)]
+    supports = [(0, [True, True]), (panels, [False, True])]
+    return TrussProblem(coords, elements, loads, supports)
+
+
+def equilibrium_system(p: TrussProblem) -> tuple[list[list[Fraction]], list[Fraction]]:
+    """Assemble ``A z = b`` with unknowns ``z = (q_0..q_{m-1}, reactions...)``.
+
+    Row ``(i, k)`` is nodal equilibrium of node ``i`` in direction ``k``.
+    """
+    d, m = p.dim, len(p.elements)
+    dofs = p.restrained_dofs()
+    rows = p.n * d
+    A = [[Fraction(0)] * (m + len(dofs)) for _ in range(rows)]
+    b = [Fraction(0)] * rows
+    for e, (u, v) in enumerate(p.elements):
+        for k in range(d):
+            A[u * d + k][e] += p.coords[v][k] - p.coords[u][k]
+            A[v * d + k][e] += p.coords[u][k] - p.coords[v][k]
+    for j, (i, k) in enumerate(dofs):
+        A[i * d + k][m + j] = Fraction(1)
+    for i in range(p.n):
+        for k in range(d):
+            b[i * d + k] = -p.loads[i][k]
+    return A, b
+
+
+def gauss_solve(A: Sequence[Sequence[Fraction]], b: Sequence[Fraction]) -> list[Fraction]:
+    """Exact Gaussian elimination for a square nonsingular rational system."""
+    n = len(A)
+    if any(len(row) != n for row in A):
+        raise ValueError(f"system is {n} x {len(A[0])}: truss is not statically determinate")
+    M = [list(row) + [b[i]] for i, row in enumerate(A)]
+    for c in range(n):
+        piv = next((r for r in range(c, n) if M[r][c] != 0), None)
+        if piv is None:
+            raise ValueError("singular system: truss is a mechanism")
+        M[c], M[piv] = M[piv], M[c]
+        for r in range(n):
+            if r != c and M[r][c] != 0:
+                f = M[r][c] / M[c][c]
+                M[r] = [x - f * y for x, y in zip(M[r], M[c])]
+    return [M[i][n] / M[i][i] for i in range(n)]
+
+
+def solve_exact(p: TrussProblem) -> tuple[list[Fraction], list[Vec]]:
+    """Return force densities ``q`` and the reaction field ``r`` (per node)."""
+    A, b = equilibrium_system(p)
+    z = gauss_solve(A, b)
+    m = len(p.elements)
+    r = [[Fraction(0)] * p.dim for _ in range(p.n)]
+    for j, (i, k) in enumerate(p.restrained_dofs()):
+        r[i][k] = z[m + j]
+    return z[:m], r
+
+
+def _rat(x: Fraction | int) -> dict:
+    x = Fraction(x)
+    return {"num": x.numerator, "den": x.denominator}
+
+
+def to_certificate(p: TrussProblem, q: Iterable[Fraction], r: Sequence[Vec]) -> dict:
+    """Encode a claimed solution in the EngFacts certificate format."""
+    return {
+        "dim": p.dim,
+        "coords": [[_rat(x) for x in row] for row in p.coords],
+        "elements": [{"u": u, "v": v, "q": _rat(qe)} for (u, v), qe in zip(p.elements, q)],
+        "loads": [[_rat(x) for x in row] for row in p.loads],
+        "supports": [{"node": i, "restrained": flags} for i, flags in p.supports],
+        "reactions": [[_rat(x) for x in row] for row in r],
+    }
+
+
+@dataclass
+class CheckResult:
+    """Outcome of checking one certificate."""
+
+    file: str
+    ok: bool
+    error: str | None = None
+    nodes: int | None = None
+    elements: int | None = None
+
+
+def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
+          timeout: float = 600) -> list[CheckResult]:
+    """Check certificates (dicts or paths) with the Lean checker.
+
+    Raises ``RuntimeError`` on usage or environment errors (exit status 2).
+    """
+    checker = checker or ENGFACTS_HOME / "scripts" / "engfacts-check"
+    with tempfile.TemporaryDirectory(prefix="engfacts-") as tmp:
+        paths = []
+        for j, c in enumerate(certs):
+            if isinstance(c, dict):
+                path = Path(tmp) / f"cert{j}.json"
+                path.write_text(json.dumps(c))
+                paths.append(str(path))
+            else:
+                paths.append(str(c))
+        proc = subprocess.run([str(checker), "--json", *paths], capture_output=True,
+                              text=True, timeout=timeout)
+    if proc.returncode == 2:
+        raise RuntimeError(f"engfacts-check failed: {proc.stderr.strip()}")
+    results = []
+    for line in proc.stdout.splitlines():
+        o = json.loads(line)
+        results.append(CheckResult(o["file"], o["ok"], o.get("error"), o.get("nodes"),
+                                   o.get("elements")))
+    return results
+
+
+def axial_forces(p: TrussProblem, q: Sequence[Fraction]) -> list[float]:
+    """Member axial forces ``N_e = q_e * L_e`` (floating point; ``L_e`` needs a sqrt)."""
+    out = []
+    for (u, v), qe in zip(p.elements, q):
+        L = sum((p.coords[v][k] - p.coords[u][k]) ** 2 for k in range(p.dim)) ** 0.5
+        out.append(float(qe) * float(L))
+    return out

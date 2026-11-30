@@ -1,0 +1,9 @@
+[package]
+name = "engfacts-warren"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Warren truss solver emitting EngFacts certificates checked in Lean"
+publish = false
+
+[dependencies]
