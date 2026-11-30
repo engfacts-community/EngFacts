@@ -1,14 +1,21 @@
-// Warren truss: exact rational solve in C++17, EngFacts certificate, Lean check.
+// EngFacts certificates from C++17: exact rational producers, Lean check.
 //
 //   make && ./warren_truss [PANELS]
 //
-// The solver (the untrusted, "imperative" part) uses 64-bit rationals with
+// Three certificates are produced for a Warren truss and a controller:
+//   * truss-equilibrium: exact solve of the nodal equilibrium equations;
+//   * truss-stability:   exact inverse of the statics matrix [A | E]
+//                        (statically determinate trusses: m + r = d n);
+//   * dlti-lyapunov:     exact Lyapunov certificate for the closed loop of a
+//                        sampled double integrator under state feedback.
+// The producers (the untrusted, "imperative" part) use 64-bit rationals with
 // overflow detection. The Lean checker (`scripts/engfacts-check`) then verifies
-// the emitted certificate independently. A tampered copy shows the rejection path.
+// the certificates independently. A tampered copy shows the rejection path.
 //
 // A verified certificate means the stated model is mathematically consistent,
 // not that a physical structure is safe. See DISCLAIMER.md.
 
+#include <algorithm>
 #include <cstdint>
 #include <cstdlib>
 #include <fstream>
@@ -140,6 +147,156 @@ std::string certificate(const Truss& t, const std::vector<Rat>& q, const std::ve
   return s + "],\"reactions\":" + matrixJson(r) + "}";
 }
 
+using Mat = std::vector<std::vector<Rat>>;
+
+std::string vectorJson(const std::vector<Rat>& v) {
+  std::string s = "[";
+  for (size_t i = 0; i < v.size(); ++i) s += (i ? "," : "") + v[i].json();
+  return s + "]";
+}
+
+// Exact inverse by Gauss-Jordan elimination (throws if singular).
+Mat inverse(Mat M) {
+  const int n = (int)M.size();
+  for (int i = 0; i < n; ++i) { M[i].resize(2 * n); M[i][n + i] = Rat(1); }
+  for (int c = 0; c < n; ++c) {
+    int piv = c;
+    while (piv < n && M[piv][c].isZero()) ++piv;
+    if (piv == n) throw std::runtime_error("singular matrix");
+    std::swap(M[c], M[piv]);
+    Rat p = M[c][c];
+    for (int j = 0; j < 2 * n; ++j) M[c][j] = M[c][j] / p;
+    for (int r = 0; r < n; ++r) {
+      if (r == c || M[r][c].isZero()) continue;
+      Rat f = M[r][c];
+      for (int j = 0; j < 2 * n; ++j) M[r][j] = M[r][j] - f * M[c][j];
+    }
+  }
+  Mat inv(n);
+  for (int i = 0; i < n; ++i) inv[i].assign(M[i].begin() + n, M[i].end());
+  return inv;
+}
+
+Mat matmul(const Mat& X, const Mat& Y) {
+  Mat Z(X.size(), std::vector<Rat>(Y[0].size()));
+  for (size_t i = 0; i < X.size(); ++i)
+    for (size_t k = 0; k < Y.size(); ++k)
+      for (size_t j = 0; j < Y[0].size(); ++j) Z[i][j] = Z[i][j] + X[i][k] * Y[k][j];
+  return Z;
+}
+
+Mat transpose(const Mat& X) {
+  Mat T(X[0].size(), std::vector<Rat>(X.size()));
+  for (size_t i = 0; i < X.size(); ++i)
+    for (size_t j = 0; j < X[0].size(); ++j) T[j][i] = X[i][j];
+  return T;
+}
+
+std::string supportsJson(const Truss& t) {
+  std::string s = "[";
+  for (size_t j = 0; j < t.supports.size(); ++j) {
+    s += (j ? "," : "") + std::string("{\"node\":") + std::to_string(t.supports[j].node) + ",\"restrained\":[";
+    for (size_t k = 0; k < t.supports[j].restrained.size(); ++k)
+      s += (k ? "," : "") + std::string(t.supports[j].restrained[k] ? "true" : "false");
+    s += "]}";
+  }
+  return s + "]";
+}
+
+// Stability certificate: S = [A | E] with rows node*d+k and columns
+// (elements, then restrained DOFs sorted by node*d+k); G = S^{-1}.
+std::string stabilityCertificate(const Truss& t) {
+  const int d = t.dim(), m = (int)t.elements.size(), N = t.n() * d;
+  std::vector<int> rdofs;
+  for (auto& s : t.supports)
+    for (int k = 0; k < d; ++k)
+      if (s.restrained[k]) rdofs.push_back(s.node * d + k);
+  std::sort(rdofs.begin(), rdofs.end());
+  rdofs.erase(std::unique(rdofs.begin(), rdofs.end()), rdofs.end());
+  if (m + (int)rdofs.size() != N)
+    throw std::runtime_error("this producer handles determinate trusses (m + r = d n); "
+                             "see examples/python/engfacts_cert.py for the general case");
+  Mat S(N, std::vector<Rat>(N));
+  for (int e = 0; e < m; ++e) {
+    auto [u, v] = t.elements[e];
+    for (int k = 0; k < d; ++k) {
+      S[u * d + k][e] = S[u * d + k][e] + (t.coords[v][k] - t.coords[u][k]);
+      S[v * d + k][e] = S[v * d + k][e] + (t.coords[u][k] - t.coords[v][k]);
+    }
+  }
+  for (int j = 0; j < (int)rdofs.size(); ++j) S[rdofs[j]][m + j] = Rat(1);
+  Mat G = inverse(S);  // throws "singular matrix" if the truss is a mechanism
+  std::string s = "{\"kind\":\"truss-stability\",\"dim\":" + std::to_string(d) +
+                  ",\"coords\":" + matrixJson(t.coords) + ",\"elements\":[";
+  for (int e = 0; e < m; ++e)
+    s += (e ? "," : "") + std::string("{\"u\":") + std::to_string(t.elements[e].first) +
+         ",\"v\":" + std::to_string(t.elements[e].second) + "}";
+  return s + "],\"supports\":" + supportsJson(t) + ",\"rightInverse\":" + matrixJson(G) + "}";
+}
+
+// Exact M = L diag(D) L^T (L unit lower triangular); throws unless M is positive definite.
+void ldl(const Mat& M, Mat& L, std::vector<Rat>& D) {
+  const int n = (int)M.size();
+  L.assign(n, std::vector<Rat>(n));
+  D.assign(n, Rat(0));
+  for (int i = 0; i < n; ++i) L[i][i] = Rat(1);
+  for (int j = 0; j < n; ++j) {
+    Rat dj = M[j][j];
+    for (int k = 0; k < j; ++k) dj = dj - L[j][k] * L[j][k] * D[k];
+    if (dj.num <= 0) throw std::runtime_error("not positive definite");
+    D[j] = dj;
+    for (int i = j + 1; i < n; ++i) {
+      Rat x = M[i][j];
+      for (int k = 0; k < j; ++k) x = x - L[i][k] * L[j][k] * D[k];
+      L[i][j] = x / dj;
+    }
+  }
+}
+
+// Lyapunov certificate for x[k+1] = A x[k]: P solves A^T P A - P = -I,
+// eps = 1/2, rho = 1 - 1/(2 trace P), exact LDL^T factorisations.
+std::string lyapunovCertificate(const Mat& A) {
+  const int n = (int)A.size(), N = n * n;
+  Mat M(N, std::vector<Rat>(N));
+  std::vector<Rat> rhs(N);
+  for (int i = 0; i < n; ++i)
+    for (int j = 0; j < n; ++j) {
+      const int row = i * n + j;
+      for (int k = 0; k < n; ++k)
+        for (int l = 0; l < n; ++l) M[row][k * n + l] = M[row][k * n + l] + A[k][i] * A[l][j];
+      M[row][row] = M[row][row] - Rat(1);
+      rhs[row] = Rat(i == j ? -1 : 0);
+    }
+  Mat Minv = inverse(M);
+  Mat P(n, std::vector<Rat>(n));
+  for (int i = 0; i < n; ++i)
+    for (int j = 0; j < n; ++j)
+      for (int c = 0; c < N; ++c) P[i][j] = P[i][j] + Minv[i * n + j][c] * rhs[c];
+  Rat tr(0);
+  for (int i = 0; i < n; ++i) tr = tr + P[i][i];
+  const Rat eps(1, 2), rho = Rat(1) - Rat(1) / (Rat(2) * tr);
+  Mat AtPA = matmul(matmul(transpose(A), P), A), M1 = P, M2 = P;
+  for (int i = 0; i < n; ++i)
+    for (int j = 0; j < n; ++j) {
+      M1[i][j] = P[i][j] - (i == j ? eps : Rat(0));
+      M2[i][j] = rho * P[i][j] - AtPA[i][j];
+    }
+  Mat L1, L2;
+  std::vector<Rat> D1, D2;
+  ldl(M1, L1, D1);
+  ldl(M2, L2, D2);
+  return "{\"kind\":\"dlti-lyapunov\",\"A\":" + matrixJson(A) + ",\"P\":" + matrixJson(P) +
+         ",\"epsilon\":" + eps.json() + ",\"rho\":" + rho.json() + ",\"L1\":" + matrixJson(L1) +
+         ",\"D1\":" + vectorJson(D1) + ",\"L2\":" + matrixJson(L2) + ",\"D2\":" + vectorJson(D2) + "}";
+}
+
+// Closed loop A - B K of the sampled double integrator (h = 1, K = (1/4, 7/8)).
+Mat doubleIntegratorClosedLoop() {
+  const Rat h(1), k1(1, 4), k2(7, 8);
+  const Rat b0 = h * h / Rat(2), b1 = h;
+  return {{Rat(1) - b0 * k1, h - b0 * k2}, {Rat(0) - b1 * k1, Rat(1) - b1 * k2}};
+}
+
 int main(int argc, char** argv) {
   const int panels = argc > 1 ? std::atoi(argv[1]) : 4;
   const char* home = std::getenv("ENGFACTS_HOME");
@@ -150,14 +307,17 @@ int main(int argc, char** argv) {
     std::ofstream("warren_cpp.json") << certificate(t, q, r);
     q[0] = q[0] + Rat(1);  // tamper with one force density
     std::ofstream("warren_cpp_tampered.json") << certificate(t, q, r);
+    std::ofstream("warren_cpp_stability.json") << stabilityCertificate(t);
+    std::ofstream("lyapunov_cpp.json") << lyapunovCertificate(doubleIntegratorClosedLoop());
   } catch (const std::exception& e) {
     std::cerr << "solver error: " << e.what() << "\n";
     return 2;
   }
   const std::string checker = root + "/scripts/engfacts-check";
-  int good = std::system((checker + " warren_cpp.json").c_str());
+  int good = std::system((checker + " warren_cpp.json warren_cpp_stability.json lyapunov_cpp.json").c_str());
   int bad = std::system((checker + " warren_cpp_tampered.json").c_str());
   bool ok = WIFEXITED(good) && WEXITSTATUS(good) == 0 && WIFEXITED(bad) && WEXITSTATUS(bad) == 1;
-  std::cout << (ok ? "as expected: original verified, tampered rejected\n" : "UNEXPECTED checker result\n");
+  std::cout << (ok ? "as expected: equilibrium, stability and Lyapunov certificates verified, tampered rejected\n"
+                   : "UNEXPECTED checker result\n");
   return ok ? 0 : 1;
 }

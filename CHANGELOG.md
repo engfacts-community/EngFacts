@@ -29,6 +29,12 @@ All notable changes to EngFacts are documented here. The format follows
   per-component transient bounds and convergence to 0; Python producer
   `examples/python/lyapunov.py`, six corpus files, schema
   `schemas/dlti-lyapunov.schema.json`; kernel-checked example in the tests.
+- Sparse stability checking (`Cert.mul_eq_sum_support`): the product
+  `S · G` only visits the nonzero columns of each row of `S`, after checking
+  that all other entries vanish.
+- C++, Java and Rust examples now also produce `truss-stability` and
+  `dlti-lyapunov` certificates (content-identical to the Python producer).
+- Docs: the Java example needs Java 17+ (records), not 11.
 - `scripts/CheckAxioms.lean`: audits the axioms of every EngFacts
   declaration; `scripts/benchmark.py`: checking-time scaling.
 - GitHub Actions: Lean build/tests/axiom audit, language examples, notebook,

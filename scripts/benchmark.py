@@ -12,6 +12,8 @@ includes the start-up of the Lean environment (about 2–3 s).
 from __future__ import annotations
 
 import argparse
+import os
+import platform
 import random
 import sys
 import time
@@ -47,6 +49,33 @@ def main() -> int:
     ap.add_argument("--max-states", type=int, default=8)
     args = ap.parse_args()
     ok_all = True
+
+    cpu = "unknown CPU"
+    try:
+        for line in open("/proc/cpuinfo"):
+            if line.startswith("model name"):
+                cpu = line.split(":", 1)[1].strip()
+                break
+    except OSError:
+        pass
+    print(f"Machine: {platform.system()} {platform.machine()}, {os.cpu_count()} cores, {cpu}\n")
+
+    print("## Start-up and batching\n")
+    print("| what | time (s) |")
+    print("|---|---:|")
+    tri = ROOT / "examples" / "certificates" / "valid_triangle.json"
+    t0 = time.perf_counter()
+    check([tri], timeout=3600)
+    print(f"| one 3-node certificate (start-up dominated) | {time.perf_counter() - t0:.1f} |")
+    batch = []
+    for p in range(1, 9):
+        t = warren_truss(p)
+        q, r = solve_exact(t)
+        batch.append(to_certificate(t, q, r))
+    t0 = time.perf_counter()
+    res = check(batch, timeout=3600)
+    ok_all &= all(x.ok for x in res)
+    print(f"| eight Warren equilibrium certificates (3–17 nodes) in one call | {time.perf_counter() - t0:.1f} |\n")
 
     print("## Truss certificates (Warren trusses)\n")
     print("| panels | DOFs | equilibrium check (s) | stability check (s) | verdict |")

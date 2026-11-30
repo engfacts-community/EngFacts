@@ -3,7 +3,9 @@
 Every example follows the same pattern:
 
 1. an **untrusted** solver computes a result (here: exact rational
-   Gauss–Jordan elimination for a statically determinate Warren truss);
+   Gauss–Jordan elimination for a statically determinate Warren truss, the
+   exact inverse of its statics matrix, and an exact Lyapunov certificate
+   for a closed-loop double integrator);
 2. it writes a JSON **certificate** ([format](../docs/certificate-format.md),
    [schema](../schemas/truss-certificate.schema.json));
 3. it calls `scripts/engfacts-check`, which verifies the certificate in Lean
@@ -11,14 +13,21 @@ Every example follows the same pattern:
    machine-readable output);
 4. it tampers with one force density and confirms the checker rejects it.
 
-All four programs emit byte-identical certificates for the same truss.
+The C++, Java and Rust programs each write three certificates
+(`truss-equilibrium`, `truss-stability`, `dlti-lyapunov`), check them in one
+call, and check a tampered copy. All four languages emit byte-identical
+equilibrium certificates, and stability / Lyapunov certificates with the
+same content as `certificates/valid_stability_warren4.json` and
+`certificates/valid_lyapunov_double_integrator_feedback.json`. The compiled
+producers handle statically determinate trusses (square `[A | E]`); the
+Python producer also covers indeterminate trusses and mechanisms.
 
 | Directory | Language | Arithmetic | Run |
 |---|---|---|---|
 | `python/` | Python ≥ 3.9, stdlib only | `fractions.Fraction` | `python3 warren_truss.py 4` |
 | `python/EngFacts_truss_certificates.ipynb` | Jupyter | numpy floats → rationals | open in Jupyter |
 | `cpp/` | C++17 (GCC/Clang) | `int64` rationals, `__int128` overflow detection | `make run` |
-| `java/` | Java ≥ 11 | `BigInteger` rationals | `java WarrenTruss.java 4` |
+| `java/` | Java ≥ 17 | `BigInteger` rationals | `java WarrenTruss.java 4` |
 | `rust/` | Rust 2021, no crates | checked `i128` rationals | `cargo run --release -- 4` |
 | `python/truss_stability.py` | Python, stdlib only | exact rank analysis | `python3 truss_stability.py` |
 | `python/lyapunov.py` | Python, stdlib only | exact Lyapunov equation + `LDLᵀ` | `python3 lyapunov.py` |
@@ -63,9 +72,9 @@ cert = stability_certificate(warren_truss(6))   # exact; right inverse or mechan
 print(check([cert])[0].verdict)                 # 'determinate'
 ```
 
-Checking takes about 2.5 s of start-up plus one matrix product in the Lean
-interpreter (about 5 s in total for a 62-DOF truss, 14 s for 102 DOFs); batch
-several certificates per call. `scripts/benchmark.py` measures this for
+Checking takes about 2.5 s of start-up plus one **sparse** matrix product in
+the Lean interpreter: under 1 s beyond start-up for a 102-DOF truss, about
+3 s for 162 DOFs. Batch several certificates per call. `scripts/benchmark.py` measures this for
 growing sizes (run weekly in CI).
 
 ## Lyapunov certificates (control)

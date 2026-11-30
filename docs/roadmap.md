@@ -29,6 +29,10 @@
   decay, transient bounds, convergence to 0; Python producer and corpus.
 - Tooling: GitHub Actions (build, tests, axiom audit of every declaration,
   all language examples, notebook, paper; weekly benchmarks).
+- Civil: **sparse** stability checking (`mul_eq_sum_support`): checking a
+  162-DOF truss costs about 3 s beyond start-up.
+- Examples: stability and Lyapunov certificate producers in **C++, Java and
+  Rust** (content-identical to the Python producer).
 
 ## Priorities from the state-of-the-art survey
 
@@ -51,8 +55,6 @@ See [state-of-the-art.md](state-of-the-art.md) §9. In short:
 - **Graph**: completeness of `connectedFromB` (`Connected → checker = true`),
   making it a decision procedure (`Decidable g.Connected`).
 - **Civil**:
-  - sparse checking for large trusses (`S` has two nonzero blocks per column);
-  - stability certificate producers in C++, Java and Rust;
   - Laman's theorem in 2D (Henneberg moves);
   - member forces from force densities given lengths (over `ℝ`, `√`);
   - stress / buckling checks via `Core.Bounds` and `Core.Units`;
@@ -61,8 +63,7 @@ See [state-of-the-art.md](state-of-the-art.md) §9. In short:
   - Lyapunov certificates in continuous time (`AᵀP + PA ≺ 0`) and for
     performance (bounded-real lemma, `H∞` bounds), invariant ellipsoids
     with input bounds;
-  - Lyapunov certificate producers in C++, Java, Rust; notebook section
-    rationalising a floating-point LMI solution;
+  - notebook section rationalising a floating-point LMI solution;
   - output feedback with `D ≠ 0` under `WellPosed`;
   - general feedback interconnection of two systems;
   - controllability / observability matrices and the rank tests;

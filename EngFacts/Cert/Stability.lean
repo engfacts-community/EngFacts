@@ -31,7 +31,10 @@ certificates (`Boundary.loadCarrying_iff_no_mechanism`).
 **Performance.** `S` is evaluated once into arrays (`S'`), the copy is checked
 entry by entry against `S`, and the product `S' · G = I` then runs on arrays
 with columns indexed by `Fin m ⊕ Fin r`, avoiding repeated enumeration of the
-restrained DOFs.
+restrained DOFs. The product is **sparse**: each row of `S` has nonzeros only
+in the columns of the elements at that node and its reaction; the checker
+records these columns, verifies that all other entries vanish, and sums over
+them only (`mul_eq_sum_support`).
 -/
 
 open Lean
@@ -112,6 +115,16 @@ inductive VerifiedStability where
   | stable (V : VerifiedStable)
   | mechanism (V : VerifiedMechanism)
 
+/-- **Sparse products.** If row `i` of `X` vanishes outside `supp i`, the
+product `X * Y` only needs the columns in `supp i`. -/
+theorem mul_eq_sum_support {ι κ ν R : Type} [Fintype κ] [NonUnitalNonAssocSemiring R]
+    (X : Matrix ι κ R) (Y : Matrix κ ν R) (supp : ι → Finset κ)
+    (h : ∀ i c, c ∉ supp i → X i c = 0) :
+    X * Y = fun i l => ∑ c ∈ supp i, X i c * Y c l := by
+  ext i l
+  rw [Matrix.mul_apply]
+  exact (Finset.sum_subset (Finset.subset_univ _) fun c _ hc => by rw [h i c hc, zero_mul]).symm
+
 section Parse
 
 /-- Find the first entry where `X * Y` differs from the identity (diagnostics). -/
@@ -162,10 +175,24 @@ def verifyStability (c : StabilityCert) : Except String VerifiedStability := do
         (List.finRange r).map (fun t => bc.staticsMatrix p (.inr rdofs[t]))).toArray).toArray
     let S' : Matrix (Fin n × Fin d) (Fin m ⊕ Fin r) ℚ := fun p c =>
       (Sarr.getD (flat p) #[]).getD (col c) 0
-    let G' : Matrix (Fin m ⊕ Fin r) (Fin n × Fin d) ℚ := fun c p => entry rows (col c) (flat p)
+    -- `G` converted to normalised rationals once
+    let Garr : Array (Array ℚ) := rows.map (·.map RatLit.toRat)
+    let G' : Matrix (Fin m ⊕ Fin r) (Fin n × Fin d) ℚ := fun c p =>
+      (Garr.getD (col c) #[]).getD (flat p) 0
+    -- nonzero columns of each row of `S` (each node touches few elements)
+    let cols : List (Fin m ⊕ Fin r) :=
+      (List.finRange m).map (Sum.inl (β := Fin r)) ++ (List.finRange r).map (Sum.inr (α := Fin m))
+    let suppArr : Array (List (Fin m ⊕ Fin r)) :=
+      (dofs.map fun p => cols.filter fun c => S' p c ≠ 0).toArray
+    let supp : Fin n × Fin d → Finset (Fin m ⊕ Fin r) := fun p =>
+      (suppArr.getD (flat p) []).toFinset
+    let SP : Matrix (Fin n × Fin d) (Fin n × Fin d) ℚ := fun p p' =>
+      ∑ c ∈ supp p, S' p c * G' c p'
     if hS : S' = bc.staticsMatrix.submatrix id f then
-      if hG : S' * G' = 1 then
-        have carries : bc.LoadCarrying := bc.loadCarrying_of_submatrix f G' (hS ▸ hG)
+      if hz : ∀ p c, c ∉ supp p → S' p c = 0 then
+      if hG : SP = 1 then
+        have hG' : S' * G' = 1 := (mul_eq_sum_support S' G' supp hz).trans hG
+        have carries : bc.LoadCarrying := bc.loadCarrying_of_submatrix f G' (hS ▸ hG')
         let det := decide (m + bc.numRestraints = d * n)
         have hdet : det = true → bc.Determinate := fun h =>
           bc.determinate_of_loadCarrying_of_count carries (of_decide_eq_true h)
@@ -173,6 +200,7 @@ def verifyStability (c : StabilityCert) : Except String VerifiedStability := do
       else
         let msg := (firstMismatch dofs S' G' dofName).getD "mismatch"
         throw s!"rightInverse: [A | E] · G ≠ I ({msg})"
+      else throw "internal error: sparsity pattern of the statics matrix (please report)"
     else throw "internal error: cached statics matrix differs (please report)"
   | none, some rows =>
     checkMatrix "mechanism" rows n d

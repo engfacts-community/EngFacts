@@ -374,10 +374,15 @@ reference program per language that solves the same parametric Warren truss
 by exact rational Gauss--Jordan elimination: Python
 (\code{fractions}), C++ (64-bit rationals with \code{\_\_int128} overflow
 detection), Java (\code{BigInteger}), and Rust (checked \code{i128}). Each one
-emits a certificate, has it verified, then tampers with one force density and
-confirms the rejection.
+emits an equilibrium certificate, a stability certificate (the exact inverse
+of the square statics matrix of the determinate truss) and a Lyapunov
+certificate for a closed-loop double integrator (exact solution of
+$A^\top P A - P = -I$ and exact $LDL^\top$ factorisations), has them
+verified, then tampers with one force density and confirms the rejection.
 
-The four programs produce byte-identical certificates. During development,
+The four programs produce byte-identical equilibrium certificates, and their
+stability and Lyapunov certificates have the same content as those of the
+Python producer. During development,
 the Rust version did not: a sign bug in its \code{gcd} left some fractions
 unreduced (e.g.\ $60/6$). The Lean checker correctly \emph{accepted} that
 certificate, because $60/6 = 10$ and the checked property is semantic, not
@@ -402,9 +407,13 @@ binaries, each module compiled in 9--21\,s on a shared, heavily loaded
 6--8\,s with a warm file cache; checking eight Warren trusses (3 to 17 nodes)
 in a single call took 13\,s. The time is dominated by loading the Lean
 environment, so certificates should be batched. A stability certificate
-needs one matrix product in the interpreter: for Warren trusses with 26, 42,
-62 and 102 degrees of freedom, checking took 3.2, 4.5, 5.1 and 14.0\,s
-(including about 2.5\,s of start-up). Lyapunov certificates for the
+needs one product $S G$ in the interpreter. With a dense product, a Warren
+truss with 102 degrees of freedom took about 11.5\,s beyond start-up.
+Exploiting sparsity (each row of $S$ has nonzeros only for the members at
+one node and its reaction; the checker verifies that all other entries
+vanish and sums over the rest, justified by a one-line lemma) reduced this
+to under 1\,s, and to about 2.7\,s for 162 degrees of freedom, measured on
+the loaded machine where start-up alone took 5.3\,s. Lyapunov certificates for the
 examples ($n \le 3$) are checked in under 5\,s. Continuous integration
 builds the library, runs the tests, audits the axioms of all EngFacts
 declarations, runs every language example and the notebook, and builds
@@ -537,8 +546,7 @@ trusted base.
 \section{Limitations and future work}
 
 \EF{} is still a vertical slice. Planned work includes: completeness of the
-connectivity checker; sparse checking for large trusses; Laman's
-theorem; frames with rotational degrees of freedom; strength and
+connectivity checker; Laman's theorem; frames with rotational degrees of freedom; strength and
 buckling checks with typed units; Lyapunov certificates in continuous time
 and for robust and performance properties (e.g.\ $\mathcal{H}_\infty$
 bounds via the bounded-real lemma); controllability and observability; certificates with explicit

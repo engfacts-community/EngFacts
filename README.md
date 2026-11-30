@@ -85,9 +85,9 @@ declarations (`scripts/CheckAxioms.lean`).
 |---|---|---|
 | Python | [`examples/python`](examples/python) | stdlib only; reusable `engfacts_cert.py` |
 | Jupyter | [`EngFacts_truss_certificates.ipynb`](examples/python/EngFacts_truss_certificates.ipynb) | certifies a **floating-point** numpy solve |
-| C++ | [`examples/cpp`](examples/cpp) | C++17, overflow-checked rationals |
-| Java | [`examples/java`](examples/java) | single file, `BigInteger` |
-| Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128` |
+| C++ | [`examples/cpp`](examples/cpp) | C++17, overflow-checked rationals; all three certificate kinds |
+| Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; all three kinds |
+| Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; all three kinds |
 
 Three certificate kinds:
 

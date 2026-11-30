@@ -1,6 +1,10 @@
-//! Warren truss: exact rational solve in Rust, EngFacts certificate, Lean check.
+//! EngFacts certificates from Rust: exact rational producers, Lean check.
 //!
 //!     cargo run --release -- [PANELS]
+//!
+//! Produces a truss-equilibrium certificate (exact solve), a truss-stability
+//! certificate (exact inverse of the statics matrix [A | E], determinate
+//! trusses) and a dlti-lyapunov certificate (closed-loop double integrator).
 //!
 //! No external crates: a small `i128` rational with checked arithmetic (panics
 //! on overflow instead of silently wrapping). The Lean checker independently
@@ -177,9 +181,190 @@ fn certificate(t: &Truss, q: &[Rat], r: &[Vec<Rat>]) -> String {
     s
 }
 
-fn check(root: &str, file: &str) -> i32 {
+type Mat = Vec<Vec<Rat>>;
+
+fn vector(v: &[Rat]) -> String {
+    format!("[{}]", v.iter().map(|x| x.json()).collect::<Vec<_>>().join(","))
+}
+
+/// Exact inverse by Gauss-Jordan elimination.
+fn inverse(a: &[Vec<Rat>]) -> Result<Mat, String> {
+    let n = a.len();
+    let mut m: Mat = a
+        .iter()
+        .enumerate()
+        .map(|(i, row)| {
+            let mut r = row.clone();
+            r.extend((0..n).map(|j| Rat::int((i == j) as i128)));
+            r
+        })
+        .collect();
+    for c in 0..n {
+        let piv = (c..n).find(|&r| !m[r][c].is_zero()).ok_or("singular matrix")?;
+        m.swap(c, piv);
+        let p = m[c][c];
+        for j in 0..2 * n {
+            m[c][j] = m[c][j] / p;
+        }
+        for r in 0..n {
+            if r != c && !m[r][c].is_zero() {
+                let f = m[r][c];
+                for j in 0..2 * n {
+                    m[r][j] = m[r][j] - f * m[c][j];
+                }
+            }
+        }
+    }
+    Ok(m.into_iter().map(|row| row[n..].to_vec()).collect())
+}
+
+fn matmul(x: &[Vec<Rat>], y: &[Vec<Rat>]) -> Mat {
+    let mut z = vec![vec![Rat::int(0); y[0].len()]; x.len()];
+    for i in 0..x.len() {
+        for k in 0..y.len() {
+            for j in 0..y[0].len() {
+                z[i][j] = z[i][j] + x[i][k] * y[k][j];
+            }
+        }
+    }
+    z
+}
+
+fn transpose(x: &[Vec<Rat>]) -> Mat {
+    (0..x[0].len()).map(|j| x.iter().map(|row| row[j]).collect()).collect()
+}
+
+fn supports_json(t: &Truss) -> String {
+    let sup: Vec<String> = t
+        .supports
+        .iter()
+        .map(|(node, f)| {
+            let flags: Vec<String> = f.iter().map(|b| b.to_string()).collect();
+            format!("{{\"node\":{},\"restrained\":[{}]}}", node, flags.join(","))
+        })
+        .collect();
+    format!("[{}]", sup.join(","))
+}
+
+/// Stability certificate: G = S^{-1} for S = [A | E] (determinate trusses).
+fn stability_certificate(t: &Truss) -> Result<String, String> {
+    let (n, d, m) = (t.coords.len(), t.coords[0].len(), t.elements.len());
+    let mut rdofs: Vec<usize> = t
+        .supports
+        .iter()
+        .flat_map(|(node, f)| f.iter().enumerate().filter(|(_, &b)| b).map(move |(k, _)| node * d + k))
+        .collect();
+    rdofs.sort_unstable();
+    rdofs.dedup();
+    let size = n * d;
+    if m + rdofs.len() != size {
+        return Err("this producer handles determinate trusses (m + r = d n)".into());
+    }
+    let mut s_mat = vec![vec![Rat::int(0); size]; size];
+    for (e, &(u, v)) in t.elements.iter().enumerate() {
+        for k in 0..d {
+            s_mat[u * d + k][e] = s_mat[u * d + k][e] + (t.coords[v][k] - t.coords[u][k]);
+            s_mat[v * d + k][e] = s_mat[v * d + k][e] + (t.coords[u][k] - t.coords[v][k]);
+        }
+    }
+    for (j, &dof) in rdofs.iter().enumerate() {
+        s_mat[dof][m + j] = Rat::int(1);
+    }
+    let g = inverse(&s_mat)?;
+    let elems: Vec<String> = t.elements.iter().map(|&(u, v)| format!("{{\"u\":{u},\"v\":{v}}}")).collect();
+    Ok(format!(
+        "{{\"kind\":\"truss-stability\",\"dim\":{},\"coords\":{},\"elements\":[{}],\"supports\":{},\"rightInverse\":{}}}",
+        d,
+        matrix(&t.coords),
+        elems.join(","),
+        supports_json(t),
+        matrix(&g)
+    ))
+}
+
+/// Exact M = L diag(D) L^T (L unit lower triangular); errors unless M is positive definite.
+fn ldl(m: &[Vec<Rat>]) -> Result<(Mat, Vec<Rat>), String> {
+    let n = m.len();
+    let mut l: Mat = (0..n).map(|i| (0..n).map(|j| Rat::int((i == j) as i128)).collect()).collect();
+    let mut dv = vec![Rat::int(0); n];
+    for j in 0..n {
+        let mut dj = m[j][j];
+        for k in 0..j {
+            dj = dj - l[j][k] * l[j][k] * dv[k];
+        }
+        if dj.num <= 0 {
+            return Err("not positive definite".into());
+        }
+        dv[j] = dj;
+        for i in j + 1..n {
+            let mut x = m[i][j];
+            for k in 0..j {
+                x = x - l[i][k] * l[j][k] * dv[k];
+            }
+            l[i][j] = x / dj;
+        }
+    }
+    Ok((l, dv))
+}
+
+/// Lyapunov certificate: A^T P A - P = -I, eps = 1/2, rho = 1 - 1/(2 trace P).
+fn lyapunov_certificate(a: &[Vec<Rat>]) -> Result<String, String> {
+    let n = a.len();
+    let size = n * n;
+    let mut m = vec![vec![Rat::int(0); size]; size];
+    let mut rhs = vec![Rat::int(0); size];
+    for i in 0..n {
+        for j in 0..n {
+            let row = i * n + j;
+            for k in 0..n {
+                for l in 0..n {
+                    m[row][k * n + l] = m[row][k * n + l] + a[k][i] * a[l][j];
+                }
+            }
+            m[row][row] = m[row][row] - Rat::int(1);
+            rhs[row] = Rat::int(if i == j { -1 } else { 0 });
+        }
+    }
+    let minv = inverse(&m)?;
+    let mut p = vec![vec![Rat::int(0); n]; n];
+    for i in 0..n {
+        for j in 0..n {
+            for c in 0..size {
+                p[i][j] = p[i][j] + minv[i * n + j][c] * rhs[c];
+            }
+        }
+    }
+    let tr = (0..n).fold(Rat::int(0), |acc, i| acc + p[i][i]);
+    let eps = Rat::new(1, 2);
+    let rho = Rat::int(1) - Rat::int(1) / (Rat::int(2) * tr);
+    let atpa = matmul(&matmul(&transpose(a), &p), a);
+    let m1: Mat = (0..n).map(|i| (0..n).map(|j| p[i][j] - if i == j { eps } else { Rat::int(0) }).collect()).collect();
+    let m2: Mat = (0..n).map(|i| (0..n).map(|j| rho * p[i][j] - atpa[i][j]).collect()).collect();
+    let (l1, d1) = ldl(&m1)?;
+    let (l2, d2) = ldl(&m2)?;
+    Ok(format!(
+        "{{\"kind\":\"dlti-lyapunov\",\"A\":{},\"P\":{},\"epsilon\":{},\"rho\":{},\"L1\":{},\"D1\":{},\"L2\":{},\"D2\":{}}}",
+        matrix(a),
+        matrix(&p),
+        eps.json(),
+        rho.json(),
+        matrix(&l1),
+        vector(&d1),
+        matrix(&l2),
+        vector(&d2)
+    ))
+}
+
+/// Closed loop A - B K of the sampled double integrator (h = 1, K = (1/4, 7/8)).
+fn double_integrator_closed_loop() -> Mat {
+    let (h, k1, k2) = (Rat::int(1), Rat::new(1, 4), Rat::new(7, 8));
+    let (b0, b1) = (h * h / Rat::int(2), h);
+    vec![vec![Rat::int(1) - b0 * k1, h - b0 * k2], vec![Rat::int(0) - b1 * k1, Rat::int(1) - b1 * k2]]
+}
+
+fn check(root: &str, files: &[&str]) -> i32 {
     Command::new(format!("{root}/scripts/engfacts-check"))
-        .arg(file)
+        .args(files)
         .status()
         .map(|s| s.code().unwrap_or(-1))
         .unwrap_or(-1)
@@ -196,7 +381,24 @@ fn main() {
     std::fs::write("warren_rust.json", certificate(&t, &q, &r)).expect("write certificate");
     q[0] = q[0] + Rat::int(1); // tamper with one force density
     std::fs::write("warren_rust_tampered.json", certificate(&t, &q, &r)).expect("write certificate");
-    let ok = check(&root, "warren_rust.json") == 0 && check(&root, "warren_rust_tampered.json") == 1;
-    println!("{}", if ok { "as expected: original verified, tampered rejected" } else { "UNEXPECTED checker result" });
+    let produce = || -> Result<(), String> {
+        std::fs::write("warren_rust_stability.json", stability_certificate(&t)?).map_err(|e| e.to_string())?;
+        std::fs::write("lyapunov_rust.json", lyapunov_certificate(&double_integrator_closed_loop())?)
+            .map_err(|e| e.to_string())
+    };
+    produce().unwrap_or_else(|e| {
+        eprintln!("producer error: {e}");
+        std::process::exit(2)
+    });
+    let ok = check(&root, &["warren_rust.json", "warren_rust_stability.json", "lyapunov_rust.json"]) == 0
+        && check(&root, &["warren_rust_tampered.json"]) == 1;
+    println!(
+        "{}",
+        if ok {
+            "as expected: equilibrium, stability and Lyapunov certificates verified, tampered rejected"
+        } else {
+            "UNEXPECTED checker result"
+        }
+    );
     std::process::exit(if ok { 0 } else { 1 });
 }
