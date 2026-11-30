@@ -95,27 +95,33 @@ theorem VerifiedTruss.force_balance (V : VerifiedTruss) :
 section Parse
 
 /-- Fetch an entry of a matrix-shaped array (shape is validated separately). -/
-private def entry (a : Array (Array RatLit)) (i k : Nat) : ℚ :=
+def entry (a : Array (Array RatLit)) (i k : Nat) : ℚ :=
   ((a.getD i #[]).getD k default).toRat
 
-private def checkMatrix (name : String) (a : Array (Array RatLit)) (rows cols : Nat) :
+/-- Check that `a` is a `rows × cols` array with nonzero denominators. -/
+def checkMatrix (name : String) (a : Array (Array RatLit)) (rows cols : Nat) :
     Except String Unit := do
   unless a.size = rows do throw s!"{name}: expected {rows} rows, got {a.size}"
   for row in a, idx in [0:rows] do
     unless row.size = cols do throw s!"{name}[{idx}]: expected {cols} entries, got {row.size}"
     if row.any (·.den == 0) then throw s!"{name}[{idx}]: zero denominator"
 
+/-- Validate the endpoints `u`, `v` of element `j`. -/
+def parseEdgeUV (n : Nat) (j u v : Nat) : Except String (Edge n) := do
+  if hu : u < n then
+    if hv : v < n then
+      match Edge.mk? ⟨u, hu⟩ ⟨v, hv⟩ with
+      | some e => pure e
+      | none => throw s!"elements[{j}]: endpoints coincide ({u})"
+    else throw s!"elements[{j}]: node {v} out of range (n = {n})"
+  else throw s!"elements[{j}]: node {u} out of range (n = {n})"
+
 private def parseEdge (n : Nat) (j : Nat) (el : ElementLit) : Except String (Edge n) := do
   if el.q.den = 0 then throw s!"elements[{j}].q: zero denominator"
-  if hu : el.u < n then
-    if hv : el.v < n then
-      match Edge.mk? ⟨el.u, hu⟩ ⟨el.v, hv⟩ with
-      | some e => pure e
-      | none => throw s!"elements[{j}]: endpoints coincide ({el.u})"
-    else throw s!"elements[{j}]: node {el.v} out of range (n = {n})"
-  else throw s!"elements[{j}]: node {el.u} out of range (n = {n})"
+  parseEdgeUV n j el.u el.v
 
-private def parseSupport (n d : Nat) (j : Nat) (s : SupportLit) :
+/-- Validate support `j`. -/
+def parseSupport (n d : Nat) (j : Nat) (s : SupportLit) :
     Except String (Support n d) := do
   if hn : s.node < n then
     if s.restrained.size ≠ d then

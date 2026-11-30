@@ -9,3 +9,5 @@ import EngFacts.Civil.Boundary
 import EngFacts.Civil.Equilibrium
 import EngFacts.Cert.Schema
 import EngFacts.Civil.Statics
+import EngFacts.Civil.Determinacy
+import EngFacts.Cert.Stability

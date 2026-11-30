@@ -1,4 +1,15 @@
-# Truss certificate format (v0.1)
+# Truss certificate formats
+
+EngFacts reads two kinds of certificates, distinguished by the `kind` field:
+
+| `kind` | Claims | Section |
+|---|---|---|
+| `"truss-equilibrium"` (or absent) | a given state is in static equilibrium | [Equilibrium certificates](#equilibrium-certificates) |
+| `"truss-stability"` | the truss carries every load (or is a mechanism) | [Stability certificates](#stability-certificates) |
+
+Any other `kind` is rejected.
+
+# Equilibrium certificates
 
 A truss certificate is a JSON object that **claims** a static equilibrium
 state of a pin-jointed truss. `scripts/engfacts-check` accepts it only if the
@@ -66,7 +77,77 @@ force balance and, for `d = 2`, global moment balance.
 | `reactions act on unrestrained DOFs` | admissibility |
 | `nodal equilibrium fails` | equilibrium |
 
+# Stability certificates
+
+A stability certificate says whether a supported truss can carry **every**
+nodal load (first-order statics of the pin-jointed model, exact coordinates).
+Machine-readable schema:
+[`schemas/truss-stability.schema.json`](../schemas/truss-stability.schema.json);
+authoritative definition: `EngFacts/Cert/Stability.lean`.
+
+### Fields
+
+| Field | Type | Meaning |
+|---|---|---|
+| `kind` | `"truss-stability"` | required |
+| `dim`, `coords`, `supports` | as above | geometry and supports |
+| `elements` | list of `{u, v}` | connectivity only (no force densities) |
+| `rightInverse` | `(m + r) × (d·n)` rationals | **either** this … |
+| `mechanism` | `n × d` rationals | … **or** this, not both |
+
+Here `m` is the number of elements and `r` the number of distinct restrained
+DOFs.
+
+### The statics matrix
+
+`S = [A | E]` has one row per DOF, numbered `node · d + direction`, and one
+column per unknown: first the `m` force densities (element order), then the
+reactions at the restrained DOFs **sorted by** `node · d + direction`. Column
+`j < m` holds the forces of element `j = (u, v)` at unit force density
+(`x_v − x_u` in the rows of `u`, `x_u − x_v` in the rows of `v`); a reaction
+column is the unit vector of its DOF. Valid equilibrium states are exactly
+the solutions of `S (q, r) = −P`.
+
+### What is checked and what it proves
+
+* **`rightInverse` `G`**: rows ordered like the columns of `S`, columns like
+  the rows of `S`. Accepted iff `S · G = I` exactly. Proves that every load
+  `P` is carried, by `q, r = G(−P)` (`Boundary.loadCarrying_of_mul_eq_one`).
+  If moreover `m + r = d·n` and `G · S = I`, the verdict is **determinate**:
+  the equilibrium state is unique for every load
+  (`Boundary.determinate_of_inverse`). Otherwise the verdict is **stable**
+  (stable and statically indeterminate, i.e. with redundancy).
+* **`mechanism` `u`**: displacement of each node. Accepted iff `u ≠ 0`, `u`
+  vanishes at every restrained DOF, and no element lengthens to first order:
+  `⟨x_v − x_u, u_v − u_u⟩ = 0`. Proves (by virtual work) that some load cannot
+  be carried at all (`Boundary.not_loadCarrying_of_mechanism`).
+
+The two outcomes exclude each other (proved). For exact rational data,
+exactly one certificate exists: compute it with
+`examples/python/engfacts_cert.py` (`stability_certificate`), which uses
+`G = Sᵀ(S Sᵀ)⁻¹` or a vector of the left null space of `S`.
+
+**Limits.** This is linear, small-displacement statics of an ideal
+pin-jointed model. "Stable" says nothing about strength, buckling, large
+displacements, or how close the truss is to a mechanism: a nearly
+singular `S` still gets a valid (huge) `G`. See [DISCLAIMER.md](../DISCLAIMER.md).
+
+### Error messages
+
+| Message | Cause |
+|---|---|
+| `kind: expected "truss-stability"` | wrong kind |
+| `give either rightInverse or mechanism, not both` / `missing rightInverse or mechanism` | certificate field |
+| `rightInverse: expected k rows ...` | shape (must be `(m + r) × (d·n)`) |
+| `rightInverse: [A \| E] · G ≠ I (entry (…, …) is x, expected y)` | wrong inverse; first mismatch shown |
+| `mechanism: displacement field is zero` | `u = 0` |
+| `mechanism: moves a restrained DOF` | `u` not zero at a support |
+| `mechanism: element j changes length` | `u` stretches element `j` |
+
+Shape, mesh and support errors are as for equilibrium certificates.
+
 ## Versioning
 
-Breaking changes to the format will bump the minor version (pre-1.0) and add
-a `"format"` field; v0.1 certificates have none.
+Breaking changes to the formats will bump the minor version (pre-1.0) and add
+a `"format"` field; current certificates have none. Equilibrium certificates
+written for v0.1 (no `kind` field) remain valid.

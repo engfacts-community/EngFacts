@@ -48,7 +48,7 @@ dependent types with machine-checked theorems, and turns them into
 \emph{proof-carrying certificate checkers}: an external solver in any
 language emits a small JSON certificate with exact rationals, and Lean either
 returns a value that contains a proof of the claimed property or a precise
-diagnostic. The current version comprises about 1{,}460 lines of Lean with 80 theorems,
+diagnostic. The current version comprises about 1{,}880 lines of Lean with 96 theorems,
 no \code{sorry} and no \code{native\_decide}, depends only on Lean's standard
 axioms, and ships integrations for Python (including a Jupyter notebook that
 certifies a floating-point solve), C++, Java and Rust. We describe the design,
@@ -87,6 +87,10 @@ ordered fields and finite sums. \EF{} builds on both.
   structural invariants (index ranges, distinct element endpoints, non-empty
   attached supports, matching signal dimensions, physical dimensions) are
   enforced by types (Sections~\ref{sec:core}--\ref{sec:civil}).
+\item Exact, mutually exclusive certificates for structural stability (a
+  right inverse of the statics matrix) and for mechanisms (a virtual
+  displacement), with Maxwell's rule proved necessary
+  (Section~\ref{sec:civil}).
 \item A proof-carrying certificate checker with a language-neutral JSON
   format and a command-line interface (Section~\ref{sec:cert}).
 \item Reference integrations in Python, C++, Java and Rust, and a notebook
@@ -178,8 +182,8 @@ $V(x)=x^\top P x$ is non-increasing along $x \mapsto Ax$.
 connections are defined by block matrices, and each realisation is proved to
 agree with the block-diagram semantics, e.g.
 \begin{lstlisting}
-theorem series_step : (series G₁ G₂).step (Sum.elim x₁ x₂) u =
-    Sum.elim (G₁.step x₁ u) (G₂.step x₂ (G₁.output x₁ u))
+theorem series_step : (series G1 G2).step (Sum.elim x1 x2) u =
+    Sum.elim (G1.step x1 u) (G2.step x2 (G1.output x1 u))
 \end{lstlisting}
 Because the input type of $G_2$ \emph{is} the output type of $G_1$,
 dimension mismatches are compile-time errors.
@@ -238,7 +242,31 @@ theorem exists_unbalanced_load (h : ¬ B.MaxwellCount) :
 Because \code{MaxwellCount} is decidable, the second theorem turns a Boolean
 count into a proved statement that the structure is a mechanism; the test
 suite does this for a four-bar square. The count is not sufficient for
-stability; a rank certificate for $[A \mid E]$ is future work.
+stability.
+
+\paragraph{Stability and mechanism certificates.} The exact criterion is
+that $S = [A \mid E]$ has full row rank, and both answers have short
+certificates. A \emph{right inverse} $G$ with $S G = I$ shows that every
+load is carried, by $(q, r) = G(-P)$; if also $G S = I$, equilibrium states
+are unique (static determinacy) and, over a field, $m + r = dn$. A
+\emph{mechanism} is a nonzero $u$ that vanishes at the supports and
+lengthens no member to first order; by virtual work, a load doing work on
+$u$ cannot be equilibrated, over any commutative ring:
+\begin{lstlisting}
+theorem loadCarrying_of_mul_eq_one (hG : B.staticsMatrix * G = 1) :
+    B.LoadCarrying
+theorem determinate_of_inverse (h1 : S * G = 1) (h2 : G * S = 1) :
+    B.Determinate
+theorem not_loadCarrying_of_mechanism (hu : B.IsMechanism u)
+    (hne : u ≠ 0) : ¬ B.LoadCarrying
+\end{lstlisting}
+The two certificates exclude each other. This mirrors Farkas-style
+certificates in linear programming: whichever answer is true, a small
+witness exists (for exact data, $G = S^\top (S S^\top)^{-1}$ or a vector of
+the left kernel of $S$), it is found by an untrusted program, and checking
+it needs only matrix products. The test suite proves, with
+\code{decide +kernel}, that a square pinned at both bottom nodes is a
+mechanism although it satisfies Maxwell's count with equality.
 
 \section{Certificates}\label{sec:cert}
 
@@ -261,6 +289,13 @@ e.g.\ \code{VerifiedTruss.force\_balance}. Failures return one of nine
 specific diagnostics (shape, zero denominator, index out of range, self-loop,
 zero-length element, bad support, empty or detached boundary, inadmissible
 reaction, equilibrium).
+
+A second certificate kind, \code{truss-stability}, carries either a right
+inverse or a mechanism mode. Its verifier returns a \code{VerifiedStable}
+(holding proofs of $S G = I$ and, when claimed, of $G S = I$) or a
+\code{VerifiedMechanism}; the command-line tool reports \emph{determinate},
+\emph{stable} or \emph{mechanism}, and on failure the first mismatching
+entry of $S G$ or the member that the claimed mode stretches.
 
 \begin{figure}[t]
 \centering
@@ -327,11 +362,13 @@ binaries, each module compiled in 9--21\,s on a shared, heavily loaded
 4-core workstation. Checking one certificate through the interpreter took
 6--8\,s with a warm file cache; checking eight Warren trusses (3 to 17 nodes)
 in a single call took 13\,s. The time is dominated by loading the Lean
-environment, so certificates should be batched.
+environment, so certificates should be batched. Stability certificates
+need two matrix products in the interpreter: for Warren trusses with 26, 42
+and 62 degrees of freedom, checking took 3.7, 5.5 and 10.1\,s.
 Avoiding a native executable was a deliberate choice: linking one requires
 compiling all imported Mathlib modules to object code (about 8{,}700 C files
 in our configuration), which is too costly for a shared machine and
-unnecessary for checking. All 80 library theorems depend only on
+unnecessary for checking. All 96 library theorems depend only on
 \code{propext}, \code{Quot.sound} and \code{Classical.choice}.
 
 \begin{table}[t]
@@ -350,9 +387,11 @@ Civil.Mesh & 81 & 1 & positive element length \\
 Civil.Boundary & 92 & 2 & restraint counting \\
 Civil.Equilibrium & 150 & 8 & force and moment balance \\
 Civil.Statics & 205 & 12 & virtual work, Maxwell's rule necessary \\
-Cert.Schema & 172 & 2 & proof-carrying verification \\
+Civil.Determinacy & 208 & 13 & stability, determinacy, mechanisms \\
+Cert.Schema & 178 & 2 & proof-carrying verification \\
+Cert.Stability & 197 & 3 & stability certificates \\
 \midrule
-Total & 1{,}464 & 80 & \\
+Total & 1{,}875 & 96 & \\
 \bottomrule
 \end{tabular}
 \caption{\EF{} modules. Theorem counts include \code{@[simp]} lemmas.}\label{tab:modules}
@@ -452,8 +491,9 @@ trusted base.
 \section{Limitations and future work}
 
 \EF{} is still a vertical slice. Planned work includes: completeness of the
-connectivity checker; rank certificates for static determinacy and
-Laman's theorem; frames with rotational degrees of freedom; strength and
+connectivity checker; completeness of the stability certificates (the
+Fredholm alternative) and faster checking for large trusses; Laman's
+theorem; frames with rotational degrees of freedom; strength and
 buckling checks with typed units; exact Lyapunov certificates for discrete
 LTI systems (checking $P \succ 0$ and $P - A^\top P A \succ 0$ over
 $\mathbb{Q}$); controllability and observability; certificates with explicit

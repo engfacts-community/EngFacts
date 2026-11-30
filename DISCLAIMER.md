@@ -48,6 +48,11 @@ It does **not** establish that:
   implementation issues (sampling, quantisation, saturation, delays,
   floating-point effects) are outside the scope of the current models unless a
   theorem explicitly says otherwise;
+* a truss certified **stable** is safe or stiff enough: stability
+  certificates concern first-order (small-displacement) statics of an ideal
+  pin-jointed model with exact coordinates. A nearly singular truss is
+  still "stable" in this sense; strength, buckling, deflection and
+  imperfection sensitivity are not addressed;
 * the software that produced or will consume the certificate is correct, or
   that the certificate you checked is the one actually used.
 

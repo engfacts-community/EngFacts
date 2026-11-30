@@ -65,9 +65,11 @@ Then follow the **[tutorial](docs/tutorial.md)**.
 | `Civil.Boundary` | `Support`, `Boundary`, Maxwell count | at least one restraint |
 | `Civil.Equilibrium` | force-density nodal equilibrium | **global force balance**, **2D moment balance**, checker soundness |
 | `Civil.Statics` | equilibrium matrix `A`, statics matrix `[A ∣ E]` | **virtual work**, **Maxwell's rule proved necessary**, mechanism detection |
-| `Cert.Schema` | JSON certificates, `VerifiedTruss` | soundness by construction |
+| `Civil.Determinacy` | stability, determinacy, mechanisms | right inverse ⇒ carries every load; two-sided inverse ⇒ **statically determinate** (and `m + r = d n`); mechanism ⇒ some load cannot be carried |
+| `Cert.Schema` | JSON equilibrium certificates, `VerifiedTruss` | soundness by construction |
+| `Cert.Stability` | JSON stability / mechanism certificates | soundness by construction |
 
-80 theorems in about 1,460 lines of Lean.
+96 theorems in about 1,880 lines of Lean.
 
 ## Certificates from other languages
 
@@ -79,8 +81,14 @@ Then follow the **[tutorial](docs/tutorial.md)**.
 | Java | [`examples/java`](examples/java) | single file, `BigInteger` |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128` |
 
-Interface: write JSON ([format](docs/certificate-format.md),
-[JSON Schema](schemas/truss-certificate.schema.json)), run
+Two certificate kinds: **equilibrium** (a claimed solution is in equilibrium)
+and **stability** (the truss carries every load, with a right inverse of
+`[A ∣ E]`, or is a mechanism, with a mechanism mode); see
+[`examples/python/truss_stability.py`](examples/python/truss_stability.py).
+
+Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
+[equilibrium](schemas/truss-certificate.schema.json) and
+[stability](schemas/truss-stability.schema.json)), run
 `scripts/engfacts-check [--json] FILE...`, read the exit status
 (`0` verified, `1` rejected, `2` error).
 

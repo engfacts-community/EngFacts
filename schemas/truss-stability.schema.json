@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/OWNER/EngFacts/schemas/truss-stability.schema.json",
+  "title": "EngFacts truss stability certificate",
+  "description": "Structural shape only. Matrix sizes and the semantic conditions (S G = I, mechanism) are checked by engfacts-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "dim",
+    "coords",
+    "elements",
+    "supports"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "matrix": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "truss-stability"
+    },
+    "dim": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "coords": {
+      "$ref": "#/$defs/matrix"
+    },
+    "elements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "u",
+          "v"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "u": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "v": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "supports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "node",
+          "restrained"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "node": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "restrained": {
+            "type": "array",
+            "items": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "rightInverse": {
+      "$ref": "#/$defs/matrix",
+      "description": "(m + r) x (d n): rows = elements then restrained DOFs sorted by node*d+dir; columns = node*d+dir."
+    },
+    "mechanism": {
+      "$ref": "#/$defs/matrix",
+      "description": "n x d nodal displacements."
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "rightInverse"
+      ]
+    },
+    {
+      "required": [
+        "mechanism"
+      ]
+    }
+  ]
+}

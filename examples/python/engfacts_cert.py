@@ -6,7 +6,9 @@ This module is dependency-free (standard library only). It provides
 * ``warren_truss``      -- a parametric, statically determinate example structure;
 * ``solve_exact``       -- exact rational solve of the nodal equilibrium equations;
 * ``to_certificate``    -- the JSON certificate format read by ``engfacts-check``;
-* ``check``             -- run the Lean checker and return structured results.
+* ``check``             -- run the Lean checker and return structured results;
+* ``stability_certificate`` -- exact rank analysis of the statics matrix, returning
+  either a right inverse (the truss carries every load) or a mechanism mode.
 
 The equilibrium model is the force-density formulation used by
 ``EngFacts.Civil.Equilibrium``: element ``e = (u, v)`` with force density ``q_e``
@@ -159,6 +161,119 @@ def to_certificate(p: TrussProblem, q: Iterable[Fraction], r: Sequence[Vec]) -> 
     }
 
 
+# ---------------------------------------------------------------------------
+# Stability / mechanism certificates (kind = "truss-stability")
+# ---------------------------------------------------------------------------
+
+def sorted_restrained_dofs(p: TrussProblem) -> list[tuple[int, int]]:
+    """Restrained ``(node, dof)`` pairs sorted by ``node * d + dof``.
+
+    This is the row order of the reaction part of a right inverse."""
+    return sorted(set(p.restrained_dofs()))
+
+
+def statics_matrix(p: TrussProblem) -> list[list[Fraction]]:
+    """``S = [A | E]``: rows ``node*d + dof``, columns elements then sorted restrained DOFs."""
+    d, m = p.dim, len(p.elements)
+    dofs = sorted_restrained_dofs(p)
+    S = [[Fraction(0)] * (m + len(dofs)) for _ in range(p.n * d)]
+    for e, (u, v) in enumerate(p.elements):
+        for k in range(d):
+            S[u * d + k][e] += p.coords[v][k] - p.coords[u][k]
+            S[v * d + k][e] += p.coords[u][k] - p.coords[v][k]
+    for j, (i, k) in enumerate(dofs):
+        S[i * d + k][m + j] = Fraction(1)
+    return S
+
+
+def _transpose(X: Sequence[Sequence[Fraction]]) -> list[list[Fraction]]:
+    return [list(col) for col in zip(*X)]
+
+
+def _matmul(X: Sequence[Sequence[Fraction]], Y: Sequence[Sequence[Fraction]]) -> list[list[Fraction]]:
+    Yt = _transpose(Y)
+    return [[sum((a * b for a, b in zip(row, col)), Fraction(0)) for col in Yt] for row in X]
+
+
+def _rref(X: Sequence[Sequence[Fraction]]) -> tuple[list[list[Fraction]], list[int]]:
+    """Exact reduced row echelon form and pivot columns."""
+    M = [list(r) for r in X]
+    rows, cols = len(M), len(M[0]) if M else 0
+    pivots: list[int] = []
+    r = 0
+    for c in range(cols):
+        piv = next((i for i in range(r, rows) if M[i][c] != 0), None)
+        if piv is None:
+            continue
+        M[r], M[piv] = M[piv], M[r]
+        pv = M[r][c]
+        M[r] = [x / pv for x in M[r]]
+        for i in range(rows):
+            if i != r and M[i][c] != 0:
+                f = M[i][c]
+                M[i] = [x - f * y for x, y in zip(M[i], M[r])]
+        pivots.append(c)
+        r += 1
+        if r == rows:
+            break
+    return M, pivots
+
+
+def left_null_vector(S: Sequence[Sequence[Fraction]]) -> list[Fraction] | None:
+    """A nonzero ``u`` with ``Sᵀ u = 0``, or ``None`` if ``S`` has full row rank."""
+    St = _transpose(S)
+    R, piv = _rref(St)
+    nvars = len(S)
+    free = [c for c in range(nvars) if c not in piv]
+    if not free:
+        return None
+    f = free[0]
+    u = [Fraction(0)] * nvars
+    u[f] = Fraction(1)
+    for row, c in enumerate(piv):
+        u[c] = -R[row][f]
+    # scale to integers for readability
+    from math import lcm
+    den = lcm(*(x.denominator for x in u))
+    return [x * den for x in u]
+
+
+def inverse(X: Sequence[Sequence[Fraction]]) -> list[list[Fraction]]:
+    """Exact inverse of a nonsingular square matrix."""
+    n = len(X)
+    aug = [list(row) + [Fraction(int(i == j)) for j in range(n)] for i, row in enumerate(X)]
+    R, piv = _rref(aug)
+    if piv[:n] != list(range(n)):
+        raise ValueError("matrix is singular")
+    return [row[n:] for row in R]
+
+
+def stability_certificate(p: TrussProblem) -> dict:
+    """Exact rank analysis of ``S = [A | E]``.
+
+    * full row rank  -> ``rightInverse`` ``G = Sᵀ (S Sᵀ)⁻¹`` (equal to ``S⁻¹`` when
+      ``S`` is square, i.e. when the truss is statically determinate);
+    * otherwise      -> ``mechanism``: a nonzero ``u`` with ``Sᵀ u = 0``.
+    """
+    S = statics_matrix(p)
+    cert: dict = {
+        "kind": "truss-stability",
+        "dim": p.dim,
+        "coords": [[_rat(x) for x in row] for row in p.coords],
+        "elements": [{"u": u, "v": v} for u, v in p.elements],
+        "supports": [{"node": i, "restrained": flags} for i, flags in p.supports],
+    }
+    u = left_null_vector(S)
+    if u is None:
+        St = _transpose(S)
+        G = _matmul(St, inverse(_matmul(S, St)))
+        cert["rightInverse"] = [[_rat(x) for x in row] for row in G]
+    else:
+        d = p.dim
+        cert["mechanism"] = [[_rat(u[i * d + k]) for k in range(d)] for i in range(p.n)]
+    return cert
+
+
 @dataclass
 class CheckResult:
     """Outcome of checking one certificate."""
@@ -168,6 +283,9 @@ class CheckResult:
     error: str | None = None
     nodes: int | None = None
     elements: int | None = None
+    kind: str | None = None
+    #: for stability certificates: "stable", "determinate" or "mechanism"
+    verdict: str | None = None
 
 
 def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
@@ -194,7 +312,7 @@ def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
     for line in proc.stdout.splitlines():
         o = json.loads(line)
         results.append(CheckResult(o["file"], o["ok"], o.get("error"), o.get("nodes"),
-                                   o.get("elements")))
+                                   o.get("elements"), o.get("kind"), o.get("verdict")))
     return results
 
 

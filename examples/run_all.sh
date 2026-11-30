@@ -33,6 +33,10 @@ if ! skip python && command -v python3 >/dev/null; then
   (cd "$HERE/python" && python3 warren_truss.py 4 >/dev/null) && record python PASS || record python FAIL
 else record python SKIPPED; fi
 
+if ! skip python && command -v python3 >/dev/null; then
+  (cd "$HERE/python" && python3 truss_stability.py >/dev/null) && record python-stability PASS || record python-stability FAIL
+else record python-stability SKIPPED; fi
+
 if ! skip cpp && command -v "${CXX:-g++}" >/dev/null; then
   (cd "$HERE/cpp" && make -s warren_truss && ./warren_truss 4 >/dev/null) && record cpp PASS || record cpp FAIL
 else record cpp SKIPPED; fi

@@ -1,0 +1,122 @@
+{
+ "kind": "truss-stability",
+ "dim": 2,
+ "coords": [
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 1,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 1,
+    "den": 1
+   },
+   {
+    "num": 1,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 1,
+    "den": 1
+   }
+  ]
+ ],
+ "elements": [
+  {
+   "u": 0,
+   "v": 1
+  },
+  {
+   "u": 1,
+   "v": 2
+  },
+  {
+   "u": 2,
+   "v": 3
+  },
+  {
+   "u": 3,
+   "v": 0
+  }
+ ],
+ "supports": [
+  {
+   "node": 0,
+   "restrained": [
+    true,
+    true
+   ]
+  },
+  {
+   "node": 1,
+   "restrained": [
+    true,
+    true
+   ]
+  }
+ ],
+ "mechanism": [
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 1,
+    "den": 1
+   },
+   {
+    "num": 1,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 1,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ]
+ ]
+}

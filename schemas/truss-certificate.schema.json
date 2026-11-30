@@ -4,49 +4,108 @@
   "title": "EngFacts truss equilibrium certificate (v0.1)",
   "description": "Structural shape only. Semantic conditions (index ranges, equilibrium, ...) are checked by engfacts-check; see docs/certificate-format.md.",
   "type": "object",
-  "required": ["dim", "coords", "elements", "loads", "supports", "reactions"],
+  "required": [
+    "dim",
+    "coords",
+    "elements",
+    "loads",
+    "supports",
+    "reactions"
+  ],
   "additionalProperties": false,
   "$defs": {
     "rat": {
       "type": "object",
-      "required": ["num", "den"],
+      "required": [
+        "num",
+        "den"
+      ],
       "additionalProperties": false,
       "properties": {
-        "num": {"type": "integer"},
-        "den": {"type": "integer", "minimum": 1}
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     },
-    "matrix": {"type": "array", "items": {"type": "array", "items": {"$ref": "#/$defs/rat"}}}
+    "matrix": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    }
   },
   "properties": {
-    "dim": {"type": "integer", "minimum": 0},
-    "coords": {"$ref": "#/$defs/matrix"},
+    "kind": {
+      "const": "truss-equilibrium",
+      "description": "Optional; absent means truss-equilibrium."
+    },
+    "dim": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "coords": {
+      "$ref": "#/$defs/matrix"
+    },
     "elements": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["u", "v", "q"],
+        "required": [
+          "u",
+          "v",
+          "q"
+        ],
         "additionalProperties": false,
         "properties": {
-          "u": {"type": "integer", "minimum": 0},
-          "v": {"type": "integer", "minimum": 0},
-          "q": {"$ref": "#/$defs/rat"}
+          "u": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "v": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "q": {
+            "$ref": "#/$defs/rat"
+          }
         }
       }
     },
-    "loads": {"$ref": "#/$defs/matrix"},
+    "loads": {
+      "$ref": "#/$defs/matrix"
+    },
     "supports": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["node", "restrained"],
+        "required": [
+          "node",
+          "restrained"
+        ],
         "additionalProperties": false,
         "properties": {
-          "node": {"type": "integer", "minimum": 0},
-          "restrained": {"type": "array", "items": {"type": "boolean"}}
+          "node": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "restrained": {
+            "type": "array",
+            "items": {
+              "type": "boolean"
+            }
+          }
         }
       }
     },
-    "reactions": {"$ref": "#/$defs/matrix"}
+    "reactions": {
+      "$ref": "#/$defs/matrix"
+    }
   }
 }

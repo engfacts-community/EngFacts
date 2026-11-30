@@ -172,4 +172,42 @@ def badCert : String := goodCert.replace "\"num\":1,\"den\":2" "\"num\":1,\"den\
   "[{\"num\":0,\"den\":1},{\"num\":1,\"den\":1}],\n                  [{\"num\":0,\"den\":1}"
   "[{\"num\":0,\"den\":1},{\"num\":1,\"den\":1}],\n                  [{\"num\":5,\"den\":1}")
 
+
+/-! ## Stability and mechanism certificates -/
+
+/-- The four-bar square pinned at both bottom nodes: `m + r = 8 = 2 n`, so
+Maxwell's count holds, yet the top can sway. -/
+def sq2BC : Boundary sqMesh where
+  supports := [Support.pinned 0 (by decide), Support.pinned 1 (by decide)]
+  nonempty := by simp
+  attached := by decide
+
+example : sq2BC.MaxwellCount := by decide +kernel
+
+/-- The sway mode, kernel-checked to be a mechanism. -/
+def sway : Fin 4 → Fin 2 → ℚ := ![0, 0, ![1, 0], ![1, 0]]
+
+theorem sway_isMechanism : sq2BC.IsMechanism sway := by decide +kernel
+
+/-- Hence the square cannot carry every load, although the count holds. -/
+example : ¬ sq2BC.LoadCarrying :=
+  sq2BC.not_loadCarrying_of_mechanism sway_isMechanism (by decide +kernel)
+
+/-- Stability certificate for the triangle (right inverse, from Python). -/
+def triStability : String := "{\"kind\":\"truss-stability\",\"dim\":2,\"coords\":[[{\"num\":0,\"den\":1},{\"num\":0,\"den\":1}],[{\"num\":2,\"den\":1},{\"num\":0,\"den\":1}],[{\"num\":1,\"den\":1},{\"num\":1,\"den\":1}]],\"elements\":[{\"u\":0,\"v\":2},{\"u\":1,\"v\":2},{\"u\":0,\"v\":1}],\"supports\":[{\"node\":0,\"restrained\":[true,true]},{\"node\":1,\"restrained\":[false,true]}],\"rightInverse\":[[{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":-1,\"den\":2},{\"num\":-1,\"den\":2}],[{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":1,\"den\":2},{\"num\":-1,\"den\":2}],[{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":-1,\"den\":2},{\"num\":0,\"den\":1},{\"num\":-1,\"den\":4},{\"num\":1,\"den\":4}],[{\"num\":1,\"den\":1},{\"num\":0,\"den\":1},{\"num\":1,\"den\":1},{\"num\":0,\"den\":1},{\"num\":1,\"den\":1},{\"num\":0,\"den\":1}],[{\"num\":0,\"den\":1},{\"num\":1,\"den\":1},{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":1,\"den\":2},{\"num\":1,\"den\":2}],[{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":1,\"den\":1},{\"num\":-1,\"den\":2},{\"num\":1,\"den\":2}]]}"
+
+#guard (Cert.verifyStabilityJson triStability matches .ok (.stable ⟨_, _, _, _, _, _, true, _⟩))
+
+-- A perturbed inverse is rejected.
+#guard (Cert.verifyStabilityJson (triStability.replace "[[{\"num\":0" "[[{\"num\":1")
+  matches .error _)
+
+-- Both or neither certificate field: rejected.
+#guard (Cert.verifyStabilityJson (triStability.replace "\"rightInverse\"" "\"other\"")
+  matches .error _)
+
+-- Unknown kinds are not confused with equilibrium certificates.
+#guard Cert.certKind triStability == .ok "truss-stability"
+#guard Cert.certKind goodCert == .ok "truss-equilibrium"
+
 end EngFacts.Tests

@@ -8,6 +8,8 @@ Core.Units  (Init)        Core.Graph  (Init)
 Core.Bounds (Mathlib)     Civil.Mesh ── Civil.Boundary ── Civil.Equilibrium ── Cert.Schema (+ Lean.Json)
                                                                   │                 │
                                                             Civil.Statics           │
+                                                                  │                 │
+                                                          Civil.Determinacy ──── Cert.Stability
 Control.StateSpace ── Control.Stability                                    CheckCert.lean (run by scripts/engfacts-check)
         └──────────── Control.Feedback
 ```
