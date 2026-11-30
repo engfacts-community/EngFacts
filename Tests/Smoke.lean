@@ -97,7 +97,7 @@ def triSol : TrussSolution triBC where
   r := ![![0, 2], ![0, 2], 0]
 
 /-- Kernel-checked validity. -/
-theorem triSol_valid : triSol.Valid := by decide +kernel +kernel
+theorem triSol_valid : triSol.Valid := by decide +kernel
 
 /-- Hence global force balance (from the general theorem). -/
 example : ∑ i, (triSol.P i + triSol.r i) = 0 := triSol_valid.1.force_balance
@@ -107,6 +107,36 @@ example : triBC.MaxwellCount := by decide +kernel
 
 /-- A wrong solution is rejected. -/
 example : ¬ ({ triSol with q := ![-2, -2, 2] } : TrussSolution triBC).Valid := by decide +kernel
+
+/-! ## Equilibrium matrix, virtual work, Maxwell's rule -/
+
+/-- The validated solution solves the linear system `[A | E] (q, r) = −P`. -/
+example : (triBC.staticsMatrix).mulVec (Sum.elim triSol.q (triBC.restrict triSol.r)) =
+    fun p => -triSol.P p.1 p.2 :=
+  triSol_valid.staticsMatrix_mulVec
+
+/-- External work equals internal work for every virtual displacement `u`. -/
+example (u : Fin 3 → Fin 2 → ℤ) :
+    ∑ i, ∑ k, (triSol.P i k + triSol.r i k) * u i k =
+      ∑ j, triSol.q j * triMesh.elongation u (triMesh.elem j) :=
+  triSol_valid.1.external_work u
+
+/-- A unit square of four bars (no diagonal), over `ℚ`. -/
+def sqMesh : Mesh 4 2 ℚ :=
+  Mesh.ofDecide ![![0, 0], ![1, 0], ![1, 1], ![0, 1]]
+    [⟨0, 1, by decide⟩, ⟨1, 2, by decide⟩, ⟨2, 3, by decide⟩, ⟨3, 0, by decide⟩]
+    (by decide +kernel)
+
+/-- Pinned at node 0, vertical roller at node 1: `r = 3`. -/
+def sqBC : Boundary sqMesh where
+  supports := [Support.pinned 0 (by decide), Support.roller 1 1]
+  nonempty := by simp
+  attached := by decide
+
+/-- `m + r = 4 + 3 < 2 · 4`, so by Maxwell's rule (proved necessary) some load
+cannot be carried: the square is a mechanism. -/
+example : ∃ P, ∀ q r, ¬ (sqMesh.Equilibrium q P r ∧ sqBC.Admissible r) :=
+  sqBC.exists_unbalanced_load (by decide +kernel)
 
 /-! ## Certificates (JSON, exact rationals) -/
 

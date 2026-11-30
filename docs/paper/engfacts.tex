@@ -48,7 +48,7 @@ dependent types with machine-checked theorems, and turns them into
 \emph{proof-carrying certificate checkers}: an external solver in any
 language emits a small JSON certificate with exact rationals, and Lean either
 returns a value that contains a proof of the claimed property or a precise
-diagnostic. Version~0.1 comprises about 1{,}260 lines of Lean with 68 theorems,
+diagnostic. The current version comprises about 1{,}460 lines of Lean with 80 theorems,
 no \code{sorry} and no \code{native\_decide}, depends only on Lean's standard
 axioms, and ships integrations for Python (including a Jupyter notebook that
 certifies a floating-point solve), C++, Java and Rust. We describe the design,
@@ -191,7 +191,7 @@ and a non-degeneracy proof; over an ordered field every element has positive
 squared length. Supports restrain non-empty sets of translational degrees of
 freedom; a \code{Boundary} is a non-empty list of supports on attached nodes.
 Maxwell's counting rule~\cite{maxwell1864frames,calladine1978maxwell} is
-provided as a decidable predicate.
+provided as a decidable predicate, and proved necessary below.
 
 \paragraph{Force-density equilibrium.} Following the force density
 method~\cite{schek1974fdm}, element $e=(u,v)$ carries $q_e = N_e/L_e$
@@ -211,6 +211,34 @@ theorem Equilibrium.moment_balance (h : M.Equilibrium q P r) :   -- d = 2
 \end{lstlisting}
 Reaction admissibility (reactions only on restrained DOFs) completes the
 validity predicate \code{TrussSolution.Valid}, which is decidable.
+
+\paragraph{Equilibrium matrix, virtual work and Maxwell's rule.}
+Member forces are linear in the force densities, so they are $A q$ for an
+\emph{equilibrium matrix} $A$ with one row per degree of freedom and one
+column per element; appending the unit columns $E$ of the restrained DOFs
+gives the statics matrix $[A \mid E]$, and every valid solution satisfies
+$[A \mid E]\,(q, r) = -P$. We prove the principle of virtual work: for every
+virtual displacement field $u$,
+\[
+  \sum_{i} \langle P_i + r_i, u_i\rangle
+  = \sum_{e=(u,v)} q_e \,\langle x_v - x_u,\; u_v - u_u\rangle,
+\]
+that is, $A$ is minus the transpose of the (force-density weighted)
+compatibility matrix. Over a field, if a truss can equilibrate \emph{every}
+load pattern then $[A \mid E]$ is surjective onto $K^{dn}$, and comparing
+dimensions yields Maxwell's rule:
+\begin{lstlisting}
+def LoadCarrying : Prop :=
+  ∀ P, ∃ q r, M.Equilibrium q P r ∧ B.Admissible r
+theorem maxwellCount_of_loadCarrying (h : B.LoadCarrying) :
+    B.MaxwellCount                                  -- d·n ≤ m + r
+theorem exists_unbalanced_load (h : ¬ B.MaxwellCount) :
+    ∃ P, ∀ q r, ¬ (M.Equilibrium q P r ∧ B.Admissible r)
+\end{lstlisting}
+Because \code{MaxwellCount} is decidable, the second theorem turns a Boolean
+count into a proved statement that the structure is a mechanism; the test
+suite does this for a four-bar square. The count is not sufficient for
+stability; a rank certificate for $[A \mid E]$ is future work.
 
 \section{Certificates}\label{sec:cert}
 
@@ -303,7 +331,7 @@ environment, so certificates should be batched.
 Avoiding a native executable was a deliberate choice: linking one requires
 compiling all imported Mathlib modules to object code (about 8{,}700 C files
 in our configuration), which is too costly for a shared machine and
-unnecessary for checking. All 68 library theorems depend only on
+unnecessary for checking. All 80 library theorems depend only on
 \code{propext}, \code{Quot.sound} and \code{Classical.choice}.
 
 \begin{table}[t]
@@ -321,12 +349,13 @@ Control.Feedback & 113 & 7 & series/parallel/feedback realisations \\
 Civil.Mesh & 81 & 1 & positive element length \\
 Civil.Boundary & 92 & 2 & restraint counting \\
 Civil.Equilibrium & 150 & 8 & force and moment balance \\
+Civil.Statics & 205 & 12 & virtual work, Maxwell's rule necessary \\
 Cert.Schema & 172 & 2 & proof-carrying verification \\
 \midrule
-Total & 1{,}259 & 68 & \\
+Total & 1{,}464 & 80 & \\
 \bottomrule
 \end{tabular}
-\caption{\EF{} v0.1. Theorem counts include \code{@[simp]} lemmas.}\label{tab:modules}
+\caption{\EF{} modules. Theorem counts include \code{@[simp]} lemmas.}\label{tab:modules}
 \end{table}
 
 \section{Trust model and responsible use}\label{sec:trust}
@@ -422,9 +451,9 @@ trusted base.
 
 \section{Limitations and future work}
 
-Version~0.1 is a vertical slice. Planned work includes: completeness of the
-connectivity checker; the equilibrium matrix and a proof of the necessity of
-Maxwell's rule; frames with rotational degrees of freedom; strength and
+\EF{} is still a vertical slice. Planned work includes: completeness of the
+connectivity checker; rank certificates for static determinacy and
+Laman's theorem; frames with rotational degrees of freedom; strength and
 buckling checks with typed units; exact Lyapunov certificates for discrete
 LTI systems (checking $P \succ 0$ and $P - A^\top P A \succ 0$ over
 $\mathbb{Q}$); controllability and observability; certificates with explicit

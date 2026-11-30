@@ -11,7 +11,7 @@ supported node is attached to at least one element of the mesh `M`.
 `MaxwellCount` records Maxwell's counting condition `m + r ≥ d·n`, a
 **necessary** (not sufficient) condition for a pin-jointed truss to be
 kinematically determinate. It is stated as a decidable predicate here; its
-necessity (a rank argument) is on the roadmap.
+necessity (a rank argument) is proved in `EngFacts.Civil.Statics`.
 -/
 
 namespace EngFacts

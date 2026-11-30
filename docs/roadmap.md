@@ -11,6 +11,12 @@
   global force and moment balance.
 - Cert: JSON truss certificates, proof-carrying `VerifiedTruss`, CLI.
 
+## v0.2 (in progress)
+- Civil: equilibrium matrix `A` and statics matrix `[A | E]`, principle of
+  virtual work (external work = internal work), **Maxwell's rule proved
+  necessary** (`maxwellCount_of_loadCarrying`) and mechanism detection from a
+  failed count (`exists_unbalanced_load`). Module `Civil.Statics`.
+
 ## Priorities from the state-of-the-art survey
 
 See [state-of-the-art.md](state-of-the-art.md) §9. In short:
@@ -32,8 +38,9 @@ See [state-of-the-art.md](state-of-the-art.md) §9. In short:
 - **Graph**: completeness of `connectedFromB` (`Connected → checker = true`),
   making it a decision procedure (`Decidable g.Connected`).
 - **Civil**:
-  - necessity of Maxwell's count (rank of the equilibrium matrix);
-  - equilibrium matrix `A q = P + r` as a `Matrix` and its link to `internal`;
+  - sufficiency side: rank certificates for `[A | E]` (static determinacy /
+    stability), e.g. an exact right inverse checked over `ℚ`;
+  - Laman's theorem in 2D (Henneberg moves);
   - member forces from force densities given lengths (over `ℝ`, `√`);
   - stress / buckling checks via `Core.Bounds` and `Core.Units`;
   - frames (rotational DOFs, moments at nodes), 3D moment balance.

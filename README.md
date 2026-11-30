@@ -51,7 +51,7 @@ examples/run_all.sh
 
 Then follow the **[tutorial](docs/tutorial.md)**.
 
-## What is in v0.1
+## What is in EngFacts
 
 | Module | Contents | Key proved results |
 |---|---|---|
@@ -64,9 +64,10 @@ Then follow the **[tutorial](docs/tutorial.md)**.
 | `Civil.Mesh` | `Mesh n d R` | positive element length |
 | `Civil.Boundary` | `Support`, `Boundary`, Maxwell count | at least one restraint |
 | `Civil.Equilibrium` | force-density nodal equilibrium | **global force balance**, **2D moment balance**, checker soundness |
+| `Civil.Statics` | equilibrium matrix `A`, statics matrix `[A ∣ E]` | **virtual work**, **Maxwell's rule proved necessary**, mechanism detection |
 | `Cert.Schema` | JSON certificates, `VerifiedTruss` | soundness by construction |
 
-68 theorems in about 1,260 lines of Lean.
+80 theorems in about 1,460 lines of Lean.
 
 ## Certificates from other languages
 

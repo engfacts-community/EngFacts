@@ -8,3 +8,4 @@ import EngFacts.Civil.Mesh
 import EngFacts.Civil.Boundary
 import EngFacts.Civil.Equilibrium
 import EngFacts.Cert.Schema
+import EngFacts.Civil.Statics
