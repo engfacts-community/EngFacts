@@ -6,20 +6,27 @@ Module paths below are relative to `EngFacts/`; see
 [organization.md](organization.md) for the layout and its rules.
 
 ```
-Core:          Units (Init)   Bounds   Graph (Init) ── FlowNetwork   QuadForm ── QuadForm.Deriv
-                                         │                 │             │            │
-Civil/Truss:   Mesh ── Boundary ── Equilibrium ── Statics ── Determinacy ── Assembly   │
-                                       └── Strength        │                          │
-Energy:        Hydraulic.PipeNetwork, Grid.DCPowerFlow  (on FlowNetwork)               │
-Control:       StateSpace ── Stability ── Lyapunov.Discrete, Lyapunov.Continuous ◄─────┤
-Mechanics:     Statics.Wrench;  Vibration.Linear, Forced, Decay  ◄──────────────────────┘
-Economics:     DiscountedCashFlow
-Cert:          Basic ── Truss.{Equilibrium, Design, Stability}, Control.Lyapunov,
-                        Energy.{PipeNetwork, DCPowerFlow}, Mechanics.{Frequency, Forced, Decay,
-                        Equilibrium}, Economics.CashFlow
+Core (foundations, FORD 1.1 / 1.3)
+  Units (Init)   Bounds   Graph (Init) ── FlowNetwork   Potential   QuadForm ── QuadForm.Deriv
+  Dynamics: StateSpace ── Stability ── Lyapunov.{Discrete, Continuous, Disturbance}
+                │                │                              │
+Domains (FORD fields; each imports Core and its own modules only)
+  Civil (2.1)        Truss.{Mesh, Boundary, Equilibrium, Statics, Determinacy, Assembly,
+                     Strength};  Hydraulic.PipeNetwork
+  Electrical (2.2)   Power.DCPowerFlow;  Control.{Feedback, Delay}
+  Mechanical (2.3)   Statics.Wrench;  Vibration.{Linear, Forced, Decay}
+  Economics (5.2)    DiscountedCashFlow
+
+Cert (mirrors the tree above)
+  Basic ── Core.Dynamics.Lyapunov, Civil.Truss.{Equilibrium, Design, Stability},
+           Civil.Hydraulic.PipeNetwork, Electrical.Power.DCPowerFlow,
+           Mechanical.Statics.Equilibrium, Mechanical.Vibration.{Frequency, Forced, Decay},
+           Economics.CashFlow
 
 CheckCert.lean (run by scripts/engfacts-check) imports all Cert.* checkers.
 ```
+
+The layering is checked in CI by `scripts/check_layers.py`.
 
 `Core.Units` and `Core.Graph` depend only on Lean core, so they build in
 seconds. Other modules import the **specific** Mathlib files they need,

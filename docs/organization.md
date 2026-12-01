@@ -7,58 +7,119 @@ enforces. This page is the map of the library and the rules for growing it.
 
 ## Layout
 
-The folder tree mirrors engineering disciplines. Namespaces follow the
-objects (`EngFacts.Mesh`, `EngFacts.Boundary`, `EngFacts.StateSpace`), not the
-folders, as in Mathlib.
+The library has two layers and a set of domains.
 
-| Folder | Contents | Status |
-|---|---|---|
-| `EngFacts/Core/` | foundations shared by every discipline: physical dimensions and units (`Units`), positivity refinements (`Bounds`), finite graphs (`Graph`), flows on networks and Tellegen's theorem (`FlowNetwork`), quadratic forms and exact PSD certificates (`QuadForm`, `QuadForm/Deriv`), potential and ranking functions on step maps (`Potential`) | v0.2 |
-| `EngFacts/Control/` | state-space models (`StateSpace`), invariance and Lyapunov arguments (`Stability`), interconnections (`Feedback`), exact Lyapunov certificates (`Lyapunov/Discrete`, `Lyapunov/Continuous`), bounded disturbances and computation delay (`Lyapunov/Disturbance`, `Lyapunov/Delay`) | v0.2 |
-| `EngFacts/Civil/Truss/` | pin-jointed trusses: meshes, supports, equilibrium, statics matrix and virtual work, stability and determinacy, assembly sequences, member strength and Euler buckling | v0.2 |
-| `EngFacts/Energy/Hydraulic/` | water distribution networks (`PipeNetwork`): continuity, head loss, mass and power balance | v0.2 |
-| `EngFacts/Energy/Grid/` | transmission grids, DC power flow, line limits, N−1 security for line and generator outages (`DCPowerFlow`) | v0.3 |
-| `EngFacts/Mechanics/Statics/` | rigid-body statics: wrench systems, moment transfer (`Wrench`) | v0.3 |
-| `EngFacts/Mechanics/Vibration/` | linear vibrations: energy balance, natural-frequency certificates (`Linear`), harmonic steady state and amplitude bounds (`Forced`), decay rates of free vibrations (`Decay`) | v0.3 |
-| `EngFacts/Economics/` | discounted cash flow: NPV, IRR (`DiscountedCashFlow`) | v0.3 |
-| `EngFacts/Cert/` | certificate checkers: shared JSON helpers (`Basic`), then one subfolder per discipline (`Truss/`, `Control/`, `Energy/`, `Mechanics/`, `Economics/`) | v0.2 |
+* **`Core`: foundations.** Mathematics and physics that engineering
+  disciplines share: units, graphs and flows, quadratic forms, potentials,
+  dynamical systems and Lyapunov theory. In the OECD classification below
+  these belong to the natural sciences (1.1 Mathematics, 1.3 Physical
+  sciences), not to an engineering field.
+* **Domains: one folder per field of the OECD *Fields of Research and
+  Development* (FORD)** classification of the Frascati Manual, the
+  classification used by research funders, statistics offices and
+  bibliographic databases. An engineer who knows which field their problem
+  belongs to knows which folder to open.
+* **`Cert`: certificate checkers**, in a folder tree that mirrors the
+  modules they check.
 
-### Planned disciplines
+Namespaces follow the objects (`EngFacts.Mesh`, `EngFacts.StateSpace`,
+`EngFacts.LinearVibration`), not the folders, as in Mathlib: moving a file
+changes its import path, never the names of its declarations.
 
-Each new discipline gets a top-level folder; nothing is created before it has
-real content (no empty placeholder files).
+### Domains
+
+| Folder | FORD field | Contents | Since |
+|---|---|---|---|
+| `EngFacts/Civil/` | 2.1 Civil engineering | `Truss/`: pin-jointed trusses (meshes, supports, equilibrium, statics matrix and virtual work, stability and determinacy, assembly sequences, member strength and Euler buckling); `Hydraulic/`: water distribution networks (`PipeNetwork`: continuity, head loss, mass and power balance) | v0.2 |
+| `EngFacts/Electrical/` | 2.2 Electrical, electronic and information engineering | `Power/`: transmission grids, DC power flow, line limits, N−1 security for line and generator outages (`DCPowerFlow`); `Control/`: automation and control systems, i.e. interconnections (`Feedback`) and sampled-data loops with a computation delay (`Delay`) | v0.2 |
+| `EngFacts/Mechanical/` | 2.3 Mechanical engineering | `Statics/`: rigid-body statics, wrench systems (`Wrench`); `Vibration/`: linear vibrations, natural frequencies (`Linear`), harmonic response (`Forced`), decay rates (`Decay`) | v0.3 |
+| `EngFacts/Economics/` | 5.2 Economics and business | engineering economics: discounted cash flow, NPV, IRR (`DiscountedCashFlow`) | v0.3 |
+
+The other engineering fields (2.4 Chemical, 2.5 Materials, 2.6 Medical,
+2.7 Environmental engineering, …) get their folder, with the names
+registered in `scripts/check_layers.py`, when their first module lands; no
+empty placeholder folders or files are created.
+
+Inside a domain, subfolders name engineering topics (`Truss`, `Power`,
+`Vibration`), following the FORD detailed field list where it has one (for
+example "automation and control systems" in 2.2 gives `Electrical/Control/`).
+
+### Core
+
+| Module | Contents |
+|---|---|
+| `Core.Units`, `Core.Bounds` | physical dimensions and units; positivity and range refinements |
+| `Core.Graph`, `Core.FlowNetwork` | finite graphs and connectivity; flows, continuity, Tellegen's theorem, walks as unit flows |
+| `Core.QuadForm`, `Core.QuadForm.Deriv` | quadratic forms, exact positive-semidefiniteness certificates, derivatives along trajectories |
+| `Core.Potential` | potential, ranking and Lyapunov functions on any step map |
+| `Core.Dynamics.*` | state-space systems (`StateSpace`), invariance and Lyapunov arguments (`Stability`), exact Lyapunov certificates in discrete and continuous time and under bounded disturbances (`Lyapunov/`) |
+
+### Where does a new module go?
+
+1. If it is specific to one engineering field, it goes in that field's
+   folder, even if it uses mathematics from `Core`. A model of a pump is
+   mechanical engineering; a model of a pumping network for drinking water
+   is civil (municipal) engineering.
+2. If a second domain needs it, it moves to `Core` (or the shared part
+   does). This is how state-space systems and Lyapunov theory came to be in
+   `Core/Dynamics/`: control (2.2) and vibrations (2.3) both use them.
+3. If it is mathematics or physics with no engineering content, it belongs
+   upstream, in [Mathlib](https://github.com/leanprover-community/mathlib4) or
+   [Physlib](https://github.com/leanprover-community/physlib), not here.
+4. If the field is unclear, use the field of the journals where the model is
+   usually published (FORD is the classification those journals are
+   indexed under), and say so in the pull request.
+
+### Themes across fields
+
+Some subjects span several FORD fields. They are indexes, not folders:
+
+| Theme | Where it lives |
+|---|---|
+| **Energy** | `Electrical/Power` (grids; later solar PV and AC power flow), `Civil/Hydraulic` (water networks; later hydropower), `Mechanical` (later wind turbines, thermal machines and nuclear-related engineering, which FORD files under 2.3), `Environmental` (later energy and fuels, 2.7) |
+| **Dynamics and stability** | `Core/Dynamics`, `Electrical/Control`, `Mechanical/Vibration` |
+| **Networks** | `Core/FlowNetwork`, `Civil/Hydraulic`, `Electrical/Power` |
+
+### Planned content
 
 | Folder (planned) | Examples of first content |
 |---|---|
-| `EngFacts/Mechanics/` | rigid bodies and kinematics, strength of materials (stress, strain, beam theory), fatigue |
-| `EngFacts/Civil/Frame/`, `EngFacts/Civil/Geotech/` | frames with rotational DOFs, soil mechanics |
-| `EngFacts/Energy/Hydraulic/` | pumps and valves, pressure requirements, hydropower |
-| `EngFacts/Energy/Wind/` | power curves, Betz limit, rotor loads |
-| `EngFacts/Energy/Solar/` | irradiance geometry, PV energy balance |
-| `EngFacts/Energy/Nuclear/` | point kinetics, decay chains, criticality (`k_eff`) |
-| `EngFacts/Energy/Grid/` | AC power flow, N−2, ramping limits |
+| `Civil/Frame/`, `Civil/Geotech/` | frames with rotational DOFs, soil mechanics |
+| `Civil/Hydraulic/` | pumps and valves, pressure requirements, hydropower |
+| `Electrical/Power/` | AC power flow, N−2, ramping limits, PV energy balance |
+| `Electrical/Circuits/` | resistive and RLC circuits on `Core.FlowNetwork` |
+| `Mechanical/Strength/` | stress, strain, beam theory, fatigue |
+| `Mechanical/Wind/` | power curves, Betz limit, rotor loads |
+| `Mechanical/Nuclear/` | point kinetics, decay chains, criticality (`k_eff`) |
+| `Mechanical/Thermo/` | cycles and heat exchangers |
+| `Chemical/` (2.4) | reactor mass and energy balances |
 
-Hydraulics needs only the mechanical dimensions. `Core.Units` will gain
-electric current, temperature and amount of substance before the first
-electrical, thermal or nuclear module lands. Network models share
-`Core.FlowNetwork` (continuity, global balance, Tellegen's theorem).
-Physics that is not specific to engineering (e.g. general thermodynamics,
-electromagnetism) should come from [Physlib](https://github.com/leanprover-community/physlib)
-or Mathlib when available, not be duplicated here.
+`Core.Units` will gain electric current, temperature and amount of substance
+before the first electrical, thermal or nuclear module that needs them.
 
 ### Dependencies
 
-* `Core` depends on Lean core or Mathlib only.
-* A discipline depends on `Core`, Mathlib, and other disciplines only when
-  the engineering does (e.g. `Energy.Hydraulic` may use `Core.Graph`;
-  `Control` must not depend on `Civil`).
-* `Cert` depends on the disciplines it checks; disciplines never depend on
-  `Cert`. Every certificate kind lives in `Cert/<Discipline>/`.
-* Import the specific Mathlib files you need, never `import Mathlib`.
+Checked in CI by `scripts/check_layers.py`:
 
+* `Core` imports `Core` only (plus Lean core, Batteries and Mathlib).
+* A domain imports `Core` and its own modules only. Domains never import
+  each other: shared material moves to `Core`.
+* `Cert/<path>/` checks the modules under `<path>/`; it imports `Cert.Basic`,
+  checkers of the same domain, `Core` and the domains it checks. Nothing
+  outside `Cert` imports `Cert`.
+* Every top-level folder is `Core`, `Cert`, or a domain registered with its
+  FORD code.
+
+Import the specific Mathlib files you need, never `import Mathlib`.
 `EngFacts.lean` imports every module. It is generated: run
 `python3 scripts/mk_all.py` after adding a file (CI checks it with
 `--check`).
+
+### Reference
+
+OECD (2015), *Frascati Manual 2015: Guidelines for Collecting and Reporting
+Data on Research and Experimental Development*, Table 2.2, Fields of Research
+and Development (FORD), <https://doi.org/10.1787/9789264239012-en>.
 
 ## Writing a module
 

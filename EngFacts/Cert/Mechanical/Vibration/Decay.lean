@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
 import EngFacts.Cert.Basic
-import EngFacts.Mechanics.Vibration.Decay
+import EngFacts.Mechanical.Vibration.Decay
 
 /-!
 # Vibration-decay certificates (JSON)

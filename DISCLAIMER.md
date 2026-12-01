@@ -67,7 +67,7 @@ It does **not** establish that:
   implementation are not covered. With a `disturbance` field, the bound
   covers additive disturbances within the stated bounds, and only if the
   actual rounding or quantisation error of the implementation is within
-  them; the one-sample-delay model (`Control.Lyapunov.Delay`) holds only if
+  them; the one-sample-delay model (`Electrical.Control.Delay`) holds only if
   the control task always completes within one sampling period, a timing
   guarantee that EngFacts assumes and does not check;
 * a **pipe network** state certified within a tolerance is close to the exact
@@ -110,7 +110,7 @@ When you rely on a result, you rely on:
   what you think they mean. Read them: a correct proof of the wrong statement
   is worthless;
 * for `engfacts-check`: the JSON parser and the mapping from JSON fields to
-  typed Lean objects in `EngFacts/Cert/Truss/Equilibrium.lean`, the Lean compiler and
+  typed Lean objects in `EngFacts/Cert/Civil/Truss/Equilibrium.lean`, the Lean compiler and
   interpreter, and your operating system;
 * for the cross-language examples: nothing in the example solvers. They are
   deliberately untrusted, which is the point.

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
 import Mathlib.Data.Matrix.Block
-import EngFacts.Control.Lyapunov.Discrete
+import EngFacts.Core.Dynamics.Lyapunov.Discrete
 
 /-!
 # One-sample computation delay in sampled-data control
@@ -43,7 +43,7 @@ the delay, but not always: the certificate decides.
 
 The delay is exactly one sample (the control task finishes within the
 period); jitter, longer delays and overruns are outside the model.
-Disturbances can be added with `EngFacts.Control.Lyapunov.Disturbance`
+Disturbances can be added with `EngFacts.Core.Dynamics.Lyapunov.Disturbance`
 applied to the augmented system.
 
 ## Tags

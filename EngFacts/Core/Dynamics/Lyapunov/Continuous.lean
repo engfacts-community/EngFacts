@@ -7,7 +7,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import EngFacts.Control.Stability
+import EngFacts.Core.Dynamics.Stability
 import EngFacts.Core.QuadForm.Deriv
 
 /-!

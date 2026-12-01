@@ -25,7 +25,7 @@ A truss certificate is a JSON object that **claims** a static equilibrium
 state of a pin-jointed truss. `scripts/engfacts-check` accepts it only if the
 claim holds exactly. The machine-readable schema is
 [`schemas/truss-certificate.schema.json`](../schemas/truss-certificate.schema.json);
-the authoritative definition is `EngFacts/Cert/Truss/Equilibrium.lean`.
+the authoritative definition is `EngFacts/Cert/Civil/Truss/Equilibrium.lean`.
 
 ## Numbers
 
@@ -99,7 +99,7 @@ above, with `"kind": "truss-design"`) plus:
 
 Schema: [`schemas/truss-design.schema.json`](../schemas/truss-design.schema.json);
 authoritative definitions: `EngFacts/Civil/Truss/Strength.lean`,
-`EngFacts/Cert/Truss/Design.lean`.
+`EngFacts/Cert/Civil/Truss/Design.lean`.
 
 **What is checked**, exactly over `ℚ`, after the equilibrium checks: for
 every member with force density `q` and squared length `ℓ²`,
@@ -138,7 +138,7 @@ A stability certificate says whether a supported truss can carry **every**
 nodal load (first-order statics of the pin-jointed model, exact coordinates).
 Machine-readable schema:
 [`schemas/truss-stability.schema.json`](../schemas/truss-stability.schema.json);
-authoritative definition: `EngFacts/Cert/Truss/Stability.lean`.
+authoritative definition: `EngFacts/Cert/Civil/Truss/Stability.lean`.
 
 ### Fields
 
@@ -248,8 +248,8 @@ Shape, mesh and support errors are as for equilibrium certificates.
 A Lyapunov certificate claims that the discrete-time linear system
 `x[k+1] = A x[k]` is exponentially stable. Schema:
 [`schemas/dlti-lyapunov.schema.json`](../schemas/dlti-lyapunov.schema.json);
-authoritative definitions: `EngFacts/Control/Lyapunov/Discrete.lean`,
-`EngFacts/Cert/Control/Lyapunov.lean`.
+authoritative definitions: `EngFacts/Core/Dynamics/Lyapunov/Discrete.lean`,
+`EngFacts/Cert/Core/Dynamics/Lyapunov.lean`.
 
 ### Fields
 
@@ -289,7 +289,7 @@ conservative by one or two orders of magnitude
 (`examples/python/digital_controller.py` compares it with a simulation).
 A controller with a one-sample computation delay is certified by passing
 the augmented matrix `[[A, B K], [I, 0]]` as `A`
-(`Control.Lyapunov.Delay`).
+(`Electrical.Control.Delay`).
 
 `examples/python/lyapunov.py` produces certificates: it solves
 `AᵀPA − P = −I` exactly (so `P ≽ I`), and uses `ε = 1/2`,
@@ -319,8 +319,8 @@ assumes the control task always finishes within the sampling period. See [DISCLA
 
 A `ctlti-lyapunov` certificate claims that `ẋ = A x` is exponentially stable.
 Schema: [`schemas/ctlti-lyapunov.schema.json`](../schemas/ctlti-lyapunov.schema.json);
-authoritative definitions: `EngFacts/Control/Lyapunov/Continuous.lean`,
-`EngFacts/Cert/Control/Lyapunov.lean`. The fields are those of
+authoritative definitions: `EngFacts/Core/Dynamics/Lyapunov/Continuous.lean`,
+`EngFacts/Cert/Core/Dynamics/Lyapunov.lean`. The fields are those of
 `dlti-lyapunov` with `alpha` instead of `rho`:
 
 | Field | Type | Meaning |
@@ -354,8 +354,8 @@ the controller's implementation and model uncertainty are not covered.
 
 A `pipe-network` certificate claims a steady state of a water distribution
 network. Schema: [`schemas/pipe-network.schema.json`](../schemas/pipe-network.schema.json);
-authoritative definitions: `EngFacts/Energy/Hydraulic/PipeNetwork.lean`,
-`EngFacts/Cert/Energy/PipeNetwork.lean`.
+authoritative definitions: `EngFacts/Civil/Hydraulic/PipeNetwork.lean`,
+`EngFacts/Cert/Civil/Hydraulic/PipeNetwork.lean`.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -405,8 +405,8 @@ forest of the reservoirs, and heads propagated exactly along it.
 A `dc-power-flow` certificate claims a DC power flow solution of a
 transmission grid in which every line is within its thermal limit. Schema:
 [`schemas/dc-power-flow.schema.json`](../schemas/dc-power-flow.schema.json);
-authoritative definitions: `EngFacts/Energy/Grid/DCPowerFlow.lean`,
-`EngFacts/Cert/Energy/DCPowerFlow.lean`.
+authoritative definitions: `EngFacts/Electrical/Power/DCPowerFlow.lean`,
+`EngFacts/Cert/Electrical/Power/DCPowerFlow.lean`.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -478,8 +478,8 @@ A `vibration-frequency` certificate claims that every natural circular
 frequency `ω` of `M ẍ + K x = 0` satisfies `ω² ≥ λ`, i.e. every natural
 frequency `f = ω / 2π ≥ √λ / 2π`. Schema:
 [`schemas/vibration-frequency.schema.json`](../schemas/vibration-frequency.schema.json);
-authoritative definitions: `EngFacts/Mechanics/Vibration/Linear.lean`,
-`EngFacts/Cert/Mechanics/Frequency.lean`.
+authoritative definitions: `EngFacts/Mechanical/Vibration/Linear.lean`,
+`EngFacts/Cert/Mechanical/Vibration/Frequency.lean`.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -518,8 +518,8 @@ covered), and says nothing about response amplitudes or damping.
 A `vibration-decay` certificate claims that every free vibration of
 `M ẍ + C ẋ + K x = 0` decays at least like `e^{−α t}`. Schema:
 [`schemas/vibration-decay.schema.json`](../schemas/vibration-decay.schema.json);
-authoritative definitions: `EngFacts/Mechanics/Vibration/Decay.lean`,
-`EngFacts/Cert/Mechanics/Decay.lean`.
+authoritative definitions: `EngFacts/Mechanical/Vibration/Decay.lean`,
+`EngFacts/Cert/Mechanical/Vibration/Decay.lean`.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -544,8 +544,8 @@ few percent of the true decay rate of the slowest mode.
 A `forced-vibration` certificate claims the steady-state response of
 `M ẍ + C ẋ + K x = F cos(Ω t)` and a bound on every displacement amplitude.
 Schema: [`schemas/forced-vibration.schema.json`](../schemas/forced-vibration.schema.json);
-authoritative definitions: `EngFacts/Mechanics/Vibration/Forced.lean`,
-`EngFacts/Cert/Mechanics/Forced.lean`.
+authoritative definitions: `EngFacts/Mechanical/Vibration/Forced.lean`,
+`EngFacts/Cert/Mechanical/Vibration/Forced.lean`.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -584,8 +584,8 @@ A `static-equilibrium` certificate claims that applied loads and support
 reactions balance: the form of the global equilibrium check of a 3D frame
 load combination. Schema:
 [`schemas/static-equilibrium.schema.json`](../schemas/static-equilibrium.schema.json);
-authoritative definitions: `EngFacts/Mechanics/Statics/Wrench.lean`,
-`EngFacts/Cert/Mechanics/Equilibrium.lean`.
+authoritative definitions: `EngFacts/Mechanical/Statics/Wrench.lean`,
+`EngFacts/Cert/Mechanical/Statics/Equilibrium.lean`.
 
 | Field | Type | Meaning |
 |---|---|---|

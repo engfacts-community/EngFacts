@@ -5,7 +5,7 @@ Authors: Luca Dall'Olio
 -/
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Data.Rat.Cast.Order
-import EngFacts.Mechanics.Vibration.Linear
+import EngFacts.Mechanical.Vibration.Linear
 
 /-!
 # Forced harmonic vibration: steady-state response and amplitude bounds

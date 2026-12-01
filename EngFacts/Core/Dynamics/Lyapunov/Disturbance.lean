@@ -3,7 +3,7 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import EngFacts.Control.Lyapunov.Discrete
+import EngFacts.Core.Dynamics.Lyapunov.Discrete
 
 /-!
 # Bounded disturbances: input-to-state stability with an explicit bound

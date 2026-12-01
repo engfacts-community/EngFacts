@@ -14,6 +14,7 @@ if ! command -v lake >/dev/null; then
   done
 fi
 python3 scripts/mk_all.py --check
+python3 scripts/check_layers.py
 # Rebuild EngFacts itself from scratch (cheap): copies made with `tar` (e.g.
 # `aec sync`) keep file times that can make Lake reuse stale .olean files.
 rm -rf .lake/build/lib/lean/EngFacts .lake/build/lib/lean/EngFacts.* \

@@ -4,15 +4,15 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
 import EngFacts.Cert.Basic
-import EngFacts.Control.Lyapunov.Continuous
-import EngFacts.Control.Lyapunov.Discrete
-import EngFacts.Control.Lyapunov.Disturbance
+import EngFacts.Core.Dynamics.Lyapunov.Continuous
+import EngFacts.Core.Dynamics.Lyapunov.Discrete
+import EngFacts.Core.Dynamics.Lyapunov.Disturbance
 
 /-!
 # Lyapunov certificates for linear systems (JSON)
 
 A `dlti-lyapunov` certificate claims that `x_{k+1} = A x_k` is exponentially
-stable, with the witness of `EngFacts.Control.Lyapunov.Discrete`:
+stable, with the witness of `EngFacts.Core.Dynamics.Lyapunov.Discrete`:
 
 ```json
 { "kind": "dlti-lyapunov",
@@ -25,7 +25,7 @@ all `n × n` matrices or length-`n` vectors of exact rationals, with
 `ε > 0`, `0 ≤ ρ < 1`.
 
 A `ctlti-lyapunov` certificate claims that `ẋ = A x` is exponentially
-stable, with the witness of `EngFacts.Control.Lyapunov.Continuous`: the same
+stable, with the witness of `EngFacts.Core.Dynamics.Lyapunov.Continuous`: the same
 fields with `alpha` (`α > 0`) instead of `rho`, and
 `−(AᵀP + PA) − 2αP = L2·diag(D2)·L2ᵀ`.
 

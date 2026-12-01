@@ -21,8 +21,9 @@ file holds what every certificate kind shares:
   never relied upon;
 * `certKind`, which reads the `kind` field used to dispatch to a checker.
 
-The checkers themselves live with their discipline: `EngFacts.Cert.Truss.*`
-and `EngFacts.Cert.Control.*`.
+The checkers live in `EngFacts/Cert/`, in a folder tree that mirrors the
+modules they check (e.g. `EngFacts.Cert.Civil.Truss.Stability` checks
+`EngFacts.Civil.Truss`).
 
 ## Tags
 

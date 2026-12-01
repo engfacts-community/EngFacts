@@ -5,7 +5,7 @@ Authors: Luca Dall'Olio
 -/
 import Mathlib.Data.Matrix.Block
 import Mathlib.Data.Matrix.ColumnRowPartitioned
-import EngFacts.Control.StateSpace
+import EngFacts.Core.Dynamics.StateSpace
 
 /-!
 # Interconnections: series, parallel and static output feedback

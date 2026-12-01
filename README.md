@@ -63,25 +63,34 @@ Then follow the **[tutorial](docs/tutorial.md)**.
 
 ## What is in EngFacts
 
-The library is organised by engineering discipline, like Mathlib by field
-(see [docs/organization.md](docs/organization.md); Mechanics and Energy are
-planned).
+The library has two layers and one folder per field of the OECD *Fields
+of Research and Development* (FORD) classification, so you know where to
+look: `Core` holds the mathematics and physics that several fields share,
+each engineering field has its own folder, and `Cert` holds the certificate
+checkers. Domains never import each other (checked in CI); see
+[docs/organization.md](docs/organization.md) for the map and the rules.
 
+
+### Core: foundations shared by every field
 
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Core.Units` (Lean core only) | `Dim`, `Quantity d α`, `hooke`, units | dimension identities (`stiffness * length = force`, …) |
 | `Core.Bounds` | `Pos`, `NonNeg`, `InRange`, `PosUnit` | closure of positivity, unit conversion round trip |
 | `Core.Graph` (Lean core only) | `Edge n`, `FinGraph n`, reachability | soundness of the connectivity checker |
-| `Core.QuadForm`, `Core.QuadForm.Deriv` | quadratic forms, exact positive-semidefiniteness certificates (`LDLᵀ`), derivatives along trajectories | transfer from `ℚ` to `ℝ` |
 | `Core.FlowNetwork` | flows on graphs, continuity (Kirchhoff's current law), directed walks | **global balance**, **Tellegen's theorem** (any commutative ring), walks are unit flows, **weak duality along walks** |
 | `Core.Potential` | potential, ranking and Lyapunov functions on any step map | **amortised cost bound**, **ranking (iteration) bound**, geometric contraction |
-| `Control.StateSpace` | `StateSpace R σ ι ο`, `DLTI R n m p`, `ContLTI` | superposition, free/forced split, `x_k = Aᵏ x₀`, CT equilibria |
-| `Control.Stability` | invariant sets, Lyapunov functions | sublevel invariance, ranking-function reachability, quadratic test `AᵀPA ≼ P` |
-| `Control.Feedback` | series, parallel, output feedback | realisations agree with block-diagram semantics |
-| `Control.Lyapunov.Discrete` | exact Lyapunov certificates (`P`, `ε`, `ρ`, two `LDLᵀ` factorisations) | **exponential decay** `V(x_k) ≤ ρᵏ V(x₀)`, transient bound per state, **convergence to 0** |
-| `Control.Lyapunov.Disturbance` | `x[k+1] = A x[k] + w[k]` with bounded `w` (rounding, quantisation) | **input-to-state stability with an explicit ultimate bound** |
-| `Control.Lyapunov.Delay` | sampled-data loop with a one-sample computation delay | augmented-state model, stability of the delayed loop |
+| `Core.QuadForm`, `Core.QuadForm.Deriv` | quadratic forms, exact positive-semidefiniteness certificates (`LDLᵀ`), derivatives along trajectories | transfer from `ℚ` to `ℝ` |
+| `Core.Dynamics.StateSpace` | `StateSpace R σ ι ο`, `DLTI R n m p`, `ContLTI` | superposition, free/forced split, `x_k = Aᵏ x₀`, CT equilibria |
+| `Core.Dynamics.Stability` | invariant sets, Lyapunov functions | sublevel invariance, ranking-function reachability, quadratic test `AᵀPA ≼ P` |
+| `Core.Dynamics.Lyapunov.Discrete` | exact Lyapunov certificates (`P`, `ε`, `ρ`, two `LDLᵀ` factorisations) | **exponential decay** `V(x_k) ≤ ρᵏ V(x₀)`, transient bound per state, **convergence to 0** |
+| `Core.Dynamics.Lyapunov.Continuous` | exact Lyapunov certificates for `ẋ = A x` (`P`, `ε`, `α`, two `LDLᵀ` factorisations) | **exponential decay** `V(x(t)) ≤ e^{−2αt} V(x(0))` for every real solution, transient bound per state, **convergence to 0** |
+| `Core.Dynamics.Lyapunov.Disturbance` | `x[k+1] = A x[k] + w[k]` with bounded `w` (rounding, quantisation) | **input-to-state stability with an explicit ultimate bound** |
+
+### Civil engineering (FORD 2.1)
+
+| Module | Contents | Key proved results |
+|---|---|---|
 | `Civil.Truss.Mesh` | `Mesh n d R` | positive element length |
 | `Civil.Truss.Boundary` | `Support`, `Boundary`, Maxwell count | at least one restraint |
 | `Civil.Truss.Equilibrium` | force-density nodal equilibrium | **global force balance**, **2D moment balance**, checker soundness |
@@ -89,21 +98,42 @@ planned).
 | `Civil.Truss.Determinacy` | stability, determinacy, mechanisms | right inverse ⇒ carries every load; mechanism ⇒ some load cannot be carried; over a field **exactly one exists** (Fredholm alternative); determinate ⇔ carries every load ∧ `m + r = d n` |
 | `Civil.Truss.Strength` | member strength and Euler buckling checks | `\|N\| ≤ A σ_allow` and `\|N\| ≤ π² E I / (γ L²)` over `ℝ` from exact rational checks |
 | `Civil.Truss.Assembly` | assembly sequences (Henneberg type I, from the ground or relative to the rigid motions) | a valid sequence leaves **no mechanism**, hence carries every load; certificates linear in the truss size |
-| `Energy.Hydraulic.PipeNetwork` | water distribution networks: reservoirs, demands, head loss `r Q \|Q\|` | **mass balance**, **power balance**, dissipation bound, certified flow direction, for states with an explicit energy tolerance |
-| `Energy.Grid.DCPowerFlow` | transmission grids in the DC approximation: susceptances, line limits, slack bus, line and generator outages, redispatch | **slack balance**, `Σ θ P = Σ f²/b ≥ 0`; exact checking of flows and line limits; **N−1 security** for line and generator outages |
-| `Mechanics.Statics.Wrench` | 3D wrench systems (force and moment at a point) | moment balance about **any** point from balance about the origin, with tolerance propagation |
-| `Mechanics.Vibration.Linear` | `M ẍ + C ẋ + K x = 0` | **energy never increases** (dissipative damping), conserved without damping; **natural-frequency certificates** `ω² ≥ λ`, Rayleigh upper bounds (two-sided period bounds) |
-| `Mechanics.Vibration.Decay` | first-order form `ż = A z` of a damped system | **exponential decay** of every free vibration at a certified rate `α` |
-| `Mechanics.Vibration.Forced` | harmonic load `F cos Ωt` | exact **steady-state response** solves the equation of motion; **amplitude bounds** `\|xᵢ(t)\| ≤ Aᵢ` for all `t` |
+| `Civil.Hydraulic.PipeNetwork` | water distribution networks: reservoirs, demands, head loss `r Q \|Q\|` | **mass balance**, **power balance**, dissipation bound, certified flow direction, for states with an explicit energy tolerance |
+
+### Electrical, electronic and information engineering (FORD 2.2)
+
+| Module | Contents | Key proved results |
+|---|---|---|
+| `Electrical.Control.Feedback` | series, parallel, output feedback | realisations agree with block-diagram semantics |
+| `Electrical.Control.Delay` | sampled-data loop with a one-sample computation delay | augmented-state model, stability of the delayed loop |
+| `Electrical.Power.DCPowerFlow` | transmission grids in the DC approximation: susceptances, line limits, slack bus, line and generator outages, redispatch | **slack balance**, `Σ θ P = Σ f²/b ≥ 0`; exact checking of flows and line limits; **N−1 security** for line and generator outages |
+
+### Mechanical engineering (FORD 2.3)
+
+| Module | Contents | Key proved results |
+|---|---|---|
+| `Mechanical.Statics.Wrench` | 3D wrench systems (force and moment at a point) | moment balance about **any** point from balance about the origin, with tolerance propagation |
+| `Mechanical.Vibration.Linear` | `M ẍ + C ẋ + K x = 0` | **energy never increases** (dissipative damping), conserved without damping; **natural-frequency certificates** `ω² ≥ λ`, Rayleigh upper bounds (two-sided period bounds) |
+| `Mechanical.Vibration.Decay` | first-order form `ż = A z` of a damped system | **exponential decay** of every free vibration at a certified rate `α` |
+| `Mechanical.Vibration.Forced` | harmonic load `F cos Ωt` | exact **steady-state response** solves the equation of motion; **amplitude bounds** `\|xᵢ(t)\| ≤ Aᵢ` for all `t` |
+
+### Economics and business (FORD 5.2)
+
+| Module | Contents | Key proved results |
+|---|---|---|
 | `Economics.DiscountedCashFlow` | NPV, IRR, conventional cash flows | IRR in a certified bracket (intermediate value theorem), **unique** and decisive for conventional cash flows |
+
+### Certificate checkers (mirroring the modules above)
+
+| Module | Contents | Key proved results |
+|---|---|---|
 | `Cert.Basic` | shared JSON helpers (exact rationals, shape checks, untrusted small inverses) | — |
-| `Cert.Truss.Equilibrium` | JSON equilibrium certificates, `VerifiedTruss` | soundness by construction |
-| `Cert.Truss.Design` | JSON design certificates (equilibrium + member checks) | soundness by construction |
-| `Cert.Truss.Stability` | JSON stability / mechanism / assembly certificates | soundness by construction |
-| `Control.Lyapunov.Continuous` | exact Lyapunov certificates for `ẋ = A x` (`P`, `ε`, `α`, two `LDLᵀ` factorisations) | **exponential decay** `V(x(t)) ≤ e^{−2αt} V(x(0))` for every real solution, transient bound per state, **convergence to 0** |
-| `Cert.Control.Lyapunov` | JSON Lyapunov certificates (discrete and continuous time) | soundness by construction |
-| `Cert.Energy.PipeNetwork`, `Cert.Energy.DCPowerFlow` | JSON pipe network and DC power flow certificates | soundness by construction |
-| `Cert.Mechanics.Frequency`, `Cert.Mechanics.Forced`, `Cert.Mechanics.Decay`, `Cert.Mechanics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
+| `Cert.Civil.Truss.Equilibrium` | JSON equilibrium certificates, `VerifiedTruss` | soundness by construction |
+| `Cert.Civil.Truss.Design` | JSON design certificates (equilibrium + member checks) | soundness by construction |
+| `Cert.Civil.Truss.Stability` | JSON stability / mechanism / assembly certificates | soundness by construction |
+| `Cert.Core.Dynamics.Lyapunov` | JSON Lyapunov certificates (discrete and continuous time) | soundness by construction |
+| `Cert.Civil.Hydraulic.PipeNetwork`, `Cert.Electrical.Power.DCPowerFlow` | JSON pipe network and DC power flow certificates | soundness by construction |
+| `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Economics.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
 243 theorems in about 7,400 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~2,340
@@ -211,7 +241,7 @@ for no benefit to checking.
   declaration depends only on the three standard axioms.
 * **Proof-carrying**: `Cert.verify` returns a `VerifiedTruss` that contains a
   proof of validity. Trusted additionally: the JSON-to-object mapping in
-  `EngFacts/Cert/Truss/Equilibrium.lean` and the Lean runtime.
+  `EngFacts/Cert/Civil/Truss/Equilibrium.lean` and the Lean runtime.
 * **Never trusted**: the solvers that produce certificates.
 
 Details: [docs/architecture.md](docs/architecture.md), [DISCLAIMER.md](DISCLAIMER.md).

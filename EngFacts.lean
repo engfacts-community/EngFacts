@@ -4,17 +4,18 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
 import EngFacts.Cert.Basic
-import EngFacts.Cert.Control.Lyapunov
+import EngFacts.Cert.Civil.Hydraulic.PipeNetwork
+import EngFacts.Cert.Civil.Truss.Design
+import EngFacts.Cert.Civil.Truss.Equilibrium
+import EngFacts.Cert.Civil.Truss.Stability
+import EngFacts.Cert.Core.Dynamics.Lyapunov
 import EngFacts.Cert.Economics.CashFlow
-import EngFacts.Cert.Energy.DCPowerFlow
-import EngFacts.Cert.Energy.PipeNetwork
-import EngFacts.Cert.Mechanics.Decay
-import EngFacts.Cert.Mechanics.Equilibrium
-import EngFacts.Cert.Mechanics.Forced
-import EngFacts.Cert.Mechanics.Frequency
-import EngFacts.Cert.Truss.Design
-import EngFacts.Cert.Truss.Equilibrium
-import EngFacts.Cert.Truss.Stability
+import EngFacts.Cert.Electrical.Power.DCPowerFlow
+import EngFacts.Cert.Mechanical.Statics.Equilibrium
+import EngFacts.Cert.Mechanical.Vibration.Decay
+import EngFacts.Cert.Mechanical.Vibration.Forced
+import EngFacts.Cert.Mechanical.Vibration.Frequency
+import EngFacts.Civil.Hydraulic.PipeNetwork
 import EngFacts.Civil.Truss.Assembly
 import EngFacts.Civil.Truss.Boundary
 import EngFacts.Civil.Truss.Determinacy
@@ -22,14 +23,12 @@ import EngFacts.Civil.Truss.Equilibrium
 import EngFacts.Civil.Truss.Mesh
 import EngFacts.Civil.Truss.Statics
 import EngFacts.Civil.Truss.Strength
-import EngFacts.Control.Feedback
-import EngFacts.Control.Lyapunov.Continuous
-import EngFacts.Control.Lyapunov.Delay
-import EngFacts.Control.Lyapunov.Discrete
-import EngFacts.Control.Lyapunov.Disturbance
-import EngFacts.Control.Stability
-import EngFacts.Control.StateSpace
 import EngFacts.Core.Bounds
+import EngFacts.Core.Dynamics.Lyapunov.Continuous
+import EngFacts.Core.Dynamics.Lyapunov.Discrete
+import EngFacts.Core.Dynamics.Lyapunov.Disturbance
+import EngFacts.Core.Dynamics.Stability
+import EngFacts.Core.Dynamics.StateSpace
 import EngFacts.Core.FlowNetwork
 import EngFacts.Core.Graph
 import EngFacts.Core.Potential
@@ -37,12 +36,13 @@ import EngFacts.Core.QuadForm
 import EngFacts.Core.QuadForm.Deriv
 import EngFacts.Core.Units
 import EngFacts.Economics.DiscountedCashFlow
-import EngFacts.Energy.Grid.DCPowerFlow
-import EngFacts.Energy.Hydraulic.PipeNetwork
-import EngFacts.Mechanics.Statics.Wrench
-import EngFacts.Mechanics.Vibration.Decay
-import EngFacts.Mechanics.Vibration.Forced
-import EngFacts.Mechanics.Vibration.Linear
+import EngFacts.Electrical.Control.Delay
+import EngFacts.Electrical.Control.Feedback
+import EngFacts.Electrical.Power.DCPowerFlow
+import EngFacts.Mechanical.Statics.Wrench
+import EngFacts.Mechanical.Vibration.Decay
+import EngFacts.Mechanical.Vibration.Forced
+import EngFacts.Mechanical.Vibration.Linear
 
 /-!
 # EngFacts

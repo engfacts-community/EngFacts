@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 import Mathlib.Order.Basic
 import Mathlib.Logic.Function.Iterate
 import Mathlib.Data.Set.Defs
-import EngFacts.Control.StateSpace
+import EngFacts.Core.Dynamics.StateSpace
 import EngFacts.Core.QuadForm
 
 /-!

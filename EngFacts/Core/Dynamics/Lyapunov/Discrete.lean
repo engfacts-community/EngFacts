@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
 import Mathlib.Analysis.SpecificLimits.Basic
-import EngFacts.Control.Stability
+import EngFacts.Core.Dynamics.Stability
 import EngFacts.Core.QuadForm
 
 /-!
@@ -39,7 +39,7 @@ Over Archimedean fields with the order topology (`ℚ`, `ℝ`):
 Everything is polynomial in the data, so certificates are checked exactly
 over `ℚ`. Positive semidefiniteness is certified by `LDLᵀ` factorisations
 (`PSDCert`, in `EngFacts.Core.QuadForm`). The
-continuous-time counterpart is `EngFacts.Control.Lyapunov.Continuous`.
+continuous-time counterpart is `EngFacts.Core.Dynamics.Lyapunov.Continuous`.
 
 Scope: the model `x_{k+1} = A x_k` with exact coefficients. Sampling,
 quantisation, saturation, delays, floating-point implementation of the

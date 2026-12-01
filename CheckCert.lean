@@ -3,16 +3,16 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import EngFacts.Cert.Truss.Design
-import EngFacts.Cert.Truss.Stability
-import EngFacts.Cert.Control.Lyapunov
+import EngFacts.Cert.Civil.Truss.Design
+import EngFacts.Cert.Civil.Truss.Stability
+import EngFacts.Cert.Core.Dynamics.Lyapunov
 import EngFacts.Cert.Economics.CashFlow
-import EngFacts.Cert.Energy.DCPowerFlow
-import EngFacts.Cert.Energy.PipeNetwork
-import EngFacts.Cert.Mechanics.Decay
-import EngFacts.Cert.Mechanics.Equilibrium
-import EngFacts.Cert.Mechanics.Forced
-import EngFacts.Cert.Mechanics.Frequency
+import EngFacts.Cert.Electrical.Power.DCPowerFlow
+import EngFacts.Cert.Civil.Hydraulic.PipeNetwork
+import EngFacts.Cert.Mechanical.Vibration.Decay
+import EngFacts.Cert.Mechanical.Statics.Equilibrium
+import EngFacts.Cert.Mechanical.Vibration.Forced
+import EngFacts.Cert.Mechanical.Vibration.Frequency
 
 /-!
 # `engfacts-check`: command-line certificate checker
@@ -26,12 +26,13 @@ scripts/engfacts-check [--json] CERT.json [CERT.json ...]
 Twelve certificate kinds are recognised by the `kind` field:
 `truss-equilibrium` (the default when `kind` is absent), `truss-design`
 (equilibrium plus member strength and buckling, see
-`EngFacts/Cert/Truss/Design.lean`), `truss-stability`
-(see `EngFacts/Cert/Truss/Stability.lean`), `dlti-lyapunov` and
-`ctlti-lyapunov` (see `EngFacts/Cert/Control/Lyapunov.lean`), and
-`pipe-network` and `dc-power-flow` (see `EngFacts/Cert/Energy/`), and
-`vibration-frequency`, `forced-vibration`, `vibration-decay` and
-`static-equilibrium` (see `EngFacts/Cert/Mechanics/`), and `cash-flow` (see
+`EngFacts/Cert/Civil/Truss/Design.lean`), `truss-stability`
+(see `EngFacts/Cert/Civil/Truss/Stability.lean`), `dlti-lyapunov` and
+`ctlti-lyapunov` (see `EngFacts/Cert/Core/Dynamics/Lyapunov.lean`), and
+`pipe-network` (see `EngFacts/Cert/Civil/Hydraulic/`), `dc-power-flow` (see
+`EngFacts/Cert/Electrical/Power/`), `vibration-frequency`, `forced-vibration`,
+`vibration-decay` and `static-equilibrium` (see `EngFacts/Cert/Mechanical/`),
+and `cash-flow` (see
 `EngFacts/Cert/Economics/CashFlow.lean`).
 
 Exit status: `0` all certificates verified, `1` at least one rejected,

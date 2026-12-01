@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
 import EngFacts.Cert.Basic
-import EngFacts.Energy.Grid.DCPowerFlow
+import EngFacts.Electrical.Power.DCPowerFlow
 
 /-!
 # DC power flow certificates (JSON)

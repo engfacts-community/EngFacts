@@ -35,6 +35,7 @@ jobs:
       - name: Lints (Mathlib style linters, Batteries environment linters)
         run: |
           python3 scripts/mk_all.py --check
+          python3 scripts/check_layers.py
           lake build --wfail EngFacts
           for f in CheckCert.lean scripts/CheckAxioms.lean; do
             lake env lean -DwarningAsError=true -Dweak.linter.mathlibStandardSet=true "$f"

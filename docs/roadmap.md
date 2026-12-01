@@ -17,7 +17,7 @@
   necessary** (`maxwellCount_of_loadCarrying`) and mechanism detection from a
   failed count (`exists_unbalanced_load`). Module `Civil.Truss.Statics`.
 - Civil: **stability and determinacy certificates** (`Civil.Truss.Determinacy`,
-  `Cert.Truss.Stability`): a right inverse of `[A | E]` proves the truss carries
+  `Cert.Civil.Truss.Stability`): a right inverse of `[A | E]` proves the truss carries
   every load, a two-sided inverse proves static determinacy (and
   `m + r = d n`), a mechanism mode proves some load cannot be carried. JSON
   kind `truss-stability`, Python producer, corpus, CLI verdicts.
@@ -25,7 +25,7 @@
   the two certificates exists; determinate ⇔ carries every load ∧
   `m + r = d n`. Checker about 3× faster (cached `S`, one product).
 - Control: **exact Lyapunov certificates** for `x[k+1] = A x[k]`
-  (`Control.Lyapunov.Discrete`, `Cert.Control.Lyapunov`, kind `dlti-lyapunov`): exponential
+  (`Core.Dynamics.Lyapunov.Discrete`, `Cert.Core.Dynamics.Lyapunov`, kind `dlti-lyapunov`): exponential
   decay, transient bounds, convergence to 0; Python producer and corpus.
 - Tooling: GitHub Actions (build, tests, axiom audit of every declaration,
   all language examples, notebook, paper; weekly benchmarks).
@@ -34,9 +34,9 @@
 - Examples: stability and Lyapunov certificate producers in **C++, Java and
   Rust** (content-identical to the Python producer).
 - Energy: **water distribution networks** (`Core.FlowNetwork`,
-  `Energy.Hydraulic.PipeNetwork`, kind `pipe-network`): exact continuity,
+  `Civil.Hydraulic.PipeNetwork`, kind `pipe-network`): exact continuity,
   energy within an explicit tolerance, mass and power balance (Tellegen).
-- Control: **continuous-time Lyapunov certificates** (`Control.Lyapunov.Continuous`,
+- Control: **continuous-time Lyapunov certificates** (`Core.Dynamics.Lyapunov.Continuous`,
   kind `ctlti-lyapunov`): checked over `ℚ`, transported to `ℝ`; exponential
   decay `V(x(t)) ≤ e^{−2αt} V(x(0))`, transient bounds and convergence for
   every real solution of `ẋ = A x`; Python producer, corpus, schema.
@@ -49,24 +49,27 @@
   with certificates linear in the truss size (method of joints in reverse).
 
 ## v0.3 (released 2026-12-01)
+- Layout: `Core` plus one folder per OECD FORD field (`Civil` 2.1,
+  `Electrical` 2.2, `Mechanical` 2.3, `Economics` 5.2), layering checked in
+  CI (`scripts/check_layers.py`); see [organization.md](organization.md).
 - Civil: **member strength and Euler buckling checks** (done:
   `Civil.Truss.Strength`, kind `truss-design`); next: inelastic buckling
   curves and design-code partial factors as explicit, documented options.
-- Energy: DC power flow on `Core.FlowNetwork` (done: `Energy.Grid.DCPowerFlow`,
+- Energy: DC power flow on `Core.FlowNetwork` (done: `Electrical.Power.DCPowerFlow`,
   kind `dc-power-flow`), N−1 security for line and generator outages with
   redispatch (done); next: AC power flow.
 - Mechanics: rigid-body statics with tolerances (done:
-  `Mechanics.Statics.Wrench`, kind `static-equilibrium`) and two-sided period
+  `Mechanical.Statics.Wrench`, kind `static-equilibrium`) and two-sided period
   bounds (done).
 - Economics: NPV/IRR certificates (done: `Economics.DiscountedCashFlow`,
   kind `cash-flow`).
 - Packaging: `engfacts-cert` Python package and a reusable GitHub Action
   (done).
-- Mechanics: first module (done: `Mechanics.Vibration.Linear`, energy
+- Mechanics: first module (done: `Mechanical.Vibration.Linear`, energy
   balance and natural-frequency certificates, kind `vibration-frequency`);
   forced harmonic response with amplitude bounds (done:
-  `Mechanics.Vibration.Forced`, kind `forced-vibration`) and decay rates of
-  free vibrations (done: `Mechanics.Vibration.Decay`, kind `vibration-decay`);
+  `Mechanical.Vibration.Forced`, kind `forced-vibration`) and decay rates of
+  free vibrations (done: `Mechanical.Vibration.Decay`, kind `vibration-decay`);
   next: strength of materials (beams).
 - Community starter issues: continuous-time Lyapunov producers in C++/Java/
   Rust, electrical and thermal dimensions in `Core.Units`, LMI notebook,

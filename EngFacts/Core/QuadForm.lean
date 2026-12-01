@@ -36,8 +36,8 @@ with an `LDLᵀ` factorisation with a nonnegative diagonal:
 ## Implementation notes
 
 `L` need not be triangular and `M` need not be symmetric: any factorisation
-with a nonnegative diagonal is a proof. Used by `EngFacts.Control.Lyapunov`
-and `EngFacts.Mechanics.Vibration`.
+with a nonnegative diagonal is a proof. Used by `EngFacts.Core.Dynamics.Lyapunov`
+and `EngFacts.Mechanical.Vibration`.
 
 ## Tags
 

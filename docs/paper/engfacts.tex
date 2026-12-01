@@ -128,6 +128,25 @@ possible, so they hold over any commutative ring and can be decided exactly
 over $\mathbb{Z}$ or $\mathbb{Q}$. Floating point appears only on the
 untrusted side of a certificate.
 
+\paragraph{An external map of the domains.} The library is organised in two
+layers and a set of domains. \code{Core} holds mathematics and physics that
+several engineering fields share (units, graphs and flows, quadratic forms,
+potentials, dynamical systems and Lyapunov theory). Each domain is a field of
+the OECD \emph{Fields of Research and Development} (FORD) classification of
+the Frascati Manual~\cite{oecd2015frascati}: \code{Civil} (2.1),
+\code{Electrical} (2.2, which includes automation and control systems),
+\code{Mechanical} (2.3) and \code{Economics} (5.2) so far. FORD is the
+classification used by research funders and bibliographic databases, so
+contributors and users find a module where they expect it, and new fields
+are added without reorganising existing ones. Subjects that span fields,
+such as energy, are indexes in the documentation rather than folders.
+Domains import \code{Core} and never each other; material needed by a second
+domain moves to \code{Core}, as state-space systems and Lyapunov theory did
+(used by control and by vibrations). The certificate checkers in
+\code{Cert} mirror this tree. A script checks the layering in continuous
+integration. As in Mathlib, declaration names follow mathematical objects,
+not folders.
+
 \paragraph{Generic carriers and small imports.} Models are stated over
 arbitrary rings and finite index types. Two foundational modules depend only
 on Lean core; others import individual Mathlib files.
@@ -244,7 +263,7 @@ every $x_{k,i}^2$. A control task that completes within one sampling period
 applies $u_k = K x_{k-1}$; with $z_k = (x_k, x_{k-1})$ the loop is
 $z_{k+1} = \left[\begin{smallmatrix} A & BK \\ I & 0 \end{smallmatrix}\right] z_k$,
 and a certificate for this matrix bounds the delayed loop
-(\code{Control.Lyapunov.Delay}). The assumption that the task always meets
+(\code{Electrical.Control.Delay}). The assumption that the task always meets
 the period is a timing property of the controller's code, established by
 worst-case execution and response-time analysis outside \EF{}. In our example a
 gain that is stable without the delay (spectral radius $0.50$) is unstable
@@ -434,7 +453,7 @@ theorem Conserves.tellegen (h : g.Conserves q s) (p : Fin n → R) :
 for any potentials $p$ (heads, voltages, temperatures). No constitutive law
 is involved, so the result holds for approximate states too.
 
-The first energy model, \code{Energy.Hydraulic.PipeNetwork}, describes
+The first energy model, \code{Civil.Hydraulic.PipeNetwork}, describes
 water distribution networks: reservoirs with fixed heads, junctions with
 demands, and pipes with head loss $r Q |Q|$. Looped networks generally have
 irrational solutions, so exact rational certificates rarely exist. A state is
@@ -452,7 +471,7 @@ $\tau = 10^{-12}$\,m. The certificate concerns the given state; it does not
 bound the distance to the exact solution, which would need a stability
 estimate of the network equations.
 
-The second energy model, \code{Energy.Grid.DCPowerFlow}, is the DC
+The second energy model, \code{Electrical.Power.DCPowerFlow}, is the DC
 approximation of transmission grids used in planning and security analysis:
 line flows $f_e = b_e(\theta_u - \theta_v)$ and Kirchhoff's current law at
 every bus but the slack. The model is linear, so solutions are rational and
@@ -529,7 +548,7 @@ checker stays the same.
 \paragraph{Global equilibrium.} Every frame analysis should satisfy
 $\sum F = 0$ and $\sum (p \times F + M) = 0$ over its applied loads and
 reactions, which are \emph{wrenches} (a force and a moment at a point). Solver
-results are floating-point, so \code{Mechanics.Statics.Wrench} states
+results are floating-point, so \code{Mechanical.Statics.Wrench} states
 equilibrium within tolerances $\tau_F$, $\tau_M$ about the origin and proves
 the fact an engineer uses next, balance about \emph{any} point $A$, with the
 tolerance it inherits: $|M_A| \le \tau_M + (|A_0| + |A_1| + |A_2|)\,\tau_F$ per
@@ -735,13 +754,12 @@ Core.FlowNetwork & 217 & 9 & Tellegen's theorem, walks as unit flows \\
 Core.Potential & 134 & 4 & amortised, ranking and contraction bounds \\
 Core.QuadForm & 110 & 7 & quadratic forms, exact PSD certificates \\
 Core.QuadForm.Deriv & 54 & 2 & derivatives along trajectories \\
-Control.StateSpace & 156 & 11 & superposition, $A^k x_0$, CT equilibria \\
-Control.Stability & 113 & 6 & invariance, ranking functions, quadratic test \\
-Control.Feedback & 136 & 7 & series/parallel/feedback realisations \\
-Control.Lyapunov.Discrete & 176 & 7 & discrete-time Lyapunov certificates \\
-Control.Lyapunov.Continuous & 253 & 10 & continuous-time Lyapunov certificates \\
-Control.Lyapunov.Disturbance & 160 & 4 & bounded disturbances, ultimate bound \\
-Control.Lyapunov.Delay & 93 & 2 & one-sample computation delay \\
+Core.Dynamics.StateSpace & 156 & 11 & superposition, $A^k x_0$, CT equilibria \\
+Core.Dynamics.Stability & 113 & 6 & invariance, ranking functions, quadratic test \\
+Core.Dynamics.Lyapunov.Discrete & 176 & 7 & discrete-time Lyapunov certificates \\
+Core.Dynamics.Lyapunov.Continuous & 253 & 10 & continuous-time Lyapunov certificates \\
+Core.Dynamics.Lyapunov.Disturbance & 160 & 4 & bounded disturbances, ultimate bound \\
+\midrule
 Civil.Truss.Mesh & 99 & 1 & positive element length \\
 Civil.Truss.Boundary & 119 & 2 & restraint counting \\
 Civil.Truss.Equilibrium & 175 & 8 & force and moment balance \\
@@ -749,25 +767,31 @@ Civil.Truss.Statics & 231 & 12 & virtual work, Maxwell's rule necessary \\
 Civil.Truss.Determinacy & 421 & 25 & stability alternative, determinacy \\
 Civil.Truss.Assembly & 299 & 8 & assembly sequences, rigid base \\
 Civil.Truss.Strength & 206 & 5 & member strength, Euler buckling \\
-Energy.Hydraulic.PipeNetwork & 198 & 8 & mass and power balance, flow direction \\
-Energy.Grid.DCPowerFlow & 334 & 10 & slack balance, N$-$1 (lines, generators) \\
-Mechanics.Statics.Wrench & 162 & 5 & wrench equilibrium, moment transfer \\
-Mechanics.Vibration.Linear & 246 & 11 & energy decay, two-sided frequency bounds \\
-Mechanics.Vibration.Forced & 210 & 6 & harmonic steady state, amplitude bounds \\
-Mechanics.Vibration.Decay & 124 & 6 & decay rates of free vibrations \\
+Civil.Hydraulic.PipeNetwork & 198 & 8 & mass and power balance, flow direction \\
+\midrule
+Electrical.Control.Feedback & 136 & 7 & series/parallel/feedback realisations \\
+Electrical.Control.Delay & 93 & 2 & one-sample computation delay \\
+Electrical.Power.DCPowerFlow & 334 & 10 & slack balance, N$-$1 (lines, generators) \\
+\midrule
+Mechanical.Statics.Wrench & 162 & 5 & wrench equilibrium, moment transfer \\
+Mechanical.Vibration.Linear & 246 & 11 & energy decay, two-sided frequency bounds \\
+Mechanical.Vibration.Forced & 210 & 6 & harmonic steady state, amplitude bounds \\
+Mechanical.Vibration.Decay & 124 & 6 & decay rates of free vibrations \\
+\midrule
 Economics.DiscountedCashFlow & 135 & 6 & NPV, IRR existence and uniqueness \\
+\midrule
 Cert.Basic & 94 & 0 & shared JSON helpers \\
-Cert.Truss.Equilibrium & 174 & 2 & equilibrium certificates \\
-Cert.Truss.Design & 136 & 2 & design certificates \\
-Cert.Truss.Stability & 400 & 3 & stability certificates \\
-Cert.Control.Lyapunov & 293 & 5 & Lyapunov certificates \\
+Cert.Civil.Truss.Equilibrium & 174 & 2 & equilibrium certificates \\
+Cert.Civil.Truss.Design & 136 & 2 & design certificates \\
+Cert.Civil.Truss.Stability & 400 & 3 & stability certificates \\
+Cert.Core.Dynamics.Lyapunov & 293 & 5 & Lyapunov certificates \\
 Cert.Economics.CashFlow & 158 & 4 & cash-flow certificates \\
-Cert.Energy.PipeNetwork & 171 & 2 & pipe network certificates \\
-Cert.Energy.DCPowerFlow & 347 & 5 & DC power flow certificates \\
-Cert.Mechanics.Decay & 155 & 1 & vibration-decay certificates \\
-Cert.Mechanics.Equilibrium & 131 & 1 & static-equilibrium certificates \\
-Cert.Mechanics.Forced & 132 & 2 & forced-vibration certificates \\
-Cert.Mechanics.Frequency & 159 & 2 & frequency certificates \\
+Cert.Civil.Hydraulic.PipeNetwork & 171 & 2 & pipe network certificates \\
+Cert.Electrical.Power.DCPowerFlow & 347 & 5 & DC power flow certificates \\
+Cert.Mechanical.Vibration.Decay & 155 & 1 & vibration-decay certificates \\
+Cert.Mechanical.Statics.Equilibrium & 131 & 1 & static-equilibrium certificates \\
+Cert.Mechanical.Vibration.Forced & 132 & 2 & forced-vibration certificates \\
+Cert.Mechanical.Vibration.Frequency & 159 & 2 & frequency certificates \\
 \midrule
 Total & 7{,}417 & 243 & \\
 \bottomrule
@@ -781,7 +805,7 @@ The trusted base of a kernel-level result is the Lean kernel, three standard
 axioms, and, crucially, the \emph{statements} of the definitions and
 theorems: a correct proof of the wrong statement is worthless. For run-time
 checking, the JSON parser, the field-to-object mapping in
-\code{Cert/Truss/Equilibrium.lean} and the Lean runtime are added. The external solvers
+\code{Cert/Civil/Truss/Equilibrium.lean} and the Lean runtime are added. The external solvers
 are never trusted.
 
 We stress the limits, because \emph{engineering can bite}. A verified

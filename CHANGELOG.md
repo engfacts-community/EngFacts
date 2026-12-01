@@ -6,27 +6,11 @@ All notable changes to EngFacts are documented here. The format follows
 
 ## [Unreleased]
 
-### Added
-- `Core.Potential`: potential arguments on any step map: amortised cost
-  bound, ranking (iteration) bound, geometric contraction.
-- `Core.FlowNetwork`: directed walks (`IsWalk`, decidable) are unit flows;
-  potentials telescope along them, and edge costs bounded by potential drops
-  bound the cost of every walk (weak duality, as in IPET timing analysis).
-- `Control.Lyapunov.Disturbance`: `x[k+1] = A x[k] + w[k]` with bounded `w`
-  (rounding, quantisation): input-to-state stability with an explicit
-  ultimate bound, from the unchanged Lyapunov certificate of `A`.
-- `Control.Lyapunov.Delay`: sampled-data loop with a one-sample computation
-  delay, as a Lyapunov certificate for the augmented matrix.
-- `dlti-lyapunov`: optional `disturbance` field; `engfacts-check` reports the
-  proved `ultimateBound`. Python: `lyapunov_certificate(..., disturbance=,
-  eta=)`, `ultimate_bound`.
-- Example `examples/python/digital_controller.py`: a controller with a
-  one-sample delay and actuator quantisation.
-
 ## [0.3.0] - 2026-12-01
 
-Mechanics, power grids and economics join structures and control; EngFacts
-can now be used from other software (Python package, GitHub Action).
+Mechanics, power grids and economics join structures and control; the
+library is organised by the OECD fields of research (FORD); EngFacts can now
+be used from other software (Python package, GitHub Action).
 
 ### Highlights
 - **Truss design**: member strength and Euler buckling, proved over `ℝ` from
@@ -38,19 +22,56 @@ can now be used from other software (Python package, GitHub Action).
   response with amplitude bounds (`forced-vibration`), certified decay rates
   (`vibration-decay`).
 - **Economics**: NPV and IRR (`cash-flow`).
+- **Implementation effects in control**: bounded disturbances (rounding,
+  quantisation) with an explicit ultimate bound, and one-sample computation
+  delay.
 - **Integration**: `engfacts-cert` Python package and a reusable GitHub
   Action (`uses: engfacts-community/EngFacts@v0.3.0`).
+- **Layout**: `Core` (shared foundations) plus one folder per FORD field;
+  domains never import each other (`scripts/check_layers.py`).
 
 ### Changed
+- **New layout, by OECD FORD field** (docs/organization.md). Import paths
+  change; declaration names, certificate kinds, JSON and the Python package
+  do not:
+
+  | 0.2.0 | 0.3.0 |
+  |---|---|
+  | `Control.StateSpace`, `Control.Stability` | `Core.Dynamics.StateSpace`, `Core.Dynamics.Stability` |
+  | `Control.Lyapunov.{Discrete, Continuous}` | `Core.Dynamics.Lyapunov.{Discrete, Continuous}` |
+  | `Control.Feedback` | `Electrical.Control.Feedback` |
+  | `Energy.Hydraulic.PipeNetwork` | `Civil.Hydraulic.PipeNetwork` |
+  | `Cert.Truss.*`, `Cert.Control.Lyapunov`, `Cert.Energy.PipeNetwork` | `Cert.Civil.Truss.*`, `Cert.Core.Dynamics.Lyapunov`, `Cert.Civil.Hydraulic.PipeNetwork` |
+
+  Modules new in 0.3.0 are listed under their new paths below. `Energy` is
+  no longer a folder: energy is a theme across fields (grids in
+  `Electrical.Power`, water networks in `Civil.Hydraulic`).
 - `quadForm` and the PSD certificates (`PSDCert`, `PSDCert.nonneg`,
   `PSDCert.map_rat`, `quadForm_*` lemmas) moved from `EngFacts.StateSpace`
-  (`Control.Stability`, `Control.Lyapunov.Basic`) to `EngFacts`
+  (`Control.Stability`, `Control.Lyapunov.Basic` in 0.2.0) to `EngFacts`
   (`Core.QuadForm`), and `hasDerivAt_quadForm` to `Core.QuadForm.Deriv`,
   because Control and Mechanics share them. Code inside `EngFacts.StateSpace`
   is unaffected; external code must drop the `StateSpace.` prefix.
 
 ### Added
-- `Mechanics.Statics.Wrench`: 3D wrench systems, cross product, transfer of
+- `Core.Potential`: potential arguments on any step map: amortised cost
+  bound, ranking (iteration) bound, geometric contraction.
+- `Core.FlowNetwork`: directed walks (`IsWalk`, decidable) are unit flows;
+  potentials telescope along them, and edge costs bounded by potential drops
+  bound the cost of every walk (weak duality, as in IPET timing analysis).
+- `Core.Dynamics.Lyapunov.Disturbance`: `x[k+1] = A x[k] + w[k]` with bounded `w`
+  (rounding, quantisation): input-to-state stability with an explicit
+  ultimate bound, from the unchanged Lyapunov certificate of `A`.
+- `Electrical.Control.Delay`: sampled-data loop with a one-sample computation
+  delay, as a Lyapunov certificate for the augmented matrix.
+- `dlti-lyapunov`: optional `disturbance` field; `engfacts-check` reports the
+  proved `ultimateBound`. Python: `lyapunov_certificate(..., disturbance=,
+  eta=)`, `ultimate_bound`.
+- Example `examples/python/digital_controller.py`: a controller with a
+  one-sample delay and actuator quantisation.
+- `scripts/check_layers.py` (run in CI): registered FORD domains, layering
+  `Core` ← domains ← `Cert`, `Cert/` mirroring the source tree.
+- `Mechanical.Statics.Wrench`: 3D wrench systems, cross product, transfer of
   moments, `Balanced` within force/moment tolerances, moment balance about
   any point with the propagated tolerance. JSON kind `static-equilibrium`,
   schema, Python `static_equilibrium_certificate` (exact float conversion,
@@ -76,7 +97,7 @@ can now be used from other software (Python package, GitHub Action).
   limits, generator capacities after every single generator outage);
   optional `generators` and `generatorContingencies` in `dc-power-flow`
   certificates; Python `redispatch`, `generator_contingencies`.
-- `Mechanics.Vibration.Decay`: first-order form `ż = A z` of a damped system
+- `Mechanical.Vibration.Decay`: first-order form `ż = A z` of a damped system
   (`firstOrder`, checked `M⁻¹`), every mechanical solution solves it, and a
   continuous-time Lyapunov certificate gives exponential decay of every
   displacement and velocity at a certified rate. JSON kind `vibration-decay`,
@@ -90,19 +111,19 @@ can now be used from other software (Python package, GitHub Action).
   `contingencies` in `dc-power-flow` certificates (verdict `n-1-secure`);
   Python `n1_contingencies`; the 5-bus example is shown not N−1 secure and a
   reinforced variant certified.
-- `Mechanics.Vibration.Forced`: harmonic steady state of
+- `Mechanical.Vibration.Forced`: harmonic steady state of
   `M ẍ + C ẋ + K x = F cos(Ω t)` from two linear equations, proved to solve
   the equation of motion over `ℝ`, amplitude bounds `|xᵢ(t)| ≤ Aᵢ`, and
   `IsForcedSolution.sub` (deviations are free vibrations). JSON kind
   `forced-vibration`, schema, Python `forced_vibration_certificate` and
   `examples/python/forced_vibration.py` (machine foundation at 1500 rpm
   certified, at 300 rpm near resonance rejected), kernel-checked test.
-- `Energy.Grid.DCPowerFlow`: transmission grids in the DC approximation;
+- `Electrical.Power.DCPowerFlow`: transmission grids in the DC approximation;
   exact power flow solutions and line limits, slack balance,
   `Σ θ P = Σ f²/b ≥ 0`. JSON kind `dc-power-flow`, schema, Python producer
   (exact solve) and `examples/python/dc_power_flow.py` (5-bus grid, peak
   overload rejected), kernel-checked test.
-- First Mechanics module, `Mechanics.Vibration.Linear`: the energy of
+- First Mechanics module, `Mechanical.Vibration.Linear`: the energy of
   `M ẍ + C ẋ + K x = 0` never increases with dissipative damping and is
   conserved without; natural-frequency certificates `ω² ≥ λ` from an exact
   `LDLᵀ` of `K − λ M` (Rayleigh bound), transported to `ℝ`. JSON kind
@@ -114,7 +135,7 @@ can now be used from other software (Python package, GitHub Action).
   (without square roots, with the rational bound `9.869 ≤ π²`) and proved
   over `ℝ`; `TrussSolution.DesignOK`. `Core.Units`: `secondMoment`,
   `euler_load`, `stress_mul_area`.
-- JSON kind `truss-design` (`Cert.Truss.Design`): equilibrium plus member
+- JSON kind `truss-design` (`Cert.Civil.Truss.Design`): equilibrium plus member
   checks; schema, CLI verdict, Python `design_certificate` and
   `examples/python/truss_design.py` (steel Warren truss), corpus,
   kernel-checked test.
