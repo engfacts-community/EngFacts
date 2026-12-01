@@ -11,6 +11,7 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
+import _engfacts_path  # noqa: F401  (repository copy of the library)
 from engfacts_cert import check, solve_exact, to_certificate, warren_truss
 
 

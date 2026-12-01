@@ -18,8 +18,10 @@ folders, as in Mathlib.
 | `EngFacts/Civil/Truss/` | pin-jointed trusses: meshes, supports, equilibrium, statics matrix and virtual work, stability and determinacy, assembly sequences, member strength and Euler buckling | v0.2 |
 | `EngFacts/Energy/Hydraulic/` | water distribution networks (`PipeNetwork`): continuity, head loss, mass and power balance | v0.2 |
 | `EngFacts/Energy/Grid/` | transmission grids, DC power flow, line limits, N−1 security for line and generator outages (`DCPowerFlow`) | v0.3 |
+| `EngFacts/Mechanics/Statics/` | rigid-body statics: wrench systems, moment transfer (`Wrench`) | v0.3 |
 | `EngFacts/Mechanics/Vibration/` | linear vibrations: energy balance, natural-frequency certificates (`Linear`), harmonic steady state and amplitude bounds (`Forced`), decay rates of free vibrations (`Decay`) | v0.3 |
-| `EngFacts/Cert/` | certificate checkers: shared JSON helpers (`Basic`), then one subfolder per discipline (`Truss/`, `Control/`, `Energy/`, `Mechanics/`) | v0.2 |
+| `EngFacts/Economics/` | discounted cash flow: NPV, IRR (`DiscountedCashFlow`) | v0.3 |
+| `EngFacts/Cert/` | certificate checkers: shared JSON helpers (`Basic`), then one subfolder per discipline (`Truss/`, `Control/`, `Energy/`, `Mechanics/`, `Economics/`) | v0.2 |
 
 ### Planned disciplines
 

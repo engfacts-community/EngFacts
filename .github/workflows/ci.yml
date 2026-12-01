@@ -41,6 +41,19 @@ jobs:
           done
           lake env lean scripts/Lint.lean
 
+  action:
+    name: Reusable GitHub Action (engfacts-check)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - id: engfacts
+        uses: ./
+        with:
+          certificates: examples/certificates/valid_*.json
+      - name: Results file
+        run: wc -l "${{ steps.engfacts.outputs.results }}"
+
   examples:
     name: Certificates from Python, C++, Java, Rust
     needs: lean

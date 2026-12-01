@@ -22,6 +22,13 @@ frequency `ω` of the undamped system `M ẍ + K x = 0` satisfies `ω² ≥ λ`
 with `M − ε I = L0·diag(D0)·L0ᵀ`, `K − λ M = L·diag(D)·Lᵀ`, `D0, D ≥ 0`,
 `ε > 0`, all exact rationals.
 
+An optional `"trialVector"` `φ` (with `φᵀ M φ > 0`) adds the upper end of a
+two-sided bound: the checker computes the Rayleigh quotient `μ = R(φ)` and
+Lean proves `λ ≤ μ` and that every Rayleigh lower bound is at most `μ`. By
+the classical Rayleigh–Ritz theorem (not formalised here), the smallest `ω²`
+is the greatest Rayleigh lower bound, so `ω₁² ∈ [λ, μ]` and the fundamental
+period `T₁ ∈ [2π/√μ, 2π/√λ]`.
+
 ## Main definitions
 
 * `Cert.FrequencyLit`: the raw schema.
@@ -33,6 +40,8 @@ with `M − ε I = L0·diag(D0)·L0ᵀ`, `K − λ M = L·diag(D)·Lᵀ`, `D0, D
 
 * `Cert.VerifiedFrequency.le_of_mode`: for every real mode
   `K φ = μ M φ`, `φ ≠ 0`, `λ ≤ μ`.
+* `Cert.VerifiedFrequency.bound_le_upper`: with a trial vector, every
+  Rayleigh lower bound (in particular `λ`) is at most the certified `μ`.
 
 ## Tags
 
@@ -63,6 +72,8 @@ structure FrequencyLit where
   L : Array (Array RatLit)
   /-- Diagonal of the factorisation of `K − λ M`. -/
   D : Array RatLit
+  /-- Optional trial vector for the upper bound `R(φ)`. -/
+  trialVector : Option (Array RatLit) := none
   deriving FromJson, ToJson, Repr
 
 /-- A verified natural-frequency certificate. -/
@@ -75,6 +86,18 @@ structure VerifiedFrequency where
   cert : LinearVibration.FreqCert (Fin n) ℚ
   /-- **Proof** of validity. -/
   valid : cert.Valid sys
+  /-- Upper end `R(φ)` of the bracket, when a trial vector was given. -/
+  upper : Option ℚ
+  /-- **Proof** that the upper end is a Rayleigh quotient. -/
+  upper_spec : ∀ μ, upper = some μ →
+    ∃ φ, 0 < quadForm sys.M φ ∧ LinearVibration.rayleigh sys φ = μ
+
+/-- With a trial vector, every Rayleigh lower bound is at most the certified
+upper end `μ`; in particular `λ ≤ μ`. -/
+theorem VerifiedFrequency.bound_le_upper (V : VerifiedFrequency) {μ : ℚ} (hμ : V.upper = some μ)
+    {l : ℚ} (hl : LinearVibration.IsRayleighBound V.sys l) : l ≤ μ := by
+  obtain ⟨φ, hφ, rfl⟩ := V.upper_spec μ hμ
+  exact LinearVibration.rayleighBound_le hl hφ
 
 /-- Every real mode `K φ = μ M φ`, `φ ≠ 0`, has `μ = ω² ≥ λ`. -/
 theorem VerifiedFrequency.le_of_mode (V : VerifiedFrequency) {φ : Fin V.n → ℝ} (hφ : φ ≠ 0)
@@ -113,7 +136,16 @@ def verifyFrequency (c : FrequencyLit) : Except String VerifiedFrequency := do
     throw "M - epsilon·I ≠ L0·diag(D0)·L0ᵀ"
   unless decide (sys.K - cert.lam • sys.M = cert.L * diagonal cert.D * cert.Lᵀ) do
     throw "K - lambda·M ≠ L·diag(D)·Lᵀ"
-  if h : cert.Valid sys then pure ⟨n, sys, cert, h⟩
+  if h : cert.Valid sys then
+    match c.trialVector with
+    | none => pure ⟨n, sys, cert, h, none, fun _ h => by simp at h⟩
+    | some tv =>
+      checkVector "trialVector" tv n
+      let φ := vec tv
+      if hφ : 0 < quadForm sys.M φ then
+        pure ⟨n, sys, cert, h, some (LinearVibration.rayleigh sys φ),
+          fun μ hμ => ⟨φ, hφ, by simpa using hμ⟩⟩
+      else throw "trialVector: φᵀ M φ must be > 0"
   else throw "certificate invalid"
 
 /-- Parse a JSON string and `verifyFrequency` it. -/

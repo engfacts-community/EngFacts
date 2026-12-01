@@ -1,6 +1,6 @@
 # Certificate formats
 
-EngFacts reads ten kinds of certificates, distinguished by the `kind` field:
+EngFacts reads twelve kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -13,6 +13,8 @@ EngFacts reads ten kinds of certificates, distinguished by the `kind` field:
 | `"vibration-frequency"` | every natural frequency is at least a bound | [Natural-frequency certificates](#natural-frequency-certificates) |
 | `"vibration-decay"` | every free vibration decays at least like `e^{−αt}` | [Vibration-decay certificates](#vibration-decay-certificates) |
 | `"forced-vibration"` | the steady-state response to a harmonic load stays within amplitude limits | [Forced-vibration certificates](#forced-vibration-certificates) |
+| `"static-equilibrium"` | applied loads and reactions balance (3D, within tolerances) | [Static-equilibrium certificates](#static-equilibrium-certificates) |
+| `"cash-flow"` | exact NPV; an IRR lies in a bracket (unique for conventional cash flows) | [Cash-flow certificates](#cash-flow-certificates) |
 | `"pipe-network"` | a water network state satisfies continuity exactly and energy within a tolerance | [Pipe network certificates](#pipe-network-certificates) |
 
 Any other `kind` is rejected.
@@ -210,7 +212,7 @@ the solutions of `S (q, r) = −P`.
 The two outcomes exclude each other, and for exact rational data exactly one
 certificate exists (both proved: `Boundary.loadCarrying_iff_no_mechanism`).
 (of `rightInverse` and `mechanism`). Compute it with
-`examples/python/engfacts_cert.py` (`stability_certificate`), which uses
+`python/engfacts_cert` (`stability_certificate`), which uses
 `G = Sᵀ(S Sᵀ)⁻¹` or a vector of the left null space of `S`;
 `assembly_certificate` searches greedily for an assembly sequence, first from
 the ground, then with a rigid base.
@@ -471,6 +473,14 @@ authoritative definitions: `EngFacts/Mechanics/Vibration/Linear.lean`,
 for every real mode `K φ = μ M φ`, `φ ≠ 0`: `λ ≤ μ = ω²`
 (`VerifiedFrequency.le_of_mode`).
 
+**Two-sided bound** (optional `trialVector` `φ`, `φᵀ M φ > 0`): the checker
+computes `μ = R(φ) = φᵀ K φ / φᵀ M φ` exactly, and Lean proves that `λ` and every
+other Rayleigh lower bound are at most `μ` (`VerifiedFrequency.bound_le_upper`).
+By the classical Rayleigh–Ritz theorem (**not formalised** in EngFacts), the
+smallest `ω²` is the greatest Rayleigh lower bound, hence
+`ω₁² ∈ [λ, μ]` and `T₁ ∈ [2π/√μ, 2π/√λ]`. `frequency_certificate(M, K,
+trial_iterations=4)` adds a trial vector from exact inverse iteration.
+
 `examples/python/vibration.py` produces certificates: the largest `λ` with
 `K − λ M` positive definite, found by bisection with exact `LDLᵀ`
 factorisations, rounded down.
@@ -547,6 +557,59 @@ energy argument above.
 **Error messages**: shape errors;
 `(K - Ω²M)·a + Ω·C·b ≠ F: a, b are not the steady-state response`,
 `(K - Ω²M)·b - Ω·C·a ≠ 0: …`, `degree of freedom i: amplitude exceeds amplitudeLimits[i]`.
+
+# Static-equilibrium certificates
+
+A `static-equilibrium` certificate claims that applied loads and support
+reactions balance: the form of the global equilibrium check of a 3D frame
+load combination. Schema:
+[`schemas/static-equilibrium.schema.json`](../schemas/static-equilibrium.schema.json);
+authoritative definitions: `EngFacts/Mechanics/Statics/Wrench.lean`,
+`EngFacts/Cert/Mechanics/Equilibrium.lean`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `applied`, `reactions` | lists of `{point, force, moment}` (3 rationals each; `moment` defaults to 0) | wrenches: nodal loads, resultants of member loads (at the load centroid), support reactions |
+| `forceTolerance`, `momentTolerance` | rationals | bounds on each component of `Σ F` and of `Σ (p × F + M)` about the origin |
+
+**What it proves** (`VerifiedEquilibrium.abs_momentAbout_le`): the moment
+about **any** point `A` is within `τ_M + (|A₀| + |A₁| + |A₂|) τ_F` per axis;
+with zero tolerances, it vanishes about every point. Floating-point solver
+results enter through exact conversion, with the residual as tolerance
+(`static_equilibrium_certificate`).
+
+**Limits.** Rigid-body statics only: no check of the internal forces, the
+deformations, or the load model.
+
+**Error messages**: shape errors; `force balance fails along X: |ΣF| = … > …`,
+`moment balance about the origin fails about Y: |ΣM| = … > …`.
+
+# Cash-flow certificates
+
+A `cash-flow` certificate states rational cash flows (end of periods
+`0, 1, …`), and optionally a discount rate and an IRR bracket. Schema:
+[`schemas/cash-flow.schema.json`](../schemas/cash-flow.schema.json);
+authoritative definitions: `EngFacts/Economics/DiscountedCashFlow.lean`,
+`EngFacts/Cert/Economics/CashFlow.lean`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `cashflows` | rationals | `c 0` (today), `c 1`, … |
+| `discountRate` | rational `r > −1` | optional; the checker reports `NPV(r)` exactly |
+| `irrBracket` | `[lo, hi]` | optional; checked: `−1 < lo < hi`, `NPV(lo) > 0 > NPV(hi)` |
+
+**What it proves**: an IRR lies in `(lo, hi)` (`VerifiedCashFlow.irr_exists`,
+intermediate value theorem over `ℝ`). If the cash flows are conventional (an
+outlay, then non-negative cash flows, reported by the checker), the IRR is
+unique (`irr_unique`) and every discount rate in `(−1, lo]` gives a positive
+NPV (`npv_pos_of_le_lo`). With several sign changes, only existence is
+claimed.
+
+**Limits.** End-of-period cash flows, a constant rate, no taxes, inflation or
+uncertainty.
+
+**Error messages**: `discountRate must be > -1`, `irrBracket: need -1 < lo < hi`,
+`irrBracket: NPV(lo) = … is not > 0`, `irrBracket: NPV(hi) = … is not < 0`.
 
 ## Versioning
 

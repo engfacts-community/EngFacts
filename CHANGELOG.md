@@ -15,6 +15,26 @@ All notable changes to EngFacts are documented here. The format follows
   is unaffected; external code must drop the `StateSpace.` prefix.
 
 ### Added
+- `Mechanics.Statics.Wrench`: 3D wrench systems, cross product, transfer of
+  moments, `Balanced` within force/moment tolerances, moment balance about
+  any point with the propagated tolerance. JSON kind `static-equilibrium`,
+  schema, Python `static_equilibrium_certificate` (exact float conversion,
+  residuals as tolerances) and `examples/python/equilibrium.py`.
+- Two-sided natural-frequency bounds: Rayleigh quotient, `IsRayleighBound`,
+  `rayleighBound_le`, `FreqCert.Valid.lam_le_rayleigh`; optional
+  `trialVector` in `vibration-frequency` certificates (CLI reports the
+  bracket); Python `frequency_certificate(trial_iterations=…)` by exact
+  inverse iteration. The identification of the greatest Rayleigh lower bound
+  with `ω₁²` (Rayleigh–Ritz) is classical and documented as not formalised.
+- `Economics.DiscountedCashFlow`: NPV, continuity, IRR existence in a bracket
+  (intermediate value theorem), conventional cash flows (strictly decreasing
+  NPV, unique IRR, profitable iff rate < IRR). JSON kind `cash-flow`, schema,
+  Python `cash_flow_certificate` (exact NPV, IRR bracket by exact
+  bisection) and `examples/python/cash_flow.py`.
+- Python producers packaged as `engfacts-cert` (`python/`, pip-installable,
+  standard library only); examples, notebook and benchmark import it.
+- `action.yml`: the repository is a reusable GitHub Action that checks
+  certificates without a local Lean installation (CI job tests it).
 - Generator outages with redispatch for DC power flow: `DCGrid.Generator`,
   `redispatch` by participation factors, `sum_redispatch` (lost output exactly
   replaced), `State.ValidFor`, `DCGrid.GenSecure` (power flow, emergency line

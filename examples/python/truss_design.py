@@ -33,6 +33,7 @@ import json
 import sys
 from fractions import Fraction as F
 
+import _engfacts_path  # noqa: F401  (repository copy of the library)
 from engfacts_cert import (ENGFACTS_HOME, Member, check, design_certificate, member_utilisation,
                            solve_exact, warren_truss)
 

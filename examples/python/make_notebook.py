@@ -30,7 +30,7 @@ from fractions import Fraction
 import numpy as np
 import matplotlib.pyplot as plt
 
-sys.path.insert(0, ".")  # engfacts_cert.py lives next to this notebook
+sys.path.insert(0, "../../python")  # the engfacts_cert package (or pip install ./python)
 import engfacts_cert as ef
 print("checker available:", (ef.ENGFACTS_HOME / "scripts" / "engfacts-check").exists())"""),
     md("""## 1. The structure

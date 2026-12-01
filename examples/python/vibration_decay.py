@@ -30,6 +30,7 @@ import math
 import sys
 from fractions import Fraction as F
 
+import _engfacts_path  # noqa: F401  (repository copy of the library)
 from engfacts_cert import ENGFACTS_HOME, check, vibration_decay_certificate
 from vibration import SYSTEMS
 

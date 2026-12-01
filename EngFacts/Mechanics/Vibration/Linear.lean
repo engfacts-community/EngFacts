@@ -40,6 +40,13 @@ proved here.
 * `LinearVibration.FreqCert.Valid.le_of_mode`: `λ ≤ ω²` for every mode.
 * `LinearVibration.FreqCert.Valid.map_rat`: a certificate checked over `ℚ`
   holds over `ℝ`.
+* `LinearVibration.FreqCert.Valid.lam_le_rayleigh`,
+  `LinearVibration.rayleighBound_le`: for any trial vector `φ` with
+  `φᵀ M φ > 0`, the Rayleigh quotient `R(φ) = φᵀ K φ / φᵀ M φ` is an upper
+  bound for `λ` and for every other Rayleigh lower bound. Hence the greatest
+  lower bound of the Rayleigh quotient, which by the classical Rayleigh–Ritz
+  theorem is the smallest `ω²` (not formalised here), lies in `[λ, R(φ)]`:
+  a two-sided bound on the fundamental period.
 
 ## Implementation notes
 
@@ -130,6 +137,22 @@ section Frequency
 
 variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K] [DecidableEq σ]
 
+/-- The Rayleigh quotient `xᵀ K x / xᵀ M x`. -/
+def rayleigh (S : LinearVibration σ K) (x : σ → K) : K := quadForm S.K x / quadForm S.M x
+
+/-- `λ'` is a Rayleigh lower bound: `λ' xᵀ M x ≤ xᵀ K x` for every `x`. -/
+def IsRayleighBound (S : LinearVibration σ K) (l : K) : Prop :=
+  ∀ x, l * quadForm S.M x ≤ quadForm S.K x
+
+omit [DecidableEq σ] in
+/-- **Every** Rayleigh lower bound is at most the Rayleigh quotient of any
+trial vector `φ` with `φᵀ M φ > 0`. -/
+theorem rayleighBound_le {S : LinearVibration σ K} {l : K}
+    (hl : IsRayleighBound S l) {φ : σ → K} (hφ : 0 < quadForm S.M φ) : l ≤ rayleigh S φ := by
+  unfold rayleigh
+  rw [le_div_iff₀ hφ]
+  exact hl φ
+
 /-- A natural-frequency certificate: `λ` and exact factorisations
 `M − ε I = L₀ D₀ L₀ᵀ` (mass positive definite) and `K − λ M = L D Lᵀ`. -/
 structure FreqCert (σ K : Type) where
@@ -188,6 +211,15 @@ theorem Valid.le_of_mode (h : c.Valid S) {φ : σ → K} (hφ : φ ≠ 0) {μ : 
   have := h.rayleigh φ
   rw [hK] at this
   exact le_of_mul_le_mul_right this hpos
+
+/-- A certified `λ` is a Rayleigh lower bound. -/
+theorem Valid.isRayleighBound (h : c.Valid S) : LinearVibration.IsRayleighBound S c.lam :=
+  h.rayleigh
+
+/-- **Two-sided bracket**: `λ ≤ R(φ)` for every trial vector with `φᵀ M φ > 0`. -/
+theorem Valid.lam_le_rayleigh (h : c.Valid S) {φ : σ → K} (hφ : 0 < quadForm S.M φ) :
+    c.lam ≤ LinearVibration.rayleigh S φ :=
+  LinearVibration.rayleighBound_le h.isRayleighBound hφ
 
 end FreqCert
 

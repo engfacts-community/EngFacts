@@ -33,7 +33,7 @@ and the reactions. The format is in [certificate-format.md](certificate-format.m
 cd examples/python && python3 warren_truss.py 6
 ```
 
-Read `engfacts_cert.py`: the only EngFacts-specific parts are
+Read `python/engfacts_cert/__init__.py`: the only EngFacts-specific parts are
 `to_certificate` (about 10 lines) and `check` (calls the CLI). Equivalent
 programs exist in C++, Java and Rust under `examples/`. The notebook
 `EngFacts_truss_certificates.ipynb` shows how to certify a **floating-point**

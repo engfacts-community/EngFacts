@@ -448,7 +448,13 @@ theorem FreqCert.Valid.le_of_mode (h : c.Valid S) (hφ : φ ≠ 0)
     (hmode : S.K.mulVec φ = μ • S.M.mulVec φ) : c.lam ≤ μ
 \end{lstlisting}
 This is the form of serviceability requirements such as ``the first
-frequency of the floor exceeds 3\,Hz''. The producer needs no eigenvalue
+frequency of the floor exceeds 3\,Hz''. A trial mode shape $\varphi$ adds the
+other side: its Rayleigh quotient $R(\varphi)$ is at least every Rayleigh
+lower bound (proved), so the greatest one, $\omega_1^2$ by the Rayleigh--Ritz
+theorem (classical, not formalised here), lies in $[\lambda, R(\varphi)]$. For
+the three-storey frame of the examples, exact inverse iteration gives a trial
+vector that encloses $T_1$ within $0.01\,\%$, the precision that
+response-spectrum analysis needs. The producer needs no eigenvalue
 solver: $K - \lambda M$ is positive definite exactly when its $LDL^\top$
 pivots are positive (Sylvester's law of inertia), so the largest certifiable
 $\lambda$ is found by bisection with exact factorisations. The quadratic
@@ -480,6 +486,29 @@ $0.318\,\mathrm{s}^{-1}$; weighting by the mechanical energy,
 $Q = \mathrm{diag}(K, M)$, and maximising $\alpha$ by exact bisection gives
 $0.315\,\mathrm{s}^{-1}$. The untrusted producer is free to be clever; the
 checker stays the same.
+
+\paragraph{Global equilibrium.} Every frame analysis should satisfy
+$\sum F = 0$ and $\sum (p \times F + M) = 0$ over its applied loads and
+reactions, which are \emph{wrenches} (a force and a moment at a point). Solver
+results are floating-point, so \code{Mechanics.Statics.Wrench} states
+equilibrium within tolerances $\tau_F$, $\tau_M$ about the origin and proves
+the fact an engineer uses next, balance about \emph{any} point $A$, with the
+tolerance it inherits: $|M_A| \le \tau_M + (|A_0| + |A_1| + |A_2|)\,\tau_F$ per
+axis (via $M_A = M_O - A \times \sum F$).
+
+\section{Economics: discounted cash flow}\label{sec:economics}
+
+Engineering decisions are also financial: a retrofit pays off if its net
+present value $\mathrm{NPV}(r) = \sum_t c_t/(1+r)^t$ is positive at the
+discount rate $r$. Computing the internal rate of return is iterative, but
+checking claims about it is exact: for rational cash flows and rates the NPV
+is rational. Over $\mathbb{R}$ we prove that a sign change
+$\mathrm{NPV}(lo) > 0 > \mathrm{NPV}(hi)$ brackets an IRR (intermediate value
+theorem), and that for conventional cash flows (an outlay, then non-negative
+returns) the NPV is strictly decreasing, so the IRR is unique and the project
+is profitable exactly at rates below it. A heat-pump retrofit is certified with
+an IRR in $[4.2166\,\%, 4.2167\,\%]$; with several sign changes only existence
+is claimed.
 
 \section{Certificates}\label{sec:cert}
 
@@ -516,8 +545,9 @@ is formed with columns indexed by $\mathrm{Fin}\,m \oplus \mathrm{Fin}\,r$; a
 reindexing lemma transfers the result. Further kinds carry the Lyapunov
 certificates of Section~\ref{sec:control} (\code{dlti-lyapunov},
 \code{ctlti-lyapunov}) and the pipe network states of
-Sections~\ref{sec:networks} and~\ref{sec:mechanics} (\code{pipe-network},
-\code{dc-power-flow}, \code{vibration-frequency}). The
+Sections~\ref{sec:networks}--\ref{sec:economics} (\code{pipe-network},
+\code{dc-power-flow}, \code{vibration-frequency}, \code{forced-vibration},
+\code{vibration-decay}, \code{static-equilibrium}, \code{cash-flow}). The
 command-line tool reports \emph{determinate},
 \emph{stable} or \emph{mechanism}, and on failure the first mismatching
 entry of $S G$ or the member that the claimed mode stretches.
@@ -568,6 +598,17 @@ certificate for a closed-loop double integrator (exact solution of
 $A^\top P A - P = -I$ and exact $LDL^\top$ factorisations), has them
 verified, then tampers with one force density and confirms the rejection.
 
+For other software the producers are packaged (\code{engfacts-cert}, Python
+standard library only, installable with \code{pip}), and the repository is a
+reusable GitHub Action: a workflow step
+\code{uses: engfacts-community/EngFacts@v0.3.0} with a list of certificate
+files checks them on a hosted runner with the prebuilt Mathlib cache, so an
+engineering code base can certify its outputs in continuous integration
+without installing Lean. The first intended user is an open engineering suite
+whose frame analyses, modal analyses and retrofit appraisals map onto the
+\code{static-equilibrium}, \code{vibration-frequency} and \code{cash-flow}
+kinds.
+
 The four programs produce byte-identical equilibrium certificates, and their
 stability and Lyapunov certificates have the same content as those of the
 Python producer. During development,
@@ -594,7 +635,7 @@ measured on GitHub-hosted runners (4 cores) by the project's continuous
 integration and benchmark workflows. On top of the prebuilt Mathlib cache,
 every module compiles in under 3\,s; the whole Lean job (fetching the
 Mathlib cache, building, running the tests) takes about 2 minutes, and
-auditing the axioms of all 2{,}051 EngFacts declarations about 30\,s.
+auditing the axioms of all 2{,}255 EngFacts declarations about 30\,s.
 Checking one small certificate through the interpreter takes 1.6\,s on the
 runner of Table~\ref{tab:bench} (AMD EPYC~7763), almost all of it loading
 the Lean environment; eight Warren trusses (3 to 17 nodes) in a single call
@@ -639,7 +680,7 @@ this paper; a weekly workflow records the checking times above.
 Avoiding a native executable was a deliberate choice: linking one requires
 compiling all imported Mathlib modules to object code (about 8{,}700 C files
 in our configuration), which is too costly for a shared machine and
-unnecessary for checking. All 206 library theorems depend only on
+unnecessary for checking. All 227 library theorems depend only on
 \code{propext}, \code{Quot.sound} and \code{Classical.choice}.
 
 \begin{table}[t]
@@ -668,21 +709,25 @@ Civil.Truss.Assembly & 299 & 8 & assembly sequences, rigid base \\
 Civil.Truss.Strength & 206 & 5 & member strength, Euler buckling \\
 Energy.Hydraulic.PipeNetwork & 198 & 8 & mass and power balance, flow direction \\
 Energy.Grid.DCPowerFlow & 334 & 10 & slack balance, N$-$1 (lines, generators) \\
-Mechanics.Vibration.Linear & 214 & 7 & energy decay, frequency bounds \\
+Mechanics.Statics.Wrench & 162 & 5 & wrench equilibrium, moment transfer \\
+Mechanics.Vibration.Linear & 246 & 11 & energy decay, two-sided frequency bounds \\
 Mechanics.Vibration.Forced & 210 & 6 & harmonic steady state, amplitude bounds \\
 Mechanics.Vibration.Decay & 124 & 6 & decay rates of free vibrations \\
+Economics.DiscountedCashFlow & 135 & 6 & NPV, IRR existence and uniqueness \\
 Cert.Basic & 94 & 0 & shared JSON helpers \\
 Cert.Truss.Equilibrium & 174 & 2 & equilibrium certificates \\
 Cert.Truss.Design & 136 & 2 & design certificates \\
 Cert.Truss.Stability & 400 & 3 & stability certificates \\
 Cert.Control.Lyapunov & 238 & 4 & Lyapunov certificates \\
+Cert.Economics.CashFlow & 158 & 4 & cash-flow certificates \\
 Cert.Energy.PipeNetwork & 171 & 2 & pipe network certificates \\
 Cert.Energy.DCPowerFlow & 347 & 5 & DC power flow certificates \\
 Cert.Mechanics.Decay & 155 & 1 & vibration-decay certificates \\
+Cert.Mechanics.Equilibrium & 131 & 1 & static-equilibrium certificates \\
 Cert.Mechanics.Forced & 132 & 2 & forced-vibration certificates \\
-Cert.Mechanics.Frequency & 127 & 1 & frequency certificates \\
+Cert.Mechanics.Frequency & 159 & 2 & frequency certificates \\
 \midrule
-Total & 6{,}226 & 206 & \\
+Total & 6{,}876 & 227 & \\
 \bottomrule
 \end{tabular}
 \caption{\EF{} modules (generated by \code{scripts/module\_stats.py}). Lines include docstrings; theorem counts include \code{@[simp]} lemmas.}\label{tab:modules}

@@ -658,4 +658,51 @@ example {x v : ℝ → Fin 1 → ℝ}
     ext i j; fin_cases i; fin_cases j; simp [dampedOsc]
   exact LinearVibration.decay_sq_le hM hc h ht 0
 
+/-! ## Static equilibrium of wrenches -/
+
+/-- A column under a horizontal and a vertical load at its top (3 units high)
+and its base reaction (force and moment). -/
+def columnWrenches : Fin 2 → Wrench ℚ :=
+  ![⟨![0, 0, 3], ![1, 0, -5], 0⟩, ⟨0, ![-1, 0, 5], ![0, -3, 0]⟩]
+
+theorem column_balanced : Balanced 0 0 columnWrenches := by decide +kernel
+
+/-- Hence the moment about the top of the column (or any point) vanishes. -/
+example : momentAbout ![0, 0, 3] columnWrenches = 0 := column_balanced.momentAbout_eq_zero _
+
+/-! ## Discounted cash flow -/
+
+/-- Invest 100, receive 60 twice: IRR ≈ 13.07 %. -/
+def smallProject : Fin 3 → ℚ := ![-100, 60, 60]
+
+example : Conventional smallProject := by decide +kernel
+example : 0 < npv (1/10 : ℚ) smallProject ∧ npv (3/20 : ℚ) smallProject < 0 := by decide +kernel
+
+/-- Hence an IRR lies between 10 % and 15 % (over `ℝ`); it is unique by
+`Conventional.irr_unique`. -/
+example : ∃ r ∈ Set.Ioo (1/10 : ℝ) (3/20), npv r (fun t => (smallProject t : ℝ)) = 0 := by
+  refine exists_irr _ (by norm_num) (by norm_num) ?_ ?_
+  · have := npv_cast (1/10) smallProject; push_cast at this; rw [this]
+    exact_mod_cast (by decide +kernel : (0 : ℚ) < npv (1/10) smallProject)
+  · have := npv_cast (3/20) smallProject; push_cast at this; rw [this]
+    exact_mod_cast (by decide +kernel : npv (3/20 : ℚ) smallProject < 0)
+
+/-- The JSON checker agrees. -/
+def smallProjectJson : String :=
+  "{\"kind\":\"cash-flow\",\"cashflows\":[{\"num\":-100,\"den\":1},{\"num\":60,\"den\":1}," ++
+  "{\"num\":60,\"den\":1}],\"discountRate\":{\"num\":1,\"den\":25}," ++
+  "\"irrBracket\":[{\"num\":1,\"den\":10},{\"num\":3,\"den\":20}]}"
+
+#guard (match Cert.verifyCashFlowJson smallProjectJson with
+  | .ok V => V.conventional && V.bracket.isSome | .error _ => false)
+-- A bracket above the IRR is rejected.
+#guard (Cert.verifyCashFlowJson (smallProjectJson.replace "{\"num\":1,\"den\":10}"
+  "{\"num\":7,\"den\":50}") matches .error _)
+
+/-! ## Two-sided frequency bound -/
+
+/-- The trial vector `(1, 1)` of `twoMass` has Rayleigh quotient `1 = ω₁²`. -/
+example : twoMassCert.lam ≤ LinearVibration.rayleigh twoMass ![1, 1] :=
+  twoMassCert_valid.lam_le_rayleigh (by decide +kernel)
+
 end EngFacts.Tests

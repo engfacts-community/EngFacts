@@ -55,6 +55,13 @@
 - Energy: DC power flow on `Core.FlowNetwork` (done: `Energy.Grid.DCPowerFlow`,
   kind `dc-power-flow`), N−1 security for line and generator outages with
   redispatch (done); next: AC power flow.
+- Mechanics: rigid-body statics with tolerances (done:
+  `Mechanics.Statics.Wrench`, kind `static-equilibrium`) and two-sided period
+  bounds (done).
+- Economics: NPV/IRR certificates (done: `Economics.DiscountedCashFlow`,
+  kind `cash-flow`).
+- Packaging: `engfacts-cert` Python package and a reusable GitHub Action
+  (done).
 - Mechanics: first module (done: `Mechanics.Vibration.Linear`, energy
   balance and natural-frequency certificates, kind `vibration-frequency`);
   forced harmonic response with amplitude bounds (done:

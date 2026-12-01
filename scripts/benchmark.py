@@ -23,7 +23,7 @@ from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "examples" / "python"))
+sys.path.insert(0, str(ROOT / "python"))
 
 from engfacts_cert import (assembly_certificate, check, lyapunov_certificate,  # noqa: E402
                            solve_exact, stability_certificate, to_certificate, warren_truss)

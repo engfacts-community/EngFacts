@@ -1,0 +1,147 @@
+{
+ "kind": "static-equilibrium",
+ "applied": [
+  {
+   "point": [
+    {
+     "num": 0,
+     "den": 1
+    },
+    {
+     "num": 0,
+     "den": 1
+    },
+    {
+     "num": 3000,
+     "den": 1
+    }
+   ],
+   "force": [
+    {
+     "num": 10000,
+     "den": 1
+    },
+    {
+     "num": 0,
+     "den": 1
+    },
+    {
+     "num": -50000,
+     "den": 1
+    }
+   ],
+   "moment": [
+    {
+     "num": 0,
+     "den": 1
+    },
+    {
+     "num": 0,
+     "den": 1
+    },
+    {
+     "num": 2000000,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "point": [
+    {
+     "num": 0,
+     "den": 1
+    },
+    {
+     "num": 1000,
+     "den": 1
+    },
+    {
+     "num": 3000,
+     "den": 1
+    }
+   ],
+   "force": [
+    {
+     "num": 0,
+     "den": 1
+    },
+    {
+     "num": 0,
+     "den": 1
+    },
+    {
+     "num": -4000,
+     "den": 1
+    }
+   ],
+   "moment": [
+    {
+     "num": 0,
+     "den": 1
+    },
+    {
+     "num": 0,
+     "den": 1
+    },
+    {
+     "num": 0,
+     "den": 1
+    }
+   ]
+  }
+ ],
+ "reactions": [
+  {
+   "point": [
+    {
+     "num": 0,
+     "den": 1
+    },
+    {
+     "num": 0,
+     "den": 1
+    },
+    {
+     "num": 0,
+     "den": 1
+    }
+   ],
+   "force": [
+    {
+     "num": -10000,
+     "den": 1
+    },
+    {
+     "num": 0,
+     "den": 1
+    },
+    {
+     "num": 54000,
+     "den": 1
+    }
+   ],
+   "moment": [
+    {
+     "num": 0,
+     "den": 1
+    },
+    {
+     "num": 0,
+     "den": 1
+    },
+    {
+     "num": 0,
+     "den": 1
+    }
+   ]
+  }
+ ],
+ "forceTolerance": {
+  "num": 0,
+  "den": 1
+ },
+ "momentTolerance": {
+  "num": 0,
+  "den": 1
+ }
+}

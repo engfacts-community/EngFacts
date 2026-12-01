@@ -1,0 +1,47 @@
+Metadata-Version: 2.4
+Name: engfacts-cert
+Version: 0.3.0
+Summary: Produce EngFacts certificates (exact rational JSON) for the Lean checker
+Author: Alter Ego Engineering and the EngFacts contributors
+License-Expression: Apache-2.0
+Project-URL: Homepage, https://engfacts-community.github.io/EngFacts/
+Project-URL: Source, https://github.com/engfacts-community/EngFacts
+Keywords: certificate,formal verification,Lean,structural engineering,control,power systems,vibration
+Classifier: Programming Language :: Python :: 3
+Classifier: Intended Audience :: Science/Research
+Classifier: Topic :: Scientific/Engineering
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+
+# engfacts-cert
+
+Python producers for [EngFacts](https://engfacts-community.github.io/EngFacts/)
+certificates: exact rational JSON that the Lean checker verifies. Standard
+library only.
+
+```bash
+pip install "engfacts-cert @ git+https://github.com/engfacts-community/EngFacts@v0.3.0#subdirectory=python"
+```
+
+```python
+from fractions import Fraction as F
+from engfacts_cert import cash_flow_certificate, check
+
+cert = cash_flow_certificate([-12000] + [900] * 20, discount_rate=F(1, 25))
+# check() needs a built EngFacts checkout: export ENGFACTS_HOME=/path/to/EngFacts
+print(check([cert])[0])
+```
+
+Certificates can also be checked in GitHub Actions without a local Lean
+installation:
+
+```yaml
+- uses: engfacts-community/EngFacts@v0.3.0
+  with:
+    certificates: certificates/*.json
+```
+
+The producers are untrusted: only the Lean checker decides. A verified
+certificate is a statement about the stated mathematical model, not about the
+safety of a real structure or system; read the
+[disclaimer](https://engfacts-community.github.io/EngFacts/disclaimer.html).

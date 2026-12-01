@@ -1,0 +1,81 @@
+# EngFacts certificate checker as a reusable GitHub Action.
+#
+# In another repository's workflow:
+#
+#   - uses: engfacts-community/EngFacts@v0.3.0
+#     with:
+#       certificates: build/certificates/*.json
+#
+# The action checks out EngFacts at the same version as the action itself,
+# builds it with the prebuilt Mathlib cache (no Mathlib compilation), and runs
+# `scripts/engfacts-check --json` on the given files. It fails if any
+# certificate is rejected, and writes one JSON result per certificate to the
+# file named by the `results` output.
+name: "EngFacts certificate check"
+description: "Check EngFacts JSON certificates with the Lean checker (proof-carrying verification)"
+author: "Alter Ego Engineering and the EngFacts contributors"
+branding:
+  icon: "check-circle"
+  color: "blue"
+
+inputs:
+  certificates:
+    description: "Certificate files to check (space-separated paths or shell globs)"
+    required: true
+  fail-on-rejection:
+    description: "Fail the step if a certificate is rejected"
+    required: false
+    default: "true"
+
+outputs:
+  results:
+    description: "Path of a JSON-lines file with one result per certificate"
+    value: ${{ steps.check.outputs.results }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Check out EngFacts
+      uses: actions/checkout@v7
+      with:
+        repository: ${{ github.action_repository || 'engfacts-community/EngFacts' }}
+        ref: ${{ github.action_ref || 'main' }}
+        path: .engfacts
+
+    - name: Build EngFacts (prebuilt Mathlib cache)
+      uses: leanprover/lean-action@v1
+      with:
+        lake-package-directory: .engfacts
+        use-mathlib-cache: true
+        build: true
+        test: false
+
+    - name: Check certificates
+      id: check
+      shell: bash
+      env:
+        CERTIFICATES: ${{ inputs.certificates }}
+        FAIL_ON_REJECTION: ${{ inputs.fail-on-rejection }}
+      run: |
+        results="$RUNNER_TEMP/engfacts-results.jsonl"
+        echo "results=$results" >> "$GITHUB_OUTPUT"
+        # shellcheck disable=SC2086  # globs are expanded on purpose
+        set +e
+        .engfacts/scripts/engfacts-check --json $CERTIFICATES | tee "$results"
+        status=${PIPESTATUS[0]}
+        set -e
+        {
+          echo "### EngFacts certificate check"
+          echo
+          echo "| file | ok | kind | verdict |"
+          echo "|---|---|---|---|"
+          python3 - "$results" <<'PY'
+        import json, sys
+        for line in open(sys.argv[1]):
+            o = json.loads(line)
+            print("| {} | {} | {} | {} |".format(o.get("file"), o.get("ok"), o.get("kind", ""),
+                                                 o.get("verdict", o.get("error", ""))))
+        PY
+        } >> "$GITHUB_STEP_SUMMARY"
+        if [ "$status" -eq 2 ]; then exit 2; fi
+        if [ "$status" -ne 0 ] && [ "$FAIL_ON_REJECTION" = "true" ]; then exit 1; fi

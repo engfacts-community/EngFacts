@@ -78,6 +78,10 @@
     },
     "D": {
       "$ref": "#/$defs/vector"
+    },
+    "trialVector": {
+      "$ref": "#/$defs/vector",
+      "description": "Optional trial mode shape phi (phi^T M phi > 0): its Rayleigh quotient bounds the smallest omega^2 from above."
     }
   }
 }

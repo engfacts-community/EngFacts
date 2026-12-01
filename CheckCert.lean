@@ -6,9 +6,11 @@ Authors: Luca Dall'Olio
 import EngFacts.Cert.Truss.Design
 import EngFacts.Cert.Truss.Stability
 import EngFacts.Cert.Control.Lyapunov
+import EngFacts.Cert.Economics.CashFlow
 import EngFacts.Cert.Energy.DCPowerFlow
 import EngFacts.Cert.Energy.PipeNetwork
 import EngFacts.Cert.Mechanics.Decay
+import EngFacts.Cert.Mechanics.Equilibrium
 import EngFacts.Cert.Mechanics.Forced
 import EngFacts.Cert.Mechanics.Frequency
 
@@ -21,15 +23,16 @@ Run through the wrapper (no native build of Mathlib required):
 scripts/engfacts-check [--json] CERT.json [CERT.json ...]
 ```
 
-Ten certificate kinds are recognised by the `kind` field:
+Twelve certificate kinds are recognised by the `kind` field:
 `truss-equilibrium` (the default when `kind` is absent), `truss-design`
 (equilibrium plus member strength and buckling, see
 `EngFacts/Cert/Truss/Design.lean`), `truss-stability`
 (see `EngFacts/Cert/Truss/Stability.lean`), `dlti-lyapunov` and
 `ctlti-lyapunov` (see `EngFacts/Cert/Control/Lyapunov.lean`), and
 `pipe-network` and `dc-power-flow` (see `EngFacts/Cert/Energy/`), and
-`vibration-frequency`, `forced-vibration` and `vibration-decay` (see
-`EngFacts/Cert/Mechanics/`).
+`vibration-frequency`, `forced-vibration`, `vibration-decay` and
+`static-equilibrium` (see `EngFacts/Cert/Mechanics/`), and `cash-flow` (see
+`EngFacts/Cert/Economics/CashFlow.lean`).
 
 Exit status: `0` all certificates verified, `1` at least one rejected,
 `2` usage or I/O error.
@@ -43,9 +46,14 @@ With `--json`, one JSON object per certificate is printed per line:
 networks report `"verdict": "steady-state"`, `"nodes"`, `"pipes"`,
 `"tolerance"` and `"supply"`; DC power flows report `"verdict": "secure"` or `"n-1-secure"`,
 `"buses"`, `"lines"` and `"slackInjection"`; frequency certificates report
-`"verdict": "frequency-bound"`, `"dofs"` and `"lambda"`; forced-vibration
+`"verdict": "frequency-bound"`, `"dofs"`, `"lambda"` and, with a trial vector,
+`"upper"`; forced-vibration
 certificates report `"verdict": "amplitude-ok"`, `"dofs"` and `"omega"`;
-decay certificates report `"verdict": "decays"`, `"dofs"` and `"alpha"`), or
+decay certificates report `"verdict": "decays"`, `"dofs"` and `"alpha"`;
+equilibrium certificates report `"verdict": "balanced"`, `"wrenches"`,
+`"forceTolerance"` and `"momentTolerance"`; cash flows report
+`"verdict"` (`"irr-bracketed"` or `"npv"`), `"npv"` at the discount rate,
+`"irrBracket"` and `"conventional"`), or
 `{"file": ..., "ok": false, "error": "..."}`.
 
 The guarantee: on `ok`, a `VerifiedTruss` / `VerifiedStability` value was
@@ -144,10 +152,48 @@ def main (args : List String) : IO UInt32 := do
         let lam := toString V.cert.lam
         let fmin := Float.sqrt (Float.ofInt V.cert.lam.num / Float.ofNat V.cert.lam.den) /
           (2 * 3.141592653589793)
-        report true [("kind", kind), ("verdict", "frequency-bound"), ("dofs", V.n),
-          ("lambda", lam)]
-          (s!"  (every natural frequency satisfies ω² ≥ {lam}, i.e. f ≥ {fmin} Hz " ++
-            s!"(floating-point display); dofs = {V.n})")
+        let upper := V.upper.map toString
+        let fmax := V.upper.map fun μ =>
+          Float.sqrt (Float.ofInt μ.num / Float.ofNat μ.den) / (2 * 3.141592653589793)
+        report true ([("kind", toJson kind), ("verdict", toJson "frequency-bound"),
+          ("dofs", toJson V.n), ("lambda", toJson lam)] ++
+          (upper.map fun u => [("upper", toJson u)]).getD [])
+          (s!"  (every natural frequency satisfies ω² ≥ {lam}, i.e. f ≥ {fmin} Hz" ++
+            (match upper, fmax with
+              | some u, some f => s!"; Rayleigh bracket ω₁² ≤ {u}, i.e. f₁ ≤ {f} Hz"
+              | _, _ => "") ++
+            s!" (floating-point display); dofs = {V.n})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "cash-flow" then
+      match verifyCashFlowJson contents with
+      | .ok V =>
+        let verdict := if V.bracket.isSome then "irr-bracketed" else "npv"
+        let npvS := V.rate.map fun r => toString (EngFacts.npv r V.cf)
+        let brS := V.bracket.map fun (lo, hi) => s!"[{lo}, {hi}]"
+        report true ([("kind", toJson kind), ("verdict", toJson verdict),
+          ("periods", toJson V.n), ("conventional", toJson V.conventional)] ++
+          (npvS.map fun v => [("npv", toJson v)]).getD [] ++
+          (brS.map fun b => [("irrBracket", toJson b)]).getD [])
+          (s!"  ({verdict}:" ++
+            (match V.rate, npvS with
+              | some r, some v => s!" NPV at {r} = {v} (exact);" | _, _ => "") ++
+            (match brS with
+              | some b => s!" an IRR lies in {b}" ++
+                (if V.conventional then " and is unique (conventional cash flows);" else ";")
+              | none => "") ++
+            s!" periods = {V.n})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "static-equilibrium" then
+      match verifyEquilibriumJson contents with
+      | .ok V =>
+        report true [("kind", kind), ("verdict", "balanced"), ("wrenches", V.n),
+          ("forceTolerance", toString V.τF), ("momentTolerance", toString V.τM)]
+          (s!"  (balanced: |ΣF| ≤ {V.τF} and |ΣM_O| ≤ {V.τM} per axis, hence about any point " ++
+            s!"with the propagated tolerance; wrenches = {V.n})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

@@ -32,6 +32,7 @@ import sys
 from fractions import Fraction as F
 from pathlib import Path
 
+import _engfacts_path  # noqa: F401  (repository copy of the library)
 from engfacts_cert import (ENGFACTS_HOME, TrussProblem, assembly_certificate, check,
                            stability_certificate, warren_truss)
 

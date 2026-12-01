@@ -28,6 +28,7 @@ import json
 import sys
 from fractions import Fraction as F
 
+import _engfacts_path  # noqa: F401  (repository copy of the library)
 from engfacts_cert import ENGFACTS_HOME, PipeNetwork, check, pipe_network_certificate
 
 

@@ -12,9 +12,11 @@ Civil/Truss:   Mesh ── Boundary ── Equilibrium ── Statics ── Det
                                        └── Strength        │                          │
 Energy:        Hydraulic.PipeNetwork, Grid.DCPowerFlow  (on FlowNetwork)               │
 Control:       StateSpace ── Stability ── Lyapunov.Discrete, Lyapunov.Continuous ◄─────┤
-Mechanics:     Vibration.Linear  ◄─────────────────────────────────────────────────────┘
+Mechanics:     Statics.Wrench;  Vibration.Linear, Forced, Decay  ◄──────────────────────┘
+Economics:     DiscountedCashFlow
 Cert:          Basic ── Truss.{Equilibrium, Design, Stability}, Control.Lyapunov,
-                        Energy.{PipeNetwork, DCPowerFlow}, Mechanics.Frequency
+                        Energy.{PipeNetwork, DCPowerFlow}, Mechanics.{Frequency, Forced, Decay,
+                        Equilibrium}, Economics.CashFlow
 
 CheckCert.lean (run by scripts/engfacts-check) imports all Cert.* checkers.
 ```

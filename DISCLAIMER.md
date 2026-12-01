@@ -83,6 +83,11 @@ It does **not** establish that:
 * a **natural-frequency** certificate holds for the built structure: it
   concerns the given mass and stiffness matrices, whose modelling errors are
   not covered;
+* a **static-equilibrium** certificate validates an analysis: it checks the
+  balance of the stated loads and reactions only, not internal forces,
+  deformations or the load model;
+* a **cash-flow** certificate is financial advice: it concerns the stated
+  cash flows and rate (no taxes, inflation, uncertainty or financing terms);
 * the software that produced or will consume the certificate is correct, or
   that the certificate you checked is the one actually used.
 

@@ -9,6 +9,11 @@ solver), rounds it down, and Lean proves that **every** natural frequency
 satisfies ``ω² ≥ λ``, i.e. ``f ≥ √λ / 2π``. This is the form of
 serviceability requirements such as "the first frequency is above 2 Hz".
 
+A trial mode shape from a few steps of exact inverse iteration adds an upper
+bound: its Rayleigh quotient ``R(φ)`` bounds the smallest ``ω²`` from above
+(Rayleigh–Ritz), so the fundamental period is enclosed in a narrow interval,
+which is what response-spectrum analysis needs.
+
 A certificate claiming a larger ``λ`` than the structure has must be
 rejected.
 
@@ -25,6 +30,7 @@ import math
 import sys
 from fractions import Fraction as F
 
+import _engfacts_path  # noqa: F401  (repository copy of the library)
 from engfacts_cert import ENGFACTS_HOME, check, frequency_certificate
 
 
@@ -52,7 +58,7 @@ SYSTEMS = {
 
 
 def main() -> int:
-    certs = {name: frequency_certificate(M, K) for name, (M, K) in SYSTEMS.items()}
+    certs = {name: frequency_certificate(M, K, trial_iterations=4) for name, (M, K) in SYSTEMS.items()}
     for name, c in certs.items():
         lam = F(c["lambda"]["num"], c["lambda"]["den"])
         f_min = math.floor(math.sqrt(lam) / (2 * math.pi) * 1000) / 1000  # round down: a bound
@@ -67,7 +73,12 @@ def main() -> int:
     ok_all = True
     for name, res in zip(names, results):
         expected = not name.startswith("(should fail)")
-        print(f"{name:34s} {res.verdict if res.ok else 'REJECTED: ' + str(res.error)}")
+        if res.ok and res.upper:
+            lo, hi = float(F(res.lam)), float(F(res.upper))
+            print(f"{name:34s} {res.verdict}: ω₁² ∈ [{lo:.2f}, {hi:.2f}] rad²/s², "
+                  f"T₁ ∈ [{2 * math.pi / math.sqrt(hi):.5f}, {2 * math.pi / math.sqrt(lo):.5f}] s")
+        else:
+            print(f"{name:34s} {res.verdict if res.ok else 'REJECTED: ' + str(res.error)}")
         ok_all &= res.ok == expected
     if "--write" in sys.argv:
         out = ENGFACTS_HOME / "examples" / "certificates"

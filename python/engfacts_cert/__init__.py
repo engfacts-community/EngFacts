@@ -1,27 +1,36 @@
-"""engfacts_cert: build EngFacts truss certificates in Python and check them with Lean.
+"""engfacts_cert: produce EngFacts certificates in Python and check them with Lean.
 
-This module is dependency-free (standard library only). It provides
+Standard library only (exact arithmetic with ``fractions.Fraction``). One
+producer per certificate kind of the Lean checker (see
+``docs/certificate-format.md`` in the EngFacts repository):
 
-* ``TrussProblem``      -- geometry, connectivity, loads and supports (exact ``Fraction``s);
-* ``warren_truss``      -- a parametric, statically determinate example structure;
-* ``solve_exact``       -- exact rational solve of the nodal equilibrium equations;
-* ``to_certificate``    -- the JSON certificate format read by ``engfacts-check``;
-* ``check``             -- run the Lean checker and return structured results;
-* ``stability_certificate`` -- exact rank analysis of the statics matrix, returning
-  either a right inverse (the truss carries every load) or a mechanism mode;
-* ``lyapunov_certificate`` -- exact Lyapunov certificate for ``x[k+1] = A x[k]``
-  (discrete Lyapunov equation, exact LDLᵀ factorisations).
+========================  ==========================================================
+kind                      producer
+========================  ==========================================================
+``truss-equilibrium``     ``solve_exact`` + ``to_certificate`` (``TrussProblem``)
+``truss-design``          ``design_certificate`` (``Member``)
+``truss-stability``       ``stability_certificate``, ``assembly_certificate``
+``dlti-lyapunov``         ``lyapunov_certificate``
+``ctlti-lyapunov``        ``ct_lyapunov_certificate``
+``pipe-network``          ``pipe_network_certificate`` (``PipeNetwork``)
+``dc-power-flow``         ``dc_power_flow_certificate`` (``DCGrid``; N−1, generators)
+``vibration-frequency``   ``frequency_certificate``
+``forced-vibration``      ``forced_vibration_certificate``
+``vibration-decay``       ``vibration_decay_certificate``
+``static-equilibrium``    ``static_equilibrium_certificate``
+``cash-flow``             ``cash_flow_certificate``
+========================  ==========================================================
 
-The equilibrium model is the force-density formulation used by
-``EngFacts.Civil.Truss.Equilibrium``: element ``e = (u, v)`` with force density ``q_e``
-(axial force / length, tension positive) pushes node ``u`` with ``q_e (x_v - x_u)``
-and node ``v`` with ``q_e (x_u - x_v)``. Nodal equilibrium:
+``check(certs)`` runs ``engfacts-check`` from a built EngFacts checkout and
+returns one ``CheckResult`` per certificate. Inside the repository the
+checkout is found automatically; for an installed package set the
+environment variable ``ENGFACTS_HOME`` (or pass ``checker=``). The producers
+themselves need no Lean installation.
 
-    internal(i) + P(i) + r(i) = 0     for every node i.
-
-IMPORTANT: a verified certificate establishes that the *stated mathematical model*
-is consistent. It does not establish that a physical structure is safe; see
-DISCLAIMER.md at the repository root.
+The producers are **untrusted**: the Lean checker decides. A verified
+certificate establishes that the *stated mathematical model* has the claimed
+property. It does not establish that a physical structure or system is safe;
+see DISCLAIMER.md in the EngFacts repository.
 """
 
 from __future__ import annotations
@@ -39,7 +48,8 @@ from typing import Iterable, Sequence
 
 Vec = list[Fraction]
 
-#: Repository root (override with the ENGFACTS_HOME environment variable).
+#: EngFacts checkout used by ``check`` (default: the repository containing this
+#: package; set the ENGFACTS_HOME environment variable for an installed package).
 ENGFACTS_HOME = Path(os.environ.get("ENGFACTS_HOME", Path(__file__).resolve().parents[2]))
 
 
@@ -937,14 +947,18 @@ def _positive_definite(M: Sequence[Sequence[Fraction]]) -> bool:
 
 def frequency_certificate(M: Sequence[Sequence[Fraction | int | str]],
                           K: Sequence[Sequence[Fraction | int | str]],
-                          lam: Fraction | None = None, digits: int = 4) -> dict:
+                          lam: Fraction | None = None, digits: int = 4,
+                          trial_iterations: int = 0) -> dict:
     """A ``vibration-frequency`` certificate: every ``ω²`` of ``M ẍ + K x = 0``
     is at least ``λ``.
 
     By default ``λ`` is found by bisection: ``K − λ M`` is positive definite
     exactly when its ``LDLᵀ`` pivots are positive (Sylvester's law of
     inertia), so no eigenvalue solver is needed. The result is rounded down
-    to ``digits`` significant digits. ``ε = 1/(2·trace M⁻¹)``."""
+    to ``digits`` significant digits. ``ε = 1/(2·trace M⁻¹)``. With
+    ``trial_iterations > 0`` it adds a trial vector from inverse iteration, whose
+    Rayleigh quotient bounds the smallest ``ω²`` from above (two-sided bound on
+    the fundamental period)."""
     M, K = _frac_matrix(M), _frac_matrix(K)
     n = len(M)
     I = [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
@@ -966,9 +980,20 @@ def frequency_certificate(M: Sequence[Sequence[Fraction | int | str]],
     except ValueError as e:
         raise ValueError(f"no certificate for lambda = {lam}: {e}") from None
     m = lambda X: [[_rat(x) for x in row] for row in X]
-    return {"kind": "vibration-frequency", "M": m(M), "K": m(K), "lambda": _rat(Fraction(lam)),
+    cert = {"kind": "vibration-frequency", "M": m(M), "K": m(K), "lambda": _rat(Fraction(lam)),
             "epsilon": _rat(eps), "L0": m(L0), "D0": [_rat(x) for x in D0],
             "L": m(L), "D": [_rat(x) for x in D]}
+    if trial_iterations:
+        # inverse iteration φ ← K⁻¹ M φ, rationalised: R(φ) bounds ω₁² from above
+        Kinv = inverse(K)
+        phi = [Fraction(1)] * n
+        for _ in range(trial_iterations):
+            phi = [sum(Kinv[i][k] * sum(M[k][j] * phi[j] for j in range(n)) for k in range(n))
+                   for i in range(n)]
+            top = max(abs(x) for x in phi)
+            phi = [Fraction(x / top).limit_denominator(10**6) for x in phi]
+        cert["trialVector"] = [_rat(x) for x in phi]
+    return cert
 
 
 def forced_response(M, C, K, F, omega) -> tuple[list[Fraction], list[Fraction]]:
@@ -1033,6 +1058,97 @@ def vibration_decay_certificate(M, C, K) -> dict:
             **{k: ct[k] for k in ("P", "epsilon", "alpha", "L1", "D1", "L2", "D2")}}
 
 
+# ---------------------------------------------------------------------------
+# Static equilibrium of wrench systems (kind = "static-equilibrium")
+# ---------------------------------------------------------------------------
+
+def _cross(a, b):
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+
+
+def equilibrium_residuals(wrenches) -> tuple[list[Fraction], list[Fraction]]:
+    """Exact ``Σ F`` and ``Σ (p × F + M)`` about the origin of
+    ``(point, force, moment)`` triples."""
+    F = [Fraction(0)] * 3
+    M = [Fraction(0)] * 3
+    for p, f, m in wrenches:
+        p, f, m = ([Fraction(x) for x in v] for v in (p, f, m))
+        c = _cross(p, f)
+        F = [F[k] + f[k] for k in range(3)]
+        M = [M[k] + c[k] + m[k] for k in range(3)]
+    return F, M
+
+
+def _round_up(x: Fraction, step: Fraction) -> Fraction:
+    return -((-x) // step) * step if x > 0 else Fraction(0)
+
+
+def static_equilibrium_certificate(applied, reactions, force_tolerance=None,
+                                   moment_tolerance=None, step=Fraction(1, 10**9)) -> dict:
+    """A ``static-equilibrium`` certificate for applied wrenches and reactions,
+    each ``(point, force, moment)`` with floats or fractions (floats are
+    converted **exactly**). Tolerances default to the actual residuals rounded
+    up to ``step``; given tolerances are checked here first."""
+    ws = list(applied) + list(reactions)
+    F, M = equilibrium_residuals(ws)
+    rf, rm = max(abs(x) for x in F), max(abs(x) for x in M)
+    tf = Fraction(force_tolerance) if force_tolerance is not None else _round_up(rf, step)
+    tm = Fraction(moment_tolerance) if moment_tolerance is not None else _round_up(rm, step)
+    if rf > tf or rm > tm:
+        raise ValueError(f"not in equilibrium: |ΣF| = {float(rf):.3e} (tolerance {float(tf):.3e}), "
+                         f"|ΣM| = {float(rm):.3e} (tolerance {float(tm):.3e})")
+    w = lambda p, f, m: {"point": [_rat(Fraction(x)) for x in p], "force": [_rat(Fraction(x)) for x in f],
+                         "moment": [_rat(Fraction(x)) for x in m]}
+    return {"kind": "static-equilibrium", "applied": [w(*a) for a in applied],
+            "reactions": [w(*r) for r in reactions],
+            "forceTolerance": _rat(tf), "momentTolerance": _rat(tm)}
+
+
+# ---------------------------------------------------------------------------
+# Discounted cash flow (kind = "cash-flow")
+# ---------------------------------------------------------------------------
+
+def npv_exact(rate, cashflows) -> Fraction:
+    r = Fraction(rate)
+    return sum((Fraction(c) / (1 + r) ** t for t, c in enumerate(cashflows)), Fraction(0))
+
+
+def irr_bracket(cashflows, lo=Fraction(-99, 100), hi=Fraction(10), width=Fraction(1, 10**6)
+                ) -> tuple[Fraction, Fraction]:
+    """A bracket ``[lo, hi]`` with ``NPV(lo) > 0 > NPV(hi)`` and ``hi − lo ≤ width``,
+    by bisection on exact NPV values (rates on a grid of ``width``)."""
+    lo, hi = Fraction(lo), Fraction(hi)
+    if not (npv_exact(lo, cashflows) > 0 > npv_exact(hi, cashflows)):
+        raise ValueError("NPV does not change sign from positive to negative in the search bracket")
+    while hi - lo > width:
+        mid = (lo + hi) / 2
+        mid = Fraction(round(mid / width)) * width
+        if mid <= lo or mid >= hi:
+            break
+        v = npv_exact(mid, cashflows)
+        if v > 0:
+            lo = mid
+        elif v < 0:
+            hi = mid
+        else:  # exact root on the grid: bracket it tightly
+            lo, hi = mid - width / 2, mid + width / 2
+            break
+    return lo, hi
+
+
+def cash_flow_certificate(cashflows, discount_rate=None, bracket=True) -> dict:
+    """A ``cash-flow`` certificate: exact NPV at ``discount_rate`` and, with
+    ``bracket=True``, an IRR bracket of width ``10⁻⁶``."""
+    cf = [Fraction(c) for c in cashflows]
+    cert = {"kind": "cash-flow", "cashflows": [_rat(c) for c in cf]}
+    if discount_rate is not None:
+        cert["discountRate"] = _rat(Fraction(discount_rate))
+    if bracket:
+        lo, hi = irr_bracket(cf)
+        cert["irrBracket"] = [_rat(lo), _rat(hi)]
+    return cert
+
+
 @dataclass
 class CheckResult:
     """Outcome of checking one certificate."""
@@ -1056,6 +1172,11 @@ class CheckResult:
     slack_injection: str | None = None
     #: natural frequencies: certified lower bound on every ω², "num/den"
     lam: str | None = None
+    #: natural frequencies: Rayleigh upper bound on the smallest ω², "num/den"
+    upper: str | None = None
+    #: cash flows: exact NPV at the discount rate, and the IRR bracket
+    npv: str | None = None
+    irr_bracket: str | None = None
 
 
 def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
@@ -1065,6 +1186,9 @@ def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
     Raises ``RuntimeError`` on usage or environment errors (exit status 2).
     """
     checker = checker or ENGFACTS_HOME / "scripts" / "engfacts-check"
+    if not Path(checker).exists():
+        raise RuntimeError(f"engfacts-check not found at {checker}: set ENGFACTS_HOME to a built "
+                           "EngFacts checkout (lake exe cache get && lake build) or pass checker=")
     with tempfile.TemporaryDirectory(prefix="engfacts-") as tmp:
         paths = []
         for j, c in enumerate(certs):
@@ -1085,7 +1209,8 @@ def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
                                    o.get("elements"), o.get("kind"), o.get("verdict"),
                                    o.get("rho"), o.get("alpha"), o.get("tolerance"),
                                    o.get("supply"), o.get("slackInjection"),
-                                   o.get("lambda")))
+                                   o.get("lambda"), o.get("upper"), o.get("npv"),
+                                   o.get("irrBracket")))
     return results
 
 

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/engfacts-community/EngFacts/schemas/cash-flow.schema.json",
+  "title": "EngFacts cash-flow certificate (NPV, IRR bracket)",
+  "description": "Structural shape only. NPV signs are checked exactly by engfacts-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "cashflows"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "cash-flow"
+    },
+    "cashflows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/rat"
+      },
+      "description": "cash flows at the ends of periods 0, 1, ..."
+    },
+    "discountRate": {
+      "$ref": "#/$defs/rat",
+      "description": "optional discount rate (> -1); the checker reports the exact NPV"
+    },
+    "irrBracket": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "$ref": "#/$defs/rat"
+      },
+      "description": "optional [lo, hi] with -1 < lo < hi and NPV(lo) > 0 > NPV(hi)"
+    }
+  }
+}

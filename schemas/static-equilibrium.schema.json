@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/engfacts-community/EngFacts/schemas/static-equilibrium.schema.json",
+  "title": "EngFacts static-equilibrium certificate (3D wrench system)",
+  "description": "Structural shape only. The balance within the tolerances is checked exactly by engfacts-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "applied",
+    "reactions",
+    "forceTolerance",
+    "momentTolerance"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "vec3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "wrench": {
+      "type": "object",
+      "required": [
+        "point",
+        "force"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "point": {
+          "$ref": "#/$defs/vec3"
+        },
+        "force": {
+          "$ref": "#/$defs/vec3"
+        },
+        "moment": {
+          "$ref": "#/$defs/vec3",
+          "description": "default zero"
+        }
+      }
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "static-equilibrium"
+    },
+    "applied": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/wrench"
+      }
+    },
+    "reactions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/wrench"
+      }
+    },
+    "forceTolerance": {
+      "$ref": "#/$defs/rat",
+      "description": "bound on each component of the resultant force"
+    },
+    "momentTolerance": {
+      "$ref": "#/$defs/rat",
+      "description": "bound on each component of the moment about the origin"
+    }
+  }
+}

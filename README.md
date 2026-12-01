@@ -88,9 +88,11 @@ planned).
 | `Civil.Truss.Assembly` | assembly sequences (Henneberg type I, from the ground or relative to the rigid motions) | a valid sequence leaves **no mechanism**, hence carries every load; certificates linear in the truss size |
 | `Energy.Hydraulic.PipeNetwork` | water distribution networks: reservoirs, demands, head loss `r Q \|Q\|` | **mass balance**, **power balance**, dissipation bound, certified flow direction, for states with an explicit energy tolerance |
 | `Energy.Grid.DCPowerFlow` | transmission grids in the DC approximation: susceptances, line limits, slack bus, line and generator outages, redispatch | **slack balance**, `Σ θ P = Σ f²/b ≥ 0`; exact checking of flows and line limits; **N−1 security** for line and generator outages |
-| `Mechanics.Vibration.Linear` | `M ẍ + C ẋ + K x = 0` | **energy never increases** (dissipative damping), conserved without damping; **natural-frequency certificates** `ω² ≥ λ` |
+| `Mechanics.Statics.Wrench` | 3D wrench systems (force and moment at a point) | moment balance about **any** point from balance about the origin, with tolerance propagation |
+| `Mechanics.Vibration.Linear` | `M ẍ + C ẋ + K x = 0` | **energy never increases** (dissipative damping), conserved without damping; **natural-frequency certificates** `ω² ≥ λ`, Rayleigh upper bounds (two-sided period bounds) |
 | `Mechanics.Vibration.Decay` | first-order form `ż = A z` of a damped system | **exponential decay** of every free vibration at a certified rate `α` |
 | `Mechanics.Vibration.Forced` | harmonic load `F cos Ωt` | exact **steady-state response** solves the equation of motion; **amplitude bounds** `\|xᵢ(t)\| ≤ Aᵢ` for all `t` |
+| `Economics.DiscountedCashFlow` | NPV, IRR, conventional cash flows | IRR in a certified bracket (intermediate value theorem), **unique** and decisive for conventional cash flows |
 | `Cert.Basic` | shared JSON helpers (exact rationals, shape checks, untrusted small inverses) | — |
 | `Cert.Truss.Equilibrium` | JSON equilibrium certificates, `VerifiedTruss` | soundness by construction |
 | `Cert.Truss.Design` | JSON design certificates (equilibrium + member checks) | soundness by construction |
@@ -98,22 +100,23 @@ planned).
 | `Control.Lyapunov.Continuous` | exact Lyapunov certificates for `ẋ = A x` (`P`, `ε`, `α`, two `LDLᵀ` factorisations) | **exponential decay** `V(x(t)) ≤ e^{−2αt} V(x(0))` for every real solution, transient bound per state, **convergence to 0** |
 | `Cert.Control.Lyapunov` | JSON Lyapunov certificates (discrete and continuous time) | soundness by construction |
 | `Cert.Energy.PipeNetwork`, `Cert.Energy.DCPowerFlow` | JSON pipe network and DC power flow certificates | soundness by construction |
-| `Cert.Mechanics.Frequency`, `Cert.Mechanics.Forced`, `Cert.Mechanics.Decay` | JSON natural-frequency, forced-vibration and decay certificates | soundness by construction |
+| `Cert.Mechanics.Frequency`, `Cert.Mechanics.Forced`, `Cert.Mechanics.Decay`, `Cert.Mechanics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
+| `Cert.Economics.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-206 theorems in about 6,200 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~2,050
+227 theorems in about 6,900 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~2,250
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
 
 | Language | Example | Notes |
 |---|---|---|
-| Python | [`examples/python`](examples/python) | stdlib only; reusable `engfacts_cert.py` |
+| Python | [`examples/python`](examples/python) | stdlib only; producers in the [`engfacts-cert`](python) package |
 | Jupyter | [`EngFacts_truss_certificates.ipynb`](examples/python/EngFacts_truss_certificates.ipynb) | certifies a **floating-point** numpy solve |
 | C++ | [`examples/cpp`](examples/cpp) | C++17, overflow-checked rationals; equilibrium, stability, discrete-time Lyapunov |
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-Ten certificate kinds:
+Twelve certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -126,6 +129,8 @@ Ten certificate kinds:
 | `vibration-frequency` | every natural frequency is at least `√λ / 2π` | [`vibration.py`](examples/python/vibration.py) |
 | `vibration-decay` | every free vibration decays at least like `e^{−αt}` | [`vibration_decay.py`](examples/python/vibration_decay.py) |
 | `forced-vibration` | the steady-state response to `F cos Ωt` stays within amplitude limits | [`forced_vibration.py`](examples/python/forced_vibration.py) |
+| `static-equilibrium` | applied loads and reactions balance (3D, within tolerances) | [`equilibrium.py`](examples/python/equilibrium.py) |
+| `cash-flow` | exact NPV; IRR in a bracket (unique for conventional cash flows) | [`cash_flow.py`](examples/python/cash_flow.py) |
 | `pipe-network` | a water network state: continuity exact, energy within a tolerance | [`pipe_network.py`](examples/python/pipe_network.py) |
 
 Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
@@ -138,7 +143,9 @@ Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [DC power flow](schemas/dc-power-flow.schema.json),
 [natural frequency](schemas/vibration-frequency.schema.json),
 [forced vibration](schemas/forced-vibration.schema.json),
-[vibration decay](schemas/vibration-decay.schema.json)), run
+[vibration decay](schemas/vibration-decay.schema.json),
+[static equilibrium](schemas/static-equilibrium.schema.json),
+[cash flow](schemas/cash-flow.schema.json)), run
 `scripts/engfacts-check [--json] FILE...`, read the exit status
 (`0` verified, `1` rejected, `2` error).
 
@@ -156,6 +163,21 @@ rev = "main"   # or a release tag
 
 Then `import EngFacts` (or a single module, e.g. `import EngFacts.Civil.Truss.Assembly`).
 Your project must use the same Lean and Mathlib versions (below).
+
+## Using EngFacts from other software
+
+* **Python producers** (standard library only):
+  `pip install "engfacts-cert @ git+https://github.com/engfacts-community/EngFacts@v0.3.0#subdirectory=python"`,
+  then `from engfacts_cert import ...` (see [`python/README.md`](python/README.md)).
+* **Checking in CI without installing Lean**: the repository is a GitHub
+  Action:
+  ```yaml
+  - uses: engfacts-community/EngFacts@v0.3.0
+    with:
+      certificates: certificates/*.json
+  ```
+  It fails on any rejected certificate and writes a summary table.
+* **Locally**: `scripts/engfacts-check [--json] FILE...` in a built checkout.
 
 ## Pinned versions
 
