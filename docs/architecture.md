@@ -50,8 +50,8 @@ imperative solver ──► cert.json ──► Cert.verifyJson ──► Verifi
 ```
 
 `scripts/engfacts-check` runs `CheckCert.lean` in the Lean interpreter
-against the prebuilt `.olean` files (about 1.4 s per call on a GitHub-hosted
-runner, dominated by loading the environment, so pass many certificates per
+against the prebuilt `.olean` files (about 1.4–1.6 s per call on a GitHub-hosted
+runner, depending on its CPU; dominated by loading the environment, so pass many certificates per
 call; slower on older or busy machines).
 
 For a kernel-level guarantee on a specific design, state

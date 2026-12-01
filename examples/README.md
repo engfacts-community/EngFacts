@@ -91,7 +91,10 @@ truss has one; `assembly_certificate` then returns `None`.
 Checking takes about 1.4 s of start-up plus one **sparse** matrix product in
 the Lean interpreter: 2.1 s in total for a 162-DOF truss (measured on a
 GitHub-hosted runner; the previous dense checker took 14.1 s). Batch several
-certificates per call: eight small trusses in one call also take 1.4 s. `scripts/benchmark.py` measures this for
+certificates per call: eight small trusses in one call also take 1.4 s.
+Assembly certificates are cheaper still: on a GitHub-hosted runner a
+5,122-DOF Warren truss (423 kB certificate) is checked in 2.3 s including
+1.6 s of start-up; its right inverse would have about 26 million entries. `scripts/benchmark.py` measures this for
 growing sizes (run weekly in CI).
 
 ## Lyapunov certificates (control)

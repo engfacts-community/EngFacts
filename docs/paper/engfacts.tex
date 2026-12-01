@@ -409,8 +409,10 @@ reference program per language that solves the same parametric Warren truss
 by exact rational Gauss--Jordan elimination: Python
 (\code{fractions}), C++ (64-bit rationals with \code{\_\_int128} overflow
 detection), Java (\code{BigInteger}), and Rust (checked \code{i128}). Each one
-emits an equilibrium certificate, a stability certificate (the exact inverse
-of the square statics matrix of the determinate truss) and a Lyapunov
+emits an equilibrium certificate, two stability certificates (the exact
+inverse of the square statics matrix of the determinate truss, and an
+assembly sequence found by the same greedy search in all four languages) and
+a Lyapunov
 certificate for a closed-loop double integrator (exact solution of
 $A^\top P A - P = -I$ and exact $LDL^\top$ factorisations), has them
 verified, then tampers with one force density and confirms the rejection.
@@ -437,48 +439,56 @@ rationalisation heuristic is itself untrusted; the checker arbitrates.
 \section{Evaluation}\label{sec:eval}
 
 Table~\ref{tab:modules} summarises the library. All timings below were
-measured on GitHub-hosted runners (4 cores, AMD EPYC~9V74) by the project's
-continuous integration and benchmark workflows. On top of the prebuilt
-Mathlib cache, every module compiles in under 2.5\,s; the whole Lean job
-(fetching the Mathlib cache, building, running the tests) takes about 2
-minutes, and auditing the axioms of all 899 EngFacts declarations about
-22\,s. Checking one small certificate through the interpreter takes 1.4\,s,
-almost all of it loading the Lean environment; eight Warren trusses (3 to 17
-nodes) in a single call also take 1.4\,s, so certificates should be batched.
+measured on GitHub-hosted runners (4 cores) by the project's continuous
+integration and benchmark workflows. On top of the prebuilt Mathlib cache,
+every module compiles in under 3\,s; the whole Lean job (fetching the
+Mathlib cache, building, running the tests) takes about 2 minutes, and
+auditing the axioms of all 1{,}070 EngFacts declarations about 28\,s.
+Checking one small certificate through the interpreter takes 1.6\,s on the
+runner of Table~\ref{tab:bench} (AMD EPYC~7763), almost all of it loading
+the Lean environment; eight Warren trusses (3 to 17 nodes) in a single call
+also take 1.6\,s, so certificates should be batched.
 
 \begin{table}[t]
 \centering\small
-\begin{tabular}{rrrrr}
+\begin{tabular}{rrrrrr}
 \toprule
-Panels & DOFs & Equilibrium & Stability (dense) & Stability (sparse) \\
+ & & \multicolumn{2}{c}{Right inverse} & \multicolumn{2}{c}{Assembly} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Panels & DOFs & time & size & time & size \\
 \midrule
-2 & 10 & 1.4 & 1.6 & 1.4 \\
-10 & 42 & 1.4 & 1.8 & 1.5 \\
-20 & 82 & 1.4 & 3.3 & 1.6 \\
-30 & 122 & 1.5 & 7.0 & 1.8 \\
-40 & 162 & 1.6 & 14.1 & 2.1 \\
+10 & 42 & 1.6 & 42 & 1.6 & 3 \\
+20 & 82 & 1.7 & 160 & 1.6 & 6 \\
+40 & 162 & 2.3 & 627 & 1.6 & 13 \\
+160 & 642 & -- & -- & 1.6 & 51 \\
+640 & 2{,}562 & -- & -- & 1.9 & 208 \\
+1{,}280 & 5{,}122 & -- & -- & 2.3 & 423 \\
 \bottomrule
 \end{tabular}
-\caption{Checking time in seconds for Warren truss certificates, one
-certificate per call (including about 1.4\,s of start-up), on a
-GitHub-hosted runner. ``Dense'' is the previous stability checker,
-benchmarked from its commit.}\label{tab:bench}
+\caption{Stability certificates for simply supported Warren trusses: checking
+time in seconds (one certificate per call, including about 1.6\,s of
+start-up) and JSON size in kB, on a GitHub-hosted runner (AMD EPYC~7763).
+Right inverses were not produced beyond 40 panels.}\label{tab:bench}
 \end{table}
 
-A stability certificate needs one product $S G$ in the interpreter.
-Table~\ref{tab:bench} shows the effect of exploiting sparsity: each row of
-$S$ has nonzeros only for the members at one node and its reaction, so the
-checker verifies that all other entries vanish and sums over the rest,
-justified by a one-line lemma. For 162 degrees of freedom the work beyond
-start-up drops from about 12.7\,s to 0.7\,s. Lyapunov certificates for
-random stable systems with 2 to 8 states are checked in 1.5--1.7\,s.
-Continuous integration builds the library, runs the tests, audits the
-axioms, runs every language example and the notebook, and builds this
-paper; a weekly workflow records the checking times above.
+A right-inverse certificate needs one product $S G$ in the interpreter. Each
+row of $S$ has nonzeros only for the members at one node and its reaction,
+so the checker verifies that all other entries vanish and sums over the
+rest, justified by a one-line lemma. On an earlier run (AMD EPYC~9V74
+runner) this cut the time for 162 degrees of freedom from 14.1\,s to
+2.1\,s. The certificate itself still grows quadratically
+(Table~\ref{tab:bench}): 627\,kB at 162 degrees of freedom. Assembly
+certificates (with a rigid base, since the Warren truss is simply supported)
+grow linearly, and checking them is cheap: a truss with 5{,}122 degrees of
+freedom is certified in 2.3\,s, about 0.7\,s beyond start-up. Lyapunov
+certificates for random stable systems with 2 to 8 states are checked in
+1.6--1.8\,s. Continuous integration builds the library, runs the tests,
+audits the axioms, runs every language example and the notebook, and builds
+this paper; a weekly workflow records the checking times above.
 Avoiding a native executable was a deliberate choice: linking one requires
 compiling all imported Mathlib modules to object code (about 8{,}700 C files
 in our configuration), which is too costly for a shared machine and
-unnecessary for checking. All 121 library theorems depend only on
+unnecessary for checking. All 130 library theorems depend only on
 \code{propext}, \code{Quot.sound} and \code{Classical.choice}.
 
 \begin{table}[t]

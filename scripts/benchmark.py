@@ -6,7 +6,7 @@ Used by the weekly `Benchmarks` GitHub Actions workflow; runnable locally:
     python3 scripts/benchmark.py --max-panels 20 --max-states 6 --max-assembly-panels 160
 
 Each certificate is checked in its own `engfacts-check` call, so every time
-includes the start-up of the Lean environment (about 1.4 s on a
+includes the start-up of the Lean environment (about 1.4–1.6 s on a
 GitHub-hosted runner).
 """
 
