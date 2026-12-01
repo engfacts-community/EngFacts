@@ -41,8 +41,16 @@ registered in `scripts/check_layers.py`, when their first module lands; no
 empty placeholder folders or files are created.
 
 Inside a domain, subfolders name engineering topics (`Truss`, `Power`,
-`Vibration`), following the FORD detailed field list where it has one (for
-example "automation and control systems" in 2.2 gives `Electrical/Control/`).
+`Vibration`). FORD fixes only the fields (Table 2.2 of the Frascati Manual),
+not the topics inside them, so placing a topic that could fit several fields
+is an EngFacts decision, recorded here:
+
+| Topic | Field | Why |
+|---|---|---|
+| control systems (`Electrical/Control`) | 2.2 | control and automation are traditionally part of electrical and information engineering |
+| water distribution networks (`Civil/Hydraulic`) | 2.1 | municipal and hydraulic engineering |
+| nuclear engineering (planned, `Mechanical/Nuclear`) | 2.3 | reactor kinetics and thermal hydraulics of plants; nuclear physics itself is 1.3 |
+| fuels and energy resources (planned) | 2.7 | environmental engineering |
 
 ### Core
 
@@ -76,7 +84,7 @@ Some subjects span several FORD fields. They are indexes, not folders:
 
 | Theme | Where it lives |
 |---|---|
-| **Energy** | `Electrical/Power` (grids; later solar PV and AC power flow), `Civil/Hydraulic` (water networks; later hydropower), `Mechanical` (later wind turbines, thermal machines and nuclear-related engineering, which FORD files under 2.3), `Environmental` (later energy and fuels, 2.7) |
+| **Energy** | `Electrical/Power` (grids; later solar PV and AC power flow), `Civil/Hydraulic` (water networks; later hydropower), `Mechanical` (later wind turbines, thermal machines and nuclear engineering), `Environmental` (later fuels and energy resources) |
 | **Dynamics and stability** | `Core/Dynamics`, `Electrical/Control`, `Mechanical/Vibration` |
 | **Networks** | `Core/FlowNetwork`, `Civil/Hydraulic`, `Electrical/Power` |
 
@@ -118,8 +126,14 @@ Import the specific Mathlib files you need, never `import Mathlib`.
 ### Reference
 
 OECD (2015), *Frascati Manual 2015: Guidelines for Collecting and Reporting
-Data on Research and Experimental Development*, Table 2.2, Fields of Research
-and Development (FORD), <https://doi.org/10.1787/9789264239012-en>.
+Data on Research and Experimental Development*, Table 2.2, "Fields of R&D
+classification" (known as FORD), page 59,
+<https://doi.org/10.1787/9789264239012-en>. The field codes and names used
+here (1.1 Mathematics, 1.3 Physical sciences, 2.1 Civil engineering,
+2.2 Electrical engineering, electronic engineering, information engineering,
+2.3 Mechanical engineering, 2.4 Chemical engineering, 2.5 Materials
+engineering, 2.6 Medical engineering, 2.7 Environmental engineering,
+5.2 Economics and business) were checked against that table.
 
 ## Writing a module
 
