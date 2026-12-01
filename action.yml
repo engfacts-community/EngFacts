@@ -6,7 +6,7 @@
 #     with:
 #       certificates: build/certificates/*.json
 #
-# The action checks out EngFacts at the same version as the action itself,
+# The action uses EngFacts at the same version as the action itself,
 # builds it with the prebuilt Mathlib cache (no Mathlib compilation), and runs
 # `scripts/engfacts-check --json` on the given files. It fails if any
 # certificate is rejected, and writes one JSON result per certificate to the
@@ -35,12 +35,16 @@ outputs:
 runs:
   using: "composite"
   steps:
-    - name: Check out EngFacts
-      uses: actions/checkout@v7
-      with:
-        repository: ${{ github.action_repository || 'engfacts-community/EngFacts' }}
-        ref: ${{ github.action_ref || 'main' }}
-        path: .engfacts
+    # GitHub has already downloaded this action (EngFacts at the requested
+    # version) to github.action_path; copy it into the workspace for Lake.
+    - name: Copy EngFacts into the workspace
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        mkdir -p .engfacts
+        tar -C "$ACTION_PATH" --exclude=./.engfacts --exclude=./.git --exclude=./.lake -cf - . \
+          | tar -C .engfacts -xf -
 
     - name: Build EngFacts (prebuilt Mathlib cache)
       uses: leanprover/lean-action@v1
