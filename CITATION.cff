@@ -7,10 +7,11 @@ type: software
 authors:
   - given-names: Luca
     family-names: "Dall'Olio"
+    affiliation: "Alter Ego Engineering"
 version: 0.1.0
 date-released: "2026-11-30"
 license: Apache-2.0
-repository-code: "https://github.com/ldallolio/EngFact"
+repository-code: "https://github.com/ldallolio/EngFacts"
 keywords:
   - Lean 4
   - formal verification
@@ -30,5 +31,6 @@ preferred-citation:
   authors:
     - given-names: Luca
       family-names: "Dall'Olio"
+      affiliation: "Alter Ego Engineering"
   year: 2026
   notes: "Preprint, docs/paper/engfacts.pdf"   # TODO: replace with arXiv/DOI when available

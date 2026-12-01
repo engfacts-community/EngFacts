@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Luca Dall'Olio. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Luca Dall'Olio
+-/
 import Lean
 
 /-!
@@ -37,7 +42,8 @@ def main : IO UInt32 := do
     return bad
   let (bad, _) ← check.toIO { fileName := "<axiom audit>", fileMap := default } { env }
   if bad.isEmpty then
-    IO.println s!"axiom audit: OK ({ours.size} declarations in EngFacts.*; only propext, Quot.sound, Classical.choice)"
+    IO.println <| s!"axiom audit: OK ({ours.size} declarations in EngFacts.*; " ++
+      "only propext, Quot.sound, Classical.choice)"
     return 0
   else
     for (n, axs) in bad do

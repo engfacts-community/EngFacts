@@ -1,6 +1,6 @@
 # EngFacts
 
-[![CI](https://github.com/ldallolio/EngFact/actions/workflows/ci.yml/badge.svg)](https://github.com/ldallolio/EngFact/actions/workflows/ci.yml)
+[![CI](https://github.com/ldallolio/EngFacts/actions/workflows/ci.yml/badge.svg)](https://github.com/ldallolio/EngFacts/actions/workflows/ci.yml)
 [![Lean 4](https://img.shields.io/badge/Lean-v4.36.0-blue)](https://lean-lang.org)
 [![Mathlib](https://img.shields.io/badge/Mathlib-v4.36.0-blue)](https://github.com/leanprover-community/mathlib4)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
@@ -105,6 +105,21 @@ Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 `scripts/engfacts-check [--json] FILE...`, read the exit status
 (`0` verified, `1` rejected, `2` error).
 
+## Using EngFacts in your Lean project
+
+The Lake package is `engfacts`; the library and namespace are `EngFacts`.
+In your `lakefile.toml`:
+
+```toml
+[[require]]
+name = "engfacts"
+git = "https://github.com/ldallolio/EngFacts"
+rev = "main"   # or a release tag
+```
+
+Then `import EngFacts` (or a single module, e.g. `import EngFacts.Civil.Assembly`).
+Your project must use the same Lean and Mathlib versions (below).
+
 ## Pinned versions
 
 | Component | Version |
@@ -167,7 +182,7 @@ teaching or engineering work, please cite it.
   author       = {Luca Dall'Olio},
   title        = {{EngFacts}: Machine-Checked Engineering Facts and Certificate Checking in {Lean}~4},
   year         = {2026},
-  howpublished = {\url{https://github.com/ldallolio/EngFact}},
+  howpublished = {\url{https://github.com/ldallolio/EngFacts}},
   note         = {Version 0.1.0}
 }
 ```

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Luca Dall'Olio. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Luca Dall'Olio
+-/
 import EngFacts.Cert.Stability
 import EngFacts.Cert.Lyapunov
 
@@ -43,7 +48,8 @@ def usage : String :=
   "                          (exponential stability with rate rho)\n" ++
   "Exit status: 0 = all verified, 1 = some rejected, 2 = usage/IO error.\n\n" ++
   "A verified certificate means the stated model is mathematically consistent\n" ++
-  "(first-order, pin-jointed, exact coordinates; exact linear model). It is NOT a statement that a real structure is safe. See DISCLAIMER.md."
+  "(first-order, pin-jointed, exact coordinates; exact linear model). " ++
+  "It is NOT a statement that a real structure is safe. See DISCLAIMER.md."
 
 def main (args : List String) : IO UInt32 := do
   if args.isEmpty || args.contains "--help" || args.contains "-h" then
@@ -61,7 +67,8 @@ def main (args : List String) : IO UInt32 := do
       return 2
     let report (ok : Bool) (fields : List (String × Json)) (text : String) : IO Unit := do
       if json then
-        IO.println (Json.compress <| Json.mkObj ([("file", toJson path), ("ok", toJson ok)] ++ fields))
+        IO.println <| Json.compress <|
+          Json.mkObj ([("file", toJson path), ("ok", toJson ok)] ++ fields)
       else
         IO.println s!"{if ok then "OK  " else "FAIL"} {path}{text}"
     let kind := (certKind contents).toOption.getD "truss-equilibrium"
@@ -81,11 +88,13 @@ def main (args : List String) : IO UInt32 := do
         let verdict := if V.determinate then "determinate" else "stable"
         report true [("kind", kind), ("verdict", verdict), ("nodes", V.n), ("dim", V.d),
           ("elements", V.mesh.numElements)]
-          s!"  ({verdict}: carries every load; nodes = {V.n}, dim = {V.d}, elements = {V.mesh.numElements})"
+          (s!"  ({verdict}: carries every load; nodes = {V.n}, dim = {V.d}, " ++
+            s!"elements = {V.mesh.numElements})")
       | .ok (.mechanism V) =>
         report true [("kind", kind), ("verdict", "mechanism"), ("nodes", V.n), ("dim", V.d),
           ("elements", V.mesh.numElements)]
-          s!"  (mechanism: some load cannot be carried; nodes = {V.n}, dim = {V.d}, elements = {V.mesh.numElements})"
+          (s!"  (mechanism: some load cannot be carried; nodes = {V.n}, dim = {V.d}, " ++
+            s!"elements = {V.mesh.numElements})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

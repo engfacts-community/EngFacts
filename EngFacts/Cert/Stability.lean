@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Luca Dall'Olio. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Luca Dall'Olio
+-/
 import EngFacts.Cert.Schema
 import EngFacts.Civil.Assembly
 
@@ -164,7 +169,7 @@ theorem mul_eq_sum_support {ι κ ν R : Type} [Fintype κ] [NonUnitalNonAssocSe
 section Parse
 
 /-- Find the first entry where `X * Y` differs from the identity (diagnostics). -/
-private def firstMismatch {ι κ : Type} [Fintype ι] [Fintype κ] [DecidableEq ι]
+private def firstMismatch {ι κ : Type} [Fintype κ] [DecidableEq ι]
     (rows : List ι) (X : Matrix ι κ ℚ) (Y : Matrix κ ι ℚ) (name : ι → String) :
     Option String :=
   rows.firstM fun a => rows.firstM fun b =>
@@ -205,7 +210,8 @@ private def parseConstraint (m d t i : Nat) (cl : ConstraintLit) : Except String
 
 /-- Validate a raw stability certificate. -/
 def verifyStability (c : StabilityCert) : Except String VerifiedStability := do
-  unless c.kind = "truss-stability" do throw s!"kind: expected \"truss-stability\", got \"{c.kind}\""
+  unless c.kind = "truss-stability" do
+    throw s!"kind: expected \"truss-stability\", got \"{c.kind}\""
   let n := c.coords.size
   let d := c.dim
   checkMatrix "coords" c.coords n d
@@ -289,7 +295,8 @@ def verifyStability (c : StabilityCert) : Except String VerifiedStability := do
     let mut invArr : Array (Array (Array ℚ)) := #[]
     for v in List.finRange n do
       let rows : Array (Array ℚ) :=
-        ((List.finRange d).map fun i => ((List.finRange d).map fun k => A₀.row v i k).toArray).toArray
+        ((List.finRange d).map fun i =>
+          ((List.finRange d).map fun k => A₀.row v i k).toArray).toArray
       let some h := invertQ? rows
         | throw s!"assembly step {rank v} (node {v}): the {d} constraints are not independent"
       invArr := invArr.push h
@@ -303,7 +310,9 @@ def verifyStability (c : StabilityCert) : Except String VerifiedStability := do
       match (List.finRange n).find? fun v => ¬ A.NodeValid fixed v with
       | some v =>
         match (List.finRange d).find? fun i => ¬ A.Admissible fixed v (A.cons v i) with
-        | some i => s!"assembly step {rank v} (node {v}): constraint {i} is neither a member to a node placed earlier nor {what} of node {v}"
+        | some i =>
+          s!"assembly step {rank v} (node {v}): constraint {i} is neither a member " ++
+            s!"to a node placed earlier nor {what} of node {v}"
         | none => s!"assembly: internal error at node {v} (please report)"
       | none => "assembly: internal error (please report)"
     match c.base with
@@ -361,7 +370,8 @@ def verifyStability (c : StabilityCert) : Except String VerifiedStability := do
           | throw "supports: they do not stop every rigid motion (the truss can move as a whole)"
         let Larr : Array (Array ℚ) := gInv.map fun g => Srows.map fun row =>
           (List.range D).foldl (fun acc b => acc + g.getD b 0 * row.getD b 0) 0
-        let L : Matrix (Fin D) bc.RDOF ℚ := fun a s => (Larr.getD a #[]).getD (idxArr.getD (flat s.1) 0) 0
+        let L : Matrix (Fin D) bc.RDOF ℚ := fun a s =>
+          (Larr.getD a #[]).getD (idxArr.getD (flat s.1) 0) 0
         if hF : F.Valid then
           if hA : A.Valid F.Fixed then
             if hL : L * bc.supportMatrix F = 1 then

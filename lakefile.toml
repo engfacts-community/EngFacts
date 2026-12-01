@@ -1,4 +1,4 @@
-name = "EngFacts"
+name = "engfacts"
 version = "0.1.0"
 defaultTargets = ["EngFacts"]
 testDriver = "Tests"
@@ -18,6 +18,8 @@ rev = "v4.36.0"
 
 [[lean_lib]]
 name = "EngFacts"
+# Mathlib's style linters (header, line length, ...); CI fails on any warning.
+leanOptions = { weak.linter.mathlibStandardSet = true }
 
 [[lean_lib]]
 name = "Tests"

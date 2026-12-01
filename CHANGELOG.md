@@ -7,6 +7,13 @@ All notable changes to EngFacts are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Lake package renamed `engfacts` (library and namespace stay `EngFacts`);
+  repository moved to https://github.com/ldallolio/EngFacts; README shows how
+  to depend on it. Affiliation (Alter Ego Engineering) in `CITATION.cff` and
+  the paper.
+- Mathlib-style file headers; Mathlib's style linters enabled for the
+  library; `scripts/Lint.lean` (Batteries environment linters); CI fails on
+  any lint warning.
 - `Civil.Statics`: equilibrium matrix and statics matrix `[A | E]`, link to
   nodal equilibrium, principle of virtual work, Maxwell's rule proved
   necessary over any field, mechanism detection when the count fails.

@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   lean:
-    name: Lean build, tests, axiom audit
+    name: Lean build, tests, lints, axiom audit
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -30,6 +30,15 @@ jobs:
 
       - name: Axiom audit (no sorry, no native_decide, standard axioms only)
         run: lake env lean --run scripts/CheckAxioms.lean
+
+      # Mathlib's style linters are enabled for the library in lakefile.toml.
+      - name: Lints (Mathlib style linters, Batteries environment linters)
+        run: |
+          lake build --wfail EngFacts
+          for f in CheckCert.lean scripts/CheckAxioms.lean; do
+            lake env lean -DwarningAsError=true -Dweak.linter.mathlibStandardSet=true "$f"
+          done
+          lake env lean scripts/Lint.lean
 
   examples:
     name: Certificates from Python, C++, Java, Rust

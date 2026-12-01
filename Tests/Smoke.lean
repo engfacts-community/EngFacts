@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Luca Dall'Olio. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Luca Dall'Olio
+-/
 import EngFacts
 import Mathlib.LinearAlgebra.Matrix.Notation
 
@@ -194,7 +199,25 @@ example : ¬ sq2BC.LoadCarrying :=
   sq2BC.not_loadCarrying_of_mechanism sway_isMechanism (by decide +kernel)
 
 /-- Stability certificate for the triangle (right inverse, from Python). -/
-def triStability : String := "{\"kind\":\"truss-stability\",\"dim\":2,\"coords\":[[{\"num\":0,\"den\":1},{\"num\":0,\"den\":1}],[{\"num\":2,\"den\":1},{\"num\":0,\"den\":1}],[{\"num\":1,\"den\":1},{\"num\":1,\"den\":1}]],\"elements\":[{\"u\":0,\"v\":2},{\"u\":1,\"v\":2},{\"u\":0,\"v\":1}],\"supports\":[{\"node\":0,\"restrained\":[true,true]},{\"node\":1,\"restrained\":[false,true]}],\"rightInverse\":[[{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":-1,\"den\":2},{\"num\":-1,\"den\":2}],[{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":1,\"den\":2},{\"num\":-1,\"den\":2}],[{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":-1,\"den\":2},{\"num\":0,\"den\":1},{\"num\":-1,\"den\":4},{\"num\":1,\"den\":4}],[{\"num\":1,\"den\":1},{\"num\":0,\"den\":1},{\"num\":1,\"den\":1},{\"num\":0,\"den\":1},{\"num\":1,\"den\":1},{\"num\":0,\"den\":1}],[{\"num\":0,\"den\":1},{\"num\":1,\"den\":1},{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":1,\"den\":2},{\"num\":1,\"den\":2}],[{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":1,\"den\":1},{\"num\":-1,\"den\":2},{\"num\":1,\"den\":2}]]}"
+def triStability : String :=
+  "{\"kind\":\"truss-stability\",\"dim\":2,\"coords\":[[{\"num\":0,\"den\":1" ++
+  "},{\"num\":0,\"den\":1}],[{\"num\":2,\"den\":1" ++
+  "},{\"num\":0,\"den\":1}],[{\"num\":1,\"den\":1" ++
+  "},{\"num\":1,\"den\":1}]],\"elements\":[{\"u\":0,\"v\":2},{\"u\":1,\"v\":2" ++
+  "},{\"u\":0,\"v\":1}],\"supports\":[{\"node\":0,\"restrained\":[true,true]" ++
+  "},{\"node\":1,\"restrained\":[false,true]}],\"rightInverse\":[[{\"num\":0,\"den\":1" ++
+  "},{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":0,\"den\":1" ++
+  "},{\"num\":-1,\"den\":2},{\"num\":-1,\"den\":2}],[{\"num\":0,\"den\":1" ++
+  "},{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":0,\"den\":1" ++
+  "},{\"num\":1,\"den\":2},{\"num\":-1,\"den\":2}],[{\"num\":0,\"den\":1" ++
+  "},{\"num\":0,\"den\":1},{\"num\":-1,\"den\":2},{\"num\":0,\"den\":1" ++
+  "},{\"num\":-1,\"den\":4},{\"num\":1,\"den\":4}],[{\"num\":1,\"den\":1" ++
+  "},{\"num\":0,\"den\":1},{\"num\":1,\"den\":1},{\"num\":0,\"den\":1" ++
+  "},{\"num\":1,\"den\":1},{\"num\":0,\"den\":1}],[{\"num\":0,\"den\":1" ++
+  "},{\"num\":1,\"den\":1},{\"num\":0,\"den\":1},{\"num\":0,\"den\":1" ++
+  "},{\"num\":1,\"den\":2},{\"num\":1,\"den\":2}],[{\"num\":0,\"den\":1" ++
+  "},{\"num\":0,\"den\":1},{\"num\":0,\"den\":1},{\"num\":1,\"den\":1" ++
+  "},{\"num\":-1,\"den\":2},{\"num\":1,\"den\":2}]]}"
 
 #guard (Cert.verifyStabilityJson triStability matches .ok (.stable ⟨_, _, _, _, _, true, _⟩))
 
@@ -267,7 +290,8 @@ both ways, node 1 vertically) play the role of the supports during assembly;
 the supports must then stop the three rigid motions. -/
 def triRigid : String :=
   triBare ++ triSteps ++
-    ",\"base\":[{\"node\":0,\"direction\":0},{\"node\":0,\"direction\":1},{\"node\":1,\"direction\":1}]}"
+    ",\"base\":[{\"node\":0,\"direction\":0},{\"node\":0,\"direction\":1}," ++
+    "{\"node\":1,\"direction\":1}]}"
 
 #guard (Cert.verifyStabilityJson triRigid matches .ok (.stable ⟨_, _, _, _, _, true, _⟩))
 

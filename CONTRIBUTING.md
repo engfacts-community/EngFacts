@@ -21,7 +21,20 @@ welcome, and so are documentation, examples, and bug reports.
 4. **Small imports.** Import the specific Mathlib files you need, never
    `import Mathlib`. Modules that need only Lean core stay Mathlib-free.
 5. **Every Bool checker has a soundness theorem** linking it to the `Prop`.
-6. Code is contributed under the Apache License 2.0 (inbound = outbound);
+6. **Mathlib conventions**: naming (`snake_case` theorems, `UpperCamelCase`
+   types and `Prop`s), a docstring on every definition, lines of at most 100
+   characters, and the standard file header:
+   ```lean
+   /-
+   Copyright (c) 2026 Your Name. All rights reserved.
+   Released under Apache 2.0 license as described in the file LICENSE.
+   Authors: Your Name
+   -/
+   ```
+   Mathlib's style linters run on every build of the library
+   (`lakefile.toml`); `lake env lean scripts/Lint.lean` runs the Batteries
+   environment linters. CI fails on any warning.
+7. Code is contributed under the Apache License 2.0 (inbound = outbound);
    by opening a PR you confirm you have the right to do so.
 
 ## Development setup
@@ -41,7 +54,7 @@ whole library (as CI does): `lake env lean --run scripts/CheckAxioms.lean`.
 
 ## Pull request checklist
 
-- [ ] `lake build` and `lake test` pass with no warnings in changed files
+- [ ] `lake build --wfail` and `lake test` pass, `lake env lean scripts/Lint.lean` is clean
 - [ ] no `sorry` / `admit` / `native_decide`
 - [ ] docstrings for all new public declarations, including scope/limitations
 - [ ] a test in `Tests/` (a `decide +kernel` example or a `#guard`)
