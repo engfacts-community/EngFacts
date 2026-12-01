@@ -21,3 +21,5 @@ docs/paper/build.log
 .idea/
 .DS_Store
 .elan/
+site/
+docbuild/

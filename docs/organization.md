@@ -121,4 +121,8 @@ Rules, all checked or reviewed:
 | this page | layout and conventions for contributors |
 | [roadmap](roadmap.md), [state of the art](state-of-the-art.md) | where the project is going and why |
 | [references.bib](references.bib) | bibliography of the library and of the paper |
-| module docstrings | the authoritative description of each module |
+| module docstrings | the authoritative description of each module, browsable in the [API reference](https://ldallolio.github.io/EngFacts/docs/) |
+
+The website (<https://ldallolio.github.io/EngFacts/>) is built from these
+files by `scripts/build_site.py` and the `Docs` workflow, which also runs
+doc-gen4 on every push to `main`.

@@ -7,6 +7,9 @@ All notable changes to EngFacts are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Website on GitHub Pages: homepage generated from the README and the guides
+  (`scripts/build_site.py`) and the doc-gen4 API reference of every module
+  (`Docs` workflow, `leanprover-community/docgen-action`).
 - `Control.Lyapunov.Continuous`: exact Lyapunov certificates for `ẋ = A x`
   (`P`, `ε`, `α`, two `LDLᵀ` factorisations). Checked over `ℚ`, transported
   to `ℝ` (`Valid.map_rat`); for every real solution: exponential decay

@@ -1,0 +1,54 @@
+# Website: homepage (README and docs/*.md) and API reference (doc-gen4),
+# deployed to GitHub Pages at https://ldallolio.github.io/EngFacts/.
+# Requires Settings > Pages > Build and deployment > Source: "GitHub Actions".
+name: Docs
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  docs:
+    name: Build and deploy the website
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment:
+      name: github-pages
+      url: https://ldallolio.github.io/EngFacts/
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: true
+          build: true
+          test: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Build the homepage into site/
+        run: |
+          python3 -m pip install --quiet markdown
+          python3 scripts/build_site.py --out site
+
+      # Runs doc-gen4 (API reference into site/docs) and deploys site/.
+      - uses: leanprover-community/docgen-action@main
+        id: build-docgen
+        with:
+          homepage: site
+          build-page: false
+          references: docs/references.bib
