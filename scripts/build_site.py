@@ -100,7 +100,7 @@ def page(title: str, body: str) -> str:
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(title)} · EngFacts</title><style>{CSS}</style></head>
+<title>{html.escape(title if title == "EngFacts" else title + " · EngFacts")}</title><style>{CSS}</style></head>
 <body><nav>{nav}</nav><main>
 {body}
 </main><footer>EngFacts · Apache License 2.0 · created by Luca Dall'Olio, maintained by
