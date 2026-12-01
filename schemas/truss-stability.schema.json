@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/ldallolio/EngFacts/schemas/truss-stability.schema.json",
+  "$id": "https://github.com/engfacts-community/EngFacts/schemas/truss-stability.schema.json",
   "title": "EngFacts truss stability certificate",
   "description": "Structural shape only. Matrix sizes and the semantic conditions (S G = I, mechanism, assembly sequence) are checked by engfacts-check; see docs/certificate-format.md.",
   "type": "object",

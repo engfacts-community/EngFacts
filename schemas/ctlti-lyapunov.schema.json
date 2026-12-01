@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/ldallolio/EngFacts/schemas/ctlti-lyapunov.schema.json",
+  "$id": "https://github.com/engfacts-community/EngFacts/schemas/ctlti-lyapunov.schema.json",
   "title": "EngFacts Lyapunov certificate for dx/dt = A x",
   "description": "Structural shape only. Sizes and the exact identities are checked by engfacts-check; see docs/certificate-format.md.",
   "type": "object",

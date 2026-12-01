@@ -7,6 +7,9 @@ All notable changes to EngFacts are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- The repository moved to the community organisation
+  https://github.com/engfacts-community/EngFacts; website at
+  https://engfacts-community.github.io/EngFacts/.
 - First Energy module. `Core.FlowNetwork`: flows on graphs, continuity,
   global balance and Tellegen's theorem (any commutative ring).
   `Energy.Hydraulic.PipeNetwork`: water distribution networks with head loss
@@ -40,7 +43,7 @@ All notable changes to EngFacts are documented here. The format follows
 - Copyright of the existing code: Alter Ego Engineering; contributors keep
   theirs (no CLA, Developer Certificate of Origin sign-off). NOTICE updated.
 - Lake package renamed `engfacts` (library and namespace stay `EngFacts`);
-  repository moved to https://github.com/ldallolio/EngFacts; README shows how
+  repository moved to https://github.com/engfacts-community/EngFacts; README shows how
   to depend on it. Affiliation (Alter Ego Engineering) in `CITATION.cff` and
   the paper.
 - Mathlib-style file headers; Mathlib's style linters enabled for the

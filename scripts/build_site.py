@@ -23,7 +23,7 @@ from pathlib import Path
 import markdown
 
 ROOT = Path(__file__).resolve().parents[1]
-REPO = "https://github.com/ldallolio/EngFacts"
+REPO = "https://github.com/engfacts-community/EngFacts"
 
 PAGES = {  # source -> (output, navigation title or None)
     "README.md": ("index.html", "Home"),
