@@ -426,4 +426,60 @@ def chainJson : String :=
 #guard !(Cert.verifyPipeNetworkJson (chainJson.replace "{\"num\":1,\"den\":5}"
   "{\"num\":1,\"den\":4}")).toBool
 
+/-! ## Truss design: member strength and Euler buckling -/
+
+/-- The triangle over `ℚ`, load `(0, −2)` at the apex. -/
+def triMeshQ : Mesh 3 2 ℚ :=
+  Mesh.ofDecide ![![0, 0], ![2, 0], ![1, 1]]
+    [⟨0, 2, by decide⟩, ⟨1, 2, by decide⟩, ⟨0, 1, by decide⟩]
+
+def triBCQ : Boundary triMeshQ where
+  supports := [Support.pinned 0 (by decide), Support.roller 1 1]
+  nonempty := by simp
+  attached := by decide
+
+def triSolQ : TrussSolution triBCQ where
+  q := ![-1, -1, 1/2]
+  P := ![0, 0, ![0, -2]]
+  r := ![![0, 1], ![0, 1], 0]
+
+/-- Every member: `A = 1`, `σ_allow = 10`, `E = 100`, `I = 1`. -/
+def triProps : Fin triMeshQ.numElements → MemberProps ℚ := fun _ => ⟨1, 10, 100, 1⟩
+
+theorem triSolQ_valid : triSolQ.Valid := by decide +kernel
+
+/-- Kernel-checked design check with buckling factor `γ = 2`. -/
+theorem triDesign_ok : triSolQ.DesignOK triProps 2 := by decide +kernel
+
+/-- Member 0 of the triangle (the left rafter, in compression). -/
+def rafter : Fin triMeshQ.numElements := ⟨0, by decide⟩
+
+/-- Hence, over `ℝ`, the compressed member 0 (`N = −√2`) is below its Euler
+load divided by `γ`. -/
+example : |((triSolQ.q rafter : ℚ) : ℝ) * Real.sqrt (triMeshQ.sqLength (triMeshQ.elem rafter))| ≤
+    Real.pi ^ 2 * (((triProps rafter).young * (triProps rafter).inertia : ℚ) : ℝ) /
+      (((2 : ℚ) : ℝ) * (triMeshQ.sqLength (triMeshQ.elem rafter) : ℝ)) :=
+  triDesign_ok.buckling rafter (by decide)
+
+/-- The same design as a JSON certificate. -/
+def triDesignJson : String :=
+  (goodCert.replace "{\n  \"dim\"" "{\"kind\":\"truss-design\",\n  \"dim\"").replace
+    "\n}" (",\"members\":[" ++ triMember ++ "," ++ triMember ++ "," ++ triMember ++ "]," ++
+      "\"bucklingFactor\":{\"num\":2,\"den\":1}}")
+where
+  triMember : String :=
+    "{\"area\":{\"num\":1,\"den\":1},\"allowableStress\":{\"num\":10,\"den\":1}," ++
+    "\"youngModulus\":{\"num\":100,\"den\":1},\"secondMoment\":{\"num\":1,\"den\":1}}"
+
+#guard (Cert.verifyDesignJson triDesignJson).toBool
+#guard Cert.certKind triDesignJson == .ok "truss-design"
+-- Allowable stress 1/10: the members are overstressed.
+#guard (Cert.verifyDesignJson (triDesignJson.replace
+  "\"allowableStress\":{\"num\":10,\"den\":1}" "\"allowableStress\":{\"num\":1,\"den\":10}")
+  matches .error "members[0]: strength check fails (axial force exceeds area × allowableStress)")
+-- A buckling factor of 10000 makes the compressed members fail.
+#guard (Cert.verifyDesignJson (triDesignJson.replace "\"bucklingFactor\":{\"num\":2,"
+  "\"bucklingFactor\":{\"num\":10000,") matches .error "members[0]: Euler buckling check \
+    fails (compression exceeds 9.869·E·I / (bucklingFactor · L²))")
+
 end EngFacts.Tests

@@ -6,6 +6,17 @@ All notable changes to EngFacts are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `Civil.Truss.Strength`: member strength `|N| ≤ A σ_allow` and Euler
+  buckling `|N| ≤ π² E I / (γ L²)` checks, decided exactly over `ℚ`
+  (without square roots, with the rational bound `9.869 ≤ π²`) and proved
+  over `ℝ`; `TrussSolution.DesignOK`. `Core.Units`: `secondMoment`,
+  `euler_load`, `stress_mul_area`.
+- JSON kind `truss-design` (`Cert.Truss.Design`): equilibrium plus member
+  checks; schema, CLI verdict, Python `design_certificate` and
+  `examples/python/truss_design.py` (steel Warren truss), corpus,
+  kernel-checked test.
+
 ## [0.2.0] - 2026-12-01
 
 First public release. Four disciplines, five certificate kinds, a website

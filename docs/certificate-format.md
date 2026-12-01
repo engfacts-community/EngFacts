@@ -1,10 +1,11 @@
 # Certificate formats
 
-EngFacts reads five kinds of certificates, distinguished by the `kind` field:
+EngFacts reads six kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
 | `"truss-equilibrium"` (or absent) | a given state is in static equilibrium | [Equilibrium certificates](#equilibrium-certificates) |
+| `"truss-design"` | equilibrium, plus member strength and Euler buckling | [Design certificates](#design-certificates) |
 | `"truss-stability"` | the truss carries every load (or is a mechanism) | [Stability certificates](#stability-certificates) |
 | `"dlti-lyapunov"` | `x[k+1] = A x[k]` is exponentially stable | [Lyapunov certificates](#lyapunov-certificates) |
 | `"ctlti-lyapunov"` | `ẋ = A x` is exponentially stable | [Continuous time](#continuous-time-ctlti-lyapunov) |
@@ -79,6 +80,51 @@ force balance and, for `d = 2`, global moment balance.
 | `boundary: no supports, or a supported node belongs to no element` | boundary |
 | `reactions act on unrestrained DOFs` | admissibility |
 | `nodal equilibrium fails` | equilibrium |
+
+# Design certificates
+
+A `truss-design` certificate is an equilibrium certificate (all fields
+above, with `"kind": "truss-design"`) plus:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `members` | one object per element, in element order | `area` `A`, `allowableStress` `σ_allow`, `youngModulus` `E`, `secondMoment` `I` (about the buckling axis), all rationals `> 0` |
+| `bucklingFactor` | rational `γ > 0` | safety factor on the Euler load |
+
+Schema: [`schemas/truss-design.schema.json`](../schemas/truss-design.schema.json);
+authoritative definitions: `EngFacts/Civil/Truss/Strength.lean`,
+`EngFacts/Cert/Truss/Design.lean`.
+
+**What is checked**, exactly over `ℚ`, after the equilibrium checks: for
+every member with force density `q` and squared length `ℓ²`,
+
+* strength: `q² ℓ² ≤ (A σ_allow)²`;
+* buckling, if `q < 0`: `γ² q² ℓ⁶ ≤ (9.869 · E I)²`.
+
+**What it proves** (`Cert.VerifiedDesign.strength`, `.buckling`), over `ℝ`,
+with the axial force `N = q · √ℓ²` and member length `L = √ℓ²`:
+
+* `|N| ≤ A σ_allow` for every member;
+* `|N| ≤ π² E I / (γ L²)` for every member in compression
+  (`9.869 ≤ π²`, so the exact check is slightly conservative).
+
+**Limits.** Pin-ended members (effective length = member length), elastic
+(Euler) buckling only, axial forces only. Not covered: inelastic buckling of
+short and intermediate members (where the Euler load overestimates the
+capacity), imperfections, local and lateral-torsional buckling, connections,
+self-weight and bending, out-of-plane buckling, fatigue, dynamics, and the
+partial factors and buckling curves of design codes. Choosing `σ_allow` and
+`γ` is the engineer's responsibility. See [DISCLAIMER.md](../DISCLAIMER.md).
+
+**Error messages**: those of equilibrium certificates, then
+`members: expected m entries …`, `members[j].<field> must be > 0`,
+`bucklingFactor must be > 0`,
+`members[j]: strength check fails (axial force exceeds area × allowableStress)`,
+`members[j]: Euler buckling check fails (compression exceeds 9.869·E·I / (bucklingFactor · L²))`.
+
+`examples/python/truss_design.py` produces certificates
+(`design_certificate`) for a steel Warren truss and prints floating-point
+utilisations for information.
 
 # Stability certificates
 

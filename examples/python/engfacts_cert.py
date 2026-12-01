@@ -165,6 +165,57 @@ def to_certificate(p: TrussProblem, q: Iterable[Fraction], r: Sequence[Vec]) -> 
 
 
 # ---------------------------------------------------------------------------
+# Design certificates: equilibrium + member strength and buckling
+# (kind = "truss-design")
+# ---------------------------------------------------------------------------
+
+#: Rational lower bound for π² used by the Lean checker (``piSqLower``).
+PI_SQ_LOWER = Fraction(9869, 1000)
+
+
+@dataclass
+class Member:
+    """Section and material of a member (coherent units, e.g. m², Pa, m⁴)."""
+
+    area: Fraction
+    allowable_stress: Fraction
+    young_modulus: Fraction
+    second_moment: Fraction
+
+
+def member_utilisation(p: TrussProblem, q: Sequence[Fraction], members: Sequence[Member],
+                       gamma: Fraction) -> list[tuple[float, float]]:
+    """Floating-point utilisations ``(|N| / (A σ), |N| / N_Euler)`` per member
+    (``N_Euler = π² E I / (γ L²)``, only for members in compression; ``0``
+    otherwise). For display only: the checker decides exactly."""
+    import math
+    out = []
+    for (u, v), qe, mb in zip(p.elements, q, members):
+        L2 = sum((float(p.coords[v][k]) - float(p.coords[u][k])) ** 2 for k in range(p.dim))
+        N = float(qe) * math.sqrt(L2)
+        strength = abs(N) / float(mb.area * mb.allowable_stress)
+        euler = math.pi ** 2 * float(mb.young_modulus * mb.second_moment) / (float(gamma) * L2)
+        out.append((strength, abs(N) / euler if qe < 0 else 0.0))
+    return out
+
+
+def design_certificate(p: TrussProblem, members: Sequence[Member], gamma: Fraction | int = 2,
+                       q: Sequence[Fraction] | None = None, r: Sequence[Vec] | None = None) -> dict:
+    """A ``truss-design`` certificate: the exact equilibrium state (solved
+    here unless ``q``, ``r`` are given) plus member properties and the
+    buckling safety factor ``gamma``."""
+    if q is None or r is None:
+        q, r = solve_exact(p)
+    cert = to_certificate(p, q, r)
+    cert = {"kind": "truss-design", **cert}
+    cert["members"] = [{"area": _rat(m.area), "allowableStress": _rat(m.allowable_stress),
+                        "youngModulus": _rat(m.young_modulus), "secondMoment": _rat(m.second_moment)}
+                       for m in members]
+    cert["bucklingFactor"] = _rat(Fraction(gamma))
+    return cert
+
+
+# ---------------------------------------------------------------------------
 # Stability / mechanism certificates (kind = "truss-stability")
 # ---------------------------------------------------------------------------
 

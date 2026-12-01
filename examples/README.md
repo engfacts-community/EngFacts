@@ -137,6 +137,16 @@ solution: `V(x(t)) ≤ e^{−2αt} V(x(0))` and convergence to 0. Files:
 `valid_ctlyapunov_*.json`, `invalid_ctlyapunov_{wrong_system,alpha_zero,negative_pivot}.json`.
 The C++, Java and Rust examples produce discrete-time certificates only.
 
+## Truss design: member strength and buckling
+
+`python/truss_design.py` certifies a 4-panel steel Warren truss (S235 tubes,
+50 kN per top node): equilibrium, and for every member `|N| ≤ A σ_allow` and,
+in compression, `|N| ≤ π² E I / (γ L²)` with `γ = 2`. The same truss with
+`γ = 3` (buckling) and with an undersized top chord (strength) is rejected.
+Floating-point utilisations are printed for information only. Files:
+`valid_design_warren4_steel.json`,
+`invalid_design_{buckling_factor3,undersized_top_chord}.json`.
+
 ## Water distribution networks (energy)
 
 `python/pipe_network.py` certifies steady states of three networks: a

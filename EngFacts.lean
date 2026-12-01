@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 import EngFacts.Cert.Basic
 import EngFacts.Cert.Control.Lyapunov
 import EngFacts.Cert.Energy.PipeNetwork
+import EngFacts.Cert.Truss.Design
 import EngFacts.Cert.Truss.Equilibrium
 import EngFacts.Cert.Truss.Stability
 import EngFacts.Civil.Truss.Assembly
@@ -14,6 +15,7 @@ import EngFacts.Civil.Truss.Determinacy
 import EngFacts.Civil.Truss.Equilibrium
 import EngFacts.Civil.Truss.Mesh
 import EngFacts.Civil.Truss.Statics
+import EngFacts.Civil.Truss.Strength
 import EngFacts.Control.Feedback
 import EngFacts.Control.Lyapunov.Basic
 import EngFacts.Control.Lyapunov.Continuous

@@ -27,6 +27,8 @@ division combine dimensions, so a stiffness times a length is
 
 * `Dim.mul_comm`, `Dim.mul_assoc`, `Dim.one_mul`, `Dim.div_self`: the
   dimension algebra.
+* `Dim.euler_load`, `Dim.stress_mul_area`: the member checks of
+  `EngFacts.Civil.Truss.Strength` compare forces with forces.
 * `Dim.stiffness_mul_length`, `Dim.force_mul_length`, `Dim.force_div_area`:
   dimension identities used in mechanics.
 
@@ -117,6 +119,15 @@ theorem force_mul_length : force * length = moment := by decide
 
 /-- Force / area = stress. -/
 theorem force_div_area : force / area = stress := by decide
+
+/-- Second moment of area `I` (bending, buckling): `L⁴`. -/
+def secondMoment : Dim := ⟨4, 0, 0⟩
+
+/-- The Euler load `π² E I / L²` is a force (`π²` is dimensionless). -/
+theorem euler_load : stress * secondMoment / (length * length) = force := by decide
+
+/-- Stress times area is a force (`N = σ A`). -/
+theorem stress_mul_area : stress * area = force := by decide
 
 end Dim
 

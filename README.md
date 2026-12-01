@@ -84,16 +84,18 @@ planned).
 | `Civil.Truss.Equilibrium` | force-density nodal equilibrium | **global force balance**, **2D moment balance**, checker soundness |
 | `Civil.Truss.Statics` | equilibrium matrix `A`, statics matrix `[A ∣ E]` | **virtual work**, **Maxwell's rule proved necessary**, mechanism detection |
 | `Civil.Truss.Determinacy` | stability, determinacy, mechanisms | right inverse ⇒ carries every load; mechanism ⇒ some load cannot be carried; over a field **exactly one exists** (Fredholm alternative); determinate ⇔ carries every load ∧ `m + r = d n` |
+| `Civil.Truss.Strength` | member strength and Euler buckling checks | `\|N\| ≤ A σ_allow` and `\|N\| ≤ π² E I / (γ L²)` over `ℝ` from exact rational checks |
 | `Civil.Truss.Assembly` | assembly sequences (Henneberg type I, from the ground or relative to the rigid motions) | a valid sequence leaves **no mechanism**, hence carries every load; certificates linear in the truss size |
 | `Energy.Hydraulic.PipeNetwork` | water distribution networks: reservoirs, demands, head loss `r Q \|Q\|` | **mass balance**, **power balance**, dissipation bound, certified flow direction, for states with an explicit energy tolerance |
 | `Cert.Basic` | shared JSON helpers (exact rationals, shape checks, untrusted small inverses) | — |
 | `Cert.Truss.Equilibrium` | JSON equilibrium certificates, `VerifiedTruss` | soundness by construction |
+| `Cert.Truss.Design` | JSON design certificates (equilibrium + member checks) | soundness by construction |
 | `Cert.Truss.Stability` | JSON stability / mechanism / assembly certificates | soundness by construction |
 | `Control.Lyapunov.Continuous` | exact Lyapunov certificates for `ẋ = A x` (`P`, `ε`, `α`, two `LDLᵀ` factorisations) | **exponential decay** `V(x(t)) ≤ e^{−2αt} V(x(0))` for every real solution, transient bound per state, **convergence to 0** |
 | `Cert.Control.Lyapunov` | JSON Lyapunov certificates (discrete and continuous time) | soundness by construction |
 | `Cert.Energy.PipeNetwork` | JSON pipe network certificates | soundness by construction |
 
-158 theorems in about 4,200 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~1,340
+167 theorems in about 4,500 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~1,450
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -106,11 +108,12 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-Five certificate kinds:
+Six certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
 | `truss-equilibrium` | a claimed state is in static equilibrium | all languages |
+| `truss-design` | equilibrium, and every member passes strength and Euler buckling checks | [`truss_design.py`](examples/python/truss_design.py) |
 | `truss-stability` | the truss carries every load (right inverse of `[A ∣ E]`, or an assembly sequence) or is a mechanism | [`truss_stability.py`](examples/python/truss_stability.py) |
 | `dlti-lyapunov` | `x[k+1] = A x[k]` is exponentially stable with rate `ρ` | [`lyapunov.py`](examples/python/lyapunov.py) |
 | `ctlti-lyapunov` | `ẋ = A x` is exponentially stable with decay rate `α` | [`lyapunov_continuous.py`](examples/python/lyapunov_continuous.py) |
@@ -118,6 +121,7 @@ Five certificate kinds:
 
 Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [equilibrium](schemas/truss-certificate.schema.json),
+[design](schemas/truss-design.schema.json),
 [stability](schemas/truss-stability.schema.json) and
 [Lyapunov](schemas/dlti-lyapunov.schema.json),
 [continuous-time Lyapunov](schemas/ctlti-lyapunov.schema.json),

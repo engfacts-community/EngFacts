@@ -49,9 +49,9 @@
   with certificates linear in the truss size (method of joints in reverse).
 
 ## v0.3 (planned)
-- Civil: **member strength and Euler buckling checks** on certified truss
-  states, with typed units (`Core.Units`): from "the truss is stable" to
-  "every member is below its allowable stress and buckling load".
+- Civil: **member strength and Euler buckling checks** (done:
+  `Civil.Truss.Strength`, kind `truss-design`); next: inelastic buckling
+  curves and design-code partial factors as explicit, documented options.
 - Energy: DC power flow on `Core.FlowNetwork` (second energy discipline).
 - Mechanics: first module (vibrations: modal analysis, damping).
 - Community starter issues: continuous-time Lyapunov producers in C++/Java/

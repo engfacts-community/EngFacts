@@ -41,6 +41,7 @@ if ! skip python && command -v python3 >/dev/null; then
   (cd "$HERE/python" && python3 lyapunov.py >/dev/null) && record python-lyapunov PASS || record python-lyapunov FAIL
   (cd "$HERE/python" && python3 lyapunov_continuous.py >/dev/null) && record python-ctlyapunov PASS || record python-ctlyapunov FAIL
   (cd "$HERE/python" && python3 pipe_network.py >/dev/null) && record python-pipes PASS || record python-pipes FAIL
+  (cd "$HERE/python" && python3 truss_design.py >/dev/null) && record python-design PASS || record python-design FAIL
 else record python-lyapunov SKIPPED; fi
 
 if ! skip cpp && command -v "${CXX:-g++}" >/dev/null; then

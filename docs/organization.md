@@ -15,7 +15,7 @@ folders, as in Mathlib.
 |---|---|---|
 | `EngFacts/Core/` | foundations shared by every discipline: physical dimensions and units (`Units`), positivity refinements (`Bounds`), finite graphs (`Graph`), flows on networks and Tellegen's theorem (`FlowNetwork`) | v0.2 |
 | `EngFacts/Control/` | state-space models (`StateSpace`), invariance and Lyapunov arguments (`Stability`), interconnections (`Feedback`), exact Lyapunov certificates (`Lyapunov/Basic`, `Lyapunov/Discrete`, `Lyapunov/Continuous`) | v0.2 |
-| `EngFacts/Civil/Truss/` | pin-jointed trusses: meshes, supports, equilibrium, statics matrix and virtual work, stability and determinacy, assembly sequences | v0.2 |
+| `EngFacts/Civil/Truss/` | pin-jointed trusses: meshes, supports, equilibrium, statics matrix and virtual work, stability and determinacy, assembly sequences, member strength and Euler buckling | v0.2 |
 | `EngFacts/Energy/Hydraulic/` | water distribution networks (`PipeNetwork`): continuity, head loss, mass and power balance | v0.2 |
 | `EngFacts/Cert/` | certificate checkers: shared JSON helpers (`Basic`), then one subfolder per discipline (`Truss/`, `Control/`, `Energy/`) | v0.2 |
 

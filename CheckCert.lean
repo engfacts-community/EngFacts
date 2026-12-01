@@ -3,6 +3,7 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
+import EngFacts.Cert.Truss.Design
 import EngFacts.Cert.Truss.Stability
 import EngFacts.Cert.Control.Lyapunov
 import EngFacts.Cert.Energy.PipeNetwork
@@ -16,8 +17,10 @@ Run through the wrapper (no native build of Mathlib required):
 scripts/engfacts-check [--json] CERT.json [CERT.json ...]
 ```
 
-Five certificate kinds are recognised by the `kind` field:
-`truss-equilibrium` (the default when `kind` is absent), `truss-stability`
+Six certificate kinds are recognised by the `kind` field:
+`truss-equilibrium` (the default when `kind` is absent), `truss-design`
+(equilibrium plus member strength and buckling, see
+`EngFacts/Cert/Truss/Design.lean`), `truss-stability`
 (see `EngFacts/Cert/Truss/Stability.lean`), `dlti-lyapunov` and
 `ctlti-lyapunov` (see `EngFacts/Cert/Control/Lyapunov.lean`), and
 `pipe-network` (see `EngFacts/Cert/Energy/PipeNetwork.lean`).
@@ -29,7 +32,8 @@ With `--json`, one JSON object per certificate is printed per line:
 `{"file": ..., "ok": true, "kind": ..., "nodes": n, "dim": d, "elements": m}`
 (stability certificates add `"verdict"`: `"stable"`, `"determinate"` or
 `"mechanism"`; Lyapunov certificates report `"verdict": "exponentially-stable"`,
-`"states"` and `"rho"` (discrete time) or `"alpha"` (continuous time); pipe
+`"states"` and `"rho"` (discrete time) or `"alpha"` (continuous time); designs report
+`"verdict": "design-ok"`, `"nodes"`, `"elements"` and `"bucklingFactor"`; pipe
 networks report `"verdict": "steady-state"`, `"nodes"`, `"pipes"`,
 `"tolerance"` and `"supply"`), or
 `{"file": ..., "ok": false, "error": "..."}`.
@@ -94,6 +98,17 @@ def main (args : List String) : IO UInt32 := do
           ("alpha", alpha)]
           (s!"  (exponentially stable: V(x(t)) ≤ exp(-2 alpha t) V(x(0)), alpha = {alpha}; " ++
             s!"states = {V.n})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "truss-design" then
+      match verifyDesignJson contents with
+      | .ok V =>
+        let γ := toString V.gamma
+        report true [("kind", kind), ("verdict", "design-ok"), ("nodes", V.truss.n),
+          ("dim", V.truss.d), ("elements", V.truss.mesh.numElements), ("bucklingFactor", γ)]
+          (s!"  (design ok: equilibrium, member strength and Euler buckling " ++
+            s!"(factor {γ}) verified; nodes = {V.truss.n}, elements = {V.truss.mesh.numElements})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"
