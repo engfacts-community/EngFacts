@@ -1,47 +1,50 @@
 /-
-Copyright (c) 2026 Luca Dall'Olio. All rights reserved.
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Lean.Data.Json
-import EngFacts.Civil.Equilibrium
+import EngFacts.Cert.Basic
+import EngFacts.Civil.Truss.Equilibrium
 
 /-!
-# External certificates
+# Truss equilibrium certificates
 
 An external (imperative, possibly floating-point) solver emits a
-**certificate**: plain JSON with exact rationals. Lean then *checks* it
-instead of re-solving:
+**certificate**: plain JSON with exact rationals (`"kind"`
+`"truss-equilibrium"`, or no `kind`). Lean then *checks* it instead of
+re-solving: `verify` validates shapes and indices, builds the typed objects
+(`Mesh`, `Boundary`, `TrussSolution`) and decides validity.
 
-1. `TrussCert` is the raw, untrusted schema (derives `FromJson`/`ToJson`).
-2. `verify` validates shapes and indices, builds the typed objects
-   (`Mesh`, `Boundary`, `TrussSolution`) and decides validity.
-3. On success it returns a `VerifiedTruss`, which **carries a proof** of
-   `Valid`. Every theorem about valid solutions (e.g. global force balance)
-   then applies to it.
+## Main definitions
 
-Soundness here is by construction: a `VerifiedTruss` value cannot exist
-without a proof of its `valid` field.
+* `Cert.TrussCert`, with `Cert.ElementLit`, `Cert.SupportLit`: the raw,
+  untrusted schema (derives `FromJson`/`ToJson`).
+* `Cert.VerifiedTruss`: typed data plus a **proof** of `TrussSolution.Valid`.
+* `Cert.verify`, `Cert.verifyJson`, `Cert.checkJson`; the shared parsers
+  `Cert.parseEdgeUV`, `Cert.parseSupport`.
 
-What is trusted: the parsing code maps JSON fields to the typed objects
-(e.g. element `j` gets force density `elements[j].q`). The checked statement
-is about the parsed objects, which `VerifiedTruss` exposes for inspection.
+## Main statements
+
+* `Cert.checkJson_sound`: an accepted certificate is a valid solution.
+* `Cert.VerifiedTruss.force_balance`: library theorems apply to verified
+  certificates.
+
+## Implementation notes
+
+Soundness is by construction: a `VerifiedTruss` cannot exist without a proof
+of its `valid` field. What is trusted is the mapping from JSON fields to the
+typed objects (e.g. element `j` gets force density `elements[j].q`); the
+checked statement is about the parsed objects, which `VerifiedTruss`
+exposes. The format is documented in `docs/certificate-format.md`.
+
+## Tags
+
+certificate, truss, equilibrium, JSON, proof-carrying
 -/
 
 open Lean
 
 namespace EngFacts.Cert
-
-/-- An exact rational `num / den` (`den` must be nonzero). -/
-structure RatLit where
-  /-- Numerator. -/
-  num : Int
-  /-- Denominator (nonzero). -/
-  den : Nat
-  deriving FromJson, ToJson, Repr, Inhabited, DecidableEq
-
-/-- Interpret a literal as a rational (`den = 0` is rejected by `verify`). -/
-def RatLit.toRat (r : RatLit) : ℚ := mkRat r.num r.den
 
 /-- An element: endpoints and force density (tension positive). -/
 structure ElementLit where
@@ -98,18 +101,6 @@ theorem VerifiedTruss.force_balance (V : VerifiedTruss) :
   V.valid.1.force_balance
 
 section Parse
-
-/-- Fetch an entry of a matrix-shaped array (shape is validated separately). -/
-def entry (a : Array (Array RatLit)) (i k : Nat) : ℚ :=
-  ((a.getD i #[]).getD k default).toRat
-
-/-- Check that `a` is a `rows × cols` array with nonzero denominators. -/
-def checkMatrix (name : String) (a : Array (Array RatLit)) (rows cols : Nat) :
-    Except String Unit := do
-  unless a.size = rows do throw s!"{name}: expected {rows} rows, got {a.size}"
-  for row in a, idx in [0:rows] do
-    unless row.size = cols do throw s!"{name}[{idx}]: expected {cols} entries, got {row.size}"
-    if row.any (·.den == 0) then throw s!"{name}[{idx}]: zero denominator"
 
 /-- Validate the endpoints `u`, `v` of element `j`. -/
 def parseEdgeUV (n : Nat) (j u v : Nat) : Except String (Edge n) := do

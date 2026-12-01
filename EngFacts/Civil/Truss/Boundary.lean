@@ -1,10 +1,10 @@
 /-
-Copyright (c) 2026 Luca Dall'Olio. All rights reserved.
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
 import Mathlib.Data.Fintype.Prod
-import EngFacts.Civil.Mesh
+import EngFacts.Civil.Truss.Mesh
 
 /-!
 # Supports and boundary conditions
@@ -13,10 +13,32 @@ A support restrains a non-empty subset of a node's translational degrees of
 freedom (DOFs). `Boundary M` packages a non-empty support list where every
 supported node is attached to at least one element of the mesh `M`.
 
-`MaxwellCount` records Maxwell's counting condition `m + r ≥ d·n`, a
-**necessary** (not sufficient) condition for a pin-jointed truss to be
-kinematically determinate. It is stated as a decidable predicate here; its
-necessity (a rank argument) is proved in `EngFacts.Civil.Statics`.
+## Main definitions
+
+* `Support n d`, with `Support.pinned` and `Support.roller`.
+* `Boundary M`, `Boundary.mk?`; `Boundary.Restrained i k` (decidable);
+  `Boundary.numRestraints`, the number `r` of distinct restrained DOFs.
+* `Boundary.MaxwellCount`: Maxwell's counting condition `m + r ≥ d·n`.
+
+## Main statements
+
+* `Boundary.exists_restrained`, `Boundary.numRestraints_pos`: at least one
+  DOF is restrained.
+
+## Implementation notes
+
+`MaxwellCount` is a necessary, not sufficient, condition for a pin-jointed
+truss to carry every load; its necessity is proved in
+`EngFacts.Civil.Truss.Statics`.
+
+## References
+
+* [J. C. Maxwell, *On the calculation of the equilibrium and stiffness of
+  frames*][maxwell1864frames]
+
+## Tags
+
+support, boundary condition, restraint, Maxwell's rule
 -/
 
 namespace EngFacts

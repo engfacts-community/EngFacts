@@ -58,6 +58,11 @@ Then follow the **[tutorial](docs/tutorial.md)**.
 
 ## What is in EngFacts
 
+The library is organised by engineering discipline, like Mathlib by field
+(see [docs/organization.md](docs/organization.md); Mechanics and Energy are
+planned).
+
+
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Core.Units` (Lean core only) | `Dim`, `Quantity d α`, `hooke`, units | dimension identities (`stiffness * length = force`, …) |
@@ -66,18 +71,21 @@ Then follow the **[tutorial](docs/tutorial.md)**.
 | `Control.StateSpace` | `StateSpace R σ ι ο`, `DLTI R n m p`, `ContLTI` | superposition, free/forced split, `x_k = Aᵏ x₀`, CT equilibria |
 | `Control.Stability` | invariant sets, Lyapunov functions | sublevel invariance, ranking-function reachability, quadratic test `AᵀPA ≼ P` |
 | `Control.Feedback` | series, parallel, output feedback | realisations agree with block-diagram semantics |
-| `Control.Lyapunov` | exact Lyapunov certificates (`P`, `ε`, `ρ`, two `LDLᵀ` factorisations) | **exponential decay** `V(x_k) ≤ ρᵏ V(x₀)`, transient bound per state, **convergence to 0** |
-| `Civil.Mesh` | `Mesh n d R` | positive element length |
-| `Civil.Boundary` | `Support`, `Boundary`, Maxwell count | at least one restraint |
-| `Civil.Equilibrium` | force-density nodal equilibrium | **global force balance**, **2D moment balance**, checker soundness |
-| `Civil.Statics` | equilibrium matrix `A`, statics matrix `[A ∣ E]` | **virtual work**, **Maxwell's rule proved necessary**, mechanism detection |
-| `Civil.Determinacy` | stability, determinacy, mechanisms | right inverse ⇒ carries every load; mechanism ⇒ some load cannot be carried; over a field **exactly one exists** (Fredholm alternative); determinate ⇔ carries every load ∧ `m + r = d n` |
-| `Civil.Assembly` | assembly sequences (Henneberg type I, from the ground or relative to the rigid motions) | a valid sequence leaves **no mechanism**, hence carries every load; certificates linear in the truss size |
-| `Cert.Schema` | JSON equilibrium certificates, `VerifiedTruss` | soundness by construction |
-| `Cert.Stability` | JSON stability / mechanism / assembly certificates | soundness by construction |
-| `Cert.Lyapunov` | JSON Lyapunov certificates | soundness by construction |
+| `Control.Lyapunov.Basic` | exact positive-semidefiniteness certificates (`LDLᵀ`) | transfer from `ℚ` to `ℝ` |
+| `Control.Lyapunov.Discrete` | exact Lyapunov certificates (`P`, `ε`, `ρ`, two `LDLᵀ` factorisations) | **exponential decay** `V(x_k) ≤ ρᵏ V(x₀)`, transient bound per state, **convergence to 0** |
+| `Civil.Truss.Mesh` | `Mesh n d R` | positive element length |
+| `Civil.Truss.Boundary` | `Support`, `Boundary`, Maxwell count | at least one restraint |
+| `Civil.Truss.Equilibrium` | force-density nodal equilibrium | **global force balance**, **2D moment balance**, checker soundness |
+| `Civil.Truss.Statics` | equilibrium matrix `A`, statics matrix `[A ∣ E]` | **virtual work**, **Maxwell's rule proved necessary**, mechanism detection |
+| `Civil.Truss.Determinacy` | stability, determinacy, mechanisms | right inverse ⇒ carries every load; mechanism ⇒ some load cannot be carried; over a field **exactly one exists** (Fredholm alternative); determinate ⇔ carries every load ∧ `m + r = d n` |
+| `Civil.Truss.Assembly` | assembly sequences (Henneberg type I, from the ground or relative to the rigid motions) | a valid sequence leaves **no mechanism**, hence carries every load; certificates linear in the truss size |
+| `Cert.Basic` | shared JSON helpers (exact rationals, shape checks, untrusted small inverses) | — |
+| `Cert.Truss.Equilibrium` | JSON equilibrium certificates, `VerifiedTruss` | soundness by construction |
+| `Cert.Truss.Stability` | JSON stability / mechanism / assembly certificates | soundness by construction |
+| `Control.Lyapunov.Continuous` | exact Lyapunov certificates for `ẋ = A x` (`P`, `ε`, `α`, two `LDLᵀ` factorisations) | **exponential decay** `V(x(t)) ≤ e^{−2αt} V(x(0))` for every real solution, transient bound per state, **convergence to 0** |
+| `Cert.Control.Lyapunov` | JSON Lyapunov certificates (discrete and continuous time) | soundness by construction |
 
-130 theorems in about 2,860 lines of Lean. CI audits the axioms of all ~1,070
+144 theorems in about 3,700 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~1,170
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -97,11 +105,13 @@ Three certificate kinds:
 | `truss-equilibrium` | a claimed state is in static equilibrium | all languages |
 | `truss-stability` | the truss carries every load (right inverse of `[A ∣ E]`, or an assembly sequence) or is a mechanism | [`truss_stability.py`](examples/python/truss_stability.py) |
 | `dlti-lyapunov` | `x[k+1] = A x[k]` is exponentially stable with rate `ρ` | [`lyapunov.py`](examples/python/lyapunov.py) |
+| `ctlti-lyapunov` | `ẋ = A x` is exponentially stable with decay rate `α` | [`lyapunov_continuous.py`](examples/python/lyapunov_continuous.py) |
 
 Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [equilibrium](schemas/truss-certificate.schema.json),
 [stability](schemas/truss-stability.schema.json) and
-[Lyapunov](schemas/dlti-lyapunov.schema.json)), run
+[Lyapunov](schemas/dlti-lyapunov.schema.json),
+[continuous-time Lyapunov](schemas/ctlti-lyapunov.schema.json)), run
 `scripts/engfacts-check [--json] FILE...`, read the exit status
 (`0` verified, `1` rejected, `2` error).
 
@@ -117,7 +127,7 @@ git = "https://github.com/ldallolio/EngFacts"
 rev = "main"   # or a release tag
 ```
 
-Then `import EngFacts` (or a single module, e.g. `import EngFacts.Civil.Assembly`).
+Then `import EngFacts` (or a single module, e.g. `import EngFacts.Civil.Truss.Assembly`).
 Your project must use the same Lean and Mathlib versions (below).
 
 ## Pinned versions
@@ -149,7 +159,7 @@ for no benefit to checking.
   declaration depends only on the three standard axioms.
 * **Proof-carrying**: `Cert.verify` returns a `VerifiedTruss` that contains a
   proof of validity. Trusted additionally: the JSON-to-object mapping in
-  `EngFacts/Cert/Schema.lean` and the Lean runtime.
+  `EngFacts/Cert/Truss/Equilibrium.lean` and the Lean runtime.
 * **Never trusted**: the solvers that produce certificates.
 
 Details: [docs/architecture.md](docs/architecture.md), [DISCLAIMER.md](DISCLAIMER.md).
@@ -196,3 +206,9 @@ GitHub shows a "Cite this repository" button generated from
 permissive like MIT, and adds an explicit patent grant and explicit
 disclaimers of warranty and liability (sections 7–8). See also
 [NOTICE](NOTICE).
+
+EngFacts was created by Luca Dall'Olio and is maintained by
+**Alter Ego Engineering** together with the community. The existing code is
+copyright Alter Ego Engineering; contributors keep the copyright of their
+contributions, which they license under the same Apache-2.0 terms. There is
+no contributor licence agreement.

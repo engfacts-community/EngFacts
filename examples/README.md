@@ -35,6 +35,7 @@ covers indeterminate trusses and mechanisms.
 | `rust/` | Rust 2021, no crates | checked `i128` rationals | `cargo run --release -- 4` |
 | `python/truss_stability.py` | Python, stdlib only | exact rank analysis | `python3 truss_stability.py` |
 | `python/lyapunov.py` | Python, stdlib only | exact Lyapunov equation + `LDLᵀ` | `python3 lyapunov.py` |
+| `python/lyapunov_continuous.py` | Python, stdlib only | same, continuous time | `python3 lyapunov_continuous.py` |
 | `certificates/` | JSON | — | `../scripts/engfacts-check certificates/*.json` |
 
 Run everything and check the expected outcomes:
@@ -124,6 +125,17 @@ print(check([lyapunov_certificate(A)])[0].rho)   # certified contraction rate
 The certified `ρ` is a valid rate, not the best one: the default recipe is
 simple and always works for stable `A`; pass your own `P`, `eps`, `rho` for
 tighter rates.
+
+### Continuous time
+
+`python/lyapunov_continuous.py` does the same for `ẋ = A x`
+(`ct_lyapunov_certificate`; kind `ctlti-lyapunov`): a mass-spring-damper, a
+series RLC circuit and a coupled 3-state system. An undamped oscillator
+(stable but not exponentially) gets no certificate, and three tampered
+certificates are rejected. The theorems then hold for every **real**
+solution: `V(x(t)) ≤ e^{−2αt} V(x(0))` and convergence to 0. Files:
+`valid_ctlyapunov_*.json`, `invalid_ctlyapunov_{wrong_system,alpha_zero,negative_pivot}.json`.
+The C++, Java and Rust examples produce discrete-time certificates only.
 
 ## Writing your own producer
 

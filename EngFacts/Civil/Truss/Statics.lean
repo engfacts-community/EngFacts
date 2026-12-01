@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Luca Dall'Olio. All rights reserved.
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
@@ -7,35 +7,56 @@ import Mathlib.Data.Matrix.ColumnRowPartitioned
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.Tactic.LinearCombination
-import EngFacts.Civil.Equilibrium
+import EngFacts.Civil.Truss.Equilibrium
 
 /-!
 # Equilibrium matrix, virtual work and Maxwell's rule
 
-This module recasts nodal equilibrium (`Mesh.Equilibrium`) in matrix form and
-proves two classical results of structural statics.
+This module recasts nodal equilibrium (`Mesh.Equilibrium`) in matrix form
+and proves two classical results of structural statics.
+
+## Main definitions
 
 * `Mesh.eqMatrix`: the **equilibrium matrix** `A`, with rows indexed by
   degrees of freedom `(node, direction)` and one column per element, so that
-  member forces are `A q` (`internal_eq_mulVec`).
-* `Boundary.staticsMatrix`: `[A | E]`, where `E` injects the reactions at the
-  restrained DOFs. A valid solution satisfies `[A | E] (q, r) = −P`
-  (`TrussSolution.Valid.staticsMatrix_mulVec`).
-* **Principle of virtual work** (`Mesh.virtual_work`): for any virtual
-  displacement field `u`, the work of the member forces equals
-  `−∑ⱼ qⱼ · ⟨xᵥ − xᵤ, uᵥ − uᵤ⟩`. In matrix terms, `A` is minus the transpose of
-  the (force-density-scaled) compatibility matrix. Corollary
-  `Equilibrium.external_work`: external work equals internal work.
-* **Maxwell's rule is necessary** (`Boundary.maxwellCount_of_loadCarrying`):
-  over a field, if every nodal load pattern can be equilibrated by member
-  forces and admissible reactions, then `m + r ≥ d · n`. Contrapositive
-  (`Boundary.exists_unbalanced_load`): if the count fails, some load cannot be
-  equilibrated at all; the truss is a mechanism. Since `MaxwellCount` is
-  decidable, this gives a proved negative result from a Bool check.
+  member forces are `A q` (`Mesh.internal_eq_mulVec`).
+* `Mesh.elongation u e = ⟨x_v − x_u, u_v − u_u⟩`: first-order change of
+  `‖x_v − x_u‖² / 2` under a virtual displacement `u`.
+* `Boundary.RDOF`, `Boundary.reactMatrix` `E`, `Boundary.staticsMatrix`
+  `S = [A | E]`: unknowns are the force densities and the reactions at the
+  restrained DOFs.
+* `Boundary.LoadCarrying`: every nodal load pattern can be equilibrated
+  (static stability).
 
-Maxwell's count is **not sufficient**: a truss can satisfy it and still be a
-mechanism (for example, when members are badly placed). Sufficiency needs a
-rank condition on `[A | E]`; see the roadmap.
+## Main statements
+
+* `Mesh.virtual_work`: **principle of virtual work**; the work of the member
+  forces over any virtual displacement `u` is `−∑ⱼ qⱼ · elongation u eⱼ`
+  (`A` is minus the transpose of the force-density-scaled compatibility
+  matrix). `Mesh.Equilibrium.external_work`: external work equals internal
+  work.
+* `TrussSolution.Valid.staticsMatrix_mulVec`: a valid solution solves
+  `[A | E] (q, r) = −P`.
+* `Boundary.maxwellCount_of_loadCarrying`: **Maxwell's rule is necessary**
+  over any field: a truss that carries every load has `m + r ≥ d·n`.
+  Contrapositive `Boundary.exists_unbalanced_load`: if the count fails, some
+  load cannot be equilibrated at all.
+
+## Implementation notes
+
+Maxwell's count is not sufficient; the exact criterion (full row rank of
+`S`) and its certificates are in `EngFacts.Civil.Truss.Determinacy`.
+
+## References
+
+* [J. C. Maxwell, *On the calculation of the equilibrium and stiffness of
+  frames*][maxwell1864frames]
+* [C. R. Calladine, *Buckminster Fuller's "Tensegrity" structures and Clerk
+  Maxwell's rules for the construction of stiff frames*][calladine1978maxwell]
+
+## Tags
+
+equilibrium matrix, statics matrix, virtual work, Maxwell's rule
 -/
 
 open Finset Matrix

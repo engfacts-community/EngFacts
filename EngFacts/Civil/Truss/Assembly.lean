@@ -1,9 +1,9 @@
 /-
-Copyright (c) 2026 Luca Dall'Olio. All rights reserved.
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import EngFacts.Civil.Determinacy
+import EngFacts.Civil.Truss.Determinacy
 
 /-!
 # Assembly sequences (Henneberg-type constructions)
@@ -15,39 +15,52 @@ node (Henneberg's type-I construction). Read backwards, the sequence is the
 **method of joints**: at the last node, `d` unknown forces solve a `d × d`
 system, and so on.
 
-`Mesh.Assembly` records such a sequence:
-* `rank v`: when node `v` is placed (ties allowed; nodes with equal rank
-  cannot hold each other);
-* `cons v i`: the `i`-th constraint of node `v`, a member (`Sum.inl j`) or a
-  direction (`Sum.inr k`);
-* `inv v`: a left inverse of the `d × d` matrix whose rows are the
-  constraint directions (member direction or unit vector), witnessing their
-  independence.
-
-`Assembly.Valid fixed` asks that every direction constraint is `fixed`.
-`Assembly.Valid.eq_zero`: a displacement that stretches no member and
-vanishes on the fixed directions is zero (induction on the rank).
-
 Two ways to use it:
 
-* **From the ground** (`fixed` = the supports): every node is held by
-  supports and earlier nodes. Then the truss has no mechanism
-  (`Boundary.eq_zero_of_assembly`), so it carries every load.
-* **With a rigid base** (`Mesh.RigidBase`): many trusses, such as a simply
-  supported Warren truss, cannot be assembled from the ground: the supports
-  hold the truss as a whole, not node by node. Engineers first find the
-  reactions from global equilibrium. Kinematically: take `D` displacement
-  fields that stretch no member (`modes`, typically the `d(d+1)/2` rigid
-  motions) and `D` base directions on which they are independent; assemble
-  the free truss with the base directions as `fixed`. Then every
-  displacement that stretches no member is a combination of the modes
-  (`RigidBase.Valid.eq_combination`); if the supports stop every
-  combination (a left inverse of the `r × D` support matrix), the truss has
-  no mechanism (`Boundary.eq_zero_of_rigidBase`).
+* **From the ground** (fixed directions = the supports): every node is held
+  by supports and earlier nodes, so the truss has no mechanism.
+* **With a rigid base**: many trusses, such as a simply supported Warren
+  truss, cannot be assembled from the ground, because the supports hold the
+  truss only as a whole (engineers first find the reactions from global
+  equilibrium). Kinematically: take `D` displacement fields that stretch no
+  member (typically the `d(d+1)/2` rigid motions) and `D` base directions on
+  which they are independent; assemble the free truss relative to the base.
+  Then every displacement that stretches no member is a combination of the
+  modes, and if the supports stop every combination, no mechanism exists.
 
-Both are sufficient conditions, with certificates linear in the size of the
-truss. They are not necessary: some stable trusses need Henneberg's type-II
-step or are not built by any sequence; use a right inverse for those.
+## Main definitions
+
+* `Mesh.Assembly`: ranks, the `d` constraints of each node (a member
+  `Sum.inl j` or a direction `Sum.inr k`), and claimed `d × d` left inverses.
+* `Mesh.Assembly.Valid fixed` (decidable): every node is held.
+* `Mesh.RigidBase D`: modes, base directions and a claimed inverse;
+  `Mesh.RigidBase.Valid` (decidable); `Boundary.supportMatrix`.
+
+## Main statements
+
+* `Mesh.Assembly.Valid.eq_zero`: a displacement that stretches no member and
+  vanishes on the fixed directions is zero (any commutative ring).
+* `Mesh.RigidBase.Valid.eq_combination`: relative to a valid rigid base,
+  every displacement that stretches no member is a combination of the modes.
+* `Boundary.eq_zero_of_assembly`, `Boundary.eq_zero_of_rigidBase`: no
+  nonzero mechanism; hence `Boundary.loadCarrying_of_assembly`,
+  `Boundary.loadCarrying_of_rigidBase` over a field.
+
+## Implementation notes
+
+Certificates built on these are linear in the size of the truss (`d`
+constraint indices per node), unlike right inverses of the statics matrix.
+Both conditions are sufficient, not necessary: some stable trusses need
+Henneberg's type-II step; use a right inverse for those.
+
+## References
+
+* [L. Henneberg, *Die graphische Statik der starren Systeme*][henneberg1911graphische]
+* [G. Laman, *On graphs and rigidity of plane skeletal structures*][laman1970graphs]
+
+## Tags
+
+Henneberg construction, method of joints, rigidity, assembly, certificate
 -/
 
 open Matrix

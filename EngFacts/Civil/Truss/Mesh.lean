@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Luca Dall'Olio. All rights reserved.
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
@@ -9,15 +9,28 @@ import Mathlib.Data.Fintype.Pi
 import EngFacts.Core.Graph
 
 /-!
-# Structural meshes and trusses
+# Structural meshes
 
 A `Mesh n d R` has `n` nodes (indexed by `Fin n`) with coordinates in `R^d`,
 and elements given by a `FinGraph n`: every element joins two **distinct**
 node indices (from `Edge.ne`) and, via `nondegenerate`, two distinct
 **positions** (no zero-length members).
 
-Proved here: every element of a mesh over an ordered field has strictly
-positive squared length (`sqLength_pos`).
+## Main definitions
+
+* `Mesh n d R`, with the constructors `Mesh.ofDecide` (proof obligation
+  discharged by `decide`) and `Mesh.mk?` (checked, for external data).
+* `Mesh.elem`, `Mesh.numElements`, `Mesh.delta` (member direction
+  `x_v − x_u`), `Mesh.sqLength`.
+
+## Main statements
+
+* `Mesh.sqLength_pos`: over an ordered field every element has strictly
+  positive squared length.
+
+## Tags
+
+truss, mesh, node, element
 -/
 
 namespace EngFacts

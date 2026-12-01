@@ -92,7 +92,8 @@ ordered fields and finite sums. \EF{} builds on both.
   mutually exclusive and, over a field, complete; Maxwell's rule proved
   necessary; and assembly-sequence certificates (Henneberg type~I), linear
   in the size of the truss (Section~\ref{sec:civil}).
-\item Exact Lyapunov certificates for discrete-time linear systems, with
+\item Exact Lyapunov certificates for discrete- and continuous-time linear
+  systems, with
   proved exponential decay, explicit transient bounds and convergence
   (Section~\ref{sec:control}).
 \item A proof-carrying certificate checker with a language-neutral JSON
@@ -206,6 +207,26 @@ bound on every state component, and convergence to the origin, which also
 apply to the zero-input trajectories of the state-space systems above. The untrusted producer solves
 $A^\top P A - P = -I$ exactly and factorises; a $2\times 2$ closed loop is
 checked by \code{decide +kernel} in the test suite.
+
+\paragraph{Continuous time.} For $\dot x = A x$ the certificate replaces
+$\rho$ by a decay rate $\alpha > 0$ and the second factorisation by
+$-(A^\top P + P A) - 2\alpha P = L_2 D_2 L_2^\top$, so that
+$\dot V \le -2\alpha V$ along solutions. The certificate is checked over
+$\mathbb{Q}$ and transported to $\mathbb{R}$ by casting every entry
+(\code{Valid.map\_rat}). For every real solution, the derivative of
+$t \mapsto e^{2\alpha t} V(x(t))$ is nonpositive, so by the mean value
+theorem
+\begin{lstlisting}
+theorem Valid.decay (h : c.Valid A)
+    (hx : ∀ t, HasDerivAt x (A.mulVec (x t)) t) (hst : s ≤ t) :
+    quadForm c.P (x t) ≤
+      Real.exp (-(2 * c.alpha) * (t - s)) * quadForm c.P (x s)
+\end{lstlisting}
+with the corresponding per-component bound and convergence to zero. No
+matrix exponential is needed: the theorems hold for any solution. The
+producer solves $A^\top P + P A = -I$ exactly and takes
+$\varepsilon = 1/(2 \operatorname{tr} P^{-1})$ and
+$\alpha = 1/(4 \operatorname{tr} P)$, which always work for a Hurwitz $A$.
 
 \paragraph{Interconnections.} Series, parallel and static output-feedback
 connections are defined by block matrices, and each realisation is proved to
@@ -365,8 +386,9 @@ motions and the left inverse for the supports. Its verifier returns a \code{Veri
 determinacy) or a \code{VerifiedMechanism}. For speed, $S$ is evaluated once
 into arrays, the copy is checked against $S$ entry by entry, and the product
 is formed with columns indexed by $\mathrm{Fin}\,m \oplus \mathrm{Fin}\,r$; a
-reindexing lemma transfers the result. A third kind, \code{dlti-lyapunov},
-carries the Lyapunov certificates of Section~\ref{sec:control}. The
+reindexing lemma transfers the result. Two further kinds,
+\code{dlti-lyapunov} and \code{ctlti-lyapunov}, carry the Lyapunov
+certificates of Section~\ref{sec:control}. The
 command-line tool reports \emph{determinate},
 \emph{stable} or \emph{mechanism}, and on failure the first mismatching
 entry of $S G$ or the member that the claimed mode stretches.
@@ -488,7 +510,7 @@ this paper; a weekly workflow records the checking times above.
 Avoiding a native executable was a deliberate choice: linking one requires
 compiling all imported Mathlib modules to object code (about 8{,}700 C files
 in our configuration), which is too costly for a shared machine and
-unnecessary for checking. All 130 library theorems depend only on
+unnecessary for checking. All 144 library theorems depend only on
 \code{propext}, \code{Quot.sound} and \code{Classical.choice}.
 
 \begin{table}[t]
@@ -497,27 +519,30 @@ unnecessary for checking. All 130 library theorems depend only on
 \toprule
 Module & Lines & Theorems & Highlights \\
 \midrule
-Core.Units (Lean core only) & 177 & 16 & dimension algebra, Hooke's law typing \\
-Core.Bounds & 90 & 6 & positivity closure, unit round trip \\
-Core.Graph (Lean core only) & 149 & 8 & sound connectivity checker \\
-Control.StateSpace & 134 & 11 & superposition, $A^k x_0$, CT equilibria \\
-Control.Stability & 101 & 7 & invariance, ranking functions, quadratic test \\
-Control.Feedback & 113 & 7 & series/parallel/feedback realisations \\
-Control.Lyapunov & 186 & 12 & exact Lyapunov certificates, decay \\
-Civil.Mesh & 81 & 1 & positive element length \\
-Civil.Boundary & 92 & 2 & restraint counting \\
-Civil.Equilibrium & 150 & 8 & force and moment balance \\
-Civil.Statics & 205 & 12 & virtual work, Maxwell's rule necessary \\
-Civil.Determinacy & 400 & 25 & stability alternative, determinacy \\
-Civil.Assembly & 281 & 8 & assembly sequences, rigid base \\
-Cert.Schema & 178 & 2 & proof-carrying verification \\
-Cert.Stability & 405 & 3 & stability certificates \\
-Cert.Lyapunov & 122 & 2 & Lyapunov certificates \\
+Core.Units (Lean core only) & 206 & 16 & dimension algebra, Hooke's law typing \\
+Core.Bounds & 114 & 6 & positivity closure, unit round trip \\
+Core.Graph (Lean core only) & 175 & 8 & sound connectivity checker \\
+Control.StateSpace & 156 & 11 & superposition, $A^k x_0$, CT equilibria \\
+Control.Stability & 121 & 7 & invariance, ranking functions, quadratic test \\
+Control.Feedback & 136 & 7 & series/parallel/feedback realisations \\
+Control.Lyapunov.Basic & 94 & 6 & exact PSD certificates ($LDL^\top$) \\
+Control.Lyapunov.Discrete & 175 & 7 & discrete-time Lyapunov certificates \\
+Control.Lyapunov.Continuous & 266 & 11 & continuous-time Lyapunov certificates \\
+Civil.Truss.Mesh & 99 & 1 & positive element length \\
+Civil.Truss.Boundary & 119 & 2 & restraint counting \\
+Civil.Truss.Equilibrium & 175 & 8 & force and moment balance \\
+Civil.Truss.Statics & 231 & 12 & virtual work, Maxwell's rule necessary \\
+Civil.Truss.Determinacy & 421 & 25 & stability alternative, determinacy \\
+Civil.Truss.Assembly & 299 & 8 & assembly sequences, rigid base \\
+Cert.Basic & 94 & 0 & shared JSON helpers \\
+Cert.Truss.Equilibrium & 174 & 2 & equilibrium certificates \\
+Cert.Truss.Stability & 400 & 3 & stability certificates \\
+Cert.Control.Lyapunov & 238 & 4 & Lyapunov certificates \\
 \midrule
-Total & 2{,}864 & 130 & \\
+Total & 3{,}693 & 144 & \\
 \bottomrule
 \end{tabular}
-\caption{\EF{} modules. Theorem counts include \code{@[simp]} lemmas.}\label{tab:modules}
+\caption{\EF{} modules (generated by \code{scripts/module\_stats.py}). Lines include docstrings; theorem counts include \code{@[simp]} lemmas.}\label{tab:modules}
 \end{table}
 
 \section{Trust model and responsible use}\label{sec:trust}
@@ -526,7 +551,7 @@ The trusted base of a kernel-level result is the Lean kernel, three standard
 axioms, and, crucially, the \emph{statements} of the definitions and
 theorems: a correct proof of the wrong statement is worthless. For run-time
 checking, the JSON parser, the field-to-object mapping in
-\code{Cert/Schema.lean} and the Lean runtime are added. The external solvers
+\code{Cert/Truss/Equilibrium.lean} and the Lean runtime are added. The external solvers
 are never trusted.
 
 We stress the limits, because \emph{engineering can bite}. A verified
@@ -615,8 +640,8 @@ trusted base.
 
 \EF{} is still a vertical slice. Planned work includes: completeness of the
 connectivity checker; Henneberg's type-II step and Laman's theorem; frames with rotational degrees of freedom; strength and
-buckling checks with typed units; Lyapunov certificates in continuous time
-and for robust and performance properties (e.g.\ $\mathcal{H}_\infty$
+buckling checks with typed units; Lyapunov certificates
+for robust and performance properties (e.g.\ $\mathcal{H}_\infty$
 bounds via the bounded-real lemma); controllability and observability; certificates with explicit
 floating-point error budgets; generation of kernel-checked Lean files from
 certificates; migration to Lean's module system; and a SciLean bridge.

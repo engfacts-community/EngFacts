@@ -16,7 +16,7 @@ This notebook shows the **certificate workflow** that EngFacts is built for:
 1. an ordinary, fast, *untrusted* numerical solver (here `numpy`, in floating point) computes a result;
 2. the result is turned into an **exact rational certificate** (JSON);
 3. the Lean checker `engfacts-check` verifies it against the formal model in
-   `EngFacts.Civil.Equilibrium`, whose theorems (e.g. global force and moment balance) then apply.
+   `EngFacts.Civil.Truss.Equilibrium`, whose theorems (e.g. global force and moment balance) then apply.
 
 The solver is never trusted. Only the small checker and the Lean kernel's proofs are.
 

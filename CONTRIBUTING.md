@@ -26,7 +26,7 @@ welcome, and so are documentation, examples, and bug reports.
    characters, and the standard file header:
    ```lean
    /-
-   Copyright (c) 2026 Your Name. All rights reserved.
+   Copyright (c) 2026 Your Name (or your employer). All rights reserved.
    Released under Apache 2.0 license as described in the file LICENSE.
    Authors: Your Name
    -/
@@ -34,8 +34,14 @@ welcome, and so are documentation, examples, and bug reports.
    Mathlib's style linters run on every build of the library
    (`lakefile.toml`); `lake env lean scripts/Lint.lean` runs the Batteries
    environment linters. CI fails on any warning.
-7. Code is contributed under the Apache License 2.0 (inbound = outbound);
-   by opening a PR you confirm you have the right to do so.
+7. Code is contributed under the Apache License 2.0 (inbound = outbound).
+   You keep the copyright of your contributions: put your name (or your
+   employer's) in the header of files you create, and add yourself to the
+   `Authors:` line of files you change substantially. There is no
+   contributor licence agreement. Sign off every commit
+   (`git commit -s`), which certifies the
+   [Developer Certificate of Origin](https://developercertificate.org/):
+   you have the right to submit the work under the project's license.
 
 ## Development setup
 
@@ -56,6 +62,7 @@ whole library (as CI does): `lake env lean --run scripts/CheckAxioms.lean`.
 
 - [ ] `lake build --wfail` and `lake test` pass, `lake env lean scripts/Lint.lean` is clean
 - [ ] no `sorry` / `admit` / `native_decide`
+- [ ] commits signed off (`git commit -s`, Developer Certificate of Origin)
 - [ ] docstrings for all new public declarations, including scope/limitations
 - [ ] a test in `Tests/` (a `decide +kernel` example or a `#guard`)
 - [ ] docs updated (`README.md` status table, `docs/`, `CHANGELOG.md`)

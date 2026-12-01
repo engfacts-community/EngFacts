@@ -1,21 +1,42 @@
 /-
-Copyright (c) 2026 Luca Dall'Olio. All rights reserved.
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
 /-!
 # Finite indexed graphs
 
-Shared discrete foundation for structural meshes (nodes = joints, edges =
-members) and control block diagrams. Vertices are `Fin n`, so an edge can
-never reference a non-existent vertex. Every edge carries a proof that its
-endpoints are distinct (no self-loops / zero-length members).
+Shared discrete foundation for structural meshes (nodes are joints, edges
+are members) and control block diagrams. Vertices are `Fin n`, so an edge
+can never reference a non-existent vertex, and every edge carries a proof
+that its endpoints are distinct (no self-loops, hence no zero-length
+members).
 
-Connectivity is given both as a `Prop` (`Reach`, `ConnectedFrom`) and as a
-computable `Bool` checker (`reachClosure`, `connectedFromB`) together with a
-**soundness** theorem: a `true` answer from the checker implies the `Prop`.
+## Main definitions
 
-This module uses only Lean core (`Init`).
+* `Edge n`, with the checked constructor `Edge.mk?`; `FinGraph n`.
+* `FinGraph.Adj`, `FinGraph.Attached`.
+* `FinGraph.Reach`, `FinGraph.ConnectedFrom`, `FinGraph.Connected`:
+  connectivity as propositions.
+* `FinGraph.reachClosure`, `FinGraph.connectedFromB`: a computable
+  connectivity checker.
+
+## Main statements
+
+* `FinGraph.connectedFromB_sound`: a `true` answer of the checker implies
+  `ConnectedFrom` (via `expand_sound`, `reachClosureAux_sound`,
+  `reachClosure_sound`).
+* `FinGraph.Reach.trans`, `FinGraph.Reach.symm`,
+  `FinGraph.connected_of_connectedFrom`.
+
+## Implementation notes
+
+Only Lean core (`Init`) is imported. Completeness of the checker
+(`Connected → connectedFromB = true`) is on the roadmap.
+
+## Tags
+
+graph, connectivity, decision procedure
 -/
 
 namespace EngFacts

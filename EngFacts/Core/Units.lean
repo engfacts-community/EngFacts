@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Luca Dall'Olio. All rights reserved.
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
@@ -8,14 +8,38 @@ Authors: Luca Dall'Olio
 
 A `Dim` records the integer exponents of the SI base dimensions used in
 mechanics (length `L`, mass `M`, time `T`). A `Quantity d α` is a value of
-carrier type `α` tagged with dimension `d`.
+carrier type `α` tagged with dimension `d`. Addition and subtraction only
+typecheck between quantities of the **same** dimension; multiplication and
+division combine dimensions, so a stiffness times a length is
+*definitionally* a force.
 
-* Addition and subtraction only typecheck between quantities of the **same**
-  dimension.
-* Multiplication and division combine dimensions (`d₁ * d₂`, `d₁ / d₂`), so a
-  stiffness times a length is *definitionally* a force.
+## Main definitions
 
-This module uses only Lean core (`Init`); no Mathlib dependency.
+* `Dim`, with `Dim.mul`, `Dim.div` and the named dimensions `Dim.length`,
+  `Dim.force`, `Dim.stiffness`, `Dim.stress`, …
+* `Quantity d α` and the abbreviations `Length`, `Force`, `Stiffness`,
+  `Time`, `Moment`.
+* `hooke`: Hooke's law `F = k · x`, typed `Stiffness → Length → Force`.
+* `MeasureUnit`, `MeasureUnit.ofUnit`, `MeasureUnit.toUnit`: conversion from and
+  to non-SI units through a scale factor.
+
+## Main statements
+
+* `Dim.mul_comm`, `Dim.mul_assoc`, `Dim.one_mul`, `Dim.div_self`: the
+  dimension algebra.
+* `Dim.stiffness_mul_length`, `Dim.force_mul_length`, `Dim.force_div_area`:
+  dimension identities used in mechanics.
+
+## Implementation notes
+
+Only Lean core (`Init`) is imported, so this module builds in seconds. Only
+the mechanical base dimensions are covered; electrical, thermal and amount
+of substance dimensions will be added when the energy domains need them
+(see `docs/organization.md`).
+
+## Tags
+
+units, dimensional analysis, physical quantity
 -/
 
 namespace EngFacts

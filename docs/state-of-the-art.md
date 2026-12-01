@@ -110,7 +110,7 @@ end-to-end "Lyapunov certificate from Python/MATLAB → Lean" pipeline.
 | Lakmazaheri & Rasdorf, *The analysis and partial synthesis of truss structures via theorem proving*, Engineering with Computers 6 (1990) [listing] | Early AI-era use of theorem proving for truss analysis | Pre-dates modern proof assistants; useful historical citation |
 | Boldo, Clément, Faissole, Martin, Mayero, *A Coq formal proof of the Lax–Milgram theorem*, CPP 2017; Lebesgue integration in Coq; *Finite element method: detailed proofs to be formalized in Coq*, arXiv:2410.01538 [listing] | Mathematical foundations of **FEM** (existence/uniqueness of weak solutions, integration; simplicial Lagrange elements in progress; ~21 kLOC) | The only sustained "formal FEM" effort found; full FEM still work in progress |
 | Soto Franco & Marshall-Stevens, EllipticPDE (Lean 4, 2026) [read] | Elliptic PDE theory (see §2) | Elasticity is an elliptic system: a future base for continuum mechanics in Lean |
-| Rigidity / Laman / Maxwell counting [search] | — | **No proof-assistant formalization found.** Laman's theorem has an inductive Henneberg-move proof suited to formalization. A strong research target for `Core.Graph` + `Civil.Boundary`. |
+| Rigidity / Laman / Maxwell counting [search] | — | **No proof-assistant formalization found.** Laman's theorem has an inductive Henneberg-move proof suited to formalization. A strong research target for `Core.Graph` + `Civil.Truss.Boundary`. |
 | Symbolic matrix structural analysis of plane trusses, arXiv:2411.16573 [listing] | Closed-form symbolic solutions | Symbolic, not machine-checked |
 
 **Engineering-practice context** (what EngFacts complements, not replaces):

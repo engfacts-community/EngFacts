@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Luca Dall'Olio. All rights reserved.
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
@@ -10,21 +10,38 @@ import Mathlib.Analysis.Calculus.Deriv.Basic
 /-!
 # Linear time-invariant state-space models
 
-Discrete time:
-`x (k+1) = A x k + B u k`, `y k = C x k + D u k`.
+Discrete time: `x (k+1) = A x k + B u k`, `y k = C x k + D u k`. The state,
+input and output spaces are indexed by finite types `σ`, `ι`, `ο`; for the
+classic `n` states, `m` inputs and `p` outputs use `DLTI R n m p`, indexed by
+`Fin n`, `Fin m`, `Fin p`. A mismatched matrix shape is a type error, not a
+runtime error.
 
-The state, input and output spaces are indexed by finite types `σ`, `ι`, `ο`
-(for the classic `n` states / `m` inputs / `p` outputs, use `DLTI R n m p`,
-indexed by `Fin n`, `Fin m`, `Fin p`). A mismatched matrix shape is a type
-error, not a runtime error.
+## Main definitions
 
-Proved here:
-* linearity of one step (`step_add`, `step_smul`);
-* superposition of trajectories (`traj_add`) and the free/forced response
-  split (`traj_decomp`);
-* the zero-input response is `Aᵏ x₀` (`traj_zero_input`);
-* a constant state at a continuous-time equilibrium is a solution
-  (`ContLTI.const_isSolution`).
+* `StateSpace R σ ι ο`, `DLTI R n m p`.
+* `StateSpace.step`, `StateSpace.output`, `StateSpace.traj`,
+  `StateSpace.outputs`: one step, output map, trajectories.
+* `ContLTI`, `ContLTI.IsSolution`: the continuous-time model
+  `ẋ = A x + B u` (as a predicate on trajectories).
+
+## Main statements
+
+* `StateSpace.step_add`, `StateSpace.step_smul`, `StateSpace.output_add`:
+  linearity of one step.
+* `StateSpace.traj_add`: superposition of trajectories;
+  `StateSpace.traj_decomp`: free plus forced response.
+* `StateSpace.traj_zero_input`: the zero-input response is `Aᵏ x₀`.
+* `ContLTI.const_isSolution`: a constant state at an equilibrium solves the
+  continuous-time model.
+
+## Implementation notes
+
+Everything holds over any commutative ring: `ℤ` for kernel computation,
+`ℚ` for certificates, `ℝ` for analysis.
+
+## Tags
+
+state space, linear time-invariant system, LTI, superposition
 -/
 
 open Matrix

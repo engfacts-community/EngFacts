@@ -2,19 +2,21 @@
 
 ## Dependency graph
 
+Module paths below are relative to `EngFacts/`; see
+[organization.md](organization.md) for the layout and its rules.
+
 ```
-Core.Units  (Init)        Core.Graph  (Init)
-     │                         │
-Core.Bounds (Mathlib)     Civil.Mesh ── Civil.Boundary ── Civil.Equilibrium ── Cert.Schema (+ Lean.Json)
-                                                                  │                 │
-                                                            Civil.Statics           │
-                                                                  │                 │
-                                                          Civil.Determinacy                  │
-                                                                  │                 │
-                                                           Civil.Assembly ──────── Cert.Stability
-Control.StateSpace ── Control.Stability ── Control.Lyapunov ── Cert.Lyapunov
-        └──────────── Control.Feedback
-                                    CheckCert.lean (run by scripts/engfacts-check) imports all Cert.*
+Core.Units (Init)   Core.Bounds (Mathlib)   Core.Graph (Init)
+                                                 │
+Civil/Truss:   Mesh ── Boundary ── Equilibrium ── Statics ── Determinacy ── Assembly
+                                       │                                      │
+Cert:          Basic ──────── Truss.Equilibrium                       Truss.Stability
+                 │
+Control:       StateSpace ── Stability ── Lyapunov.Basic ── Lyapunov.Discrete ─┬─ Cert: Control.Lyapunov
+                                                └──── Lyapunov.Continuous ─┘
+                    └──────── Feedback
+
+CheckCert.lean (run by scripts/engfacts-check) imports all Cert.* checkers.
 ```
 
 `Core.Units` and `Core.Graph` depend only on Lean core, so they build in

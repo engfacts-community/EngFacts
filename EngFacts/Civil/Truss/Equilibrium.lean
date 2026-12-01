@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Luca Dall'Olio. All rights reserved.
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
@@ -7,25 +7,45 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Module.Pi
 import Mathlib.Algebra.BigOperators.Pi
 import Mathlib.Tactic.Ring
-import EngFacts.Civil.Boundary
+import EngFacts.Civil.Truss.Boundary
 
 /-!
 # Static equilibrium of pin-jointed trusses (force-density form)
 
 Each element `e = (u, v)` carries a **force density** `q_e` (axial force per
 unit length, positive in tension). The force it exerts on node `u` is
-`q_e · (x_v − x_u)` and on node `v` is `q_e · (x_u − x_v)`. This keeps the
-whole theory exact over any commutative ring (no square roots), so rational
-certificates can be checked exactly.
+`q_e · (x_v − x_u)` and on node `v` is `q_e · (x_u − x_v)`. Nodal
+equilibrium: for every node `i`, `internal i + P i + r i = 0` (member forces,
+applied loads, reactions).
 
-Nodal equilibrium: for every node `i`,
-`internal i + P i + r i = 0` (member forces + applied loads + reactions).
+## Main definitions
 
-Proved here:
-* **global force balance** — loads plus reactions sum to zero
-  (`Equilibrium.force_balance`);
-* **global moment balance** in 2D (`Equilibrium.moment_balance`);
-* the Bool checker `checkB` is sound (`checkB_sound`).
+* `Mesh.contrib`, `Mesh.internal`: member end forces and their sum at a node.
+* `Mesh.Equilibrium q P r`: nodal equilibrium.
+* `Boundary.Admissible r`: reactions only at restrained DOFs.
+* `TrussSolution B`, `TrussSolution.Valid`; the Bool checker
+  `TrussSolution.checkB`.
+
+## Main statements
+
+* `Mesh.Equilibrium.force_balance`: loads plus reactions sum to zero.
+* `Mesh.Equilibrium.moment_balance`: global moment balance in 2D.
+* `TrussSolution.checkB_sound`: the Bool checker is sound.
+
+## Implementation notes
+
+The force-density form keeps the whole theory polynomial in the data (no
+square roots), so it holds over any commutative ring and rational
+certificates are checked exactly.
+
+## References
+
+* [H.-J. Schek, *The force density method for form finding and computation
+  of general networks*][schek1974fdm]
+
+## Tags
+
+truss, static equilibrium, force density, reaction
 -/
 
 open Finset

@@ -34,6 +34,7 @@ jobs:
       # Mathlib's style linters are enabled for the library in lakefile.toml.
       - name: Lints (Mathlib style linters, Batteries environment linters)
         run: |
+          python3 scripts/mk_all.py --check
           lake build --wfail EngFacts
           for f in CheckCert.lean scripts/CheckAxioms.lean; do
             lake env lean -DwarningAsError=true -Dweak.linter.mathlibStandardSet=true "$f"

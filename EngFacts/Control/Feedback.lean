@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Luca Dall'Olio. All rights reserved.
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
@@ -14,9 +14,27 @@ Signal dimensions are matched **at the type level**: in `series G₁ G₂` the
 input index of `G₂` *is* the output index of `G₁`, so connecting a 3-output
 block into a 2-input block does not typecheck.
 
-Proved here: each interconnection's state-space realisation agrees with the
-block-diagram semantics (`series_step`, `series_output`, `parallel_step`,
-`parallel_output`, `outputFeedback_step`, `outputFeedback_output`).
+## Main definitions
+
+* `StateSpace.series`, `StateSpace.parallel`, `StateSpace.outputFeedback`:
+  state-space realisations of the interconnections.
+* `StateSpace.WellPosed`: the feedback loop has no algebraic loop.
+
+## Main statements
+
+* `series_step`, `series_output`, `parallel_step`, `parallel_output`,
+  `outputFeedback_step`, `outputFeedback_output`: each realisation agrees
+  with the block-diagram semantics.
+* `wellPosed_of_D_eq_zero`: strictly proper plants give well-posed loops.
+
+## Implementation notes
+
+Output feedback is realised for `D = 0`; the general well-posed case is on
+the roadmap.
+
+## Tags
+
+interconnection, series, parallel, feedback, block diagram
 -/
 
 open Matrix

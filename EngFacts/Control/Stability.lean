@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Luca Dall'Olio. All rights reserved.
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
@@ -9,19 +9,34 @@ import Mathlib.Data.Set.Defs
 import EngFacts.Control.StateSpace
 
 /-!
-# Invariant sets and Lyapunov-style certificates (discrete time)
+# Invariant sets and Lyapunov-style arguments (discrete time)
 
 Everything is stated for an arbitrary step map `f : X → X`, so it applies to
 LTI systems, nonlinear maps and closed loops alike.
 
-Proved here:
-* a Lyapunov function that does not increase along `f` makes every sublevel
-  set forward invariant (`sublevel_isInvariant`), and bounds `V` along every
-  trajectory (`lyapunov_iterate_le`);
-* a `ℕ`-valued ranking function that strictly decreases outside a target set
-  forces the target to be reached within `V x` steps (`reaches_of_rank`);
-* the quadratic Lyapunov test `Aᵀ P A ≼ P` for an LTI free response
-  (`StateSpace.quadratic_nonincreasing`).
+## Main definitions
+
+* `IsInvariant f S`: `S` is forward invariant under `f`.
+* `LyapunovNonincreasing f V`, `sublevel V c`.
+* `StateSpace.quadForm P x = xᵀ P x`.
+
+## Main statements
+
+* `sublevel_isInvariant`: a Lyapunov function that does not increase along
+  `f` makes every sublevel set forward invariant; `lyapunov_iterate_le`
+  bounds `V` along every trajectory.
+* `reaches_of_rank`: a `ℕ`-valued ranking function that strictly decreases
+  outside a target set forces the target to be reached within `V x` steps.
+* `StateSpace.quadratic_nonincreasing`: the quadratic test `Aᵀ P A ≼ P`
+  for the free response of an LTI system.
+
+## References
+
+* [A. M. Lyapunov, *The general problem of the stability of motion*][lyapunov1992]
+
+## Tags
+
+invariant set, Lyapunov function, ranking function, reachability
 -/
 
 namespace EngFacts

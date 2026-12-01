@@ -13,7 +13,7 @@ This module is dependency-free (standard library only). It provides
   (discrete Lyapunov equation, exact LDLᵀ factorisations).
 
 The equilibrium model is the force-density formulation used by
-``EngFacts.Civil.Equilibrium``: element ``e = (u, v)`` with force density ``q_e``
+``EngFacts.Civil.Truss.Equilibrium``: element ``e = (u, v)`` with force density ``q_e``
 (axial force / length, tension positive) pushes node ``u`` with ``q_e (x_v - x_u)``
 and node ``v`` with ``q_e (x_u - x_v)``. Nodal equilibrium:
 
@@ -506,6 +506,77 @@ def lyapunov_certificate(A: Sequence[Sequence[Fraction | int | str]],
     }
 
 
+def clyap_exact(A: Sequence[Sequence[Fraction]], Q: Sequence[Sequence[Fraction]] | None = None) -> Mat:
+    """Exact solution ``P`` of ``Aᵀ P + P A = −Q`` (default ``Q = I``).
+
+    Solves the ``n² × n²`` linear system with exact Gauss–Jordan elimination.
+    Raises ``ValueError`` if the system is singular (``A`` has eigenvalues
+    ``λ, μ`` with ``λ + μ = 0``, e.g. on the imaginary axis)."""
+    A = _frac_matrix(A)
+    n = len(A)
+    Q = _frac_matrix(Q) if Q is not None else [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
+    idx = lambda k, l: k * n + l
+    N = n * n
+    M = [[Fraction(0)] * N for _ in range(N)]
+    rhs = [Fraction(0)] * N
+    for i in range(n):
+        for j in range(n):
+            row = idx(i, j)
+            for k in range(n):
+                M[row][idx(k, j)] += A[k][i]   # (Aᵀ P)_ij = Σ_k A_ki P_kj
+                M[row][idx(i, k)] += A[k][j]   # (P A)_ij  = Σ_k P_ik A_kj
+            rhs[row] = -Q[i][j]
+    try:
+        sol = gauss_solve(M, rhs)
+    except (ZeroDivisionError, ValueError, StopIteration):
+        raise ValueError("Lyapunov equation is singular: no certificate (is A unstable?)") from None
+    return [[sol[idx(i, j)] for j in range(n)] for i in range(n)]
+
+
+def ct_lyapunov_certificate(A: Sequence[Sequence[Fraction | int | str]],
+                            P: Sequence[Sequence[Fraction]] | None = None,
+                            eps: Fraction | None = None, alpha: Fraction | None = None) -> dict:
+    """Build a ``ctlti-lyapunov`` certificate for ``ẋ = A x``.
+
+    By default ``P`` solves ``AᵀP + PA = −I`` exactly; then
+    ``ε = 1/(2·trace P⁻¹)`` (at most half the smallest eigenvalue of ``P``) and
+    ``α = 1/(4·trace P)`` (so ``I − 2αP ≽ I/2``) always work when ``A`` is
+    Hurwitz. ``P``, ``ε`` and ``α`` can be supplied instead. Raises
+    ``ValueError`` when no certificate is found (e.g. ``A`` unstable).
+    """
+    A = _frac_matrix(A)
+    n = len(A)
+    P = _frac_matrix(P) if P is not None else clyap_exact(A)
+    I = [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
+    if eps is None or alpha is None:
+        try:
+            Pinv = inverse(P)
+        except (ZeroDivisionError, ValueError, StopIteration):
+            raise ValueError("P is singular: no certificate (is A unstable?)") from None
+        tr, tr_inv = (sum((X[i][i] for i in range(n)), Fraction(0)) for X in (P, Pinv))
+        if tr <= 0 or tr_inv <= 0:
+            raise ValueError("P is not positive definite: no certificate (is A unstable?)")
+        eps = eps if eps is not None else 1 / (2 * tr_inv)
+        alpha = alpha if alpha is not None else 1 / (4 * tr)
+    eps, alpha = Fraction(eps), Fraction(alpha)
+    M1 = [[P[i][j] - eps * I[i][j] for j in range(n)] for i in range(n)]
+    At = _transpose(A)
+    AtP, PA = _matmul(At, P), _matmul(P, A)
+    M2 = [[-(AtP[i][j] + PA[i][j]) - 2 * alpha * P[i][j] for j in range(n)] for i in range(n)]
+    try:
+        L1, D1 = ldl(M1)
+        L2, D2 = ldl(M2)
+    except ValueError as e:
+        raise ValueError(f"no Lyapunov certificate with these parameters: {e}") from None
+    m = lambda X: [[_rat(x) for x in row] for row in X]
+    return {
+        "kind": "ctlti-lyapunov",
+        "A": m(A), "P": m(P), "epsilon": _rat(eps), "alpha": _rat(alpha),
+        "L1": m(L1), "D1": [_rat(x) for x in D1],
+        "L2": m(L2), "D2": [_rat(x) for x in D2],
+    }
+
+
 @dataclass
 class CheckResult:
     """Outcome of checking one certificate."""
@@ -520,6 +591,8 @@ class CheckResult:
     verdict: str | None = None
     #: Lyapunov certificates: the certified contraction rate, as "num/den"
     rho: str | None = None
+    #: continuous-time Lyapunov certificates: the certified decay rate, "num/den"
+    alpha: str | None = None
 
 
 def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
@@ -547,7 +620,7 @@ def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
         o = json.loads(line)
         results.append(CheckResult(o["file"], o["ok"], o.get("error"), o.get("nodes"),
                                    o.get("elements"), o.get("kind"), o.get("verdict"),
-                                   o.get("rho")))
+                                   o.get("rho"), o.get("alpha")))
     return results
 
 

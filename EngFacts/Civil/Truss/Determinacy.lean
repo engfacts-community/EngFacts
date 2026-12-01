@@ -1,48 +1,64 @@
 /-
-Copyright (c) 2026 Luca Dall'Olio. All rights reserved.
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import EngFacts.Civil.Statics
+import EngFacts.Civil.Truss.Statics
 
 /-!
 # Stability and determinacy certificates (rank of the statics matrix)
 
-`Civil.Statics` proves that Maxwell's count is necessary for a truss to carry
-every load, but the count is not sufficient. The exact criterion is that the
-statics matrix `S = [A | E]` has full row rank. This module turns both
-answers into small certificates that can be checked by matrix arithmetic.
+`EngFacts.Civil.Truss.Statics` proves that Maxwell's count is necessary for a
+truss to carry every load, but the count is not sufficient. The exact
+criterion is that the statics matrix `S = [A | E]` has full row rank. This
+module turns both answers into small certificates checked by matrix
+arithmetic.
 
-**Stability certificate.** A right inverse `G` with `S * G = 1`. Then every
-load `P` is carried by the solution `G (−P)`
-(`Boundary.loadCarrying_of_mul_eq_one`). If additionally `G * S = 1`, the
-solution is unique: the truss is **statically determinate**
-(`Boundary.determinate_of_inverse`), and over a field Maxwell's count then
-holds with equality (`Boundary.Determinate.count_eq`).
+* **Stability certificate**: a right inverse `G` with `S * G = 1`; every load
+  `P` is carried by the solution `G (−P)`. If also `G * S = 1`, the solution
+  is unique: the truss is **statically determinate**.
+* **Mechanism certificate**: a nonzero virtual displacement `u` that
+  vanishes at every restrained DOF and lengthens no member to first order.
+  By virtual work, no load that does work on `u` can be equilibrated.
 
-**Mechanism certificate.** A nonzero virtual displacement `u` that vanishes
-at every restrained DOF and does not lengthen any member to first order
-(`Boundary.IsMechanism`). By the principle of virtual work, no load that does
-work on `u` can be equilibrated (`Boundary.not_loadCarrying_of_mechanism`).
-This holds over any commutative ring.
+## Main definitions
 
-The two certificates exclude each other (`Boundary.not_mechanism_of_mul_eq_one`).
-Over a field, exactly one of them exists (Fredholm alternative,
-`Boundary.loadCarrying_iff_no_mechanism`, `Boundary.exists_rightInverse_iff`):
-mechanisms are exactly the vectors of the left kernel of `S`
-(`Boundary.isMechanism_iff_vecMul`). So for exact rational data the checker
-can always be given a certificate one way or the other.
+* `Boundary.Determinate`: carries every load, with a unique equilibrium
+  state.
+* `Boundary.IsMechanism u` (decidable).
 
-Over a field, a truss is statically determinate iff it carries every load and
-`m + r = d · n` (`Boundary.determinate_iff`); the checker uses this instead of
-a second matrix product. `Boundary.loadCarrying_of_submatrix` lets the
-checker work with any column indexing of `S` (e.g. `Fin m ⊕ Fin r`).
+## Main statements
 
-Scope: this is **first-order (infinitesimal) statics of a pin-jointed model**
-with exact coordinates. It says nothing about member strength, buckling,
-large displacements, or how close a stable truss is to being a mechanism.
+* `Boundary.loadCarrying_of_mul_eq_one`, `Boundary.determinate_of_inverse`,
+  `Boundary.Determinate.count_eq` (over a field, `m + r = d·n`).
+* `Boundary.not_loadCarrying_of_mechanism` (any commutative ring);
+  `Boundary.not_mechanism_of_mul_eq_one`: the certificates exclude each
+  other.
+* `Boundary.isMechanism_iff_vecMul`: mechanisms are exactly the left kernel
+  of `S`.
+* `Boundary.loadCarrying_iff_no_mechanism`, `Boundary.exists_rightInverse_iff`:
+  over a field exactly one certificate exists (Fredholm alternative).
+* `Boundary.determinate_iff`: over a field, determinate iff carries every load
+  and `m + r = d·n`.
+* `Boundary.loadCarrying_of_submatrix`: any column indexing of `S` may be
+  used (e.g. `Fin m ⊕ Fin r` in the checker).
+
+## Implementation notes
+
+This is **first-order (infinitesimal) statics of a pin-jointed model** with
+exact coordinates. It says nothing about member strength, buckling, large
+displacements, or how close a stable truss is to being a mechanism.
+
+## References
+
+* [S. Pellegrino and C. R. Calladine, *Matrix analysis of statically and
+  kinematically indeterminate frameworks*][pellegrino1986matrix]
+
+## Tags
+
+static determinacy, mechanism, rigidity, Fredholm alternative, certificate
 -/
 
 open Finset Matrix

@@ -1,12 +1,10 @@
 /-
-Copyright (c) 2026 Luca Dall'Olio. All rights reserved.
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
 import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Data.Matrix.Basic
-import Mathlib.Data.Matrix.Diagonal
-import EngFacts.Control.Stability
+import EngFacts.Control.Lyapunov.Basic
 
 /-!
 # Exact Lyapunov certificates for discrete-time linear systems
@@ -18,23 +16,44 @@ factorisations with nonnegative diagonals:
 * `P − ε I = L₁ D₁ L₁ᵀ`, so `V(x) = xᵀ P x ≥ ε ‖x‖²`;
 * `ρ P − Aᵀ P A = L₂ D₂ L₂ᵀ`, so `V(A x) ≤ ρ V(x)`.
 
-Everything is polynomial in the data, so the certificate is checked exactly
-over `ℚ` (`LyapunovCert.Valid` is decidable). No symmetry of `P` is required,
-and `L₁`, `L₂` need not be triangular: any factorisation with a nonnegative
-diagonal is a proof of positive semidefiniteness (`PSDCert.nonneg`).
+## Main definitions
 
-Proved consequences, over any ordered field:
+* `StateSpace.LyapunovCert`, `StateSpace.LyapunovCert.Valid` (decidable over
+  `ℚ`).
+
+## Main statements
+
+Over any ordered field:
 * `LyapunovCert.Valid.decay`: `V(Aᵏ x) ≤ ρᵏ V(x)` (exponential decay);
 * `LyapunovCert.Valid.sq_le`: every component obeys
   `(Aᵏ x)ᵢ² ≤ ρᵏ V(x) / ε`, an explicit transient bound;
-* `LyapunovCert.Valid.tendsto_zero` (Archimedean fields with the order
-  topology, e.g. `ℚ`, `ℝ`): every state component tends to `0`;
 * `LyapunovCert.Valid.traj_sq_le`: the same bound for the zero-input
   trajectory of a `StateSpace` system.
+
+Over Archimedean fields with the order topology (`ℚ`, `ℝ`):
+* `LyapunovCert.Valid.tendsto_zero`: every state component tends to `0`.
+
+## Implementation notes
+
+Everything is polynomial in the data, so certificates are checked exactly
+over `ℚ`. Positive semidefiniteness is certified by `LDLᵀ` factorisations
+(`StateSpace.PSDCert`, in `EngFacts.Control.Lyapunov.Basic`). The
+continuous-time counterpart is `EngFacts.Control.Lyapunov.Continuous`.
 
 Scope: the model `x_{k+1} = A x_k` with exact coefficients. Sampling,
 quantisation, saturation, delays, floating-point implementation of the
 controller and model uncertainty are outside the statement.
+
+## References
+
+* [A. M. Lyapunov, *The general problem of the stability of motion*][lyapunov1992]
+* [S. Boyd et al., *Linear matrix inequalities in system and control
+  theory*][boyd1994lmi]
+
+## Tags
+
+Lyapunov function, exponential stability, discrete time, LDL factorisation,
+certificate
 -/
 
 open Matrix Finset Filter Topology
@@ -45,41 +64,6 @@ namespace StateSpace
 
 variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 variable {σ : Type} [Fintype σ] [DecidableEq σ]
-
-omit [LinearOrder K] [IsStrictOrderedRing K] [DecidableEq σ] in
-theorem quadForm_sub (M N : Matrix σ σ K) (x : σ → K) :
-    quadForm (M - N) x = quadForm M x - quadForm N x := by
-  simp only [quadForm, sub_mulVec, dotProduct_sub]
-
-omit [LinearOrder K] [IsStrictOrderedRing K] [DecidableEq σ] in
-theorem quadForm_smul (c : K) (M : Matrix σ σ K) (x : σ → K) :
-    quadForm (c • M) x = c * quadForm M x := by
-  simp only [quadForm, smul_mulVec, dotProduct_smul, smul_eq_mul]
-
-omit [LinearOrder K] [IsStrictOrderedRing K] in
-theorem quadForm_one (x : σ → K) : quadForm (1 : Matrix σ σ K) x = x ⬝ᵥ x := by
-  simp [quadForm]
-
-omit [LinearOrder K] [IsStrictOrderedRing K] in
-/-- `xᵀ (L D Lᵀ) x = Σᵢ Dᵢ (Lᵀ x)ᵢ²`. -/
-theorem quadForm_ldl (L : Matrix σ σ K) (D : σ → K) (x : σ → K) :
-    quadForm (L * diagonal D * Lᵀ) x = ∑ i, D i * (Lᵀ *ᵥ x) i ^ 2 := by
-  unfold quadForm
-  rw [← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec, ← mulVec_transpose]
-  simp only [dotProduct, mulVec_diagonal]
-  exact Finset.sum_congr rfl fun i _ => by ring
-
-/-- An `LDLᵀ` certificate that `M` is positive semidefinite. -/
-def PSDCert (M L : Matrix σ σ K) (D : σ → K) : Prop :=
-  M = L * diagonal D * Lᵀ ∧ ∀ i, 0 ≤ D i
-
-instance (M L : Matrix σ σ K) (D : σ → K) : Decidable (PSDCert M L D) :=
-  by unfold PSDCert; infer_instance
-
-theorem PSDCert.nonneg {M L : Matrix σ σ K} {D : σ → K} (h : PSDCert M L D) (x : σ → K) :
-    0 ≤ quadForm M x := by
-  rw [h.1, quadForm_ldl]
-  exact sum_nonneg fun i _ => mul_nonneg (h.2 i) (sq_nonneg _)
 
 /-- A Lyapunov certificate for `x ↦ A x` (see the module docstring). -/
 structure LyapunovCert (σ K : Type) where

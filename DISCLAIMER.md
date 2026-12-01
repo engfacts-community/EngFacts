@@ -57,7 +57,7 @@ It does **not** establish that:
   only;
 * a system certified **exponentially stable** by a Lyapunov certificate is
   stable in practice: the statement concerns the exact linear model
-  `x[k+1] = A x[k]`; sampling, quantisation, saturation, delays, nonlinear
+  `x[k+1] = A x[k]` or `ẋ = A x`; sampling, discretisation, quantisation, saturation, delays, nonlinear
   effects, model uncertainty and the controller's floating-point
   implementation are not covered;
 * the software that produced or will consume the certificate is correct, or
@@ -77,7 +77,7 @@ When you rely on a result, you rely on:
   what you think they mean. Read them: a correct proof of the wrong statement
   is worthless;
 * for `engfacts-check`: the JSON parser and the mapping from JSON fields to
-  typed Lean objects in `EngFacts/Cert/Schema.lean`, the Lean compiler and
+  typed Lean objects in `EngFacts/Cert/Truss/Equilibrium.lean`, the Lean compiler and
   interpreter, and your operating system;
 * for the cross-language examples: nothing in the example solvers. They are
   deliberately untrusted, which is the point.

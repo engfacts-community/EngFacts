@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Luca Dall'Olio. All rights reserved.
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
@@ -9,13 +9,32 @@ import EngFacts.Core.Units
 /-!
 # Positivity, non-negativity and range refinements
 
-Proof-carrying subtypes for physical parameters (stiffness `> 0`, area `> 0`,
-mass `≥ 0`, damping ratio in `[0, 1]`, …). The proof fields are `Prop`s and
-are erased at runtime: a `Pos ℚ` is represented exactly like a `ℚ`.
+Proof-carrying subtypes for physical parameters: stiffness `> 0`,
+area `> 0`, mass `≥ 0`, damping ratio in `[0, 1]`, … The proof fields are
+`Prop`s and are erased at runtime: a `Pos ℚ` is represented exactly like a
+`ℚ`.
+
+## Main definitions
+
+* `Pos α`, `NonNeg α`, `InRange lo hi`: subtypes of a linearly ordered field.
+* `Pos.toNonNeg`.
+* `PosUnit`: a positive conversion factor between units.
+
+## Main statements
+
+* `Pos.ne_zero`: positive values can be divided by.
+* `PosUnit.convert_preserves`, `PosUnit.ofUnit_pos`: unit conversion
+  preserves positivity.
+
+## Implementation notes
 
 Carriers are linearly ordered fields (`ℚ`, `ℝ`). Floating point is
-deliberately **not** covered: `Float` is not an ordered field and its checks
-belong in `EngFacts.Cert`.
+deliberately **not** covered: `Float` is not an ordered field, and checks on
+floating-point data belong to the certificate layer (`EngFacts.Cert`).
+
+## Tags
+
+positivity, refinement type, physical parameter
 -/
 
 namespace EngFacts

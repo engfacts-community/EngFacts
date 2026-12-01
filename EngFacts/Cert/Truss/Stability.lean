@@ -1,52 +1,64 @@
 /-
-Copyright (c) 2026 Luca Dall'Olio. All rights reserved.
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import EngFacts.Cert.Schema
-import EngFacts.Civil.Assembly
+import EngFacts.Cert.Truss.Equilibrium
+import EngFacts.Civil.Truss.Assembly
 
 /-!
-# Stability and mechanism certificates
+# Truss stability, mechanism and assembly certificates
 
 A `truss-stability` certificate describes a supported truss (geometry,
-elements, supports; no loads) and **one** of:
+elements, supports; no loads) and **exactly one** of:
 
-* `rightInverse`: a rational matrix `G` with `m + r` rows and `d·n` columns,
-  claimed to satisfy `[A | E] · G = I`. If it does, the truss can carry every
-  nodal load (`Boundary.loadCarrying_of_submatrix`). If moreover
-  `m + r = d · n`, the truss is statically determinate
-  (`Boundary.determinate_of_loadCarrying_of_count`).
-* `mechanism`: a rational displacement field `u` (`n` rows of length `d`),
-  claimed to be a nonzero infinitesimal mechanism. If it is, some load cannot
-  be carried (`Boundary.not_loadCarrying_of_mechanism`).
-* `assembly`: an assembly sequence, one step per node in placement order,
-  each step naming the `d` constraints that hold the node: members to nodes
-  placed earlier (`{"element": j}`) or restrained directions of the node
-  (`{"direction": k}`). The checker computes the `d × d` left inverses itself
-  and checks them (`Boundary.Assembly.Valid`); a valid sequence proves
-  load-carrying (`Boundary.Assembly.Valid.loadCarrying`). This certificate is
-  linear in the size of the truss, but not every stable truss has one.
+* `rightInverse`: a rational matrix `G` (`m + r` rows, `d·n` columns)
+  claimed to satisfy `[A | E] · G = I`. Rows `0 … m−1` are the elements in
+  certificate order, rows `m … m+r−1` the restrained DOFs sorted by
+  `node · d + direction`; column `node · d + direction` is that DOF of the
+  load vector.
+* `mechanism`: a displacement field `u` (`n` rows of length `d`) claimed to
+  be a nonzero infinitesimal mechanism.
+* `assembly` (and optionally `base`): one step per node in placement order,
+  each naming the `d` constraints that hold the node, `{"element": j}` (a
+  member to a node placed earlier) or `{"direction": k}` (a restrained
+  direction or, with `base`, a base direction). The checker computes the
+  small inverses itself (`Cert.invertQ?`) and checks them.
 
-Row and column order of `G`:
-* rows `0 … m−1` are the elements, in certificate order; rows `m … m+r−1`
-  are the restrained DOFs sorted by `node · d + direction`;
-* column `node · d + direction` is that DOF of the load vector.
+## Main definitions
 
-As for equilibrium certificates, soundness is by construction: the
-`VerifiedStable` / `VerifiedMechanism` values carry proofs. The row order only
-affects whether a correct `G` is *accepted*, never what an accepted `G` proves.
+* `Cert.StabilityCert`, with `Cert.EdgeLit`, `Cert.StepLit`,
+  `Cert.ConstraintLit`, `Cert.BaseLit`: the raw, untrusted schema.
+* `Cert.VerifiedStable` (carries every load; determinate when flagged),
+  `Cert.VerifiedMechanism`, `Cert.VerifiedStability`.
+* `Cert.verifyStability`, `Cert.verifyStabilityJson`.
 
-**Completeness.** Over `ℚ`, every truss has exactly one of the two
-certificates (`Boundary.loadCarrying_iff_no_mechanism`).
+## Main statements
 
-**Performance.** `S` is evaluated once into arrays (`S'`), the copy is checked
-entry by entry against `S`, and the product `S' · G = I` then runs on arrays
-with columns indexed by `Fin m ⊕ Fin r`, avoiding repeated enumeration of the
-restrained DOFs. The product is **sparse**: each row of `S` has nonzeros only
-in the columns of the elements at that node and its reaction; the checker
-records these columns, verifies that all other entries vanish, and sums over
-them only (`mul_eq_sum_support`).
+* `Cert.VerifiedStable.isDeterminate`, `Cert.VerifiedMechanism.not_loadCarrying`.
+* `Cert.mul_eq_sum_support`: sparse matrix products only need the nonzero
+  columns of each row.
+
+## Implementation notes
+
+Soundness is by construction: `VerifiedStable` and `VerifiedMechanism` carry
+proofs (`Boundary.loadCarrying_of_submatrix`,
+`Boundary.not_loadCarrying_of_mechanism`, `Boundary.loadCarrying_of_assembly`,
+`Boundary.loadCarrying_of_rigidBase`; determinacy from
+`Boundary.determinate_of_loadCarrying_of_count`). Orderings only affect
+whether a correct certificate is *accepted*, never what it proves. Over `ℚ`
+every truss has a right inverse or a mechanism
+(`Boundary.loadCarrying_iff_no_mechanism`); assembly sequences are a
+sufficient condition only.
+
+Performance: `S` is evaluated once into arrays, checked entry by entry
+against `S`, and the product `S · G` is sparse, with columns indexed by
+`Fin m ⊕ Fin r`. Assembly certificates cost `O(n · d³)` arithmetic plus
+index lookups.
+
+## Tags
+
+certificate, truss, stability, mechanism, determinacy, assembly, JSON
 -/
 
 open Lean
@@ -176,26 +188,6 @@ private def firstMismatch {ι κ : Type} [Fintype κ] [DecidableEq ι]
     let v := (X * Y) a b
     let e : ℚ := if a = b then 1 else 0
     if v = e then none else some s!"entry ({name a}, {name b}) is {v}, expected {e}"
-
-/-- Gauss–Jordan inverse of a square rational matrix (`none` if singular).
-Untrusted: its result is only used after `inv * row = 1` is checked. -/
-def invertQ? (a : Array (Array ℚ)) : Option (Array (Array ℚ)) := Id.run do
-  let k := a.size
-  let mut m : Array (Array ℚ) := a.mapIdx fun i row =>
-    row ++ (Array.range k).map fun j => if j = i then 1 else 0
-  for col in [0:k] do
-    let some p := (List.range' col (k - col)).find? (fun r => (m[r]!)[col]! ≠ 0) | return none
-    let pivotRow := m[p]!
-    m := (m.set! p m[col]!).set! col pivotRow
-    let pv := pivotRow[col]!
-    let pr := pivotRow.map (· / pv)
-    m := m.set! col pr
-    for r in [0:k] do
-      if r ≠ col then
-        let f := (m[r]!)[col]!
-        if f ≠ 0 then
-          m := m.set! r (m[r]!.mapIdx fun c x => x - f * pr[c]!)
-  return some (m.map fun row => row.extract k (2 * k))
 
 /-- Parse one assembly constraint. -/
 private def parseConstraint (m d t i : Nat) (cl : ConstraintLit) : Except String (Fin m ⊕ Fin d) :=
@@ -402,13 +394,6 @@ def verifyStabilityJson (s : String) : Except String VerifiedStability := do
   let j ← Json.parse s
   let c ← fromJson? (α := StabilityCert) j
   verifyStability c
-
-/-- The `kind` field of a certificate (`"truss-equilibrium"` when absent). -/
-def certKind (s : String) : Except String String := do
-  let j ← Json.parse s
-  match j.getObjValAs? String "kind" with
-  | .ok k => pure k
-  | .error _ => pure "truss-equilibrium"
 
 end Parse
 

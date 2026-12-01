@@ -1,10 +1,10 @@
 /-
-Copyright (c) 2026 Luca Dall'Olio. All rights reserved.
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import EngFacts.Cert.Stability
-import EngFacts.Cert.Lyapunov
+import EngFacts.Cert.Truss.Stability
+import EngFacts.Cert.Control.Lyapunov
 
 /-!
 # `engfacts-check`: command-line certificate checker
@@ -15,10 +15,10 @@ Run through the wrapper (no native build of Mathlib required):
 scripts/engfacts-check [--json] CERT.json [CERT.json ...]
 ```
 
-Three certificate kinds are recognised by the `kind` field:
+Four certificate kinds are recognised by the `kind` field:
 `truss-equilibrium` (the default when `kind` is absent), `truss-stability`
-(see `EngFacts/Cert/Stability.lean`) and `dlti-lyapunov` (see
-`EngFacts/Cert/Lyapunov.lean`).
+(see `EngFacts/Cert/Truss/Stability.lean`), and `dlti-lyapunov` and
+`ctlti-lyapunov` (see `EngFacts/Cert/Control/Lyapunov.lean`).
 
 Exit status: `0` all certificates verified, `1` at least one rejected,
 `2` usage or I/O error.
@@ -27,7 +27,7 @@ With `--json`, one JSON object per certificate is printed per line:
 `{"file": ..., "ok": true, "kind": ..., "nodes": n, "dim": d, "elements": m}`
 (stability certificates add `"verdict"`: `"stable"`, `"determinate"` or
 `"mechanism"`; Lyapunov certificates report `"verdict": "exponentially-stable"`,
-`"states"` and `"rho"`), or
+`"states"` and `"rho"` (discrete time) or `"alpha"` (continuous time)), or
 `{"file": ..., "ok": false, "error": "..."}`.
 
 The guarantee: on `ok`, a `VerifiedTruss` / `VerifiedStability` value was
@@ -79,6 +79,17 @@ def main (args : List String) : IO UInt32 := do
         report true [("kind", kind), ("verdict", "exponentially-stable"), ("states", V.n),
           ("rho", rho)]
           s!"  (exponentially stable: V(x_k) ≤ rho^k V(x_0), rho = {rho}; states = {V.n})"
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "ctlti-lyapunov" then
+      match verifyCTLyapunovJson contents with
+      | .ok V =>
+        let alpha := toString V.cert.alpha
+        report true [("kind", kind), ("verdict", "exponentially-stable"), ("states", V.n),
+          ("alpha", alpha)]
+          (s!"  (exponentially stable: V(x(t)) ≤ exp(-2 alpha t) V(x(0)), alpha = {alpha}; " ++
+            s!"states = {V.n})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

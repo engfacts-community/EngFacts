@@ -104,7 +104,7 @@ example (x y : Fin 2 → ℤ) (u v : ℕ → Fin 1 → ℤ) (k : ℕ) :
 
 ## 6. Where to go next
 
-* Read the statements in `EngFacts/Civil/Equilibrium.lean`: the docstrings
+* Read the statements in `EngFacts/Civil/Truss/Equilibrium.lean`: the docstrings
   explain the model and its limits.
 * [architecture.md](architecture.md) for the design and
   [roadmap.md](roadmap.md) for open problems.
