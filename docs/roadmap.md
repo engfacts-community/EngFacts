@@ -11,7 +11,7 @@
   global force and moment balance.
 - Cert: JSON truss certificates, proof-carrying `VerifiedTruss`, CLI.
 
-## v0.2 (in progress)
+## v0.2 (released 2026-12-01)
 - Civil: equilibrium matrix `A` and statics matrix `[A | E]`, principle of
   virtual work (external work = internal work), **Maxwell's rule proved
   necessary** (`maxwellCount_of_loadCarrying`) and mechanism detection from a
@@ -47,6 +47,16 @@
   step towards Laman's theorem: Henneberg type-I constructions from the
   ground or relative to the rigid motions prove the absence of mechanisms
   with certificates linear in the truss size (method of joints in reverse).
+
+## v0.3 (planned)
+- Civil: **member strength and Euler buckling checks** on certified truss
+  states, with typed units (`Core.Units`): from "the truss is stable" to
+  "every member is below its allowable stress and buckling load".
+- Energy: DC power flow on `Core.FlowNetwork` (second energy discipline).
+- Mechanics: first module (vibrations: modal analysis, damping).
+- Community starter issues: continuous-time Lyapunov producers in C++/Java/
+  Rust, electrical and thermal dimensions in `Core.Units`, LMI notebook,
+  minimum service pressure in pipe networks, bibliography verification.
 
 ## Priorities from the state-of-the-art survey
 

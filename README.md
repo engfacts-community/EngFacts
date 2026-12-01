@@ -203,7 +203,7 @@ teaching or engineering work, please cite it.
   title        = {{EngFacts}: Machine-Checked Engineering Facts and Certificate Checking in {Lean}~4},
   year         = {2026},
   howpublished = {\url{https://github.com/engfacts-community/EngFacts}},
-  note         = {Version 0.1.0}
+  note         = {Version 0.2.0}
 }
 ```
 

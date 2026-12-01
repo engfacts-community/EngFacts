@@ -1,5 +1,5 @@
 name = "engfacts"
-version = "0.1.0"
+version = "0.2.0"
 defaultTargets = ["EngFacts"]
 testDriver = "Tests"
 # Mathlib uses the Lean module system; EngFacts files are deliberately not
