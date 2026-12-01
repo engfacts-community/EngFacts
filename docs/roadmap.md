@@ -53,10 +53,13 @@
   `Civil.Truss.Strength`, kind `truss-design`); next: inelastic buckling
   curves and design-code partial factors as explicit, documented options.
 - Energy: DC power flow on `Core.FlowNetwork` (done: `Energy.Grid.DCPowerFlow`,
-  kind `dc-power-flow`); next: N−1 contingency certificates.
+  kind `dc-power-flow`) and N−1 security (done); next: generator outages and
+  redispatch.
 - Mechanics: first module (done: `Mechanics.Vibration.Linear`, energy
   balance and natural-frequency certificates, kind `vibration-frequency`);
-  next: forced response and damping.
+  forced harmonic response with amplitude bounds (done:
+  `Mechanics.Vibration.Forced`, kind `forced-vibration`); next: decay rates of
+  transients.
 - Community starter issues: continuous-time Lyapunov producers in C++/Java/
   Rust, electrical and thermal dimensions in `Core.Units`, LMI notebook,
   minimum service pressure in pipe networks, bibliography verification.

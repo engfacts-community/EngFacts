@@ -15,6 +15,19 @@ All notable changes to EngFacts are documented here. The format follows
   is unaffected; external code must drop the `StateSpace.` prefix.
 
 ### Added
+- N−1 security for DC power flow: post-contingency states with one line out
+  of service (`State.flowWithout`, `State.ValidWithout`), emergency limits,
+  `DCGrid.N1Secure`, `slack_balance_of`; optional `emergencyLimits` and
+  `contingencies` in `dc-power-flow` certificates (verdict `n-1-secure`);
+  Python `n1_contingencies`; the 5-bus example is shown not N−1 secure and a
+  reinforced variant certified.
+- `Mechanics.Vibration.Forced`: harmonic steady state of
+  `M ẍ + C ẋ + K x = F cos(Ω t)` from two linear equations, proved to solve
+  the equation of motion over `ℝ`, amplitude bounds `|xᵢ(t)| ≤ Aᵢ`, and
+  `IsForcedSolution.sub` (deviations are free vibrations). JSON kind
+  `forced-vibration`, schema, Python `forced_vibration_certificate` and
+  `examples/python/forced_vibration.py` (machine foundation at 1500 rpm
+  certified, at 300 rpm near resonance rejected), kernel-checked test.
 - `Energy.Grid.DCPowerFlow`: transmission grids in the DC approximation;
   exact power flow solutions and line limits, slack balance,
   `Σ θ P = Σ f²/b ≥ 0`. JSON kind `dc-power-flow`, schema, Python producer

@@ -8,6 +8,7 @@ import EngFacts.Cert.Truss.Stability
 import EngFacts.Cert.Control.Lyapunov
 import EngFacts.Cert.Energy.DCPowerFlow
 import EngFacts.Cert.Energy.PipeNetwork
+import EngFacts.Cert.Mechanics.Forced
 import EngFacts.Cert.Mechanics.Frequency
 
 /-!
@@ -19,14 +20,14 @@ Run through the wrapper (no native build of Mathlib required):
 scripts/engfacts-check [--json] CERT.json [CERT.json ...]
 ```
 
-Eight certificate kinds are recognised by the `kind` field:
+Nine certificate kinds are recognised by the `kind` field:
 `truss-equilibrium` (the default when `kind` is absent), `truss-design`
 (equilibrium plus member strength and buckling, see
 `EngFacts/Cert/Truss/Design.lean`), `truss-stability`
 (see `EngFacts/Cert/Truss/Stability.lean`), `dlti-lyapunov` and
 `ctlti-lyapunov` (see `EngFacts/Cert/Control/Lyapunov.lean`), and
 `pipe-network` and `dc-power-flow` (see `EngFacts/Cert/Energy/`), and
-`vibration-frequency` (see `EngFacts/Cert/Mechanics/Frequency.lean`).
+`vibration-frequency` and `forced-vibration` (see `EngFacts/Cert/Mechanics/`).
 
 Exit status: `0` all certificates verified, `1` at least one rejected,
 `2` usage or I/O error.
@@ -38,9 +39,10 @@ With `--json`, one JSON object per certificate is printed per line:
 `"states"` and `"rho"` (discrete time) or `"alpha"` (continuous time); designs report
 `"verdict": "design-ok"`, `"nodes"`, `"elements"` and `"bucklingFactor"`; pipe
 networks report `"verdict": "steady-state"`, `"nodes"`, `"pipes"`,
-`"tolerance"` and `"supply"`; DC power flows report `"verdict": "secure"`,
+`"tolerance"` and `"supply"`; DC power flows report `"verdict": "secure"` or `"n-1-secure"`,
 `"buses"`, `"lines"` and `"slackInjection"`; frequency certificates report
-`"verdict": "frequency-bound"`, `"dofs"` and `"lambda"`), or
+`"verdict": "frequency-bound"`, `"dofs"` and `"lambda"`; forced-vibration
+certificates report `"verdict": "amplitude-ok"`, `"dofs"` and `"omega"`), or
 `{"file": ..., "ok": false, "error": "..."}`.
 
 The guarantee: on `ok`, a `VerifiedTruss` / `VerifiedStability` value was
@@ -121,10 +123,13 @@ def main (args : List String) : IO UInt32 := do
       match verifyDCPowerFlowJson contents with
       | .ok V =>
         let ps := toString V.state.slackInjection
-        report true [("kind", kind), ("verdict", "secure"), ("buses", V.n),
+        let verdict := if V.n1 then "n-1-secure" else "secure"
+        report true [("kind", kind), ("verdict", verdict), ("buses", V.n),
           ("lines", V.grid.graph.numEdges), ("slackInjection", ps)]
-          (s!"  (secure: DC power flow exact, every line within its limit; " ++
-            s!"slack injection = {ps}; buses = {V.n})")
+          (s!"  ({verdict}: DC power flow exact, every line within its limit" ++
+            (if V.n1 then ", and within its emergency limit after any single line outage"
+              else "") ++
+            s!"; slack injection = {ps}; buses = {V.n})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"
@@ -138,6 +143,16 @@ def main (args : List String) : IO UInt32 := do
           ("lambda", lam)]
           (s!"  (every natural frequency satisfies ω² ≥ {lam}, i.e. f ≥ {fmin} Hz " ++
             s!"(floating-point display); dofs = {V.n})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "forced-vibration" then
+      match verifyForcedJson contents with
+      | .ok V =>
+        let om := toString V.cert.Ω
+        report true [("kind", kind), ("verdict", "amplitude-ok"), ("dofs", V.n), ("omega", om)]
+          (s!"  (amplitude ok: exact steady-state response at Ω = {om}, every displacement " ++
+            s!"within its limit at all times; dofs = {V.n})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

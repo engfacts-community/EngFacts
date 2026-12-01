@@ -803,11 +803,47 @@ def line_flows(grid: DCGrid, angles: Sequence[Fraction]) -> list[Fraction]:
     return [b * (angles[u] - angles[v]) for u, v, b, _ in grid.lines]
 
 
-def dc_power_flow_certificate(grid: DCGrid, angles: Sequence[Fraction] | None = None) -> dict:
+def n1_contingencies(grid: DCGrid, emergency: Sequence[Fraction]) -> list[dict]:
+    """Post-contingency angles for every single line outage (exact).
+
+    Raises ``ValueError`` naming the first outage that islands the grid or
+    overloads a remaining line beyond ``emergency``: then the grid is not
+    N−1 secure and no certificate exists."""
+    out = []
+    for k in range(len(grid.lines)):
+        reduced = DCGrid(grid.n, [l for j, l in enumerate(grid.lines) if j != k], grid.slack,
+                         grid.injections)
+        try:
+            angles = dc_power_flow(reduced)
+        except ValueError:
+            raise ValueError(f"not N-1 secure: the outage of line {k} islands part of the grid") from None
+        for j, (u, v, b, _) in enumerate(grid.lines):
+            if j != k and abs(b * (angles[u] - angles[v])) > emergency[j]:
+                f = float(b * (angles[u] - angles[v]))
+                raise ValueError(f"not N-1 secure: after the outage of line {k}, line {j} carries "
+                                 f"{f:+.3f} p.u. > emergency limit {float(emergency[j]):.3f}")
+        out.append({"line": k, "angles": [_rat(a) for a in angles]})
+    return out
+
+
+def dc_power_flow_certificate(grid: DCGrid, angles: Sequence[Fraction] | None = None,
+                              n1: bool = False, emergency_factor: Fraction | int = 1) -> dict:
     """A ``dc-power-flow`` certificate with exact angles (solved here unless
-    given). The checker also verifies that every line is within its limit."""
+    given). The checker also verifies that every line is within its limit.
+    With ``n1=True`` it adds post-contingency states for every single line
+    outage, checked against emergency limits ``emergency_factor × limit``
+    (raises ``ValueError`` if the grid is not N−1 secure)."""
     if angles is None:
         angles = dc_power_flow(grid)
+    cert = _dc_cert(grid, angles)
+    if n1:
+        emergency = [Fraction(emergency_factor) * f for *_, f in grid.lines]
+        cert["emergencyLimits"] = [_rat(e) for e in emergency]
+        cert["contingencies"] = n1_contingencies(grid, emergency)
+    return cert
+
+
+def _dc_cert(grid: DCGrid, angles: Sequence[Fraction]) -> dict:
     return {
         "kind": "dc-power-flow",
         "lines": [{"u": u, "v": v, "susceptance": _rat(b), "limit": _rat(f)}
@@ -864,6 +900,36 @@ def frequency_certificate(M: Sequence[Sequence[Fraction | int | str]],
     return {"kind": "vibration-frequency", "M": m(M), "K": m(K), "lambda": _rat(Fraction(lam)),
             "epsilon": _rat(eps), "L0": m(L0), "D0": [_rat(x) for x in D0],
             "L": m(L), "D": [_rat(x) for x in D]}
+
+
+def forced_response(M, C, K, F, omega) -> tuple[list[Fraction], list[Fraction]]:
+    """Exact steady-state amplitudes ``a``, ``b`` of ``M ẍ + C ẋ + K x = F cos(Ω t)``,
+    ``x(t) = a cos(Ω t) + b sin(Ω t)``: solves the ``2n × 2n`` real system
+    ``[[K − Ω²M, ΩC], [−ΩC, K − Ω²M]] [a; b] = [F; 0]``."""
+    M, C, K = _frac_matrix(M), _frac_matrix(C), _frac_matrix(K)
+    F, w = [Fraction(f) for f in F], Fraction(omega)
+    n = len(M)
+    D = [[K[i][j] - w * w * M[i][j] for j in range(n)] for i in range(n)]
+    big = [D[i] + [w * C[i][j] for j in range(n)] for i in range(n)] + \
+          [[-w * C[i][j] for j in range(n)] + D[i] for i in range(n)]
+    sol = gauss_solve(big, F + [Fraction(0)] * n)
+    return sol[:n], sol[n:]
+
+
+def forced_vibration_certificate(M, C, K, F, omega, limits) -> dict:
+    """A ``forced-vibration`` certificate: exact steady-state amplitudes and the
+    required bound ``limits[i]`` on every displacement amplitude. Raises
+    ``ValueError`` if a limit is exceeded."""
+    a, b = forced_response(M, C, K, F, omega)
+    limits = [Fraction(x) for x in limits]
+    for i, (ai, bi, li) in enumerate(zip(a, b, limits)):
+        if ai * ai + bi * bi > li * li:
+            raise ValueError(f"degree of freedom {i}: amplitude {float((ai*ai + bi*bi) ** 0.5):.3e} "
+                             f"exceeds the limit {float(li):.3e}")
+    m = lambda X: [[_rat(x) for x in row] for row in _frac_matrix(X)]
+    v = lambda xs: [_rat(Fraction(x)) for x in xs]
+    return {"kind": "forced-vibration", "M": m(M), "C": m(C), "K": m(K), "F": v(F),
+            "omega": _rat(Fraction(omega)), "a": v(a), "b": v(b), "amplitudeLimits": v(limits)}
 
 
 @dataclass

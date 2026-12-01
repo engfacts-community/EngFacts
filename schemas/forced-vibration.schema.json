@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/engfacts-community/EngFacts/schemas/forced-vibration.schema.json",
+  "title": "EngFacts forced-vibration (harmonic steady state) certificate",
+  "description": "Structural shape only. The steady-state equations and amplitude bounds are checked exactly by engfacts-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "M",
+    "C",
+    "K",
+    "F",
+    "omega",
+    "a",
+    "b",
+    "amplitudeLimits"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "vector": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "matrix": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/vector"
+      }
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "forced-vibration"
+    },
+    "M": {
+      "$ref": "#/$defs/matrix",
+      "description": "mass matrix"
+    },
+    "C": {
+      "$ref": "#/$defs/matrix",
+      "description": "damping matrix"
+    },
+    "K": {
+      "$ref": "#/$defs/matrix",
+      "description": "stiffness matrix"
+    },
+    "F": {
+      "$ref": "#/$defs/vector",
+      "description": "load amplitude: M x'' + C x' + K x = F cos(omega t)"
+    },
+    "omega": {
+      "$ref": "#/$defs/rat",
+      "description": "excitation circular frequency (rad/s)"
+    },
+    "a": {
+      "$ref": "#/$defs/vector",
+      "description": "cosine amplitudes: x(t) = a cos(omega t) + b sin(omega t)"
+    },
+    "b": {
+      "$ref": "#/$defs/vector",
+      "description": "sine amplitudes"
+    },
+    "amplitudeLimits": {
+      "$ref": "#/$defs/vector",
+      "description": "required bound on each displacement amplitude"
+    }
+  }
+}

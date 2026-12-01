@@ -17,8 +17,8 @@ folders, as in Mathlib.
 | `EngFacts/Control/` | state-space models (`StateSpace`), invariance and Lyapunov arguments (`Stability`), interconnections (`Feedback`), exact Lyapunov certificates (`Lyapunov/Discrete`, `Lyapunov/Continuous`) | v0.2 |
 | `EngFacts/Civil/Truss/` | pin-jointed trusses: meshes, supports, equilibrium, statics matrix and virtual work, stability and determinacy, assembly sequences, member strength and Euler buckling | v0.2 |
 | `EngFacts/Energy/Hydraulic/` | water distribution networks (`PipeNetwork`): continuity, head loss, mass and power balance | v0.2 |
-| `EngFacts/Energy/Grid/` | transmission grids, DC power flow and line limits (`DCPowerFlow`) | v0.3 |
-| `EngFacts/Mechanics/Vibration/` | linear vibrations: energy balance, natural-frequency certificates (`Linear`) | v0.3 |
+| `EngFacts/Energy/Grid/` | transmission grids, DC power flow, line limits and N−1 security (`DCPowerFlow`) | v0.3 |
+| `EngFacts/Mechanics/Vibration/` | linear vibrations: energy balance, natural-frequency certificates (`Linear`), harmonic steady state and amplitude bounds (`Forced`) | v0.3 |
 | `EngFacts/Cert/` | certificate checkers: shared JSON helpers (`Basic`), then one subfolder per discipline (`Truss/`, `Control/`, `Energy/`, `Mechanics/`) | v0.2 |
 
 ### Planned disciplines
@@ -28,13 +28,13 @@ real content (no empty placeholder files).
 
 | Folder (planned) | Examples of first content |
 |---|---|
-| `EngFacts/Mechanics/` | rigid bodies and kinematics, forced vibrations and damping, strength of materials (stress, strain, beam theory), fatigue |
+| `EngFacts/Mechanics/` | rigid bodies and kinematics, transient response and decay rates, strength of materials (stress, strain, beam theory), fatigue |
 | `EngFacts/Civil/Frame/`, `EngFacts/Civil/Geotech/` | frames with rotational DOFs, soil mechanics |
 | `EngFacts/Energy/Hydraulic/` | pumps and valves, pressure requirements, hydropower |
 | `EngFacts/Energy/Wind/` | power curves, Betz limit, rotor loads |
 | `EngFacts/Energy/Solar/` | irradiance geometry, PV energy balance |
 | `EngFacts/Energy/Nuclear/` | point kinetics, decay chains, criticality (`k_eff`) |
-| `EngFacts/Energy/Grid/` | N−1 contingency analysis, AC power flow |
+| `EngFacts/Energy/Grid/` | generator outages and redispatch, AC power flow |
 
 Hydraulics needs only the mechanical dimensions. `Core.Units` will gain
 electric current, temperature and amount of substance before the first

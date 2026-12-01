@@ -30,6 +30,11 @@ The model is linear, so states are checked **exactly** over `ℚ`.
 * `DCGrid.State`: bus angles; `State.flow`, `State.slackInjection`.
 * `DCGrid.State.Valid` (power flow solution) and `State.WithinLimits`
   (every line within its thermal limit), both decidable over `ℚ`.
+* Contingencies: `State.flowWithout k` (line `k` out of service),
+  `State.ValidWithout k`, `State.WithinLimitsWithout k F`, and
+  `DCGrid.N1Secure`: the base case is valid and within normal limits, and
+  for **every** single line outage there is a valid post-contingency state
+  within the emergency limits (decidable over `ℚ`).
 
 ## Main statements
 
@@ -37,12 +42,20 @@ The model is linear, so states are checked **exactly** over `ℚ`.
   other injections (generation equals load in the lossless model).
 * `State.Valid.angle_power`: `Σᵢ θ i · P i = Σₑ (f e)² / b e`, hence `≥ 0`
   (`State.Valid.angle_power_nonneg`), Tellegen's theorem for the DC model.
+* `slack_balance_of`: the same balance for any flow pattern satisfying
+  Kirchhoff's law at the other buses; hence
+  `State.ValidWithout.slack_balance` after an outage.
+* `N1Secure.post_within_limits`: after the outage of any line `k`, every
+  remaining line carries at most its emergency limit.
 
 ## Implementation notes
 
 Scope: the DC approximation itself (no losses, no reactive power, no voltage
-magnitudes, no AC feasibility), steady state, base case only (no
-contingencies). Per-unit values must be coherent.
+magnitudes, no AC feasibility), steady state. Contingencies are single line
+outages with unchanged injections (no generator redispatch, no generator
+outages, no N−2). An outage that islands part of the grid has no valid
+post-contingency state, so such a grid is never certified N−1 secure.
+Per-unit values must be coherent.
 
 ## References
 
@@ -146,7 +159,68 @@ theorem Valid.angle_power_nonneg (h : S.Valid) : 0 ≤ ∑ i, S.angle i * S.inje
   rw [h.angle_power]
   exact Finset.sum_nonneg fun j _ => div_nonneg (sq_nonneg _) (G.susceptance_pos j).le
 
+/-- **Balance for any flow pattern**: if `q` satisfies Kirchhoff's law at
+every bus except the slack, the slack injection is minus the sum of the
+others. -/
+theorem slack_balance_of {q : Fin G.graph.numEdges → K}
+    (h : ∀ i, i ≠ G.slack → G.graph.netOutflow q i = G.injection i) :
+    G.graph.netOutflow q G.slack = -∑ i ∈ univ.erase G.slack, G.injection i := by
+  have hs := G.graph.sum_netOutflow q
+  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ G.slack)] at hs
+  have : ∑ i ∈ univ.erase G.slack, G.graph.netOutflow q i =
+      ∑ i ∈ univ.erase G.slack, G.injection i :=
+    Finset.sum_congr rfl fun i hi => h i (Finset.ne_of_mem_erase hi)
+  rw [this] at hs
+  linarith
+
+/-- Line flows with line `k` out of service. -/
+def flowWithout (S : G.State) (k j : Fin G.graph.numEdges) : K :=
+  if j = k then 0 else S.flow j
+
+/-- A post-contingency DC power flow solution with line `k` out of service. -/
+def ValidWithout (S : G.State) (k : Fin G.graph.numEdges) : Prop :=
+  S.angle G.slack = 0 ∧
+    ∀ i, i ≠ G.slack → G.graph.netOutflow (S.flowWithout k) i = G.injection i
+
+/-- After the outage of line `k`, every remaining line is within `F`. -/
+def WithinLimitsWithout (S : G.State) (k : Fin G.graph.numEdges)
+    (F : Fin G.graph.numEdges → K) : Prop :=
+  ∀ j, j ≠ k → |S.flow j| ≤ F j
+
+instance [DecidableEq K] (S : G.State) (k : Fin G.graph.numEdges) :
+    Decidable (S.ValidWithout k) := by
+  unfold ValidWithout; infer_instance
+
+instance (S : G.State) (k : Fin G.graph.numEdges) (F : Fin G.graph.numEdges → K) :
+    Decidable (S.WithinLimitsWithout k F) := by
+  unfold WithinLimitsWithout; infer_instance
+
+/-- After an outage the slack generator still balances the other injections. -/
+theorem ValidWithout.slack_balance {k : Fin G.graph.numEdges} (h : S.ValidWithout k) :
+    G.graph.netOutflow (S.flowWithout k) G.slack =
+      -∑ i ∈ univ.erase G.slack, G.injection i :=
+  slack_balance_of h.2
+
 end State
+
+/-- **N−1 security** with emergency limits `F`: the base case is a valid power
+flow within the normal limits, and for every single line outage `k` the
+state `post k` is a valid post-contingency power flow within `F`. -/
+def N1Secure (G : DCGrid n K) (base : G.State) (post : Fin G.graph.numEdges → G.State)
+    (F : Fin G.graph.numEdges → K) : Prop :=
+  base.Valid ∧ base.WithinLimits ∧
+    ∀ k, (post k).ValidWithout k ∧ (post k).WithinLimitsWithout k F
+
+instance [DecidableEq K] (G : DCGrid n K) (base : G.State) (post : Fin G.graph.numEdges → G.State)
+    (F : Fin G.graph.numEdges → K) : Decidable (G.N1Secure base post F) := by
+  unfold N1Secure; infer_instance
+
+/-- In an N−1 secure grid, after the outage of any line `k`, every remaining
+line carries at most its emergency limit. -/
+theorem N1Secure.post_within_limits {base : G.State} {post : Fin G.graph.numEdges → G.State}
+    {F : Fin G.graph.numEdges → K} (h : G.N1Secure base post F) (k j : Fin G.graph.numEdges)
+    (hj : j ≠ k) : |(post k).flow j| ≤ F j :=
+  (h.2.2 k).2 j hj
 
 end DCGrid
 

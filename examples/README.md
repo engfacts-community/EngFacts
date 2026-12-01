@@ -162,8 +162,12 @@ demand) and power balance (Tellegen) for the certified state. Files:
 `python/dc_power_flow.py` solves a 5-bus grid in the DC approximation
 **exactly** (fractions) and certifies the solution and every thermal limit;
 a 30 % peak-load case that overloads a line and a certificate with a wrong
-angle are rejected. Files: `valid_dcflow_five_bus.json`,
-`invalid_dcflow_{overload_peak,wrong_angle}.json`.
+angle are rejected. **N−1** (emergency ratings 125 %): the grid as built is
+not N−1 secure (the producer names the outage that overloads a line); with a
+second circuit on lines 0–1 and 3–4 it is certified, with the post-contingency
+flow of every single line outage checked. Files:
+`valid_dcflow_{five_bus,reinforced_n1}.json`,
+`invalid_dcflow_{overload_peak,wrong_angle,n1_wrong_contingency}.json`.
 
 ## Natural frequencies (mechanics)
 
@@ -173,6 +177,17 @@ foundation (`f ≥ 4.918 Hz`), without any eigenvalue solver: the bound is
 found by bisection with exact `LDLᵀ` factorisations. A certificate claiming
 twice the true `λ` is rejected. Files: `valid_frequency_*.json`,
 `invalid_frequency_lambda_too_large.json`.
+
+## Forced vibration (mechanics)
+
+`python/forced_vibration.py` certifies that a machine on an elastic
+foundation (1 kN unbalance, 1 % damping) vibrates by at most 0.1 mm at
+1500 rpm: the steady-state amplitudes are solved exactly (0.021 mm on the
+machine), and Lean proves the response solves the equation of motion and
+stays within the limit at all times. At 300 rpm, near the first natural
+frequency, the amplitude (13 mm) exceeds the limit and no certificate is
+produced. Files: `valid_forced_machine_1500rpm.json`,
+`invalid_forced_{limit_too_strict,wrong_speed}.json`.
 
 ## Writing your own producer
 

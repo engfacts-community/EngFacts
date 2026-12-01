@@ -504,18 +504,48 @@ theorem triFlow_secure : triFlow.WithinLimits := by decide +kernel
 example : triFlow.slackInjection = -∑ i ∈ Finset.univ.erase triGrid.slack, triGrid.injection i :=
   triFlow_valid.slack_balance
 
+/-- Post-contingency angles for the outage of each line. -/
+def triPost : Fin triGrid.graph.numEdges → triGrid.State :=
+  fun k => ⟨[![0, -3/20, -1/20], ![0, -1/10, 1/20], ![0, -1/20, 0]].getD k.val ![0, 0, 0]⟩
+
+/-- Kernel-checked N−1 security with emergency limits `2`. -/
+theorem triGrid_n1 : triGrid.N1Secure triFlow triPost (fun _ => 2) := by decide +kernel
+
+/-- Hence after losing line 0 the other lines carry at most `2`. -/
+example : |(triPost ⟨0, by decide⟩).flow ⟨1, by decide⟩| ≤ 2 :=
+  triGrid_n1.post_within_limits _ _ (by decide)
+
 /-- The same flow as a JSON certificate. -/
-def triFlowJson : String :=
+def triFlowBody : String :=
   "{\"kind\":\"dc-power-flow\",\"lines\":[" ++
   "{\"u\":0,\"v\":1,\"susceptance\":{\"num\":10,\"den\":1},\"limit\":{\"num\":1,\"den\":1}}," ++
   "{\"u\":1,\"v\":2,\"susceptance\":{\"num\":10,\"den\":1},\"limit\":{\"num\":1,\"den\":1}}," ++
   "{\"u\":0,\"v\":2,\"susceptance\":{\"num\":10,\"den\":1},\"limit\":{\"num\":1,\"den\":1}}]," ++
   "\"slack\":0,\"injections\":[{\"num\":0,\"den\":1},{\"num\":-1,\"den\":1}," ++
   "{\"num\":1,\"den\":2}],\"angles\":[{\"num\":0,\"den\":1},{\"num\":-1,\"den\":20}," ++
-  "{\"num\":0,\"den\":1}]}"
+  "{\"num\":0,\"den\":1}]"
+
+/-- Closed JSON object. -/
+def triFlowJson : String := triFlowBody ++ "}"
 
 #guard (Cert.verifyDCPowerFlowJson triFlowJson).toBool
 #guard Cert.certKind triFlowJson == .ok "dc-power-flow"
+/-- With all three post-contingency states: N−1 secure. -/
+def triFlowN1Json : String :=
+  triFlowBody ++
+  ",\"emergencyLimits\":[{\"num\":2,\"den\":1},{\"num\":2,\"den\":1},{\"num\":2,\"den\":1}]," ++
+  "\"contingencies\":[" ++
+  "{\"line\":0,\"angles\":[{\"num\":0,\"den\":1},{\"num\":-3,\"den\":20" ++
+  "},{\"num\":-1,\"den\":20}]}," ++
+  "{\"line\":1,\"angles\":[{\"num\":0,\"den\":1},{\"num\":-1,\"den\":10" ++
+  "},{\"num\":1,\"den\":20}]}," ++
+  "{\"line\":2,\"angles\":[{\"num\":0,\"den\":1},{\"num\":-1,\"den\":20},{\"num\":0,\"den\":1}]}]}"
+
+#guard (Cert.verifyDCPowerFlowJson triFlowN1Json matches .ok ⟨_, _, _, _, _, _, true, _⟩)
+-- Emergency limits of 1/2 are exceeded after the outage of line 0.
+#guard (Cert.verifyDCPowerFlowJson (triFlowN1Json.replace
+  "\"emergencyLimits\":[{\"num\":2,\"den\":1}" "\"emergencyLimits\":[{\"num\":1,\"den\":2}")
+  matches .error _)
 -- A limit of 1/4 on line 0 is exceeded by its flow 1/2.
 #guard (Cert.verifyDCPowerFlowJson (triFlowJson.replace
   "\"limit\":{\"num\":1,\"den\":1}}," "\"limit\":{\"num\":1,\"den\":4}},")
@@ -544,17 +574,41 @@ example : ¬ (⟨2, 1/2, 1, ![1/2, 1/2], !![1, 0; -2/3, 1], ![3/2, 5/6]⟩ :
 /-- The same certificate as JSON. -/
 def twoMassJson : String :=
   "{\"kind\":\"vibration-frequency\"," ++
-  "\"M\":[[{\"num\":1,\"den\":1},{\"num\":0,\"den\":1}],[{\"num\":0,\"den\":1},{\"num\":1,\"den\":1}]]," ++
-  "\"K\":[[{\"num\":2,\"den\":1},{\"num\":-1,\"den\":1}],[{\"num\":-1,\"den\":1},{\"num\":2,\"den\":1}]]," ++
+  "\"M\":[[{\"num\":1,\"den\":1},{\"num\":0,\"den\":1}],[{\"num\":0,\"den\":1" ++
+  "},{\"num\":1,\"den\":1}]]," ++
+  "\"K\":[[{\"num\":2,\"den\":1},{\"num\":-1,\"den\":1}],[{\"num\":-1,\"den\":1" ++
+  "},{\"num\":2,\"den\":1}]]," ++
   "\"lambda\":{\"num\":1,\"den\":2},\"epsilon\":{\"num\":1,\"den\":2}," ++
-  "\"L0\":[[{\"num\":1,\"den\":1},{\"num\":0,\"den\":1}],[{\"num\":0,\"den\":1},{\"num\":1,\"den\":1}]]," ++
+  "\"L0\":[[{\"num\":1,\"den\":1},{\"num\":0,\"den\":1}],[{\"num\":0,\"den\":1" ++
+  "},{\"num\":1,\"den\":1}]]," ++
   "\"D0\":[{\"num\":1,\"den\":2},{\"num\":1,\"den\":2}]," ++
-  "\"L\":[[{\"num\":1,\"den\":1},{\"num\":0,\"den\":1}],[{\"num\":-2,\"den\":3},{\"num\":1,\"den\":1}]]," ++
+  "\"L\":[[{\"num\":1,\"den\":1},{\"num\":0,\"den\":1}],[{\"num\":-2,\"den\":3" ++
+  "},{\"num\":1,\"den\":1}]]," ++
   "\"D\":[{\"num\":3,\"den\":2},{\"num\":5,\"den\":6}]}"
 
 #guard (Cert.verifyFrequencyJson twoMassJson).toBool
 #guard Cert.certKind twoMassJson == .ok "vibration-frequency"
 #guard (Cert.verifyFrequencyJson (twoMassJson.replace "\"lambda\":{\"num\":1,\"den\":2}"
   "\"lambda\":{\"num\":2,\"den\":1}") matches .error "K - lambda·M ≠ L·diag(D)·Lᵀ")
+
+/-! ## Forced vibration: steady-state response -/
+
+/-- One degree of freedom: `ẍ + ẋ + 2 x = cos t`. -/
+def oneDof : LinearVibration (Fin 1) ℚ := ⟨1, 1, 2⟩
+
+/-- Steady state `x(t) = ½ cos t + ½ sin t`, amplitude `√2/2 ≤ 3/4`. -/
+def oneDofCert : LinearVibration.HarmonicCert (Fin 1) ℚ := ⟨![1], 1, ![1/2], ![1/2], ![3/4]⟩
+
+theorem oneDofCert_valid : oneDofCert.Valid oneDof := by decide +kernel
+
+/-- Hence, at every real time, `|x(t)| ≤ 3/4`. -/
+example (t : ℝ) :
+    |LinearVibration.harmonic (fun i => ((oneDofCert.a i : ℚ) : ℝ))
+      (fun i => ((oneDofCert.b i : ℚ) : ℝ)) (oneDofCert.Ω : ℝ) t 0| ≤ ((oneDofCert.A 0 : ℚ) : ℝ) :=
+  oneDofCert_valid.map_rat.abs_le t 0
+
+/-- An amplitude limit of `1/2` is too strict (`√2/2 > 1/2`). -/
+example : ¬ (⟨![1], 1, ![1/2], ![1/2], ![1/2]⟩ :
+    LinearVibration.HarmonicCert (Fin 1) ℚ).Valid oneDof := by decide +kernel
 
 end EngFacts.Tests

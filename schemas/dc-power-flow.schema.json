@@ -90,6 +90,31 @@
     "angles": {
       "$ref": "#/$defs/vector",
       "description": "bus voltage angles (rad); n = number of entries"
+    },
+    "emergencyLimits": {
+      "$ref": "#/$defs/vector",
+      "description": "Optional (N-1): emergency limit of each line after an outage (p.u.); default: limit."
+    },
+    "contingencies": {
+      "type": "array",
+      "description": "Optional (N-1): one entry per line, each line exactly once: the angles after that line's outage.",
+      "items": {
+        "type": "object",
+        "required": [
+          "line",
+          "angles"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "line": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "angles": {
+            "$ref": "#/$defs/vector"
+          }
+        }
+      }
     }
   }
 }

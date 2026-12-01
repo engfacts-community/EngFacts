@@ -70,8 +70,12 @@ It does **not** establish that:
   certificate concerns the given state of a steady, incompressible model
   with constant resistances (no pumps, valves, minor losses or transients);
 * a **DC power flow** certificate means the AC grid is secure: it concerns
-  the lossless DC approximation, base case only (no N−1 contingencies, no
-  voltage or reactive power limits);
+  the lossless DC approximation; an N−1 certificate covers single line
+  outages with unchanged injections only (no generator outages, redispatch,
+  N−2, voltage or reactive power limits);
+* a **forced-vibration** certificate bounds the real vibration: it concerns
+  the steady state of the linear model under one harmonic load (no
+  transients, other frequencies, or modelling errors of `M`, `C`, `K`);
 * a **natural-frequency** certificate holds for the built structure: it
   concerns the given mass and stiffness matrices, whose modelling errors are
   not covered;

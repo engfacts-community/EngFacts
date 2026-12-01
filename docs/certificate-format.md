@@ -1,6 +1,6 @@
 # Certificate formats
 
-EngFacts reads eight kinds of certificates, distinguished by the `kind` field:
+EngFacts reads nine kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -9,8 +9,9 @@ EngFacts reads eight kinds of certificates, distinguished by the `kind` field:
 | `"truss-stability"` | the truss carries every load (or is a mechanism) | [Stability certificates](#stability-certificates) |
 | `"dlti-lyapunov"` | `x[k+1] = A x[k]` is exponentially stable | [Lyapunov certificates](#lyapunov-certificates) |
 | `"ctlti-lyapunov"` | `ẋ = A x` is exponentially stable | [Continuous time](#continuous-time-ctlti-lyapunov) |
-| `"dc-power-flow"` | a DC power flow solution with every line within its limit | [DC power flow certificates](#dc-power-flow-certificates) |
+| `"dc-power-flow"` | a DC power flow solution with every line within its limit (optionally N−1 secure) | [DC power flow certificates](#dc-power-flow-certificates) |
 | `"vibration-frequency"` | every natural frequency is at least a bound | [Natural-frequency certificates](#natural-frequency-certificates) |
+| `"forced-vibration"` | the steady-state response to a harmonic load stays within amplitude limits | [Forced-vibration certificates](#forced-vibration-certificates) |
 | `"pipe-network"` | a water network state satisfies continuity exactly and energy within a tolerance | [Pipe network certificates](#pipe-network-certificates) |
 
 Any other `kind` is rejected.
@@ -401,10 +402,32 @@ and the certificate has no tolerance.
 (`Valid.slack_balance`), `Σ θ P = Σ f²/b ≥ 0` (`Valid.angle_power`), and
 every line is within its limit (`VerifiedDCPowerFlow.within_limits`).
 
-**Limits.** The DC approximation itself: no losses, reactive power or voltage
-magnitudes, no AC feasibility, base case only (no N−1 contingencies).
+**N−1 security** (optional fields):
 
-**Error messages**: shape errors; `slack: bus i out of range`,
+| Field | Type | Meaning |
+|---|---|---|
+| `emergencyLimits` | one rational per line | post-contingency limits (default: `limit`) |
+| `contingencies` | one `{line, angles}` per line, each line exactly once | bus angles after the outage of `line` |
+
+For every line `k`, the checker verifies that the angles are a valid power
+flow with line `k` out of service (slack angle `0`, Kirchhoff's law with
+line `k` carrying nothing) and that every other line is within its
+emergency limit. Then the verdict is `n-1-secure` and
+`VerifiedDCPowerFlow.n1Secure` proves `DCGrid.N1Secure`. An outage that
+islands part of the grid has no valid post-contingency flow, so such a grid
+cannot be certified. `dc_power_flow_certificate(grid, n1=True,
+emergency_factor=...)` computes the states exactly or reports the first
+failing outage.
+
+**Limits.** The DC approximation itself: no losses, reactive power or voltage
+magnitudes, no AC feasibility. N−1 covers single line outages with
+unchanged injections (no redispatch, generator outages or N−2).
+
+**Error messages**: shape errors; `contingencies: expected one per line`,
+`contingencies[t]: line k listed twice`,
+`contingency of line k: the angles are not a valid post-contingency power flow`,
+`contingency of line k: line j exceeds its emergency limit`;
+`slack: bus i out of range`,
 `lines[j].susceptance must be > 0`, `angles[i]: the slack angle must be 0`,
 `Kirchhoff's current law fails at bus i: outflow …, injection …`,
 `lines[j]: flow … exceeds the limit …`.
@@ -441,6 +464,45 @@ covered), and says nothing about response amplitudes or damping.
 **Error messages**: shape errors; `epsilon must be > 0`, `D0[i] is negative`,
 `D[i] is negative`, `M - epsilon·I ≠ L0·diag(D0)·L0ᵀ`,
 `K - lambda·M ≠ L·diag(D)·Lᵀ`.
+
+# Forced-vibration certificates
+
+A `forced-vibration` certificate claims the steady-state response of
+`M ẍ + C ẋ + K x = F cos(Ω t)` and a bound on every displacement amplitude.
+Schema: [`schemas/forced-vibration.schema.json`](../schemas/forced-vibration.schema.json);
+authoritative definitions: `EngFacts/Mechanics/Vibration/Forced.lean`,
+`EngFacts/Cert/Mechanics/Forced.lean`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `kind` | `"forced-vibration"` | required |
+| `M`, `C`, `K` | `n × n` rationals | mass, damping and stiffness matrices |
+| `F` | `n` rationals | load amplitude |
+| `omega` | rational `Ω` | excitation circular frequency (rad/s) |
+| `a`, `b` | `n` rationals | response `x(t) = a cos(Ω t) + b sin(Ω t)` |
+| `amplitudeLimits` | `n` rationals `A ≥ 0` | required bound on each displacement |
+
+**What is checked**, exactly: `(K − Ω² M) a + Ω C b = F`,
+`(K − Ω² M) b − Ω C a = 0`, and `a_i² + b_i² ≤ A_i²` for every `i`. The
+steady-state equations are linear, so for rational data the response is
+rational and the check has no tolerance.
+
+**What it proves**, over `ℝ`: `x` solves the equation of motion at every
+time (`VerifiedForced.isForcedSolution`) and `|x_i(t)| ≤ A_i` for all `t`
+(`VerifiedForced.abs_le`). Any other solution differs from `x` by a free
+vibration, whose energy never increases with dissipative damping
+(`IsForcedSolution.sub`, `energy_antitone`).
+
+`examples/python/forced_vibration.py` produces certificates
+(`forced_vibration_certificate` solves the `2n × 2n` system exactly).
+
+**Limits.** One harmonic load and its steady state; linear viscous damping;
+the model, not the built structure. Transients are covered only through the
+energy argument above.
+
+**Error messages**: shape errors;
+`(K - Ω²M)·a + Ω·C·b ≠ F: a, b are not the steady-state response`,
+`(K - Ω²M)·b - Ω·C·a ≠ 0: …`, `degree of freedom i: amplitude exceeds amplitudeLimits[i]`.
 
 ## Versioning
 

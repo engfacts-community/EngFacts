@@ -23,6 +23,13 @@ entries (the slack entry is ignored). The checker verifies the power flow
 equations exactly (`DCGrid.State.Valid`) and that every line is within its
 thermal limit (`DCGrid.State.WithinLimits`).
 
+**N−1.** Optional fields `contingencies` (one entry
+`{"line": k, "angles": [...]}` for **every** line, each line exactly once)
+and `emergencyLimits` (one per line; default: the normal limits) claim N−1
+security: for every single line outage, the given angles are a valid
+post-contingency power flow with every remaining line within its emergency
+limit (`DCGrid.N1Secure`).
+
 ## Main definitions
 
 * `Cert.LineLit`, `Cert.DCPowerFlowLit`: the raw schema.
@@ -33,6 +40,8 @@ thermal limit (`DCGrid.State.WithinLimits`).
 ## Main statements
 
 * `Cert.VerifiedDCPowerFlow.slack_balance`, `.within_limits`.
+* `Cert.VerifiedDCPowerFlow.n1Secure`: when the N−1 part was checked, the
+  grid is N−1 secure.
 
 ## Tags
 
@@ -55,6 +64,14 @@ structure LineLit where
   limit : RatLit
   deriving FromJson, ToJson, Repr, Inhabited
 
+/-- A post-contingency state: the line out of service and the new angles. -/
+structure ContingencyLit where
+  /-- Index of the line out of service. -/
+  line : Nat
+  /-- Bus angles after the outage. -/
+  angles : Array RatLit
+  deriving FromJson, ToJson, Repr, Inhabited
+
 /-- Raw (untrusted) DC power flow certificate. -/
 structure DCPowerFlowLit where
   /-- Must be `"dc-power-flow"`. -/
@@ -67,6 +84,10 @@ structure DCPowerFlowLit where
   injections : Array RatLit
   /-- Claimed voltage angle at each bus. -/
   angles : Array RatLit
+  /-- Emergency (post-contingency) limit of each line; default: `limit`. -/
+  emergencyLimits : Option (Array RatLit) := none
+  /-- Post-contingency states, one per line (N−1). -/
+  contingencies : Option (Array ContingencyLit) := none
   deriving FromJson, ToJson, Repr
 
 /-- A verified DC power flow: solution and line limits. -/
@@ -81,6 +102,12 @@ structure VerifiedDCPowerFlow where
   valid : state.Valid
   /-- **Proof** that every line is within its limit. -/
   secure : state.WithinLimits
+  /-- Emergency limits used for the N−1 check. -/
+  emergency : Fin grid.graph.numEdges → ℚ
+  /-- Whether N−1 security was checked. -/
+  n1 : Bool
+  /-- **Proof** of N−1 security when `n1 = true`. -/
+  n1_spec : n1 = true → ∃ post, grid.N1Secure state post emergency
 
 /-- The slack bus balances the other injections. -/
 theorem VerifiedDCPowerFlow.slack_balance (V : VerifiedDCPowerFlow) :
@@ -91,6 +118,12 @@ theorem VerifiedDCPowerFlow.slack_balance (V : VerifiedDCPowerFlow) :
 theorem VerifiedDCPowerFlow.within_limits (V : VerifiedDCPowerFlow) (j) :
     |V.state.flow j| ≤ V.grid.limit j :=
   V.secure j
+
+/-- A verified N−1 certificate: after any single line outage there is a valid
+post-contingency state with every remaining line within its emergency limit. -/
+theorem VerifiedDCPowerFlow.n1Secure (V : VerifiedDCPowerFlow) (h : V.n1 = true) :
+    ∃ post, V.grid.N1Secure V.state post V.emergency :=
+  V.n1_spec h
 
 section Parse
 
@@ -131,8 +164,42 @@ def verifyDCPowerFlow (c : DCPowerFlowLit) : Except String VerifiedDCPowerFlow :
     if let some j := (List.finRange graph.numEdges).find? fun j =>
         ¬ |state.flow j| ≤ grid.limit j then
       throw s!"lines[{j}]: flow {state.flow j} exceeds the limit {grid.limit j}"
+    let m := graph.numEdges
+    let emArr ← match c.emergencyLimits with
+      | none => pure ((List.finRange m).toArray.map fun j => grid.limit j)
+      | some e => do
+        checkVector "emergencyLimits" e m
+        pure (e.map RatLit.toRat)
+    let emergency : Fin m → ℚ := fun j => emArr.getD j 0
     if hv : state.Valid then
-      if hs : state.WithinLimits then pure ⟨n, grid, state, hv, hs⟩
+      if hs : state.WithinLimits then
+        match c.contingencies with
+        | none => pure ⟨n, grid, state, hv, hs, emergency, false, fun h => by simp at h⟩
+        | some cs =>
+          unless cs.size = m do
+            throw s!"contingencies: expected one per line ({m}), got {cs.size}"
+          let mut post : Array (Option (Array RatLit)) := Array.replicate m none
+          for (ct, t) in cs.toList.zip (List.range cs.size) do
+            unless ct.line < m do
+              throw s!"contingencies[{t}]: line {ct.line} out of range (m = {m})"
+            if (post.getD ct.line none).isSome then
+              throw s!"contingencies[{t}]: line {ct.line} listed twice"
+            checkVector s!"contingencies[{t}].angles" ct.angles n
+            post := post.set! ct.line (some ct.angles)
+          let postState : Fin m → grid.State := fun k =>
+            ⟨fun i => vecEntry ((post.getD k none).getD #[]) i⟩
+          if let some k := (List.finRange m).find? fun k => ¬ (postState k).ValidWithout k then
+            throw s!"contingency of line {k}: the angles are not a valid \
+              post-contingency power flow"
+          if let some k := (List.finRange m).find? fun k =>
+              ¬ (postState k).WithinLimitsWithout k emergency then
+            let j := (List.finRange m).find? fun j =>
+              j ≠ k ∧ ¬ |(postState k).flow j| ≤ emergency j
+            throw s!"contingency of line {k}: line {j.map (·.val) |>.getD 0} \
+              exceeds its emergency limit"
+          if h1 : grid.N1Secure state postState emergency then
+            pure ⟨n, grid, state, hv, hs, emergency, true, fun _ => ⟨postState, h1⟩⟩
+          else throw "certificate invalid (N-1)"
       else throw "certificate invalid (limits)"
     else throw "certificate invalid"
   else throw "internal error: susceptance (please report)"

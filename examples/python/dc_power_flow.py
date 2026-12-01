@@ -12,6 +12,11 @@ generator balances the system.
 Two variants must be rejected: a peak-load case that overloads a line, and
 a certificate with a wrong angle.
 
+**N−1 security** (emergency ratings 125 % of normal): the grid as built is not
+N−1 secure (the producer reports the first outage that overloads a line),
+so no N−1 certificate is produced; with a second circuit on lines 0–1 and 3–4 it is, and Lean checks
+the post-contingency power flow of every single line outage.
+
 Usage:
     python3 dc_power_flow.py            # build, check, print a summary
     python3 dc_power_flow.py --write    # also refresh examples/certificates/
@@ -39,14 +44,31 @@ def grid(load_scale: F = F(1)) -> DCGrid:
     return DCGrid(5, lines, 0, injections)
 
 
+def reinforced() -> DCGrid:
+    """Second circuits on lines 0–1 and 3–4."""
+    g = grid()
+    g.lines = g.lines + [g.lines[0], g.lines[5]]
+    return g
+
+
 def main() -> int:
     cases = {"five_bus": grid()}
     peak = grid(F(13, 10))   # 30 % more load
     certs = {k: dc_power_flow_certificate(g) for k, g in cases.items()}
+    try:
+        dc_power_flow_certificate(grid(), n1=True, emergency_factor=F(5, 4))
+        print("five_bus N-1: UNEXPECTED certificate")
+        return 1
+    except ValueError as e:
+        print(f"five_bus N-1: {e}")
+    certs["reinforced_n1"] = dc_power_flow_certificate(reinforced(), n1=True, emergency_factor=F(5, 4))
     bad = {"overload_peak": dc_power_flow_certificate(peak)}
     c = copy.deepcopy(certs["five_bus"])
     c["angles"][2]["num"] += 1
     bad["wrong_angle"] = c
+    c = copy.deepcopy(certs["reinforced_n1"])
+    c["contingencies"][3]["angles"] = c["contingencies"][2]["angles"]  # another outage's flow
+    bad["n1_wrong_contingency"] = c
     for name, g in {"five_bus": cases["five_bus"], "overload_peak": peak}.items():
         flows = line_flows(g, dc_power_flow(g))
         load = max(abs(f) / l[3] for f, l in zip(flows, g.lines))
