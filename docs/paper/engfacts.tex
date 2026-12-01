@@ -151,6 +151,20 @@ type systems~\cite{kennedy2010units}.
 positivity and range proofs; \code{PosUnit} carries a positive conversion
 factor, with proved round-trip lemmas.
 
+\paragraph{Potentials.} \code{Core.Potential} states, for any step map
+$f$, the three potential arguments used throughout the library and in
+program analysis: if $c(x) + V(f x) \le V(x)$ along a run, the total cost
+of $n$ steps is at most $V(x_0) - V(f^n x_0)$ (amortised
+analysis~\cite{tarjan1985}); a potential that is positive and decreases by
+$\Delta$ while a loop runs bounds the iterations by $(n-1)\Delta < V(x_0)$
+(Floyd's ranking argument~\cite{floyd1967}); and $V(f x) \le \rho V(x)$
+gives $V(f^n x) \le \rho^n V(x)$. On graphs, the edge counts of a directed
+walk from $a$ to $b$ are a flow conserving the injections $[a] - [b]$, so by
+Tellegen's theorem node potentials telescope along it, and edge costs
+bounded by potential drops bound the cost of every walk by
+$\pi_a - \pi_b$: the weak-duality argument behind flow-based worst-case
+execution time bounds (implicit path enumeration).
+
 \paragraph{Finite graphs.} \code{FinGraph n} has edges between distinct
 vertices of \code{Fin n}. Reachability is an inductive proposition; a
 computable fixpoint checker \code{connectedFromB} is proved sound:
@@ -212,6 +226,31 @@ bound on every state component, and convergence to the origin, which also
 apply to the zero-input trajectories of the state-space systems above. The untrusted producer solves
 $A^\top P A - P = -I$ exactly and factorises; a $2\times 2$ closed loop is
 checked by \code{decide +kernel} in the test suite.
+
+\paragraph{Implementation effects: disturbances and delay.} A controller as
+implemented does not realise $x_{k+1} = A x_k$ exactly. Fixed-point rounding
+and quantisation add a disturbance, $x_{k+1} = A x_k + w_k$. If
+$V(w_k) \le \gamma$ and $\rho' = (1+\eta)\rho < 1$ for some $\eta > 0$,
+the unchanged certificate of $A$ gives, by a Young-type inequality
+$V(a+b) \le (1+\eta) V(a) + (1 + 1/\eta) V(b)$,
+\[
+  V(x_k) \le \rho'^k V(x_0) + \frac{(1 + 1/\eta)\gamma}{1 - \rho'},
+\]
+an explicit ultimate bound in the sense of input-to-state
+stability~\cite{sontag2008iss}. For componentwise bounds
+$|w_{k,i}| \le \delta_i$ the checker takes
+$\gamma = \sum_{ij} |P_{ij}| \delta_i \delta_j$ and reports the bound on
+every $x_{k,i}^2$. A control task that completes within one sampling period
+applies $u_k = K x_{k-1}$; with $z_k = (x_k, x_{k-1})$ the loop is
+$z_{k+1} = \left[\begin{smallmatrix} A & BK \\ I & 0 \end{smallmatrix}\right] z_k$,
+and a certificate for this matrix bounds the delayed loop
+(\code{Control.Lyapunov.Delay}). The assumption that the task always meets
+the period is a timing property of the controller's code, established by
+worst-case execution and response-time analysis outside \EF{}. In our example a
+gain that is stable without the delay (spectral radius $0.50$) is unstable
+with it ($1.23$); a moderate gain is certified with the quantisation error
+of the actuator, the proved bound being conservative by about two orders of
+magnitude compared with simulation.
 
 \paragraph{Continuous time.} For $\dot x = A x$ the certificate replaces
 $\rho$ by a decay rate $\alpha > 0$ and the second factorisation by
@@ -635,7 +674,7 @@ measured on GitHub-hosted runners (4 cores) by the project's continuous
 integration and benchmark workflows. On top of the prebuilt Mathlib cache,
 every module compiles in under 3\,s; the whole Lean job (fetching the
 Mathlib cache, building, running the tests) takes about 2 minutes, and
-auditing the axioms of all 2{,}255 EngFacts declarations about 30\,s.
+auditing the axioms of all 2{,}340 EngFacts declarations about 30\,s.
 Checking one small certificate through the interpreter takes 1.6\,s on the
 runner of Table~\ref{tab:bench} (AMD EPYC~7763), almost all of it loading
 the Lean environment; eight Warren trusses (3 to 17 nodes) in a single call
@@ -692,7 +731,8 @@ Module & Lines & Theorems & Highlights \\
 Core.Units (Lean core only) & 217 & 18 & dimension algebra, Hooke's law, Euler load \\
 Core.Bounds & 114 & 6 & positivity closure, unit round trip \\
 Core.Graph (Lean core only) & 175 & 8 & sound connectivity checker \\
-Core.FlowNetwork & 118 & 4 & global balance, Tellegen's theorem \\
+Core.FlowNetwork & 217 & 9 & Tellegen's theorem, walks as unit flows \\
+Core.Potential & 134 & 4 & amortised, ranking and contraction bounds \\
 Core.QuadForm & 110 & 7 & quadratic forms, exact PSD certificates \\
 Core.QuadForm.Deriv & 54 & 2 & derivatives along trajectories \\
 Control.StateSpace & 156 & 11 & superposition, $A^k x_0$, CT equilibria \\
@@ -700,6 +740,8 @@ Control.Stability & 113 & 6 & invariance, ranking functions, quadratic test \\
 Control.Feedback & 136 & 7 & series/parallel/feedback realisations \\
 Control.Lyapunov.Discrete & 176 & 7 & discrete-time Lyapunov certificates \\
 Control.Lyapunov.Continuous & 253 & 10 & continuous-time Lyapunov certificates \\
+Control.Lyapunov.Disturbance & 160 & 4 & bounded disturbances, ultimate bound \\
+Control.Lyapunov.Delay & 93 & 2 & one-sample computation delay \\
 Civil.Truss.Mesh & 99 & 1 & positive element length \\
 Civil.Truss.Boundary & 119 & 2 & restraint counting \\
 Civil.Truss.Equilibrium & 175 & 8 & force and moment balance \\
@@ -718,7 +760,7 @@ Cert.Basic & 94 & 0 & shared JSON helpers \\
 Cert.Truss.Equilibrium & 174 & 2 & equilibrium certificates \\
 Cert.Truss.Design & 136 & 2 & design certificates \\
 Cert.Truss.Stability & 400 & 3 & stability certificates \\
-Cert.Control.Lyapunov & 238 & 4 & Lyapunov certificates \\
+Cert.Control.Lyapunov & 293 & 5 & Lyapunov certificates \\
 Cert.Economics.CashFlow & 158 & 4 & cash-flow certificates \\
 Cert.Energy.PipeNetwork & 171 & 2 & pipe network certificates \\
 Cert.Energy.DCPowerFlow & 347 & 5 & DC power flow certificates \\
@@ -727,7 +769,7 @@ Cert.Mechanics.Equilibrium & 131 & 1 & static-equilibrium certificates \\
 Cert.Mechanics.Forced & 132 & 2 & forced-vibration certificates \\
 Cert.Mechanics.Frequency & 159 & 2 & frequency certificates \\
 \midrule
-Total & 6{,}876 & 227 & \\
+Total & 7{,}417 & 243 & \\
 \bottomrule
 \end{tabular}
 \caption{\EF{} modules (generated by \code{scripts/module\_stats.py}). Lines include docstrings; theorem counts include \code{@[simp]} lemmas.}\label{tab:modules}

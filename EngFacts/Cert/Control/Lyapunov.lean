@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 import EngFacts.Cert.Basic
 import EngFacts.Control.Lyapunov.Continuous
 import EngFacts.Control.Lyapunov.Discrete
+import EngFacts.Control.Lyapunov.Disturbance
 
 /-!
 # Lyapunov certificates for linear systems (JSON)
@@ -34,10 +35,16 @@ fields with `alpha` (`α > 0`) instead of `rho`, and
 * `Cert.VerifiedLyapunov`: the parsed `A` and certificate, with a **proof**
   of `LyapunovCert.Valid`.
 * `Cert.verifyLyapunov`, `Cert.verifyLyapunovJson`.
+* `Cert.DisturbanceLit`: optional bounded disturbance of a `dlti-lyapunov`
+  certificate (componentwise bounds `δ`, parameter `η`).
 * `Cert.VerifiedCTLyapunov`, `Cert.verifyCTLyapunov`,
   `Cert.verifyCTLyapunovJson`.
 
 ## Main statements
+
+* `Cert.VerifiedLyapunov.disturbed_sq_le`: with a `disturbance` field, every
+  trajectory of `x[k+1] = A x[k] + w[k]` with `|w[k]ᵢ| ≤ δᵢ` obeys an explicit
+  bound that tends to the ultimate bound `(1 + 1/η) γ / ((1 − ρ') ε)`.
 
 * `Cert.VerifiedLyapunov.sq_le`, `Cert.VerifiedLyapunov.tendsto_zero`: the
   transient bound and convergence for every verified certificate.
@@ -54,6 +61,14 @@ continuous time, JSON
 open Lean Matrix EngFacts.StateSpace
 
 namespace EngFacts.Cert
+
+/-- A bounded disturbance `|wᵢ| ≤ δᵢ` with the parameter `η > 0`. -/
+structure DisturbanceLit where
+  /-- Componentwise bounds `δᵢ ≥ 0`. -/
+  bound : Array RatLit
+  /-- Parameter `η > 0` with `(1 + η) ρ < 1`. -/
+  eta : RatLit
+  deriving FromJson, ToJson, Repr
 
 /-- Raw (untrusted) Lyapunov certificate. -/
 structure LyapunovLit where
@@ -75,6 +90,8 @@ structure LyapunovLit where
   L2 : Array (Array RatLit)
   /-- Diagonal of the factorisation of `ρ P − Aᵀ P A`. -/
   D2 : Array RatLit
+  /-- Optional bounded disturbance. -/
+  disturbance : Option DisturbanceLit := none
   deriving FromJson, ToJson, Repr
 
 /-- A verified Lyapunov certificate: system, witness, and a validity proof. -/
@@ -87,6 +104,25 @@ structure VerifiedLyapunov where
   cert : LyapunovCert (Fin n) ℚ
   /-- **Proof** of validity. -/
   valid : cert.Valid A
+  /-- Disturbance bounds `δ`, `η` and `γ = Σ |Pᵢⱼ| δᵢ δⱼ`, if given. -/
+  disturbance : Option ((Fin n → ℚ) × ℚ × ℚ)
+  /-- **Proof** of the disturbance conditions. -/
+  disturbance_spec : ∀ δ η γ, disturbance = some (δ, η, γ) →
+    0 < η ∧ (1 + η) * cert.rho < 1 ∧ γ = ∑ i, ∑ j, |cert.P i j| * δ i * δ j
+
+/-- **Bounded disturbances**: every trajectory of `x[k+1] = A x[k] + w[k]` with
+`|w[k]ᵢ| ≤ δᵢ` obeys `x[k]ᵢ² ≤ (ρ'ᵏ V(x[0]) + (1 + 1/η) γ / (1 − ρ')) / ε`,
+`ρ' = (1 + η) ρ`. -/
+theorem VerifiedLyapunov.disturbed_sq_le (V : VerifiedLyapunov) {δ : Fin V.n → ℚ} {η γ : ℚ}
+    (hd : V.disturbance = some (δ, η, γ)) {x w : ℕ → Fin V.n → ℚ}
+    (hx : ∀ k, x (k + 1) = V.A *ᵥ x k + w k) (hw : ∀ k i, |w k i| ≤ δ i) (k : ℕ)
+    (i : Fin V.n) :
+    x k i ^ 2 ≤ (((1 + η) * V.cert.rho) ^ k * quadForm V.cert.P (x 0) +
+      (1 + 1 / η) * γ / (1 - (1 + η) * V.cert.rho)) / V.cert.eps := by
+  obtain ⟨hη, hρ, hγ⟩ := V.disturbance_spec δ η γ hd
+  refine V.valid.disturbed_sq_le hx (fun k => ?_) hη hρ k i
+  rw [hγ]
+  exact StateSpace.quadForm_le_of_abs_le _ (hw k)
 
 /-- Every verified certificate gives the transient bound
 `(Aᵏ x)ᵢ² ≤ ρᵏ V(x) / ε`. -/
@@ -184,7 +220,26 @@ def verifyLyapunov (c : LyapunovLit) : Except String VerifiedLyapunov := do
   unless decide (cert.rho • cert.P - Aᵀ * cert.P * A =
       cert.L₂ * Matrix.diagonal cert.D₂ * cert.L₂ᵀ) do
     throw "rho·P - Aᵀ·P·A ≠ L2·diag(D2)·L2ᵀ"
-  if h : cert.Valid A then pure ⟨n, A, cert, h⟩
+  if h : cert.Valid A then
+    match c.disturbance with
+    | none => pure ⟨n, A, cert, h, none, fun _ _ _ e => by simp at e⟩
+    | some d =>
+      checkVector "disturbance.bound" d.bound n
+      if d.eta.den = 0 then throw "disturbance.eta: zero denominator"
+      let δ := vec d.bound
+      let η := d.eta.toRat
+      if let some i := (List.finRange n).find? (fun i => decide (δ i < 0)) then
+        throw s!"disturbance.bound[{i}] is negative"
+      unless decide (0 < η) do throw "disturbance.eta must be > 0"
+      unless decide ((1 + η) * cert.rho < 1) do
+        throw "disturbance: need (1 + eta)·rho < 1 (choose a smaller eta)"
+      let γ := ∑ i, ∑ j, |cert.P i j| * δ i * δ j
+      if hd : 0 < η ∧ (1 + η) * cert.rho < 1 then
+        pure ⟨n, A, cert, h, some (δ, η, γ), fun δ' η' γ' e => by
+          simp only [Option.some.injEq, Prod.mk.injEq] at e
+          obtain ⟨rfl, rfl, rfl⟩ := e
+          exact ⟨hd.1, hd.2, rfl⟩⟩
+      else throw "certificate invalid (disturbance)"
   else throw "certificate invalid"
 
 /-- Parse a JSON string and `verifyLyapunov` it. -/

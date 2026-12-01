@@ -99,6 +99,9 @@ See [state-of-the-art.md](state-of-the-art.md) §9. In short:
   - stress / buckling checks via `Core.Bounds` and `Core.Units`;
   - frames (rotational DOFs, moments at nodes), 3D moment balance.
 - **Control**:
+  - tighter ultimate bounds per component (`xᵢ² ≤ (P⁻¹)ᵢᵢ V(x)`), and
+    delays longer than one sample or with jitter (one-sample delay and
+    bounded disturbances are done);
   - Lyapunov certificates for performance (bounded-real lemma, `H∞`
     bounds), invariant ellipsoids with input bounds (continuous- and
     discrete-time stability certificates are done);

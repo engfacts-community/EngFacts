@@ -36,6 +36,7 @@ covers indeterminate trusses and mechanisms.
 | `python/truss_stability.py` | Python, stdlib only | exact rank analysis | `python3 truss_stability.py` |
 | `python/lyapunov.py` | Python, stdlib only | exact Lyapunov equation + `LDLᵀ` | `python3 lyapunov.py` |
 | `python/lyapunov_continuous.py` | Python, stdlib only | same, continuous time | `python3 lyapunov_continuous.py` |
+| `python/digital_controller.py` | Python, stdlib only | delayed digital controller with quantisation | `python3 digital_controller.py` |
 | `certificates/` | JSON | — | `../scripts/engfacts-check certificates/*.json` |
 
 Run everything and check the expected outcomes:
@@ -97,6 +98,23 @@ Assembly certificates are cheaper still: on a GitHub-hosted runner a
 5,122-DOF Warren truss (423 kB certificate) is checked in 2.3 s including
 1.6 s of start-up; its right inverse would have about 26 million entries. `scripts/benchmark.py` measures this for
 growing sizes (run weekly in CI).
+
+## Digital controllers: delay and quantisation
+
+`python/digital_controller.py` certifies a sampled double integrator under
+state feedback as it is implemented: the command computed from `x[k]` is
+applied one sample later (the control task finishes within the period), and
+it is quantised with step `0.01`. The certificate is for the augmented
+matrix `[[A, −BK], [I, 0]]`, with a `disturbance` field for the quantisation
+error. A moderate gain is certified, with the proved ultimate bound
+`|xᵢ| ≤ 0.148` (a simulation shows about `0.002`: the bound is safe but
+conservative). An aggressive gain that is stable without the delay
+(spectral radius 0.50) is unstable with it (1.23): no certificate exists.
+
+| File | Outcome |
+|---|---|
+| `valid_lyapunov_delayed_quantised.json` | exponentially stable; `ultimateBound ≈ 0.0219` on every `xᵢ²` |
+| `invalid_lyapunov_delayed_eta.json` | rejected: `(1 + η) ρ ≥ 1` |
 
 ## Lyapunov certificates (control)
 

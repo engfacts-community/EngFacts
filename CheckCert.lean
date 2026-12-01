@@ -102,9 +102,20 @@ def main (args : List String) : IO UInt32 := do
       match verifyLyapunovJson contents with
       | .ok V =>
         let rho := toString V.cert.rho
-        report true [("kind", kind), ("verdict", "exponentially-stable"), ("states", V.n),
-          ("rho", rho)]
-          s!"  (exponentially stable: V(x_k) ≤ rho^k V(x_0), rho = {rho}; states = {V.n})"
+        match V.disturbance with
+        | none =>
+          report true [("kind", kind), ("verdict", "exponentially-stable"), ("states", V.n),
+            ("rho", rho)]
+            s!"  (exponentially stable: V(x_k) ≤ rho^k V(x_0), rho = {rho}; states = {V.n})"
+        | some (_, η, γ) =>
+          let ρ' := (1 + η) * V.cert.rho
+          let ub := (1 + 1 / η) * γ / ((1 - ρ') * V.cert.eps)
+          report true [("kind", kind), ("verdict", "exponentially-stable"), ("states", V.n),
+            ("rho", rho), ("disturbedRate", toString ρ'), ("gamma", toString γ),
+            ("ultimateBound", toString ub)]
+            (s!"  (exponentially stable, rho = {rho}; with the bounded disturbance " ++
+              s!"x_k,i^2 ≤ {ρ'}^k V(x_0)/eps + {ub} ≈ " ++
+              s!"{Float.ofInt ub.num / Float.ofNat ub.den}; states = {V.n})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

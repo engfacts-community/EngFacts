@@ -13,8 +13,8 @@ folders, as in Mathlib.
 
 | Folder | Contents | Status |
 |---|---|---|
-| `EngFacts/Core/` | foundations shared by every discipline: physical dimensions and units (`Units`), positivity refinements (`Bounds`), finite graphs (`Graph`), flows on networks and Tellegen's theorem (`FlowNetwork`), quadratic forms and exact PSD certificates (`QuadForm`, `QuadForm/Deriv`) | v0.2 |
-| `EngFacts/Control/` | state-space models (`StateSpace`), invariance and Lyapunov arguments (`Stability`), interconnections (`Feedback`), exact Lyapunov certificates (`Lyapunov/Discrete`, `Lyapunov/Continuous`) | v0.2 |
+| `EngFacts/Core/` | foundations shared by every discipline: physical dimensions and units (`Units`), positivity refinements (`Bounds`), finite graphs (`Graph`), flows on networks and Tellegen's theorem (`FlowNetwork`), quadratic forms and exact PSD certificates (`QuadForm`, `QuadForm/Deriv`), potential and ranking functions on step maps (`Potential`) | v0.2 |
+| `EngFacts/Control/` | state-space models (`StateSpace`), invariance and Lyapunov arguments (`Stability`), interconnections (`Feedback`), exact Lyapunov certificates (`Lyapunov/Discrete`, `Lyapunov/Continuous`), bounded disturbances and computation delay (`Lyapunov/Disturbance`, `Lyapunov/Delay`) | v0.2 |
 | `EngFacts/Civil/Truss/` | pin-jointed trusses: meshes, supports, equilibrium, statics matrix and virtual work, stability and determinacy, assembly sequences, member strength and Euler buckling | v0.2 |
 | `EngFacts/Energy/Hydraulic/` | water distribution networks (`PipeNetwork`): continuity, head loss, mass and power balance | v0.2 |
 | `EngFacts/Energy/Grid/` | transmission grids, DC power flow, line limits, N−1 security for line and generator outages (`DCPowerFlow`) | v0.3 |

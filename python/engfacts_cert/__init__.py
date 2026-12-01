@@ -531,8 +531,16 @@ def ldl(M: Sequence[Sequence[Fraction]]) -> tuple[Mat, list[Fraction]]:
 
 def lyapunov_certificate(A: Sequence[Sequence[Fraction | int | str]],
                          P: Sequence[Sequence[Fraction]] | None = None,
-                         eps: Fraction | None = None, rho: Fraction | None = None) -> dict:
+                         eps: Fraction | None = None, rho: Fraction | None = None,
+                         disturbance: Sequence[Fraction | int | str] | None = None,
+                         eta: Fraction | int | str | None = None) -> dict:
     """Build a ``dlti-lyapunov`` certificate for ``x[k+1] = A x[k]``.
+
+    With ``disturbance`` (componentwise bounds ``δ``, ``|w[k]ᵢ| ≤ δᵢ``), the
+    certificate also covers ``x[k+1] = A x[k] + w[k]`` (fixed-point rounding,
+    quantisation): the checker then proves an explicit ultimate bound
+    (``ultimate_bound``). ``eta`` (default: halfway to the limit
+    ``(1 + η) ρ < 1``) trades the decay rate for the size of the bound.
 
     By default ``P`` solves ``AᵀPA − P = −I`` exactly, so ``P ≽ I``; then
     ``ε = 1/2`` and ``ρ = 1 − 1/(2·trace P)`` always work. ``P``, ``ε`` and ``ρ``
@@ -560,12 +568,32 @@ def lyapunov_certificate(A: Sequence[Sequence[Fraction | int | str]],
     except ValueError as e:
         raise ValueError(f"no Lyapunov certificate with these parameters: {e}") from None
     m = lambda X: [[_rat(x) for x in row] for row in X]
-    return {
+    cert = {
         "kind": "dlti-lyapunov",
         "A": m(A), "P": m(P), "epsilon": _rat(eps), "rho": _rat(rho),
         "L1": m(L1), "D1": [_rat(x) for x in D1],
         "L2": m(L2), "D2": [_rat(x) for x in D2],
     }
+    if disturbance is not None:
+        delta = [Fraction(d) for d in disturbance]
+        if len(delta) != n:
+            raise ValueError(f"disturbance needs {n} bounds")
+        eta = Fraction(eta) if eta is not None else (1 / rho - 1) / 2
+        cert["disturbance"] = {"bound": [_rat(d) for d in delta], "eta": _rat(eta)}
+    return cert
+
+
+def ultimate_bound(cert: dict) -> Fraction:
+    """Exact ultimate bound ``(1 + 1/η) γ / ((1 − (1 + η) ρ) ε)`` on every
+    ``x[k]ᵢ²`` of a ``dlti-lyapunov`` certificate with a ``disturbance``, where
+    ``γ = Σᵢ Σⱼ |Pᵢⱼ| δᵢ δⱼ`` (the value ``engfacts-check`` proves)."""
+    f = lambda r: Fraction(r["num"], r["den"])
+    P = [[f(x) for x in row] for row in cert["P"]]
+    d = [f(x) for x in cert["disturbance"]["bound"]]
+    eta, rho, eps = f(cert["disturbance"]["eta"]), f(cert["rho"]), f(cert["epsilon"])
+    n = len(P)
+    gamma = sum((abs(P[i][j]) * d[i] * d[j] for i in range(n) for j in range(n)), Fraction(0))
+    return (1 + 1 / eta) * gamma / ((1 - (1 + eta) * rho) * eps)
 
 
 def clyap_exact(A: Sequence[Sequence[Fraction]], Q: Sequence[Sequence[Fraction]] | None = None) -> Mat:
@@ -1177,6 +1205,8 @@ class CheckResult:
     #: cash flows: exact NPV at the discount rate, and the IRR bracket
     npv: str | None = None
     irr_bracket: str | None = None
+    #: Lyapunov with a disturbance: the proved ultimate bound on every x[k]ᵢ², "num/den"
+    ultimate_bound: str | None = None
 
 
 def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
@@ -1210,7 +1240,7 @@ def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
                                    o.get("rho"), o.get("alpha"), o.get("tolerance"),
                                    o.get("supply"), o.get("slackInjection"),
                                    o.get("lambda"), o.get("upper"), o.get("npv"),
-                                   o.get("irrBracket")))
+                                   o.get("irrBracket"), o.get("ultimateBound")))
     return results
 
 

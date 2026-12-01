@@ -64,7 +64,12 @@ It does **not** establish that:
   stable in practice: the statement concerns the exact linear model
   `x[k+1] = A x[k]` or `ẋ = A x`; sampling, discretisation, quantisation, saturation, delays, nonlinear
   effects, model uncertainty and the controller's floating-point
-  implementation are not covered;
+  implementation are not covered. With a `disturbance` field, the bound
+  covers additive disturbances within the stated bounds, and only if the
+  actual rounding or quantisation error of the implementation is within
+  them; the one-sample-delay model (`Control.Lyapunov.Delay`) holds only if
+  the control task always completes within one sampling period, a timing
+  guarantee that EngFacts assumes and does not check;
 * a **pipe network** state certified within a tolerance is close to the exact
   solution of the network equations, or meets pressure requirements: the
   certificate concerns the given state of a steady, incompressible model

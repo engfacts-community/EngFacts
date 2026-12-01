@@ -77,6 +77,26 @@
       "items": {
         "$ref": "#/$defs/rat"
       }
+    },
+    "disturbance": {
+      "type": "object",
+      "description": "Optional bounded disturbance x[k+1] = A x[k] + w[k] with |w[k]_i| <= bound[i]; eta > 0 with (1 + eta) rho < 1.",
+      "required": [
+        "bound",
+        "eta"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "bound": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rat"
+          }
+        },
+        "eta": {
+          "$ref": "#/$defs/rat"
+        }
+      }
     }
   }
 }

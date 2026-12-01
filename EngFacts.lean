@@ -24,12 +24,15 @@ import EngFacts.Civil.Truss.Statics
 import EngFacts.Civil.Truss.Strength
 import EngFacts.Control.Feedback
 import EngFacts.Control.Lyapunov.Continuous
+import EngFacts.Control.Lyapunov.Delay
 import EngFacts.Control.Lyapunov.Discrete
+import EngFacts.Control.Lyapunov.Disturbance
 import EngFacts.Control.Stability
 import EngFacts.Control.StateSpace
 import EngFacts.Core.Bounds
 import EngFacts.Core.FlowNetwork
 import EngFacts.Core.Graph
+import EngFacts.Core.Potential
 import EngFacts.Core.QuadForm
 import EngFacts.Core.QuadForm.Deriv
 import EngFacts.Core.Units

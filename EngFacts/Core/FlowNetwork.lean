@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring
 import EngFacts.Core.Graph
 
@@ -25,12 +26,21 @@ or the continuity equation.
 * `FinGraph.numEdges`, `FinGraph.edge`: edges indexed by `Fin m`.
 * `FinGraph.netOutflow q i`: flow leaving vertex `i`.
 * `FinGraph.Conserves q s`: continuity at every vertex (decidable).
+* `FinGraph.IsWalk a b js`: the edges `js`, traversed from `u` to `v`, form a
+  directed walk from `a` to `b` (decidable).
 
 ## Main statements
 
 * `FinGraph.sum_netOutflow`: the net outflows sum to zero.
 * `FinGraph.Conserves.sum_eq_zero`: **global balance**, total injection is
   zero (sources supply exactly what sinks take).
+* `FinGraph.IsWalk.conserves`: the edge counts of a directed walk from `a`
+  to `b` are a flow conserving a unit injection at `a` and withdrawal at `b`;
+  hence potentials telescope along it (`FinGraph.IsWalk.telescope`), and if
+  every edge cost is at most the potential drop along it, the cost of the
+  walk is at most `π a − π b` (`FinGraph.IsWalk.cost_le`): the weak-duality
+  argument behind flow-based bounds such as implicit path enumeration (IPET)
+  in worst-case execution time analysis.
 * `FinGraph.sum_mul_netOutflow`, `FinGraph.Conserves.tellegen`:
   **Tellegen's theorem**, for any potentials `p` (heads, voltages,
   temperatures), `Σₑ q e · (p u − p v) = Σᵢ p i · s i`: the power
@@ -112,6 +122,95 @@ theorem Conserves.tellegen {q : Fin g.numEdges → R} {s : Fin n → R} (h : g.C
     ∑ j, q j * (p (g.edge j).u - p (g.edge j).v) = ∑ i, p i * s i := by
   rw [← g.sum_mul_netOutflow q p]
   exact Finset.sum_congr rfl fun i _ => by rw [h i]
+
+/-! ### Directed walks are unit flows -/
+
+variable (g)
+
+/-- The edges `js`, each traversed from its `u` to its `v`, form a directed
+walk from `a` to `b`. -/
+def IsWalk : Fin n → Fin n → List (Fin g.numEdges) → Prop
+  | a, b, [] => a = b
+  | a, b, j :: js => (g.edge j).u = a ∧ IsWalk (g.edge j).v b js
+
+instance decIsWalk : ∀ (a b : Fin n) (js : List (Fin g.numEdges)), Decidable (g.IsWalk a b js)
+  | a, b, [] => inferInstanceAs (Decidable (a = b))
+  | _, b, j :: js =>
+    have := decIsWalk (g.edge j).v b js
+    inferInstanceAs (Decidable (_ ∧ _))
+
+theorem netOutflow_add (q₁ q₂ : Fin g.numEdges → R) (i : Fin n) :
+    g.netOutflow (q₁ + q₂) i = g.netOutflow q₁ i + g.netOutflow q₂ i := by
+  simp only [netOutflow, Pi.add_apply, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  split_ifs <;> ring
+
+/-- A unit flow on edge `j` leaves `u` and enters `v`. -/
+theorem netOutflow_single (j : Fin g.numEdges) (i : Fin n) :
+    g.netOutflow (fun k => if k = j then (1 : R) else 0) i =
+      (if (g.edge j).u = i then 1 else 0) - (if (g.edge j).v = i then 1 else 0) := by
+  simp only [netOutflow, Finset.sum_sub_distrib]
+  rw [Finset.sum_eq_single j, Finset.sum_eq_single j]
+  · simp
+  · intro k _ hk; simp [hk]
+  · simp
+  · intro k _ hk; simp [hk]
+  · simp
+
+variable {g}
+
+/-- **A walk is a unit flow**: the edge counts of a directed walk from `a` to
+`b` conserve the injections `[a] − [b]`. -/
+theorem IsWalk.conserves {a b : Fin n} {js : List (Fin g.numEdges)} (h : g.IsWalk a b js) :
+    g.Conserves (fun j => (js.count j : R))
+      (fun i => (if a = i then 1 else 0) - (if b = i then 1 else 0)) := by
+  induction js generalizing a with
+  | nil =>
+    intro i
+    simp only [IsWalk] at h
+    subst h
+    simp [netOutflow]
+  | cons j js ih =>
+    obtain ⟨hu, hw⟩ := h
+    intro i
+    have hsplit : (fun k => ((j :: js).count k : R)) =
+        (fun k => if k = j then (1 : R) else 0) + fun k => (js.count k : R) := by
+      funext k
+      simp only [List.count_cons, Pi.add_apply, beq_iff_eq]
+      split_ifs with h1 h2 h2
+      · subst h1; push_cast; ring
+      · exact absurd h1.symm h2
+      · exact absurd h2.symm h1
+      · push_cast; ring
+    rw [hsplit, netOutflow_add, netOutflow_single, ih hw i, hu]
+    ring
+
+/-- **Potentials telescope along a walk**: `Σ_j x_j (π u − π v) = π a − π b`
+for the edge counts `x` of a walk from `a` to `b`. -/
+theorem IsWalk.telescope {a b : Fin n} {js : List (Fin g.numEdges)} (h : g.IsWalk a b js)
+    (π : Fin n → R) :
+    ∑ j, (js.count j : R) * (π (g.edge j).u - π (g.edge j).v) = π a - π b := by
+  rw [h.conserves.tellegen π]
+  simp [mul_sub, Finset.sum_sub_distrib]
+
+/-- **Weak duality along a walk**: if every edge cost is at most the potential
+drop along the edge, the cost of a walk from `a` to `b` is at most
+`π a − π b`. -/
+theorem IsWalk.cost_le {K : Type} [AddCommGroup K] [PartialOrder K] [IsOrderedAddMonoid K]
+    {a b : Fin n} {js : List (Fin g.numEdges)} (h : g.IsWalk a b js) (w : Fin g.numEdges → K)
+    (π : Fin n → K) (hw : ∀ j, w j ≤ π (g.edge j).u - π (g.edge j).v) :
+    (js.map w).sum ≤ π a - π b := by
+  induction js generalizing a with
+  | nil =>
+    simp only [IsWalk] at h
+    simp [h]
+  | cons j js ih =>
+    obtain ⟨hu, hw'⟩ := h
+    simp only [List.map_cons, List.sum_cons]
+    have := add_le_add (hw j) (ih hw')
+    rw [hu] at this
+    calc w j + (js.map w).sum ≤ π a - π (g.edge j).v + (π (g.edge j).v - π b) := this
+      _ = π a - π b := by abel
 
 end FinGraph
 

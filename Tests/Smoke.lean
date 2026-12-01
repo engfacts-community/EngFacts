@@ -705,4 +705,46 @@ def smallProjectJson : String :=
 example : twoMassCert.lam ≤ LinearVibration.rayleigh twoMass ![1, 1] :=
   twoMassCert_valid.lam_le_rayleigh (by decide +kernel)
 
+/-! ## Potentials, walks and bounded disturbances -/
+
+/-- A countdown `x ↦ x − 3` that runs while `x > 0` from `10`: the ranking
+bound gives `(n − 1) · 3 < 10` for any `n` iterations. -/
+example (n : ℕ) (hn : 1 ≤ n) (h : ∀ k < n, 0 < (fun x : ℤ => x - 3)^[k] 10) :
+    ((n - 1 : ℕ) : ℤ) * 3 < 10 :=
+  Potential.ranking_bound (fun x : ℤ => x - 3) (fun x => 0 < x) id 3 (fun _ _ => le_rfl)
+    (fun _ hx => hx) 10 n hn h
+
+/-- Edge `0 → 1` of `tri`. -/
+def triE0 : Fin tri.numEdges := ⟨0, by decide⟩
+
+/-- Edge `1 → 2` of `tri`. -/
+def triE1 : Fin tri.numEdges := ⟨1, by decide⟩
+
+/-- The edges `0 → 1 → 2` of `tri` form a walk from `0` to `2`. -/
+example : tri.IsWalk 0 2 [triE0, triE1] := by decide
+
+/-- Taken in the other order they do not. -/
+example : ¬ tri.IsWalk 0 2 [triE1, triE0] := by decide
+
+/-- Weak duality: unit edge costs are at most the drops of `π = (2, 1, 0)`, so
+the walk `0 → 1 → 2` costs at most `π 0 − π 2 = 2`. -/
+example : ([triE0, triE1].map fun _ => (1 : ℤ)).sum ≤ 2 - 0 :=
+  FinGraph.IsWalk.cost_le (a := 0) (b := 2) (by decide) (fun _ => 1) ![2, 1, 0] (by decide)
+
+/-- `x[k+1] = x[k]/2 + w[k]`, `|w[k]| ≤ 1/10`: `P = 4/3`, `ε = 1`, `ρ = 1/2`,
+`η = 1/2` (so `ρ' = 3/4`, `γ = 1/75`, ultimate bound `x² ≤ 4/25`). -/
+def halfJson (eta : String) : String :=
+  "{\"kind\":\"dlti-lyapunov\",\"A\":[[{\"num\":1,\"den\":2}]],\"P\":[[{\"num\":4,\"den\":3}]]," ++
+  "\"epsilon\":{\"num\":1,\"den\":1},\"rho\":{\"num\":1,\"den\":2}," ++
+  "\"L1\":[[{\"num\":1,\"den\":1}]],\"D1\":[{\"num\":1,\"den\":3}]," ++
+  "\"L2\":[[{\"num\":1,\"den\":1}]],\"D2\":[{\"num\":1,\"den\":3}]," ++
+  "\"disturbance\":{\"bound\":[{\"num\":1,\"den\":10}],\"eta\":" ++ eta ++ "}}"
+
+#guard match Cert.verifyLyapunovJson (halfJson "{\"num\":1,\"den\":2}") with
+  | .ok V => V.disturbance.map (fun d => (d.2.1, d.2.2)) == some ((1 : ℚ) / 2, 1 / 75)
+  | .error _ => false
+
+-- `η = 1` gives `(1 + η) ρ = 1`: rejected.
+#guard !(Cert.verifyLyapunovJson (halfJson "{\"num\":1,\"den\":1}")).toBool
+
 end EngFacts.Tests

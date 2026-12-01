@@ -74,11 +74,14 @@ planned).
 | `Core.Bounds` | `Pos`, `NonNeg`, `InRange`, `PosUnit` | closure of positivity, unit conversion round trip |
 | `Core.Graph` (Lean core only) | `Edge n`, `FinGraph n`, reachability | soundness of the connectivity checker |
 | `Core.QuadForm`, `Core.QuadForm.Deriv` | quadratic forms, exact positive-semidefiniteness certificates (`LDLᵀ`), derivatives along trajectories | transfer from `ℚ` to `ℝ` |
-| `Core.FlowNetwork` | flows on graphs, continuity (Kirchhoff's current law) | **global balance**, **Tellegen's theorem** (any commutative ring) |
+| `Core.FlowNetwork` | flows on graphs, continuity (Kirchhoff's current law), directed walks | **global balance**, **Tellegen's theorem** (any commutative ring), walks are unit flows, **weak duality along walks** |
+| `Core.Potential` | potential, ranking and Lyapunov functions on any step map | **amortised cost bound**, **ranking (iteration) bound**, geometric contraction |
 | `Control.StateSpace` | `StateSpace R σ ι ο`, `DLTI R n m p`, `ContLTI` | superposition, free/forced split, `x_k = Aᵏ x₀`, CT equilibria |
 | `Control.Stability` | invariant sets, Lyapunov functions | sublevel invariance, ranking-function reachability, quadratic test `AᵀPA ≼ P` |
 | `Control.Feedback` | series, parallel, output feedback | realisations agree with block-diagram semantics |
 | `Control.Lyapunov.Discrete` | exact Lyapunov certificates (`P`, `ε`, `ρ`, two `LDLᵀ` factorisations) | **exponential decay** `V(x_k) ≤ ρᵏ V(x₀)`, transient bound per state, **convergence to 0** |
+| `Control.Lyapunov.Disturbance` | `x[k+1] = A x[k] + w[k]` with bounded `w` (rounding, quantisation) | **input-to-state stability with an explicit ultimate bound** |
+| `Control.Lyapunov.Delay` | sampled-data loop with a one-sample computation delay | augmented-state model, stability of the delayed loop |
 | `Civil.Truss.Mesh` | `Mesh n d R` | positive element length |
 | `Civil.Truss.Boundary` | `Support`, `Boundary`, Maxwell count | at least one restraint |
 | `Civil.Truss.Equilibrium` | force-density nodal equilibrium | **global force balance**, **2D moment balance**, checker soundness |
@@ -103,7 +106,7 @@ planned).
 | `Cert.Mechanics.Frequency`, `Cert.Mechanics.Forced`, `Cert.Mechanics.Decay`, `Cert.Mechanics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Economics.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-227 theorems in about 6,900 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~2,250
+243 theorems in about 7,400 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~2,340
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages

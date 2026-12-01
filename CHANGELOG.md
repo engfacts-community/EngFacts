@@ -6,6 +6,23 @@ All notable changes to EngFacts are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `Core.Potential`: potential arguments on any step map: amortised cost
+  bound, ranking (iteration) bound, geometric contraction.
+- `Core.FlowNetwork`: directed walks (`IsWalk`, decidable) are unit flows;
+  potentials telescope along them, and edge costs bounded by potential drops
+  bound the cost of every walk (weak duality, as in IPET timing analysis).
+- `Control.Lyapunov.Disturbance`: `x[k+1] = A x[k] + w[k]` with bounded `w`
+  (rounding, quantisation): input-to-state stability with an explicit
+  ultimate bound, from the unchanged Lyapunov certificate of `A`.
+- `Control.Lyapunov.Delay`: sampled-data loop with a one-sample computation
+  delay, as a Lyapunov certificate for the augmented matrix.
+- `dlti-lyapunov`: optional `disturbance` field; `engfacts-check` reports the
+  proved `ultimateBound`. Python: `lyapunov_certificate(..., disturbance=,
+  eta=)`, `ultimate_bound`.
+- Example `examples/python/digital_controller.py`: a controller with a
+  one-sample delay and actuator quantisation.
+
 ## [0.3.0] - 2026-12-01
 
 Mechanics, power grids and economics join structures and control; EngFacts
