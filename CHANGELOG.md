@@ -6,7 +6,27 @@ All notable changes to EngFacts are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- `quadForm` and the PSD certificates (`PSDCert`, `PSDCert.nonneg`,
+  `PSDCert.map_rat`, `quadForm_*` lemmas) moved from `EngFacts.StateSpace`
+  (`Control.Stability`, `Control.Lyapunov.Basic`) to `EngFacts`
+  (`Core.QuadForm`), and `hasDerivAt_quadForm` to `Core.QuadForm.Deriv`,
+  because Control and Mechanics share them. Code inside `EngFacts.StateSpace`
+  is unaffected; external code must drop the `StateSpace.` prefix.
+
 ### Added
+- `Energy.Grid.DCPowerFlow`: transmission grids in the DC approximation;
+  exact power flow solutions and line limits, slack balance,
+  `Σ θ P = Σ f²/b ≥ 0`. JSON kind `dc-power-flow`, schema, Python producer
+  (exact solve) and `examples/python/dc_power_flow.py` (5-bus grid, peak
+  overload rejected), kernel-checked test.
+- First Mechanics module, `Mechanics.Vibration.Linear`: the energy of
+  `M ẍ + C ẋ + K x = 0` never increases with dissipative damping and is
+  conserved without; natural-frequency certificates `ω² ≥ λ` from an exact
+  `LDLᵀ` of `K − λ M` (Rayleigh bound), transported to `ℝ`. JSON kind
+  `vibration-frequency`, schema, Python producer (bisection with exact
+  factorisations, no eigenvalue solver) and `examples/python/vibration.py`
+  (shear frame, machine foundation), kernel-checked test.
 - `Civil.Truss.Strength`: member strength `|N| ≤ A σ_allow` and Euler
   buckling `|N| ≤ π² E I / (γ L²)` checks, decided exactly over `ℚ`
   (without square roots, with the rational bound `9.869 ≤ π²`) and proved

@@ -69,6 +69,12 @@ It does **not** establish that:
   solution of the network equations, or meets pressure requirements: the
   certificate concerns the given state of a steady, incompressible model
   with constant resistances (no pumps, valves, minor losses or transients);
+* a **DC power flow** certificate means the AC grid is secure: it concerns
+  the lossless DC approximation, base case only (no N−1 contingencies, no
+  voltage or reactive power limits);
+* a **natural-frequency** certificate holds for the built structure: it
+  concerns the given mass and stiffness matrices, whose modelling errors are
+  not covered;
 * the software that produced or will consume the certificate is correct, or
   that the certificate you checked is the one actually used.
 

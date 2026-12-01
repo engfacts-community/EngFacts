@@ -6,16 +6,15 @@ Module paths below are relative to `EngFacts/`; see
 [organization.md](organization.md) for the layout and its rules.
 
 ```
-Core.Units (Init)   Core.Bounds (Mathlib)   Core.Graph (Init)
-                                                 │
-Civil/Truss:   Mesh ── Boundary ── Equilibrium ── Statics ── Determinacy ── Assembly
-                                       │                                      │
-Cert:          Basic ──────── Truss.Equilibrium                       Truss.Stability
-                 │
-Energy:        Core.FlowNetwork ── Hydraulic.PipeNetwork ─────────── Cert: Energy.PipeNetwork
-Control:       StateSpace ── Stability ── Lyapunov.Basic ── Lyapunov.Discrete ─┬─ Cert: Control.Lyapunov
-                                                └──── Lyapunov.Continuous ─┘
-                    └──────── Feedback
+Core:          Units (Init)   Bounds   Graph (Init) ── FlowNetwork   QuadForm ── QuadForm.Deriv
+                                         │                 │             │            │
+Civil/Truss:   Mesh ── Boundary ── Equilibrium ── Statics ── Determinacy ── Assembly   │
+                                       └── Strength        │                          │
+Energy:        Hydraulic.PipeNetwork, Grid.DCPowerFlow  (on FlowNetwork)               │
+Control:       StateSpace ── Stability ── Lyapunov.Discrete, Lyapunov.Continuous ◄─────┤
+Mechanics:     Vibration.Linear  ◄─────────────────────────────────────────────────────┘
+Cert:          Basic ── Truss.{Equilibrium, Design, Stability}, Control.Lyapunov,
+                        Energy.{PipeNetwork, DCPowerFlow}, Mechanics.Frequency
 
 CheckCert.lean (run by scripts/engfacts-check) imports all Cert.* checkers.
 ```

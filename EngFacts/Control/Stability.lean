@@ -7,6 +7,7 @@ import Mathlib.Order.Basic
 import Mathlib.Logic.Function.Iterate
 import Mathlib.Data.Set.Defs
 import EngFacts.Control.StateSpace
+import EngFacts.Core.QuadForm
 
 /-!
 # Invariant sets and Lyapunov-style arguments (discrete time)
@@ -18,7 +19,7 @@ LTI systems, nonlinear maps and closed loops alike.
 
 * `IsInvariant f S`: `S` is forward invariant under `f`.
 * `LyapunovNonincreasing f V`, `sublevel V c`.
-* `StateSpace.quadForm P x = xᵀ P x`.
+* (`quadForm P x = xᵀ P x` is defined in `EngFacts.Core.QuadForm`.)
 
 ## Main statements
 
@@ -97,15 +98,6 @@ namespace StateSpace
 open Matrix
 
 variable {R : Type} [CommRing R] [Preorder R] {σ ι ο : Type} [Fintype σ] [Fintype ι]
-
-/-- Quadratic form `xᵀ P x`. -/
-def quadForm (P : Matrix σ σ R) (x : σ → R) : R := x ⬝ᵥ (P *ᵥ x)
-
-omit [Preorder R] in
-/-- `V(A x) = xᵀ (Aᵀ P A) x`. -/
-theorem quadForm_mulVec (A P : Matrix σ σ R) (x : σ → R) :
-    quadForm P (A *ᵥ x) = quadForm (Aᵀ * P * A) x := by
-  simp only [quadForm, ← mulVec_mulVec, dotProduct_mulVec, vecMul_transpose]
 
 /-- **Quadratic Lyapunov test.** If `xᵀ (Aᵀ P A) x ≤ xᵀ P x` for all `x`, then
 `V x = xᵀ P x` is non-increasing along the unforced dynamics `x ↦ A x`. -/

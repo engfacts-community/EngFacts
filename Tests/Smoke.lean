@@ -482,4 +482,79 @@ where
   "\"bucklingFactor\":{\"num\":10000,") matches .error "members[0]: Euler buckling check \
     fails (compression exceeds 9.869·E·I / (bucklingFactor · L²))")
 
+/-! ## DC power flow -/
+
+/-- Three buses in a triangle, `b = 10` p.u. on every line, limit `1`; slack
+bus 0, a load of `1` at bus 1 and a generator of `1/2` at bus 2. -/
+def triGrid : DCGrid 3 ℚ where
+  graph := ⟨[⟨0, 1, by decide⟩, ⟨1, 2, by decide⟩, ⟨0, 2, by decide⟩]⟩
+  susceptance := ![10, 10, 10]
+  susceptance_pos := by decide
+  limit := ![1, 1, 1]
+  slack := 0
+  injection := ![0, -1, 1/2]
+
+/-- Angles `0, −1/20, 0`: flows `1/2, −1/2, 0`. -/
+def triFlow : triGrid.State := ⟨![0, -1/20, 0]⟩
+
+theorem triFlow_valid : triFlow.Valid := by decide +kernel
+theorem triFlow_secure : triFlow.WithinLimits := by decide +kernel
+
+/-- The slack generator supplies the missing `1/2`. -/
+example : triFlow.slackInjection = -∑ i ∈ Finset.univ.erase triGrid.slack, triGrid.injection i :=
+  triFlow_valid.slack_balance
+
+/-- The same flow as a JSON certificate. -/
+def triFlowJson : String :=
+  "{\"kind\":\"dc-power-flow\",\"lines\":[" ++
+  "{\"u\":0,\"v\":1,\"susceptance\":{\"num\":10,\"den\":1},\"limit\":{\"num\":1,\"den\":1}}," ++
+  "{\"u\":1,\"v\":2,\"susceptance\":{\"num\":10,\"den\":1},\"limit\":{\"num\":1,\"den\":1}}," ++
+  "{\"u\":0,\"v\":2,\"susceptance\":{\"num\":10,\"den\":1},\"limit\":{\"num\":1,\"den\":1}}]," ++
+  "\"slack\":0,\"injections\":[{\"num\":0,\"den\":1},{\"num\":-1,\"den\":1}," ++
+  "{\"num\":1,\"den\":2}],\"angles\":[{\"num\":0,\"den\":1},{\"num\":-1,\"den\":20}," ++
+  "{\"num\":0,\"den\":1}]}"
+
+#guard (Cert.verifyDCPowerFlowJson triFlowJson).toBool
+#guard Cert.certKind triFlowJson == .ok "dc-power-flow"
+-- A limit of 1/4 on line 0 is exceeded by its flow 1/2.
+#guard (Cert.verifyDCPowerFlowJson (triFlowJson.replace
+  "\"limit\":{\"num\":1,\"den\":1}}," "\"limit\":{\"num\":1,\"den\":4}},")
+  matches .error "lines[0]: flow 1/2 exceeds the limit 1/4")
+
+/-! ## Linear vibrations: natural-frequency certificates -/
+
+/-- Two unit masses, springs `1–1–1` (ground–mass–mass–ground): `K = !![2, −1; −1, 2]`,
+natural `ω² = 1` and `3`. -/
+def twoMass : LinearVibration (Fin 2) ℚ := ⟨1, 0, !![2, -1; -1, 2]⟩
+
+/-- Certificate `λ = 1/2`: `K − λ M = L diag(3/2, 5/6) Lᵀ`, `M − I/2 = diag(1/2, 1/2)`. -/
+def twoMassCert : LinearVibration.FreqCert (Fin 2) ℚ :=
+  ⟨1/2, 1/2, 1, ![1/2, 1/2], !![1, 0; -2/3, 1], ![3/2, 5/6]⟩
+
+theorem twoMassCert_valid : twoMassCert.Valid twoMass := by decide +kernel
+
+/-- Hence the in-phase mode `φ = (1, 1)`, `ω² = 1`, satisfies `ω² ≥ 1/2`. -/
+example : twoMassCert.lam ≤ 1 :=
+  twoMassCert_valid.le_of_mode (φ := ![1, 1]) (by decide) (by decide +kernel)
+
+/-- `λ = 2` exceeds the first `ω² = 1`: no valid factorisation exists. -/
+example : ¬ (⟨2, 1/2, 1, ![1/2, 1/2], !![1, 0; -2/3, 1], ![3/2, 5/6]⟩ :
+    LinearVibration.FreqCert (Fin 2) ℚ).Valid twoMass := by decide +kernel
+
+/-- The same certificate as JSON. -/
+def twoMassJson : String :=
+  "{\"kind\":\"vibration-frequency\"," ++
+  "\"M\":[[{\"num\":1,\"den\":1},{\"num\":0,\"den\":1}],[{\"num\":0,\"den\":1},{\"num\":1,\"den\":1}]]," ++
+  "\"K\":[[{\"num\":2,\"den\":1},{\"num\":-1,\"den\":1}],[{\"num\":-1,\"den\":1},{\"num\":2,\"den\":1}]]," ++
+  "\"lambda\":{\"num\":1,\"den\":2},\"epsilon\":{\"num\":1,\"den\":2}," ++
+  "\"L0\":[[{\"num\":1,\"den\":1},{\"num\":0,\"den\":1}],[{\"num\":0,\"den\":1},{\"num\":1,\"den\":1}]]," ++
+  "\"D0\":[{\"num\":1,\"den\":2},{\"num\":1,\"den\":2}]," ++
+  "\"L\":[[{\"num\":1,\"den\":1},{\"num\":0,\"den\":1}],[{\"num\":-2,\"den\":3},{\"num\":1,\"den\":1}]]," ++
+  "\"D\":[{\"num\":3,\"den\":2},{\"num\":5,\"den\":6}]}"
+
+#guard (Cert.verifyFrequencyJson twoMassJson).toBool
+#guard Cert.certKind twoMassJson == .ok "vibration-frequency"
+#guard (Cert.verifyFrequencyJson (twoMassJson.replace "\"lambda\":{\"num\":1,\"den\":2}"
+  "\"lambda\":{\"num\":2,\"den\":1}") matches .error "K - lambda·M ≠ L·diag(D)·Lᵀ")
+
 end EngFacts.Tests

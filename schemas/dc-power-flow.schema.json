@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/engfacts-community/EngFacts/schemas/dc-power-flow.schema.json",
+  "title": "EngFacts DC power flow certificate",
+  "description": "Structural shape only. Kirchhoff's law, the flow law and the line limits are checked exactly by engfacts-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "lines",
+    "slack",
+    "injections",
+    "angles"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "vector": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "matrix": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/vector"
+      }
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "dc-power-flow"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "u",
+          "v",
+          "susceptance",
+          "limit"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "u": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "v": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "susceptance": {
+            "$ref": "#/$defs/rat",
+            "description": "b > 0 (p.u.); flow = b (theta_u - theta_v)"
+          },
+          "limit": {
+            "$ref": "#/$defs/rat",
+            "description": "thermal limit (p.u.)"
+          }
+        }
+      }
+    },
+    "slack": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "slack bus (angle 0)"
+    },
+    "injections": {
+      "$ref": "#/$defs/vector",
+      "description": "generation minus load at each bus (p.u.); slack entry ignored"
+    },
+    "angles": {
+      "$ref": "#/$defs/vector",
+      "description": "bus voltage angles (rad); n = number of entries"
+    }
+  }
+}

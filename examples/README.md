@@ -157,6 +157,23 @@ tolerance. Lean then proves mass balance (reservoirs supply exactly the total
 demand) and power balance (Tellegen) for the certified state. Files:
 `valid_pipes_*.json`, `invalid_pipes_{continuity,tolerance_too_small,reservoir_head}.json`.
 
+## Power grids (energy)
+
+`python/dc_power_flow.py` solves a 5-bus grid in the DC approximation
+**exactly** (fractions) and certifies the solution and every thermal limit;
+a 30 % peak-load case that overloads a line and a certificate with a wrong
+angle are rejected. Files: `valid_dcflow_five_bus.json`,
+`invalid_dcflow_{overload_peak,wrong_angle}.json`.
+
+## Natural frequencies (mechanics)
+
+`python/vibration.py` certifies lower bounds on the natural frequencies of a
+three-storey shear frame (`f ≥ 3.279 Hz`) and a machine on an elastic
+foundation (`f ≥ 4.918 Hz`), without any eigenvalue solver: the bound is
+found by bisection with exact `LDLᵀ` factorisations. A certificate claiming
+twice the true `λ` is rejected. Files: `valid_frequency_*.json`,
+`invalid_frequency_lambda_too_large.json`.
+
 ## Writing your own producer
 
 You need only:

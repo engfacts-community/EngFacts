@@ -764,6 +764,108 @@ def pipe_network_certificate(net: PipeNetwork, max_den: int = 10**9) -> dict:
     }
 
 
+# ---------------------------------------------------------------------------
+# DC power flow (kind = "dc-power-flow")
+# ---------------------------------------------------------------------------
+
+@dataclass
+class DCGrid:
+    """Lines ``(u, v, susceptance, limit)`` in p.u., a slack bus, and the
+    injection (generation minus load) at every bus (slack entry ignored)."""
+
+    n: int
+    lines: list[tuple[int, int, Fraction, Fraction]]
+    slack: int
+    injections: list[Fraction]
+
+
+def dc_power_flow(grid: DCGrid) -> list[Fraction]:
+    """Exact bus angles: solve ``B' θ = P`` with the slack row and column
+    removed (``B`` the bus susceptance matrix). Raises ``ValueError`` if the
+    grid is not connected."""
+    others = [i for i in range(grid.n) if i != grid.slack]
+    idx = {bus: k for k, bus in enumerate(others)}
+    B = [[Fraction(0)] * len(others) for _ in others]
+    for u, v, b, _ in grid.lines:
+        for a, c in ((u, v), (v, u)):
+            if a in idx:
+                B[idx[a]][idx[a]] += b
+                if c in idx:
+                    B[idx[a]][idx[c]] -= b
+    theta = gauss_solve(B, [Fraction(grid.injections[i]) for i in others]) if others else []
+    angles = [Fraction(0)] * grid.n
+    for i in others:
+        angles[i] = theta[idx[i]]
+    return angles
+
+
+def line_flows(grid: DCGrid, angles: Sequence[Fraction]) -> list[Fraction]:
+    return [b * (angles[u] - angles[v]) for u, v, b, _ in grid.lines]
+
+
+def dc_power_flow_certificate(grid: DCGrid, angles: Sequence[Fraction] | None = None) -> dict:
+    """A ``dc-power-flow`` certificate with exact angles (solved here unless
+    given). The checker also verifies that every line is within its limit."""
+    if angles is None:
+        angles = dc_power_flow(grid)
+    return {
+        "kind": "dc-power-flow",
+        "lines": [{"u": u, "v": v, "susceptance": _rat(b), "limit": _rat(f)}
+                  for u, v, b, f in grid.lines],
+        "slack": grid.slack,
+        "injections": [_rat(Fraction(p)) for p in grid.injections],
+        "angles": [_rat(a) for a in angles],
+    }
+
+
+# ---------------------------------------------------------------------------
+# Natural frequencies (kind = "vibration-frequency")
+# ---------------------------------------------------------------------------
+
+def _positive_definite(M: Sequence[Sequence[Fraction]]) -> bool:
+    try:
+        ldl(M)
+        return True
+    except ValueError:
+        return False
+
+
+def frequency_certificate(M: Sequence[Sequence[Fraction | int | str]],
+                          K: Sequence[Sequence[Fraction | int | str]],
+                          lam: Fraction | None = None, digits: int = 4) -> dict:
+    """A ``vibration-frequency`` certificate: every ``ω²`` of ``M ẍ + K x = 0``
+    is at least ``λ``.
+
+    By default ``λ`` is found by bisection: ``K − λ M`` is positive definite
+    exactly when its ``LDLᵀ`` pivots are positive (Sylvester's law of
+    inertia), so no eigenvalue solver is needed. The result is rounded down
+    to ``digits`` significant digits. ``ε = 1/(2·trace M⁻¹)``."""
+    M, K = _frac_matrix(M), _frac_matrix(K)
+    n = len(M)
+    I = [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
+    shifted = lambda l: [[K[i][j] - l * M[i][j] for j in range(n)] for i in range(n)]
+    if lam is None:
+        if not _positive_definite(M) or not _positive_definite(K):
+            raise ValueError("M and K must be positive definite")
+        lo, hi = Fraction(0), min(K[i][i] / M[i][i] for i in range(n))  # Rayleigh quotient of e_i
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if _positive_definite(shifted(mid)) else (lo, mid)
+        scale = 10 ** (digits - 1 - len(str(int(lo))) + 1) if lo >= 1 else 10 ** digits
+        lam = Fraction(int(lo * scale), scale)
+    Minv = inverse(M)
+    eps = 1 / (2 * sum(Minv[i][i] for i in range(n)))
+    try:
+        L0, D0 = ldl([[M[i][j] - eps * I[i][j] for j in range(n)] for i in range(n)])
+        L, D = ldl(shifted(Fraction(lam)))
+    except ValueError as e:
+        raise ValueError(f"no certificate for lambda = {lam}: {e}") from None
+    m = lambda X: [[_rat(x) for x in row] for row in X]
+    return {"kind": "vibration-frequency", "M": m(M), "K": m(K), "lambda": _rat(Fraction(lam)),
+            "epsilon": _rat(eps), "L0": m(L0), "D0": [_rat(x) for x in D0],
+            "L": m(L), "D": [_rat(x) for x in D]}
+
+
 @dataclass
 class CheckResult:
     """Outcome of checking one certificate."""
@@ -783,6 +885,10 @@ class CheckResult:
     #: pipe networks: certified energy tolerance and total supply, "num/den"
     tolerance: str | None = None
     supply: str | None = None
+    #: DC power flow: power injected at the slack bus, "num/den"
+    slack_injection: str | None = None
+    #: natural frequencies: certified lower bound on every ω², "num/den"
+    lam: str | None = None
 
 
 def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
@@ -811,7 +917,8 @@ def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
         results.append(CheckResult(o["file"], o["ok"], o.get("error"), o.get("nodes"),
                                    o.get("elements"), o.get("kind"), o.get("verdict"),
                                    o.get("rho"), o.get("alpha"), o.get("tolerance"),
-                                   o.get("supply")))
+                                   o.get("supply"), o.get("slackInjection"),
+                                   o.get("lambda")))
     return results
 
 

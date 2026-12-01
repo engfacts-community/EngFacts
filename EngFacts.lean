@@ -5,7 +5,9 @@ Authors: Luca Dall'Olio
 -/
 import EngFacts.Cert.Basic
 import EngFacts.Cert.Control.Lyapunov
+import EngFacts.Cert.Energy.DCPowerFlow
 import EngFacts.Cert.Energy.PipeNetwork
+import EngFacts.Cert.Mechanics.Frequency
 import EngFacts.Cert.Truss.Design
 import EngFacts.Cert.Truss.Equilibrium
 import EngFacts.Cert.Truss.Stability
@@ -17,7 +19,6 @@ import EngFacts.Civil.Truss.Mesh
 import EngFacts.Civil.Truss.Statics
 import EngFacts.Civil.Truss.Strength
 import EngFacts.Control.Feedback
-import EngFacts.Control.Lyapunov.Basic
 import EngFacts.Control.Lyapunov.Continuous
 import EngFacts.Control.Lyapunov.Discrete
 import EngFacts.Control.Stability
@@ -25,8 +26,12 @@ import EngFacts.Control.StateSpace
 import EngFacts.Core.Bounds
 import EngFacts.Core.FlowNetwork
 import EngFacts.Core.Graph
+import EngFacts.Core.QuadForm
+import EngFacts.Core.QuadForm.Deriv
 import EngFacts.Core.Units
+import EngFacts.Energy.Grid.DCPowerFlow
 import EngFacts.Energy.Hydraulic.PipeNetwork
+import EngFacts.Mechanics.Vibration.Linear
 
 /-!
 # EngFacts

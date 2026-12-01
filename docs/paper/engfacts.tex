@@ -92,9 +92,11 @@ ordered fields and finite sums. \EF{} builds on both.
   mutually exclusive and, over a field, complete; Maxwell's rule proved
   necessary; and assembly-sequence certificates (Henneberg type~I), linear
   in the size of the truss (Section~\ref{sec:civil}).
-\item Flow networks with Tellegen's theorem, and a first energy model:
-  water distribution networks certified with exact continuity and an
-  explicit energy tolerance (Section~\ref{sec:networks}).
+\item Flow networks with Tellegen's theorem and two energy models: water
+  distribution networks (exact continuity, explicit energy tolerance) and
+  DC power flow with line limits (Section~\ref{sec:networks}); a first
+  mechanics model with natural-frequency certificates
+  (Section~\ref{sec:mechanics}).
 \item Exact Lyapunov certificates for discrete- and continuous-time linear
   systems, with
   proved exponential decay, explicit transient bounds and convergence
@@ -411,6 +413,38 @@ $\tau = 10^{-12}$\,m. The certificate concerns the given state; it does not
 bound the distance to the exact solution, which would need a stability
 estimate of the network equations.
 
+The second energy model, \code{Energy.Grid.DCPowerFlow}, is the DC
+approximation of transmission grids used in planning and security analysis:
+line flows $f_e = b_e(\theta_u - \theta_v)$ and Kirchhoff's current law at
+every bus but the slack. The model is linear, so solutions are rational and
+certificates are exact; the checker also verifies every thermal limit
+$|f_e| \le F_e$. By Tellegen, $\sum_i \theta_i P_i = \sum_e f_e^2 / b_e \ge 0$,
+and the slack generator balances the other injections. A 5-bus example is
+certified in its base case, and the same grid under 30\,\% more load is
+rejected because a line is overloaded.
+
+\section{Mechanics: linear vibrations}\label{sec:mechanics}
+
+The first mechanics module treats $M\ddot x + C\dot x + K x = 0$. Along every
+real solution the energy $E = \tfrac12 \dot x^\top M \dot x + \tfrac12 x^\top K x$
+satisfies $\dot E = -\dot x^\top C \dot x$ (for symmetric $M$, $K$), so it never
+increases with dissipative damping and is conserved without it. For design,
+the useful statement is a bound on the natural frequencies: an exact
+factorisation $K - \lambda M = L D L^\top$ with $D \ge 0$ proves
+$\lambda\, x^\top M x \le x^\top K x$ for all $x$ (a Rayleigh bound), hence
+$\omega^2 \ge \lambda$ for every mode:
+\begin{lstlisting}
+theorem FreqCert.Valid.le_of_mode (h : c.Valid S) (hφ : φ ≠ 0)
+    (hmode : S.K.mulVec φ = μ • S.M.mulVec φ) : c.lam ≤ μ
+\end{lstlisting}
+This is the form of serviceability requirements such as ``the first
+frequency of the floor exceeds 3\,Hz''. The producer needs no eigenvalue
+solver: $K - \lambda M$ is positive definite exactly when its $LDL^\top$
+pivots are positive (Sylvester's law of inertia), so the largest certifiable
+$\lambda$ is found by bisection with exact factorisations. The quadratic
+forms and positive-semidefiniteness certificates are shared with the
+Lyapunov modules through \code{Core.QuadForm}.
+
 \section{Certificates}\label{sec:cert}
 
 The raw certificate (Fig.~\ref{fig:flow}) is untrusted JSON with rationals
@@ -446,7 +480,8 @@ is formed with columns indexed by $\mathrm{Fin}\,m \oplus \mathrm{Fin}\,r$; a
 reindexing lemma transfers the result. Further kinds carry the Lyapunov
 certificates of Section~\ref{sec:control} (\code{dlti-lyapunov},
 \code{ctlti-lyapunov}) and the pipe network states of
-Section~\ref{sec:networks} (\code{pipe-network}). The
+Sections~\ref{sec:networks} and~\ref{sec:mechanics} (\code{pipe-network},
+\code{dc-power-flow}, \code{vibration-frequency}). The
 command-line tool reports \emph{determinate},
 \emph{stable} or \emph{mechanism}, and on failure the first mismatching
 entry of $S G$ or the member that the claimed mode stretches.
@@ -523,7 +558,7 @@ measured on GitHub-hosted runners (4 cores) by the project's continuous
 integration and benchmark workflows. On top of the prebuilt Mathlib cache,
 every module compiles in under 3\,s; the whole Lean job (fetching the
 Mathlib cache, building, running the tests) takes about 2 minutes, and
-auditing the axioms of all 1{,}448 EngFacts declarations about 30\,s.
+auditing the axioms of all 1{,}694 EngFacts declarations about 30\,s.
 Checking one small certificate through the interpreter takes 1.6\,s on the
 runner of Table~\ref{tab:bench} (AMD EPYC~7763), almost all of it loading
 the Lean environment; eight Warren trusses (3 to 17 nodes) in a single call
@@ -568,7 +603,7 @@ this paper; a weekly workflow records the checking times above.
 Avoiding a native executable was a deliberate choice: linking one requires
 compiling all imported Mathlib modules to object code (about 8{,}700 C files
 in our configuration), which is too costly for a shared machine and
-unnecessary for checking. All 167 library theorems depend only on
+unnecessary for checking. All 182 library theorems depend only on
 \code{propext}, \code{Quot.sound} and \code{Classical.choice}.
 
 \begin{table}[t]
@@ -577,16 +612,17 @@ unnecessary for checking. All 167 library theorems depend only on
 \toprule
 Module & Lines & Theorems & Highlights \\
 \midrule
-Core.Units (Lean core only) & 217 & 18 & dimension algebra, Hooke's law typing \\
+Core.Units (Lean core only) & 217 & 18 & dimension algebra, Hooke's law, Euler load \\
 Core.Bounds & 114 & 6 & positivity closure, unit round trip \\
 Core.Graph (Lean core only) & 175 & 8 & sound connectivity checker \\
 Core.FlowNetwork & 118 & 4 & global balance, Tellegen's theorem \\
+Core.QuadForm & 110 & 7 & quadratic forms, exact PSD certificates \\
+Core.QuadForm.Deriv & 54 & 2 & derivatives along trajectories \\
 Control.StateSpace & 156 & 11 & superposition, $A^k x_0$, CT equilibria \\
-Control.Stability & 121 & 7 & invariance, ranking functions, quadratic test \\
+Control.Stability & 113 & 6 & invariance, ranking functions, quadratic test \\
 Control.Feedback & 136 & 7 & series/parallel/feedback realisations \\
-Control.Lyapunov.Basic & 94 & 6 & exact PSD certificates ($LDL^\top$) \\
-Control.Lyapunov.Discrete & 175 & 7 & discrete-time Lyapunov certificates \\
-Control.Lyapunov.Continuous & 266 & 11 & continuous-time Lyapunov certificates \\
+Control.Lyapunov.Discrete & 176 & 7 & discrete-time Lyapunov certificates \\
+Control.Lyapunov.Continuous & 253 & 10 & continuous-time Lyapunov certificates \\
 Civil.Truss.Mesh & 99 & 1 & positive element length \\
 Civil.Truss.Boundary & 119 & 2 & restraint counting \\
 Civil.Truss.Equilibrium & 175 & 8 & force and moment balance \\
@@ -595,14 +631,18 @@ Civil.Truss.Determinacy & 421 & 25 & stability alternative, determinacy \\
 Civil.Truss.Assembly & 299 & 8 & assembly sequences, rigid base \\
 Civil.Truss.Strength & 206 & 5 & member strength, Euler buckling \\
 Energy.Hydraulic.PipeNetwork & 198 & 8 & mass and power balance, flow direction \\
+Energy.Grid.DCPowerFlow & 153 & 4 & slack balance, line limits \\
+Mechanics.Vibration.Linear & 214 & 7 & energy decay, frequency bounds \\
 Cert.Basic & 94 & 0 & shared JSON helpers \\
 Cert.Truss.Equilibrium & 174 & 2 & equilibrium certificates \\
 Cert.Truss.Design & 136 & 2 & design certificates \\
 Cert.Truss.Stability & 400 & 3 & stability certificates \\
 Cert.Control.Lyapunov & 238 & 4 & Lyapunov certificates \\
 Cert.Energy.PipeNetwork & 171 & 2 & pipe network certificates \\
+Cert.Energy.DCPowerFlow & 148 & 2 & DC power flow certificates \\
+Cert.Mechanics.Frequency & 127 & 1 & frequency certificates \\
 \midrule
-Total & 4{,}533 & 167 & \\
+Total & 5{,}225 & 182 & \\
 \bottomrule
 \end{tabular}
 \caption{\EF{} modules (generated by \code{scripts/module\_stats.py}). Lines include docstrings; theorem counts include \code{@[simp]} lemmas.}\label{tab:modules}

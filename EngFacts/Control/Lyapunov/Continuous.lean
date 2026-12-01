@@ -5,10 +5,10 @@ Authors: Luca Dall'Olio
 -/
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import EngFacts.Control.Lyapunov.Basic
+import EngFacts.Control.Stability
+import EngFacts.Core.QuadForm.Deriv
 
 /-!
 # Exact Lyapunov certificates for continuous-time linear systems
@@ -158,19 +158,6 @@ theorem Valid.map_rat {A : Matrix σ σ ℚ} {c : CTLyapunovCert σ ℚ} (h : c.
 section Real
 
 variable {A : Matrix σ σ ℝ} {c : CTLyapunovCert σ ℝ}
-
-omit [DecidableEq σ] in
-/-- Derivative of `V(x(t)) = x(t)ᵀ P x(t)` along a differentiable `x`. -/
-theorem hasDerivAt_quadForm (P : Matrix σ σ ℝ) {x : ℝ → σ → ℝ} {x' : σ → ℝ} {t : ℝ}
-    (hx : HasDerivAt x x' t) :
-    HasDerivAt (fun s => quadForm P (x s)) (x' ⬝ᵥ (P *ᵥ x t) + x t ⬝ᵥ (P *ᵥ x')) t := by
-  have hi : ∀ i, HasDerivAt (fun s => x s i) (x' i) t := fun i => hasDerivAt_pi.1 hx i
-  have hP : ∀ i, HasDerivAt (fun s => ∑ j, P i j * x s j) (∑ j, P i j * x' j) t :=
-    fun i => HasDerivAt.fun_sum fun j _ => (hi j).const_mul (P i j)
-  have hs := HasDerivAt.fun_sum (u := Finset.univ) fun i _ => (hi i).mul (hP i)
-  simp only [quadForm, dotProduct, mulVec]
-  convert hs using 1
-  rw [← Finset.sum_add_distrib]
 
 /-- Along a solution of `ẋ = A x`, `V̇ ≤ −2α V`. -/
 theorem Valid.hasDerivAt_le (h : c.Valid A) {x : ℝ → σ → ℝ} (hx : ∀ t, HasDerivAt x (A *ᵥ x t) t)

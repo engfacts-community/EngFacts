@@ -73,11 +73,11 @@ planned).
 | `Core.Units` (Lean core only) | `Dim`, `Quantity d α`, `hooke`, units | dimension identities (`stiffness * length = force`, …) |
 | `Core.Bounds` | `Pos`, `NonNeg`, `InRange`, `PosUnit` | closure of positivity, unit conversion round trip |
 | `Core.Graph` (Lean core only) | `Edge n`, `FinGraph n`, reachability | soundness of the connectivity checker |
+| `Core.QuadForm`, `Core.QuadForm.Deriv` | quadratic forms, exact positive-semidefiniteness certificates (`LDLᵀ`), derivatives along trajectories | transfer from `ℚ` to `ℝ` |
 | `Core.FlowNetwork` | flows on graphs, continuity (Kirchhoff's current law) | **global balance**, **Tellegen's theorem** (any commutative ring) |
 | `Control.StateSpace` | `StateSpace R σ ι ο`, `DLTI R n m p`, `ContLTI` | superposition, free/forced split, `x_k = Aᵏ x₀`, CT equilibria |
 | `Control.Stability` | invariant sets, Lyapunov functions | sublevel invariance, ranking-function reachability, quadratic test `AᵀPA ≼ P` |
 | `Control.Feedback` | series, parallel, output feedback | realisations agree with block-diagram semantics |
-| `Control.Lyapunov.Basic` | exact positive-semidefiniteness certificates (`LDLᵀ`) | transfer from `ℚ` to `ℝ` |
 | `Control.Lyapunov.Discrete` | exact Lyapunov certificates (`P`, `ε`, `ρ`, two `LDLᵀ` factorisations) | **exponential decay** `V(x_k) ≤ ρᵏ V(x₀)`, transient bound per state, **convergence to 0** |
 | `Civil.Truss.Mesh` | `Mesh n d R` | positive element length |
 | `Civil.Truss.Boundary` | `Support`, `Boundary`, Maxwell count | at least one restraint |
@@ -87,15 +87,18 @@ planned).
 | `Civil.Truss.Strength` | member strength and Euler buckling checks | `\|N\| ≤ A σ_allow` and `\|N\| ≤ π² E I / (γ L²)` over `ℝ` from exact rational checks |
 | `Civil.Truss.Assembly` | assembly sequences (Henneberg type I, from the ground or relative to the rigid motions) | a valid sequence leaves **no mechanism**, hence carries every load; certificates linear in the truss size |
 | `Energy.Hydraulic.PipeNetwork` | water distribution networks: reservoirs, demands, head loss `r Q \|Q\|` | **mass balance**, **power balance**, dissipation bound, certified flow direction, for states with an explicit energy tolerance |
+| `Energy.Grid.DCPowerFlow` | transmission grids in the DC approximation: susceptances, line limits, slack bus | **slack balance**, `Σ θ P = Σ f²/b ≥ 0`; exact checking of flows and line limits |
+| `Mechanics.Vibration.Linear` | `M ẍ + C ẋ + K x = 0` | **energy never increases** (dissipative damping), conserved without damping; **natural-frequency certificates** `ω² ≥ λ` |
 | `Cert.Basic` | shared JSON helpers (exact rationals, shape checks, untrusted small inverses) | — |
 | `Cert.Truss.Equilibrium` | JSON equilibrium certificates, `VerifiedTruss` | soundness by construction |
 | `Cert.Truss.Design` | JSON design certificates (equilibrium + member checks) | soundness by construction |
 | `Cert.Truss.Stability` | JSON stability / mechanism / assembly certificates | soundness by construction |
 | `Control.Lyapunov.Continuous` | exact Lyapunov certificates for `ẋ = A x` (`P`, `ε`, `α`, two `LDLᵀ` factorisations) | **exponential decay** `V(x(t)) ≤ e^{−2αt} V(x(0))` for every real solution, transient bound per state, **convergence to 0** |
 | `Cert.Control.Lyapunov` | JSON Lyapunov certificates (discrete and continuous time) | soundness by construction |
-| `Cert.Energy.PipeNetwork` | JSON pipe network certificates | soundness by construction |
+| `Cert.Energy.PipeNetwork`, `Cert.Energy.DCPowerFlow` | JSON pipe network and DC power flow certificates | soundness by construction |
+| `Cert.Mechanics.Frequency` | JSON natural-frequency certificates | soundness by construction |
 
-167 theorems in about 4,500 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~1,450
+182 theorems in about 5,200 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~1,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -108,7 +111,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-Six certificate kinds:
+Eight certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -117,6 +120,8 @@ Six certificate kinds:
 | `truss-stability` | the truss carries every load (right inverse of `[A ∣ E]`, or an assembly sequence) or is a mechanism | [`truss_stability.py`](examples/python/truss_stability.py) |
 | `dlti-lyapunov` | `x[k+1] = A x[k]` is exponentially stable with rate `ρ` | [`lyapunov.py`](examples/python/lyapunov.py) |
 | `ctlti-lyapunov` | `ẋ = A x` is exponentially stable with decay rate `α` | [`lyapunov_continuous.py`](examples/python/lyapunov_continuous.py) |
+| `dc-power-flow` | a DC power flow solution, every line within its limit | [`dc_power_flow.py`](examples/python/dc_power_flow.py) |
+| `vibration-frequency` | every natural frequency is at least `√λ / 2π` | [`vibration.py`](examples/python/vibration.py) |
 | `pipe-network` | a water network state: continuity exact, energy within a tolerance | [`pipe_network.py`](examples/python/pipe_network.py) |
 
 Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
@@ -125,7 +130,9 @@ Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [stability](schemas/truss-stability.schema.json) and
 [Lyapunov](schemas/dlti-lyapunov.schema.json),
 [continuous-time Lyapunov](schemas/ctlti-lyapunov.schema.json),
-[pipe network](schemas/pipe-network.schema.json)), run
+[pipe network](schemas/pipe-network.schema.json),
+[DC power flow](schemas/dc-power-flow.schema.json),
+[natural frequency](schemas/vibration-frequency.schema.json)), run
 `scripts/engfacts-check [--json] FILE...`, read the exit status
 (`0` verified, `1` rejected, `2` error).
 

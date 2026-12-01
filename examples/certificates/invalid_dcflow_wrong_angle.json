@@ -1,0 +1,122 @@
+{
+ "kind": "dc-power-flow",
+ "lines": [
+  {
+   "u": 0,
+   "v": 1,
+   "susceptance": {
+    "num": 10000,
+    "den": 281
+   },
+   "limit": {
+    "num": 5,
+    "den": 1
+   }
+  },
+  {
+   "u": 0,
+   "v": 3,
+   "susceptance": {
+    "num": 625,
+    "den": 19
+   },
+   "limit": {
+    "num": 4,
+    "den": 1
+   }
+  },
+  {
+   "u": 0,
+   "v": 4,
+   "susceptance": {
+    "num": 625,
+    "den": 4
+   },
+   "limit": {
+    "num": 5,
+    "den": 1
+   }
+  },
+  {
+   "u": 1,
+   "v": 2,
+   "susceptance": {
+    "num": 2500,
+    "den": 27
+   },
+   "limit": {
+    "num": 4,
+    "den": 1
+   }
+  },
+  {
+   "u": 2,
+   "v": 3,
+   "susceptance": {
+    "num": 10000,
+    "den": 297
+   },
+   "limit": {
+    "num": 4,
+    "den": 1
+   }
+  },
+  {
+   "u": 3,
+   "v": 4,
+   "susceptance": {
+    "num": 10000,
+    "den": 297
+   },
+   "limit": {
+    "num": 4,
+    "den": 1
+   }
+  }
+ ],
+ "slack": 0,
+ "injections": [
+  {
+   "num": 0,
+   "den": 1
+  },
+  {
+   "num": -3,
+   "den": 1
+  },
+  {
+   "num": -3,
+   "den": 1
+  },
+  {
+   "num": -4,
+   "den": 1
+  },
+  {
+   "num": 47,
+   "den": 10
+  }
+ ],
+ "angles": [
+  {
+   "num": 0,
+   "den": 1
+  },
+  {
+   "num": -316643,
+   "den": 2650000
+  },
+  {
+   "num": -99047466,
+   "den": 744650000
+  },
+  {
+   "num": -3774613,
+   "den": 46540625
+  },
+  {
+   "num": 9168818,
+   "den": 884271875
+  }
+ ]
+}

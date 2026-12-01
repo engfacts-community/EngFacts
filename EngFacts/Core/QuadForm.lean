@@ -3,35 +3,41 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Matrix.Basic
 import Mathlib.Data.Matrix.Diagonal
+import Mathlib.Data.Matrix.Mul
 import Mathlib.Data.Rat.Cast.Order
-import EngFacts.Control.Stability
+import Mathlib.Tactic.Ring
 
 /-!
-# Exact positive-semidefiniteness certificates
+# Quadratic forms and exact positive-semidefiniteness certificates
 
-Lyapunov certificates in discrete and continuous time need to show that
-certain matrices are positive semidefinite. Over `ℚ` this is done exactly
+Quadratic forms `xᵀ P x` appear throughout engineering: Lyapunov functions
+in control, kinetic and strain energy in mechanics. Certificates need to show
+that certain matrices are positive semidefinite. Over `ℚ` this is done exactly
 with an `LDLᵀ` factorisation with a nonnegative diagonal:
 `xᵀ (L D Lᵀ) x = Σᵢ Dᵢ (Lᵀ x)ᵢ² ≥ 0`.
 
 ## Main definitions
 
-* `StateSpace.PSDCert M L D`: `M = L · diag D · Lᵀ` and `D ≥ 0` (decidable).
+* `quadForm P x = xᵀ P x`.
+* `PSDCert M L D`: `M = L · diag D · Lᵀ` and `D ≥ 0` (decidable).
 
 ## Main statements
 
-* `StateSpace.PSDCert.nonneg`: then `xᵀ M x ≥ 0` for every `x`.
-* `StateSpace.PSDCert.map_rat`: a certificate over `ℚ` is one over any
+* `quadForm_mulVec`: `(A x)ᵀ P (A x) = xᵀ (Aᵀ P A) x`.
+* `PSDCert.nonneg`: then `xᵀ M x ≥ 0` for every `x`.
+* `PSDCert.map_rat`: a certificate over `ℚ` is one over any
   ordered field, e.g. `ℝ`, after casting every entry.
-* `StateSpace.quadForm_sub`, `quadForm_smul`, `quadForm_one`,
+* `quadForm_sub`, `quadForm_smul`, `quadForm_one`,
   `quadForm_ldl`: algebra of quadratic forms.
 
 ## Implementation notes
 
 `L` need not be triangular and `M` need not be symmetric: any factorisation
-with a nonnegative diagonal is a proof.
+with a nonnegative diagonal is a proof. Used by `EngFacts.Control.Lyapunov`
+and `EngFacts.Mechanics.Vibration`.
 
 ## Tags
 
@@ -42,7 +48,19 @@ open Matrix Finset
 
 namespace EngFacts
 
-namespace StateSpace
+section Ring
+
+variable {R : Type} [CommRing R] {σ : Type} [Fintype σ]
+
+/-- Quadratic form `xᵀ P x`. -/
+def quadForm (P : Matrix σ σ R) (x : σ → R) : R := x ⬝ᵥ (P *ᵥ x)
+
+/-- `(A x)ᵀ P (A x) = xᵀ (Aᵀ P A) x`. -/
+theorem quadForm_mulVec (A P : Matrix σ σ R) (x : σ → R) :
+    quadForm P (A *ᵥ x) = quadForm (Aᵀ * P * A) x := by
+  simp only [quadForm, ← mulVec_mulVec, dotProduct_mulVec, vecMul_transpose]
+
+end Ring
 
 variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 variable {σ : Type} [Fintype σ] [DecidableEq σ]
@@ -88,7 +106,5 @@ theorem PSDCert.map_rat {M L : Matrix σ σ ℚ} {D : σ → ℚ} (h : PSDCert M
   refine ⟨?_, fun i => Rat.cast_nonneg.2 (h.2 i)⟩
   have e := congrArg (RingHom.mapMatrix (Rat.castHom K)) h.1
   simpa [RingHom.map_mul, diagonal_map, transpose_map] using e
-
-end StateSpace
 
 end EngFacts

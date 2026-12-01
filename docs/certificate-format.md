@@ -1,6 +1,6 @@
 # Certificate formats
 
-EngFacts reads six kinds of certificates, distinguished by the `kind` field:
+EngFacts reads eight kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -9,6 +9,8 @@ EngFacts reads six kinds of certificates, distinguished by the `kind` field:
 | `"truss-stability"` | the truss carries every load (or is a mechanism) | [Stability certificates](#stability-certificates) |
 | `"dlti-lyapunov"` | `x[k+1] = A x[k]` is exponentially stable | [Lyapunov certificates](#lyapunov-certificates) |
 | `"ctlti-lyapunov"` | `ẋ = A x` is exponentially stable | [Continuous time](#continuous-time-ctlti-lyapunov) |
+| `"dc-power-flow"` | a DC power flow solution with every line within its limit | [DC power flow certificates](#dc-power-flow-certificates) |
+| `"vibration-frequency"` | every natural frequency is at least a bound | [Natural-frequency certificates](#natural-frequency-certificates) |
 | `"pipe-network"` | a water network state satisfies continuity exactly and energy within a tolerance | [Pipe network certificates](#pipe-network-certificates) |
 
 Any other `kind` is rejected.
@@ -373,6 +375,72 @@ forest of the reservoirs, and heads propagated exactly along it.
 `continuity fails at junction i: outflow …, demand …`,
 `heads[i] differs from the head of reservoir i`,
 `pipes[j]: energy residual … exceeds the tolerance …`.
+
+# DC power flow certificates
+
+A `dc-power-flow` certificate claims a DC power flow solution of a
+transmission grid in which every line is within its thermal limit. Schema:
+[`schemas/dc-power-flow.schema.json`](../schemas/dc-power-flow.schema.json);
+authoritative definitions: `EngFacts/Energy/Grid/DCPowerFlow.lean`,
+`EngFacts/Cert/Energy/DCPowerFlow.lean`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `kind` | `"dc-power-flow"` | required |
+| `lines` | list of `{u, v, susceptance, limit}` | line from bus `u` to bus `v`, susceptance `b > 0` and thermal limit (p.u.) |
+| `slack` | bus index | reference bus, angle `0` |
+| `injections` | `n` rationals | generation minus load at each bus (p.u.); the slack entry is ignored |
+| `angles` | `n` rationals | bus voltage angles (rad); `n` is the length of this list |
+
+**What is checked**, exactly: the slack angle is `0`; Kirchhoff's current
+law at every other bus, with line flows `f = b (θ_u − θ_v)`; `|f| ≤ limit`
+on every line. The DC model is linear, so exact rational solutions exist
+and the certificate has no tolerance.
+
+**What it proves**: the slack generator balances the other injections
+(`Valid.slack_balance`), `Σ θ P = Σ f²/b ≥ 0` (`Valid.angle_power`), and
+every line is within its limit (`VerifiedDCPowerFlow.within_limits`).
+
+**Limits.** The DC approximation itself: no losses, reactive power or voltage
+magnitudes, no AC feasibility, base case only (no N−1 contingencies).
+
+**Error messages**: shape errors; `slack: bus i out of range`,
+`lines[j].susceptance must be > 0`, `angles[i]: the slack angle must be 0`,
+`Kirchhoff's current law fails at bus i: outflow …, injection …`,
+`lines[j]: flow … exceeds the limit …`.
+
+# Natural-frequency certificates
+
+A `vibration-frequency` certificate claims that every natural circular
+frequency `ω` of `M ẍ + K x = 0` satisfies `ω² ≥ λ`, i.e. every natural
+frequency `f = ω / 2π ≥ √λ / 2π`. Schema:
+[`schemas/vibration-frequency.schema.json`](../schemas/vibration-frequency.schema.json);
+authoritative definitions: `EngFacts/Mechanics/Vibration/Linear.lean`,
+`EngFacts/Cert/Mechanics/Frequency.lean`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `kind` | `"vibration-frequency"` | required |
+| `M`, `K` | `n × n` rationals | mass and stiffness matrices (coherent units, e.g. kg and N/m) |
+| `lambda` | rational `λ` | claimed lower bound on every `ω²` (rad²/s²) |
+| `epsilon`, `L0`, `D0` | rational, `n × n`, `n` | `M − ε I = L0 · diag(D0) · L0ᵀ`, `ε > 0`, `D0 ≥ 0` (mass positive definite) |
+| `L`, `D` | `n × n`, `n` | `K − λ M = L · diag(D) · Lᵀ`, `D ≥ 0` |
+
+**What it proves**: `λ xᵀ M x ≤ xᵀ K x` for every `x` (Rayleigh bound), and
+for every real mode `K φ = μ M φ`, `φ ≠ 0`: `λ ≤ μ = ω²`
+(`VerifiedFrequency.le_of_mode`).
+
+`examples/python/vibration.py` produces certificates: the largest `λ` with
+`K − λ M` positive definite, found by bisection with exact `LDLᵀ`
+factorisations, rounded down.
+
+**Limits.** Linear model with exact matrices; the bound concerns the model,
+not the built structure (mass and stiffness modelling errors are not
+covered), and says nothing about response amplitudes or damping.
+
+**Error messages**: shape errors; `epsilon must be > 0`, `D0[i] is negative`,
+`D[i] is negative`, `M - epsilon·I ≠ L0·diag(D0)·L0ᵀ`,
+`K - lambda·M ≠ L·diag(D)·Lᵀ`.
 
 ## Versioning
 
