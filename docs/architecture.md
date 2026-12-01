@@ -9,7 +9,9 @@ Core.Bounds (Mathlib)     Civil.Mesh ── Civil.Boundary ── Civil.Equilibr
                                                                   │                 │
                                                             Civil.Statics           │
                                                                   │                 │
-                                                          Civil.Determinacy ──── Cert.Stability
+                                                          Civil.Determinacy                  │
+                                                                  │                 │
+                                                           Civil.Assembly ──────── Cert.Stability
 Control.StateSpace ── Control.Stability ── Control.Lyapunov ── Cert.Lyapunov
         └──────────── Control.Feedback
                                     CheckCert.lean (run by scripts/engfacts-check) imports all Cert.*

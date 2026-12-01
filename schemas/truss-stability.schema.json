@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/ldallolio/EngFact/schemas/truss-stability.schema.json",
   "title": "EngFacts truss stability certificate",
-  "description": "Structural shape only. Matrix sizes and the semantic conditions (S G = I, mechanism) are checked by engfacts-check; see docs/certificate-format.md.",
+  "description": "Structural shape only. Matrix sizes and the semantic conditions (S G = I, mechanism, assembly sequence) are checked by engfacts-check; see docs/certificate-format.md.",
   "type": "object",
   "required": [
     "kind",
@@ -102,6 +102,75 @@
     "mechanism": {
       "$ref": "#/$defs/matrix",
       "description": "n x d nodal displacements."
+    },
+    "assembly": {
+      "description": "One step per node, in placement order. Each step names the d constraints holding the node: a member to a node placed earlier, or a fixed direction of the node (a restrained direction; with 'base', a base direction).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "node",
+          "constraints"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "node": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "constraints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "element": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "direction": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "element"
+                  ]
+                },
+                {
+                  "required": [
+                    "direction"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "base": {
+      "description": "Only with 'assembly': d(d+1)/2 base directions on which the rigid motions are independent. The assembly then holds the free truss relative to the base, and the supports must stop every rigid motion.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "node",
+          "direction"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "node": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "direction": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
     }
   },
   "oneOf": [
@@ -114,6 +183,16 @@
       "required": [
         "mechanism"
       ]
+    },
+    {
+      "required": [
+        "assembly"
+      ]
     }
-  ]
+  ],
+  "dependentRequired": {
+    "base": [
+      "assembly"
+    ]
+  }
 }

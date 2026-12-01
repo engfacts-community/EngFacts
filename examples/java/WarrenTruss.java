@@ -218,6 +218,157 @@ public final class WarrenTruss {
         .append('}').toString();
   }
 
+  /** Rank of a small rational matrix (Gaussian elimination). */
+  static int rank(List<Rat[]> rows0) {
+    Rat[][] M = new Rat[rows0.size()][];
+    for (int i = 0; i < M.length; i++) M[i] = rows0.get(i).clone();
+    int r = 0, cols = M.length == 0 ? 0 : M[0].length;
+    for (int c = 0; c < cols && r < M.length; c++) {
+      int piv = r;
+      while (piv < M.length && M[piv][c].isZero()) piv++;
+      if (piv == M.length) continue;
+      Rat[] tmp = M[r]; M[r] = M[piv]; M[piv] = tmp;
+      for (int i = r + 1; i < M.length; i++) {
+        if (M[i][c].isZero()) continue;
+        Rat f = M[i][c].div(M[r][c]);
+        for (int j = c; j < cols; j++) M[i][j] = M[i][j].sub(f.mul(M[r][j]));
+      }
+      r++;
+    }
+    return r;
+  }
+
+  static boolean independent(List<Rat[]> rows, Rat[] extra) {
+    List<Rat[]> all = new ArrayList<>(rows);
+    all.add(extra);
+    return rank(all) == all.size();
+  }
+
+  record Con(String json, Rat[] row) {}
+
+  /**
+   * Greedy Henneberg-type assembly, same search as assembly_sequence in
+   * examples/python/engfacts_cert.py: from the ground (fixed directions =
+   * supports) or, with rigidBase, relative to d(d+1)/2 base directions.
+   * Returns the JSON fragment ,"assembly":[...] (and ,"base":[...]) or null.
+   */
+  static String assemblyJson(Truss t, boolean rigidBase) {
+    int n = t.n(), d = t.dim(), D = d * (d + 1) / 2;
+    boolean[][] restrained = new boolean[n][d];
+    for (Support sp : t.supports())
+      for (int k = 0; k < d; k++) if (sp.restrained()[k]) restrained[sp.node()][k] = true;
+    List<Rat[][]> modes = new ArrayList<>();  // translations, then rotations x_l e_k - x_k e_l
+    for (int a = 0; a < d; a++) {
+      Rat[][] mode = zeros(n, d);
+      for (int i = 0; i < n; i++) mode[i][a] = Rat.ONE;
+      modes.add(mode);
+    }
+    for (int k = 0; k < d; k++)
+      for (int l = k + 1; l < d; l++) {
+        Rat[][] mode = zeros(n, d);
+        for (int i = 0; i < n; i++) { mode[i][k] = t.coords()[i][l]; mode[i][l] = t.coords()[i][k].neg(); }
+        modes.add(mode);
+      }
+    List<List<Integer>> incident = new ArrayList<>();
+    for (int i = 0; i < n; i++) incident.add(new ArrayList<>());
+    int[][] el = t.elements();
+    for (int j = 0; j < el.length; j++) { incident.get(el[j][0]).add(j); incident.get(el[j][1]).add(j); }
+    boolean[] placed = new boolean[n];
+    int[] nPlaced = {0};
+    StringBuilder steps = new StringBuilder(), base = new StringBuilder();
+    List<Rat[]> baseRows = new ArrayList<>();
+    java.util.ArrayDeque<Integer> work = new java.util.ArrayDeque<>();
+    java.util.function.IntFunction<Rat[]> unit = k -> {
+      Rat[] e = new Rat[d];
+      Arrays.fill(e, Rat.ZERO);
+      e[k] = Rat.ONE;
+      return e;
+    };
+    java.util.function.IntFunction<List<Con>> heldBy = v -> {
+      List<Con> cands = new ArrayList<>(), chosen = new ArrayList<>();
+      if (!rigidBase)
+        for (int k = 0; k < d; k++) if (restrained[v][k]) cands.add(new Con("{\"direction\":" + k + "}", unit.apply(k)));
+      for (int j : incident.get(v)) {
+        int w = el[j][0] == v ? el[j][1] : el[j][0];
+        if (!placed[w]) continue;
+        Rat[] delta = new Rat[d];
+        for (int i = 0; i < d; i++) delta[i] = t.coords()[w][i].sub(t.coords()[v][i]);
+        cands.add(new Con("{\"element\":" + j + "}", delta));
+      }
+      for (Con c : cands) {
+        List<Rat[]> rows = new ArrayList<>();
+        for (Con x : chosen) rows.add(x.row());
+        if (chosen.size() < d && independent(rows, c.row())) chosen.add(c);
+      }
+      return chosen;
+    };
+    java.util.function.BiConsumer<Integer, List<Con>> place = (v, chosen) -> {
+      placed[v] = true;
+      nPlaced[0]++;
+      steps.append(steps.length() > 0 ? "," : "").append("{\"node\":").append(v).append(",\"constraints\":[");
+      for (int i = 0; i < chosen.size(); i++) steps.append(i > 0 ? "," : "").append(chosen.get(i).json());
+      steps.append("]}");
+      for (int j : incident.get(v)) work.add(el[j][0] == v ? el[j][1] : el[j][0]);
+    };
+    for (int v = 0; v < n; v++) work.add(v);
+    while (nPlaced[0] < n) {
+      while (!work.isEmpty()) {
+        int v = work.poll();
+        if (placed[v]) continue;
+        List<Con> chosen = heldBy.apply(v);
+        if (chosen.size() == d) place.accept(v, chosen);
+      }
+      if (nPlaced[0] == n) break;
+      if (!rigidBase) return null;
+      int best = -1;
+      List<Con> chosen = new ArrayList<>();
+      for (int v = 0; v < n; v++) {
+        if (placed[v]) continue;
+        List<Con> c = heldBy.apply(v);
+        if (best < 0 || c.size() > chosen.size()) { best = v; chosen = c; }
+      }
+      for (int k = 0; k < d && chosen.size() < d; k++) {
+        Rat[] row = new Rat[modes.size()];
+        for (int a = 0; a < row.length; a++) row[a] = modes.get(a)[best][k];
+        List<Rat[]> rows = new ArrayList<>();
+        for (Con x : chosen) rows.add(x.row());
+        if (baseRows.size() < D && independent(rows, unit.apply(k)) && independent(baseRows, row)) {
+          chosen.add(new Con("{\"direction\":" + k + "}", unit.apply(k)));
+          base.append(base.length() > 0 ? "," : "").append("{\"node\":").append(best)
+              .append(",\"direction\":").append(k).append('}');
+          baseRows.add(row);
+        }
+      }
+      if (chosen.size() < d) return null;
+      place.accept(best, chosen);
+    }
+    if (!rigidBase) return ",\"assembly\":[" + steps + "]";
+    if (baseRows.size() != D) return null;
+    List<Rat[]> S = new ArrayList<>();  // rigid motions at the restrained directions: rank D needed
+    for (int i = 0; i < n; i++)
+      for (int k = 0; k < d; k++)
+        if (restrained[i][k]) {
+          Rat[] row = new Rat[modes.size()];
+          for (int a = 0; a < row.length; a++) row[a] = modes.get(a)[i][k];
+          S.add(row);
+        }
+    if (rank(S) < D) return null;
+    return ",\"assembly\":[" + steps + "],\"base\":[" + base + "]";
+  }
+
+  /** Assembly certificate: d small integers per node instead of a matrix. */
+  static String assemblyCertificate(Truss t) {
+    String a = assemblyJson(t, false);
+    if (a == null) a = assemblyJson(t, true);
+    if (a == null) throw new IllegalStateException("no assembly sequence found");
+    StringBuilder s = new StringBuilder("{\"kind\":\"truss-stability\",\"dim\":" + t.dim() + ",\"coords\":"
+        + matrix(t.coords()) + ",\"elements\":[");
+    for (int e = 0; e < t.elements().length; e++)
+      s.append(e > 0 ? "," : "").append("{\"u\":").append(t.elements()[e][0]).append(",\"v\":")
+          .append(t.elements()[e][1]).append('}');
+    return s.append("],\"supports\":").append(supports(t)).append(a).append('}').toString();
+  }
+
   /** Exact M = L diag(D) L^T; returns {L, D as a 1-row matrix}. */
   static Rat[][][] ldl(Rat[][] M) {
     int n = M.length;
@@ -297,11 +448,14 @@ public final class WarrenTruss {
     q[0] = q[0].add(Rat.ONE);  // tamper with one force density
     Files.writeString(Path.of("warren_java_tampered.json"), certificate(t, q, r));
     Files.writeString(Path.of("warren_java_stability.json"), stabilityCertificate(t));
+    Files.writeString(Path.of("warren_java_assembly.json"), assemblyCertificate(t));
     Files.writeString(Path.of("lyapunov_java.json"), lyapunovCertificate(doubleIntegratorClosedLoop()));
-    int good = check(root, "warren_java.json", "warren_java_stability.json", "lyapunov_java.json");
+    int good = check(root, "warren_java.json", "warren_java_stability.json", "warren_java_assembly.json",
+        "lyapunov_java.json");
     int bad = check(root, "warren_java_tampered.json");
     boolean ok = good == 0 && bad == 1;
-    System.out.println(ok ? "as expected: equilibrium, stability and Lyapunov certificates verified, tampered rejected"
+    System.out.println(ok ? "as expected: equilibrium, stability (inverse and assembly) and Lyapunov certificates verified,"
+        + " tampered rejected"
         : "UNEXPECTED checker result");
     System.exit(ok ? 0 : 1);
   }

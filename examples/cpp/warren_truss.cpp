@@ -17,6 +17,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <deque>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
@@ -234,6 +235,151 @@ std::string stabilityCertificate(const Truss& t) {
   return s + "],\"supports\":" + supportsJson(t) + ",\"rightInverse\":" + matrixJson(G) + "}";
 }
 
+// Rank of a small rational matrix (Gaussian elimination).
+int rank(Mat M) {
+  int r = 0;
+  const int cols = M.empty() ? 0 : (int)M[0].size();
+  for (int c = 0; c < cols && r < (int)M.size(); ++c) {
+    int piv = r;
+    while (piv < (int)M.size() && M[piv][c].isZero()) ++piv;
+    if (piv == (int)M.size()) continue;
+    std::swap(M[r], M[piv]);
+    for (int i = r + 1; i < (int)M.size(); ++i) {
+      if (M[i][c].isZero()) continue;
+      Rat f = M[i][c] / M[r][c];
+      for (int j = c; j < cols; ++j) M[i][j] = M[i][j] - f * M[r][j];
+    }
+    ++r;
+  }
+  return r;
+}
+
+bool independent(Mat rows, const std::vector<Rat>& extra) {
+  rows.push_back(extra);
+  return rank(rows) == (int)rows.size();
+}
+
+// Greedy Henneberg-type assembly, same search as assembly_sequence in
+// examples/python/engfacts_cert.py: from the ground (fixed directions =
+// supports) or, with rigidBase, relative to d(d+1)/2 base directions.
+// Returns the JSON fragment ,"assembly":[...] (and ,"base":[...]) or "".
+std::string assemblyJson(const Truss& t, bool rigidBase) {
+  const int n = t.n(), d = t.dim(), D = d * (d + 1) / 2;
+  std::vector<std::vector<bool>> restrained(n, std::vector<bool>(d, false));
+  for (auto& s : t.supports)
+    for (int k = 0; k < d; ++k) if (s.restrained[k]) restrained[s.node][k] = true;
+  // rigid motions: translations e_a, then rotations x_l e_k - x_k e_l (k < l)
+  std::vector<Mat> modes;
+  for (int a = 0; a < d; ++a) {
+    Mat mode(n, std::vector<Rat>(d));
+    for (int i = 0; i < n; ++i) mode[i][a] = Rat(1);
+    modes.push_back(mode);
+  }
+  for (int k = 0; k < d; ++k)
+    for (int l = k + 1; l < d; ++l) {
+      Mat mode(n, std::vector<Rat>(d));
+      for (int i = 0; i < n; ++i) { mode[i][k] = t.coords[i][l]; mode[i][l] = -t.coords[i][k]; }
+      modes.push_back(mode);
+    }
+  std::vector<std::vector<int>> incident(n);
+  for (int j = 0; j < (int)t.elements.size(); ++j) {
+    incident[t.elements[j].first].push_back(j);
+    incident[t.elements[j].second].push_back(j);
+  }
+  auto unit = [&](int k) { std::vector<Rat> e(d); e[k] = Rat(1); return e; };
+  std::vector<bool> placed(n, false);
+  int nPlaced = 0;
+  std::string steps, base;
+  Mat baseRows;
+  struct Con { std::string json; std::vector<Rat> row; };
+  auto heldBy = [&](int v) {
+    std::vector<Con> cands, chosen;
+    if (!rigidBase)
+      for (int k = 0; k < d; ++k)
+        if (restrained[v][k]) cands.push_back({"{\"direction\":" + std::to_string(k) + "}", unit(k)});
+    for (int j : incident[v]) {
+      int w = t.elements[j].first == v ? t.elements[j].second : t.elements[j].first;
+      if (!placed[w]) continue;
+      std::vector<Rat> delta(d);
+      for (int i = 0; i < d; ++i) delta[i] = t.coords[w][i] - t.coords[v][i];
+      cands.push_back({"{\"element\":" + std::to_string(j) + "}", delta});
+    }
+    for (auto& c : cands) {
+      Mat rows;
+      for (auto& x : chosen) rows.push_back(x.row);
+      if ((int)chosen.size() < d && independent(rows, c.row)) chosen.push_back(c);
+    }
+    return chosen;
+  };
+  std::deque<int> work;
+  auto place = [&](int v, const std::vector<Con>& chosen) {
+    placed[v] = true; ++nPlaced;
+    steps += std::string(steps.empty() ? "" : ",") + "{\"node\":" + std::to_string(v) + ",\"constraints\":[";
+    for (size_t i = 0; i < chosen.size(); ++i) steps += (i ? "," : "") + chosen[i].json;
+    steps += "]}";
+    for (int j : incident[v])
+      work.push_back(t.elements[j].first == v ? t.elements[j].second : t.elements[j].first);
+  };
+  for (int v = 0; v < n; ++v) work.push_back(v);
+  while (nPlaced < n) {
+    while (!work.empty()) {
+      int v = work.front(); work.pop_front();
+      if (placed[v]) continue;
+      auto chosen = heldBy(v);
+      if ((int)chosen.size() == d) place(v, chosen);
+    }
+    if (nPlaced == n) break;
+    if (!rigidBase) return "";
+    int best = -1;
+    std::vector<Con> chosen;
+    for (int v = 0; v < n; ++v) {
+      if (placed[v]) continue;
+      auto c = heldBy(v);
+      if (best < 0 || c.size() > chosen.size()) { best = v; chosen = c; }
+    }
+    for (int k = 0; k < d && (int)chosen.size() < d; ++k) {
+      std::vector<Rat> row;
+      for (auto& mode : modes) row.push_back(mode[best][k]);
+      Mat rows;
+      for (auto& x : chosen) rows.push_back(x.row);
+      if ((int)baseRows.size() < D && independent(rows, unit(k)) && independent(baseRows, row)) {
+        chosen.push_back({"{\"direction\":" + std::to_string(k) + "}", unit(k)});
+        base += std::string(base.empty() ? "" : ",") + "{\"node\":" + std::to_string(best) +
+                ",\"direction\":" + std::to_string(k) + "}";
+        baseRows.push_back(row);
+      }
+    }
+    if ((int)chosen.size() < d) return "";
+    place(best, chosen);
+  }
+  if (!rigidBase) return ",\"assembly\":[" + steps + "]";
+  if ((int)baseRows.size() != D) return "";
+  Mat S;  // rigid motions at the restrained directions: must have rank D
+  for (int i = 0; i < n; ++i)
+    for (int k = 0; k < d; ++k)
+      if (restrained[i][k]) {
+        std::vector<Rat> row;
+        for (auto& mode : modes) row.push_back(mode[i][k]);
+        S.push_back(row);
+      }
+  if (rank(S) < D) return "";
+  return ",\"assembly\":[" + steps + "],\"base\":[" + base + "]";
+}
+
+// Assembly certificate: d small integers per node instead of a matrix.
+std::string assemblyCertificate(const Truss& t) {
+  std::string a = assemblyJson(t, false);
+  if (a.empty()) a = assemblyJson(t, true);
+  if (a.empty()) throw std::runtime_error("no assembly sequence found");
+  const int m = (int)t.elements.size();
+  std::string s = "{\"kind\":\"truss-stability\",\"dim\":" + std::to_string(t.dim()) +
+                  ",\"coords\":" + matrixJson(t.coords) + ",\"elements\":[";
+  for (int e = 0; e < m; ++e)
+    s += (e ? "," : "") + std::string("{\"u\":") + std::to_string(t.elements[e].first) +
+         ",\"v\":" + std::to_string(t.elements[e].second) + "}";
+  return s + "],\"supports\":" + supportsJson(t) + a + "}";
+}
+
 // Exact M = L diag(D) L^T (L unit lower triangular); throws unless M is positive definite.
 void ldl(const Mat& M, Mat& L, std::vector<Rat>& D) {
   const int n = (int)M.size();
@@ -308,16 +454,17 @@ int main(int argc, char** argv) {
     q[0] = q[0] + Rat(1);  // tamper with one force density
     std::ofstream("warren_cpp_tampered.json") << certificate(t, q, r);
     std::ofstream("warren_cpp_stability.json") << stabilityCertificate(t);
+    std::ofstream("warren_cpp_assembly.json") << assemblyCertificate(t);
     std::ofstream("lyapunov_cpp.json") << lyapunovCertificate(doubleIntegratorClosedLoop());
   } catch (const std::exception& e) {
     std::cerr << "solver error: " << e.what() << "\n";
     return 2;
   }
   const std::string checker = root + "/scripts/engfacts-check";
-  int good = std::system((checker + " warren_cpp.json warren_cpp_stability.json lyapunov_cpp.json").c_str());
+  int good = std::system((checker + " warren_cpp.json warren_cpp_stability.json warren_cpp_assembly.json lyapunov_cpp.json").c_str());
   int bad = std::system((checker + " warren_cpp_tampered.json").c_str());
   bool ok = WIFEXITED(good) && WEXITSTATUS(good) == 0 && WIFEXITED(bad) && WEXITSTATUS(bad) == 1;
-  std::cout << (ok ? "as expected: equilibrium, stability and Lyapunov certificates verified, tampered rejected\n"
+  std::cout << (ok ? "as expected: equilibrium, stability (inverse and assembly) and Lyapunov certificates verified, tampered rejected\n"
                    : "UNEXPECTED checker result\n");
   return ok ? 0 : 1;
 }

@@ -1,5 +1,5 @@
 import EngFacts.Cert.Schema
-import EngFacts.Civil.Determinacy
+import EngFacts.Civil.Assembly
 
 /-!
 # Stability and mechanism certificates
@@ -15,6 +15,13 @@ elements, supports; no loads) and **one** of:
 * `mechanism`: a rational displacement field `u` (`n` rows of length `d`),
   claimed to be a nonzero infinitesimal mechanism. If it is, some load cannot
   be carried (`Boundary.not_loadCarrying_of_mechanism`).
+* `assembly`: an assembly sequence, one step per node in placement order,
+  each step naming the `d` constraints that hold the node: members to nodes
+  placed earlier (`{"element": j}`) or restrained directions of the node
+  (`{"direction": k}`). The checker computes the `d × d` left inverses itself
+  and checks them (`Boundary.Assembly.Valid`); a valid sequence proves
+  load-carrying (`Boundary.Assembly.Valid.loadCarrying`). This certificate is
+  linear in the size of the truss, but not every stable truss has one.
 
 Row and column order of `G`:
 * rows `0 … m−1` are the elements, in certificate order; rows `m … m+r−1`
@@ -49,6 +56,30 @@ structure EdgeLit where
   v : Nat
   deriving FromJson, ToJson, Repr, Inhabited
 
+/-- One constraint of an assembly step: give exactly one of the two fields. -/
+structure ConstraintLit where
+  /-- A member joining the node to a node placed earlier. -/
+  element : Option Nat := none
+  /-- A restrained direction of the node. -/
+  direction : Option Nat := none
+  deriving FromJson, ToJson, Repr, Inhabited
+
+/-- One assembly step: the node placed and the `d` constraints holding it. -/
+structure StepLit where
+  /-- The node placed at this step. -/
+  node : Nat
+  /-- Exactly `d` constraints. -/
+  constraints : Array ConstraintLit
+  deriving FromJson, ToJson, Repr, Inhabited
+
+/-- A base direction `(node, direction)`. -/
+structure BaseLit where
+  /-- Node index. -/
+  node : Nat
+  /-- Direction index. -/
+  direction : Option Nat := none
+  deriving FromJson, ToJson, Repr, Inhabited
+
 /-- Raw (untrusted) stability certificate. -/
 structure StabilityCert where
   /-- Must be `"truss-stability"`. -/
@@ -65,6 +96,11 @@ structure StabilityCert where
   rightInverse : Option (Array (Array RatLit)) := none
   /-- Claimed mechanism (`n` rows of length `d`). -/
   mechanism : Option (Array (Array RatLit)) := none
+  /-- Claimed assembly sequence (one step per node, in placement order). -/
+  assembly : Option (Array StepLit) := none
+  /-- Base directions for an assembly relative to the rigid motions
+  (`d(d+1)/2` entries `{"node": i, "direction": k}`); absent: from the ground. -/
+  base : Option (Array BaseLit) := none
   deriving FromJson, ToJson, Repr
 
 /-- A verified stability certificate: the truss carries every load. -/
@@ -136,6 +172,37 @@ private def firstMismatch {ι κ : Type} [Fintype ι] [Fintype κ] [DecidableEq 
     let e : ℚ := if a = b then 1 else 0
     if v = e then none else some s!"entry ({name a}, {name b}) is {v}, expected {e}"
 
+/-- Gauss–Jordan inverse of a square rational matrix (`none` if singular).
+Untrusted: its result is only used after `inv * row = 1` is checked. -/
+def invertQ? (a : Array (Array ℚ)) : Option (Array (Array ℚ)) := Id.run do
+  let k := a.size
+  let mut m : Array (Array ℚ) := a.mapIdx fun i row =>
+    row ++ (Array.range k).map fun j => if j = i then 1 else 0
+  for col in [0:k] do
+    let some p := (List.range' col (k - col)).find? (fun r => (m[r]!)[col]! ≠ 0) | return none
+    let pivotRow := m[p]!
+    m := (m.set! p m[col]!).set! col pivotRow
+    let pv := pivotRow[col]!
+    let pr := pivotRow.map (· / pv)
+    m := m.set! col pr
+    for r in [0:k] do
+      if r ≠ col then
+        let f := (m[r]!)[col]!
+        if f ≠ 0 then
+          m := m.set! r (m[r]!.mapIdx fun c x => x - f * pr[c]!)
+  return some (m.map fun row => row.extract k (2 * k))
+
+/-- Parse one assembly constraint. -/
+private def parseConstraint (m d t i : Nat) (cl : ConstraintLit) : Except String (Fin m ⊕ Fin d) :=
+  match cl.element, cl.direction with
+  | some j, none =>
+    if h : j < m then pure (.inl ⟨j, h⟩)
+    else throw s!"assembly step {t}, constraint {i}: element {j} out of range (m = {m})"
+  | none, some k =>
+    if h : k < d then pure (.inr ⟨k, h⟩)
+    else throw s!"assembly step {t}, constraint {i}: direction {k} out of range (d = {d})"
+  | _, _ => throw s!"assembly step {t}, constraint {i}: give exactly one of element, direction"
+
 /-- Validate a raw stability certificate. -/
 def verifyStability (c : StabilityCert) : Except String VerifiedStability := do
   unless c.kind = "truss-stability" do throw s!"kind: expected \"truss-stability\", got \"{c.kind}\""
@@ -155,10 +222,9 @@ def verifyStability (c : StabilityCert) : Except String VerifiedStability := do
   let dofs : List (Fin n × Fin d) :=
     (List.finRange n).flatMap fun i => (List.finRange d).map fun k => (i, k)
   let dofName : Fin n × Fin d → String := fun p => s!"node {p.1} dir {p.2}"
-  match c.rightInverse, c.mechanism with
-  | some _, some _ => throw "give either rightInverse or mechanism, not both"
-  | none, none => throw "missing rightInverse or mechanism"
-  | some rows, none =>
+  match c.rightInverse, c.mechanism, c.assembly with
+  | none, none, none => throw "missing rightInverse, mechanism or assembly"
+  | some rows, none, none =>
     let rdofs : Array bc.RDOF := (dofs.filterMap fun p =>
       if h : bc.Restrained p.1 p.2 then some ⟨p, h⟩ else none).toArray
     let r := rdofs.size
@@ -202,7 +268,112 @@ def verifyStability (c : StabilityCert) : Except String VerifiedStability := do
         throw s!"rightInverse: [A | E] · G ≠ I ({msg})"
       else throw "internal error: sparsity pattern of the statics matrix (please report)"
     else throw "internal error: cached statics matrix differs (please report)"
-  | none, some rows =>
+  | none, none, some steps =>
+    unless steps.size = n do
+      throw s!"assembly: expected {n} steps (one per node), got {steps.size}"
+    let mut rankArr : Array (Option Nat) := Array.replicate n none
+    let mut consArr : Array (Array (Fin m ⊕ Fin d)) := Array.replicate n #[]
+    for (st, t) in steps.toList.zip (List.range steps.size) do
+      unless st.node < n do throw s!"assembly step {t}: node {st.node} out of range (n = {n})"
+      if (rankArr.getD st.node none).isSome then
+        throw s!"assembly step {t}: node {st.node} is placed twice"
+      unless st.constraints.size = d do
+        throw s!"assembly step {t}: expected {d} constraints, got {st.constraints.size}"
+      let cs ← (st.constraints.toList.zip (List.range d)).mapM
+        fun (cl, i) => parseConstraint m d t i cl
+      rankArr := rankArr.set! st.node (some t)
+      consArr := consArr.set! st.node cs.toArray
+    let rank : Fin n → ℕ := fun v => (rankArr.getD v none).getD 0
+    let cons : Fin n → Fin d → Fin m ⊕ Fin d := fun v i => (consArr.getD v #[]).getD i (.inr i)
+    let A₀ : mesh.Assembly := ⟨rank, cons, fun _ => 0⟩
+    let mut invArr : Array (Array (Array ℚ)) := #[]
+    for v in List.finRange n do
+      let rows : Array (Array ℚ) :=
+        ((List.finRange d).map fun i => ((List.finRange d).map fun k => A₀.row v i k).toArray).toArray
+      let some h := invertQ? rows
+        | throw s!"assembly step {rank v} (node {v}): the {d} constraints are not independent"
+      invArr := invArr.push h
+    let inv : Fin n → Matrix (Fin d) (Fin d) ℚ := fun v i k =>
+      ((invArr.getD v #[]).getD i #[]).getD k 0
+    let A : mesh.Assembly := ⟨rank, cons, inv⟩
+    let det := decide (m + bc.numRestraints = d * n)
+    -- diagnostics for an invalid sequence
+    let diagnose (fixed : Fin n → Fin d → Prop) [∀ i k, Decidable (fixed i k)]
+        (what : String) : String :=
+      match (List.finRange n).find? fun v => ¬ A.NodeValid fixed v with
+      | some v =>
+        match (List.finRange d).find? fun i => ¬ A.Admissible fixed v (A.cons v i) with
+        | some i => s!"assembly step {rank v} (node {v}): constraint {i} is neither a member to a node placed earlier nor {what} of node {v}"
+        | none => s!"assembly: internal error at node {v} (please report)"
+      | none => "assembly: internal error (please report)"
+    match c.base with
+    | none =>
+      -- from the ground: direction constraints are supports
+      if hA : A.Valid bc.Restrained then
+        let carries := bc.loadCarrying_of_assembly hA
+        have hdet : det = true → bc.Determinate := fun h =>
+          bc.determinate_of_loadCarrying_of_count carries (of_decide_eq_true h)
+        pure (.stable ⟨n, d, mesh, bc, carries, det, hdet⟩)
+      else throw (diagnose bc.Restrained "a restrained direction")
+    | some bs =>
+      -- rigid base: direction constraints are base directions; the modes are
+      -- the d translations and d(d-1)/2 rotations
+      let D := d * (d + 1) / 2
+      unless bs.size = D do
+        throw s!"base: expected {D} directions (the number of rigid motions), got {bs.size}"
+      let baseL ← (bs.toList.zip (List.range D)).mapM fun (b, t) => do
+        unless b.node < n do throw s!"base {t}: node {b.node} out of range (n = {n})"
+        let some k := b.direction | throw s!"base {t}: missing direction"
+        unless k < d do throw s!"base {t}: direction {k} out of range (d = {d})"
+        if h : b.node < n ∧ k < d then pure ((⟨b.node, h.1⟩, ⟨k, h.2⟩) : Fin n × Fin d)
+        else throw s!"base {t}: out of range"
+      let baseArr := baseL.toArray
+      if hb : baseArr.size = D then
+        let pairs : Array (Fin d × Fin d) := ((List.finRange d).flatMap fun k =>
+          ((List.finRange d).filter (k < ·)).map fun l => (k, l)).toArray
+        let modes : Fin D → Fin n → Fin d → ℚ := fun a i k =>
+          if a.val < d then (if k.val = a.val then 1 else 0)
+          else match pairs[a.val - d]? with
+            | some (p, q) => if k = p then coords i q else if k = q then -coords i p else 0
+            | none => 0
+        let base : Fin D → Fin n × Fin d := fun a => baseArr[a.val]'(by rw [hb]; exact a.isLt)
+        let F₀ : mesh.RigidBase D := ⟨modes, base, 0⟩
+        let bm : Array (Array ℚ) := ((List.finRange D).map fun c =>
+          ((List.finRange D).map fun a => F₀.baseMatrix c a).toArray).toArray
+        let some bInv := invertQ? bm
+          | throw "base: the rigid motions are not independent on the base directions"
+        let F : mesh.RigidBase D := ⟨modes, base, fun a c => (bInv.getD a #[]).getD c 0⟩
+        -- left inverse of the support matrix: (SᵀS)⁻¹ Sᵀ
+        let rdofs : Array bc.RDOF := (dofs.filterMap fun p =>
+          if h : bc.Restrained p.1 p.2 then some ⟨p, h⟩ else none).toArray
+        let flat : Fin n × Fin d → Nat := fun p => p.1.val * d + p.2.val
+        let idxArr : Array Nat := Id.run do
+          let mut a := Array.replicate (n * d) 0
+          for (s, t) in rdofs.toList.zip (List.range rdofs.size) do
+            a := a.set! (flat s.1) t
+          return a
+        let Srows : Array (Array ℚ) := rdofs.map fun s =>
+          ((List.finRange D).map fun a => bc.supportMatrix F s a).toArray
+        let gram : Array (Array ℚ) := ((List.finRange D).map fun a =>
+          ((List.finRange D).map fun b =>
+            Srows.foldl (fun acc row => acc + row.getD a 0 * row.getD b 0) 0).toArray).toArray
+        let some gInv := invertQ? gram
+          | throw "supports: they do not stop every rigid motion (the truss can move as a whole)"
+        let Larr : Array (Array ℚ) := gInv.map fun g => Srows.map fun row =>
+          (List.range D).foldl (fun acc b => acc + g.getD b 0 * row.getD b 0) 0
+        let L : Matrix (Fin D) bc.RDOF ℚ := fun a s => (Larr.getD a #[]).getD (idxArr.getD (flat s.1) 0) 0
+        if hF : F.Valid then
+          if hA : A.Valid F.Fixed then
+            if hL : L * bc.supportMatrix F = 1 then
+              let carries := bc.loadCarrying_of_rigidBase hF hA hL
+              have hdet : det = true → bc.Determinate := fun h =>
+                bc.determinate_of_loadCarrying_of_count carries (of_decide_eq_true h)
+              pure (.stable ⟨n, d, mesh, bc, carries, det, hdet⟩)
+            else throw "supports: internal error in the support left inverse (please report)"
+          else throw (diagnose F.Fixed "a base direction")
+        else throw "base: internal error, a rigid motion stretches a member (please report)"
+      else throw "base: internal error (please report)"
+  | none, some rows, none =>
     checkMatrix "mechanism" rows n d
     let u : Fin n → Fin d → ℚ := fun i k => entry rows i k
     if hz : u = 0 then throw "mechanism: displacement field is zero"
@@ -214,6 +385,7 @@ def verifyStability (c : StabilityCert) : Except String VerifiedStability := do
           let bad := (List.finRange m).find? fun j => mesh.elongation u (mesh.elem j) ≠ 0
           throw s!"mechanism: element {bad.map (·.val) |>.getD 0} changes length"
       else throw "mechanism: moves a restrained DOF"
+  | _, _, _ => throw "give exactly one of rightInverse, mechanism, assembly"
 
 /-- Parse a JSON string and `verifyStability` it. -/
 def verifyStabilityJson (s : String) : Except String VerifiedStability := do

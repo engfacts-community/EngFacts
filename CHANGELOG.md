@@ -35,6 +35,18 @@ All notable changes to EngFacts are documented here. The format follows
 - C++, Java and Rust examples now also produce `truss-stability` and
   `dlti-lyapunov` certificates (content-identical to the Python producer).
 - Docs: the Java example needs Java 17+ (records), not 11.
+- `Civil.Assembly`: assembly sequences (Henneberg type I). From the
+  ground (each node held by supports and members to earlier nodes) or
+  relative to a rigid base (`Mesh.RigidBase`: the free truss is assembled
+  relative to `d(d+1)/2` base directions, and the supports must stop every
+  rigid motion). A valid sequence proves that no mechanism exists
+  (`Boundary.eq_zero_of_assembly`, `Boundary.eq_zero_of_rigidBase`), hence
+  load-carrying, and determinacy when `m + r = d n`.
+- `truss-stability` certificates accept `assembly` (and optional `base`)
+  instead of `rightInverse`: `d` small integers per node instead of
+  `(m + r) · d n` rationals; the checker computes and checks the small
+  inverses itself. Python `assembly_certificate` (greedy search), six new
+  corpus files including a 3D tetrahedron; schema updated.
 - `scripts/CheckAxioms.lean`: audits the axioms of every EngFacts
   declaration; `scripts/benchmark.py`: checking-time scaling.
 - GitHub Actions: Lean build/tests/axiom audit, language examples, notebook,

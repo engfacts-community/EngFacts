@@ -206,6 +206,80 @@ def triStability : String := "{\"kind\":\"truss-stability\",\"dim\":2,\"coords\"
 #guard (Cert.verifyStabilityJson (triStability.replace "\"rightInverse\"" "\"other\"")
   matches .error _)
 
+/-! ## Assembly sequences (Henneberg construction from the ground) -/
+
+/-- The square with a diagonal `0–2`: `m + r = 5 + 3 = 2 · 4`. -/
+def sqdMesh : Mesh 4 2 ℚ :=
+  Mesh.ofDecide ![![0, 0], ![1, 0], ![1, 1], ![0, 1]]
+    [⟨0, 1, by decide⟩, ⟨1, 2, by decide⟩, ⟨2, 3, by decide⟩, ⟨3, 0, by decide⟩,
+      ⟨0, 2, by decide⟩]
+    (by decide +kernel)
+
+def sqdBC : Boundary sqdMesh where
+  supports := [Support.pinned 0 (by decide), Support.roller 1 1]
+  nonempty := by simp
+  attached := by decide
+
+/-- Node 0 by its pin, node 1 by the roller and the bottom bar, node 2 by the
+right bar and the diagonal, node 3 by the top and left bars. -/
+def sqdAssembly : sqdMesh.Assembly where
+  rank := ![0, 1, 2, 3]
+  cons := ![![.inr 0, .inr 1], ![.inr 1, .inl ⟨0, by decide⟩],
+    ![.inl ⟨1, by decide⟩, .inl ⟨4, by decide⟩], ![.inl ⟨2, by decide⟩, .inl ⟨3, by decide⟩]]
+  inv := ![1, !![0, 1; 1, 0], !![-1, 1; 1, 0], !![-1, 0; 0, -1]]
+
+theorem sqdAssembly_valid : sqdAssembly.Valid sqdBC.Restrained := by decide +kernel
+
+/-- Kernel-checked: the braced square is statically determinate. -/
+example : sqdBC.Determinate :=
+  sqdBC.determinate_of_loadCarrying_of_count (Boundary.loadCarrying_of_assembly sqdAssembly_valid)
+    (by decide +kernel)
+
+/-- The triangle without its right inverse. -/
+def triBare : String := (triStability.splitOn ",\"rightInverse\"").head!
+
+/-- An assembly sequence for the triangle (one step per node). -/
+def triSteps : String :=
+  ",\"assembly\":[{\"node\":0,\"constraints\":[{\"direction\":0},{\"direction\":1}]}," ++
+    "{\"node\":1,\"constraints\":[{\"direction\":1},{\"element\":2}]}," ++
+    "{\"node\":2,\"constraints\":[{\"element\":0},{\"element\":1}]}]"
+
+/-- The same truss certified by an assembly sequence instead of a right inverse. -/
+def triAssembly : String := triBare ++ triSteps ++ "}"
+
+#guard (Cert.verifyStabilityJson triAssembly matches .ok (.stable ⟨_, _, _, _, _, true, _⟩))
+
+-- Placing the apex before node 1 uses a member to a later node: rejected.
+#guard (Cert.verifyStabilityJson (triAssembly.replace "{\"node\":1," "{\"node\":9,"
+  |>.replace "{\"node\":2," "{\"node\":1," |>.replace "{\"node\":9," "{\"node\":2,")
+  matches .error _)
+
+-- Node 1 has no horizontal restraint: rejected.
+#guard (Cert.verifyStabilityJson (triAssembly.replace "[{\"direction\":1},{\"element\":2}]"
+  "[{\"direction\":0},{\"element\":2}]") matches .error _)
+
+-- Dependent constraints (the bottom bar is horizontal, like direction 0): rejected.
+#guard (Cert.verifyStabilityJson (triAssembly.replace "[{\"direction\":0},{\"direction\":1}]"
+  "[{\"direction\":0},{\"element\":2}]") matches .error _)
+
+/-- The same sequence relative to a rigid base: the base directions (node 0
+both ways, node 1 vertically) play the role of the supports during assembly;
+the supports must then stop the three rigid motions. -/
+def triRigid : String :=
+  triBare ++ triSteps ++
+    ",\"base\":[{\"node\":0,\"direction\":0},{\"node\":0,\"direction\":1},{\"node\":1,\"direction\":1}]}"
+
+#guard (Cert.verifyStabilityJson triRigid matches .ok (.stable ⟨_, _, _, _, _, true, _⟩))
+
+-- Horizontal instead of vertical roller at node 1: the truss can rotate about
+-- the pin, the supports do not stop every rigid motion, rejected.
+#guard (Cert.verifyStabilityJson (triRigid.replace "\"restrained\":[false,true]"
+  "\"restrained\":[true,false]") matches .error _)
+
+-- Too few base directions: rejected.
+#guard (Cert.verifyStabilityJson (triRigid.replace ",{\"node\":1,\"direction\":1}" "")
+  matches .error _)
+
 -- Unknown kinds are not confused with equilibrium certificates.
 #guard Cert.certKind triStability == .ok "truss-stability"
 #guard Cert.certKind goodCert == .ok "truss-equilibrium"

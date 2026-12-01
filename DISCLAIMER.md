@@ -52,7 +52,9 @@ It does **not** establish that:
   certificates concern first-order (small-displacement) statics of an ideal
   pin-jointed model with exact coordinates. A nearly singular truss is
   still "stable" in this sense; strength, buckling, deflection and
-  imperfection sensitivity are not addressed;
+  imperfection sensitivity are not addressed. The absence of an assembly
+  sequence proves nothing: assembly certificates are a sufficient condition
+  only;
 * a system certified **exponentially stable** by a Lyapunov certificate is
   stable in practice: the statement concerns the exact linear model
   `x[k+1] = A x[k]`; sampling, quantisation, saturation, delays, nonlinear

@@ -1,0 +1,289 @@
+{
+ "kind": "truss-stability",
+ "dim": 2,
+ "coords": [
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 2,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 4,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 6,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 8,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 1,
+    "den": 1
+   },
+   {
+    "num": 1,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 3,
+    "den": 1
+   },
+   {
+    "num": 1,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 5,
+    "den": 1
+   },
+   {
+    "num": 1,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 7,
+    "den": 1
+   },
+   {
+    "num": 1,
+    "den": 1
+   }
+  ]
+ ],
+ "elements": [
+  {
+   "u": 0,
+   "v": 1
+  },
+  {
+   "u": 1,
+   "v": 2
+  },
+  {
+   "u": 2,
+   "v": 3
+  },
+  {
+   "u": 3,
+   "v": 4
+  },
+  {
+   "u": 5,
+   "v": 6
+  },
+  {
+   "u": 6,
+   "v": 7
+  },
+  {
+   "u": 7,
+   "v": 8
+  },
+  {
+   "u": 0,
+   "v": 5
+  },
+  {
+   "u": 5,
+   "v": 1
+  },
+  {
+   "u": 1,
+   "v": 6
+  },
+  {
+   "u": 6,
+   "v": 2
+  },
+  {
+   "u": 2,
+   "v": 7
+  },
+  {
+   "u": 7,
+   "v": 3
+  },
+  {
+   "u": 3,
+   "v": 8
+  },
+  {
+   "u": 8,
+   "v": 4
+  }
+ ],
+ "supports": [
+  {
+   "node": 0,
+   "restrained": [
+    true,
+    true
+   ]
+  },
+  {
+   "node": 4,
+   "restrained": [
+    true,
+    false
+   ]
+  }
+ ],
+ "assembly": [
+  {
+   "node": 0,
+   "constraints": [
+    {
+     "direction": 0
+    },
+    {
+     "direction": 1
+    }
+   ]
+  },
+  {
+   "node": 1,
+   "constraints": [
+    {
+     "element": 0
+    },
+    {
+     "direction": 1
+    }
+   ]
+  },
+  {
+   "node": 5,
+   "constraints": [
+    {
+     "element": 7
+    },
+    {
+     "element": 8
+    }
+   ]
+  },
+  {
+   "node": 6,
+   "constraints": [
+    {
+     "element": 4
+    },
+    {
+     "element": 9
+    }
+   ]
+  },
+  {
+   "node": 2,
+   "constraints": [
+    {
+     "element": 1
+    },
+    {
+     "element": 10
+    }
+   ]
+  },
+  {
+   "node": 7,
+   "constraints": [
+    {
+     "element": 5
+    },
+    {
+     "element": 11
+    }
+   ]
+  },
+  {
+   "node": 3,
+   "constraints": [
+    {
+     "element": 2
+    },
+    {
+     "element": 12
+    }
+   ]
+  },
+  {
+   "node": 8,
+   "constraints": [
+    {
+     "element": 6
+    },
+    {
+     "element": 13
+    }
+   ]
+  },
+  {
+   "node": 4,
+   "constraints": [
+    {
+     "element": 3
+    },
+    {
+     "element": 14
+    }
+   ]
+  }
+ ],
+ "base": [
+  {
+   "node": 0,
+   "direction": 0
+  },
+  {
+   "node": 0,
+   "direction": 1
+  },
+  {
+   "node": 1,
+   "direction": 1
+  }
+ ]
+}

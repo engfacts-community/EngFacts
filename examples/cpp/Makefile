@@ -9,6 +9,6 @@ run: warren_truss
 	./warren_truss 4
 
 clean:
-	rm -f warren_truss warren_cpp.json warren_cpp_tampered.json warren_cpp_stability.json lyapunov_cpp.json
+	rm -f warren_truss warren_cpp.json warren_cpp_tampered.json warren_cpp_stability.json warren_cpp_assembly.json lyapunov_cpp.json
 
 .PHONY: run clean

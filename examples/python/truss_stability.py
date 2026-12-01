@@ -11,6 +11,11 @@ statics matrix ``S = [A | E]`` in Python and emits **one** certificate:
 
 Lean then checks the certificate exactly. The Python code is untrusted.
 
+When the truss can be assembled node by node, each node held by ``d``
+independent supports or members to earlier nodes (Henneberg's construction,
+the method of joints in reverse), ``assembly_certificate`` gives a much
+smaller certificate: the sequence only, with no matrix at all.
+
 The last example passes Maxwell's count ``m + r >= d n`` and is still a
 mechanism: the count is necessary, not sufficient.
 
@@ -27,7 +32,8 @@ import sys
 from fractions import Fraction as F
 from pathlib import Path
 
-from engfacts_cert import ENGFACTS_HOME, TrussProblem, check, stability_certificate, warren_truss
+from engfacts_cert import (ENGFACTS_HOME, TrussProblem, assembly_certificate, check,
+                           stability_certificate, warren_truss)
 
 
 def zeros(n: int, d: int = 2) -> list[list[F]]:
@@ -57,11 +63,23 @@ def square_two_pins() -> TrussProblem:
                         [(0, [True, True]), (1, [True, True])])
 
 
+def tetrahedron_3d() -> TrussProblem:
+    """A tetrahedron of six bars held by six roller directions spread over
+    four nodes: no node can be placed from the ground, so the assembly is
+    relative to the six rigid motions of space."""
+    coords = [[F(0), F(0), F(0)], [F(2), F(0), F(0)], [F(0), F(2), F(0)], [F(0), F(0), F(2)]]
+    elements = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+    supports = [(0, [True, True, False]), (1, [False, True, True]),
+                (2, [False, False, True]), (3, [True, False, False])]
+    return TrussProblem(coords, elements, zeros(4, 3), supports)
+
+
 EXAMPLES = {
     "triangle": triangle(),
     "warren4": warren_truss(4),
     "warren3_two_pins": warren_two_pins(3),
     "square_two_pins": square_two_pins(),
+    "tetrahedron_3d": tetrahedron_3d(),
 }
 
 
@@ -77,16 +95,31 @@ def tampered(certs: dict[str, dict]) -> dict[str, dict]:
     c = copy.deepcopy(certs["square_two_pins"])
     c["mechanism"][0] = [{"num": 1, "den": 1}, {"num": 0, "den": 1}]  # moves a pin
     bad["mechanism_moves_support"] = c
+    c = copy.deepcopy(certs["assembly_warren4"])
+    c["assembly"][0], c["assembly"][-1] = c["assembly"][-1], c["assembly"][0]
+    bad["assembly_wrong_order"] = c
+    c = copy.deepcopy(certs["assembly_warren4"])
+    c["supports"][1]["restrained"] = [True, False]  # roller slides vertically
+    bad["assembly_supports_allow_rotation"] = c
     return bad
 
 
 def main() -> int:
     certs = {name: stability_certificate(p) for name, p in EXAMPLES.items()}
+    for name, p in EXAMPLES.items():
+        a = assembly_certificate(p)
+        if a is not None:
+            certs[f"assembly_{name}"] = a
     bad = tampered(certs)
     for name, p in EXAMPLES.items():
         m, r, dn = len(p.elements), len(set(p.restrained_dofs())), p.dim * p.n
         kind = "rightInverse" if "rightInverse" in certs[name] else "mechanism"
-        print(f"{name:18s} m + r = {m} + {r} = {m + r:2d}, d n = {dn:2d}  -> Python claims {kind}")
+        asm = "and an assembly" if f"assembly_{name}" in certs else "(no assembly)"
+        print(f"{name:18s} m + r = {m} + {r} = {m + r:2d}, d n = {dn:2d}  -> Python claims {kind} {asm}")
+    for name in ("warren4",):
+        size = lambda key: len(json.dumps(certs[key]))
+        print(f"\ncertificate size for {name}: rightInverse {size(name)} bytes, "
+              f"assembly {size('assembly_' + name)} bytes")
     results = check(list(certs.values()) + list(bad.values()))
     names = list(certs) + [f"(tampered) {k}" for k in bad]
     print()

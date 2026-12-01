@@ -90,7 +90,8 @@ ordered fields and finite sums. \EF{} builds on both.
 \item Exact certificates for structural stability (a right inverse of the
   statics matrix) and for mechanisms (a virtual displacement), proved
   mutually exclusive and, over a field, complete; Maxwell's rule proved
-  necessary (Section~\ref{sec:civil}).
+  necessary; and assembly-sequence certificates (Henneberg type~I), linear
+  in the size of the truss (Section~\ref{sec:civil}).
 \item Exact Lyapunov certificates for discrete-time linear systems, with
   proved exponential decay, explicit transient bounds and convergence
   (Section~\ref{sec:control}).
@@ -302,6 +303,36 @@ it needs only matrix products. The test suite proves, with
 \code{decide +kernel}, that a square pinned at both bottom nodes is a
 mechanism although it satisfies Maxwell's count with equality.
 
+\paragraph{Assembly sequences.} A right inverse has $(m + r) \cdot dn$
+entries, quadratic in the size of the truss. Many practical trusses have a
+much smaller witness: the nodes can be placed one after another, each held
+by $d$ independent constraints, members to nodes placed earlier or fixed
+directions of the node. This is Henneberg's type-I
+construction~\cite{henneberg1911graphische}, the classical route to
+Laman's theorem~\cite{laman1970graphs}; read backwards, it is the method of
+joints. An \code{Assembly} records, for each node, a rank, its $d$
+constraints and a left inverse of the $d \times d$ matrix of constraint
+directions. By induction on the rank, a displacement that stretches no
+member and vanishes on the fixed directions is zero:
+\begin{lstlisting}
+theorem Assembly.Valid.eq_zero (hA : A.Valid fixed)
+    (hel : ∀ j, M.elongation u (M.elem j) = 0)
+    (hfix : ∀ i k, fixed i k → u i k = 0) : u = 0
+\end{lstlisting}
+With the supports as fixed directions, no mechanism exists, so the truss
+carries every load. A simply supported Warren truss has no such sequence:
+its supports hold it only as a whole, and engineers first compute the
+reactions from global equilibrium. The kinematic counterpart is a
+\code{RigidBase}: $D$ displacement fields that stretch no member (the
+$d(d+1)/2$ rigid motions) and $D$ base directions on which they are
+independent. If the free truss is assembled relative to the base, every
+displacement that stretches no member is a combination of the rigid
+motions; if a left inverse shows that the supports stop every such
+combination, no mechanism exists
+(\code{Boundary.eq\_zero\_of\_rigidBase}). Both are sufficient conditions,
+not characterisations: trusses that need Henneberg's type-II step still
+require a right inverse.
+
 \section{Certificates}\label{sec:cert}
 
 The raw certificate (Fig.~\ref{fig:flow}) is untrusted JSON with rationals
@@ -324,8 +355,12 @@ specific diagnostics (shape, zero denominator, index out of range, self-loop,
 zero-length element, bad support, empty or detached boundary, inadmissible
 reaction, equilibrium).
 
-A second certificate kind, \code{truss-stability}, carries either a right
-inverse or a mechanism mode. Its verifier returns a \code{VerifiedStable}
+A second certificate kind, \code{truss-stability}, carries a right
+inverse, a mechanism mode, or an assembly sequence (with an optional rigid
+base). For an assembly, the certificate names only the $d$ constraints of
+each node; the checker computes the small inverses itself (an untrusted
+Gauss--Jordan elimination) and then checks them, as well as the rigid
+motions and the left inverse for the supports. Its verifier returns a \code{VerifiedStable}
 (holding a proof that every load is carried and, when $m + r = dn$, of
 determinacy) or a \code{VerifiedMechanism}. For speed, $S$ is evaluated once
 into arrays, the copy is checked against $S$ entry by entry, and the product
@@ -464,11 +499,12 @@ Civil.Boundary & 92 & 2 & restraint counting \\
 Civil.Equilibrium & 150 & 8 & force and moment balance \\
 Civil.Statics & 205 & 12 & virtual work, Maxwell's rule necessary \\
 Civil.Determinacy & 400 & 25 & stability alternative, determinacy \\
+Civil.Assembly & 281 & 8 & assembly sequences, rigid base \\
 Cert.Schema & 178 & 2 & proof-carrying verification \\
-Cert.Stability & 205 & 2 & stability certificates \\
+Cert.Stability & 405 & 3 & stability certificates \\
 Cert.Lyapunov & 122 & 2 & Lyapunov certificates \\
 \midrule
-Total & 2{,}383 & 121 & \\
+Total & 2{,}864 & 130 & \\
 \bottomrule
 \end{tabular}
 \caption{\EF{} modules. Theorem counts include \code{@[simp]} lemmas.}\label{tab:modules}
@@ -568,7 +604,7 @@ trusted base.
 \section{Limitations and future work}
 
 \EF{} is still a vertical slice. Planned work includes: completeness of the
-connectivity checker; Laman's theorem; frames with rotational degrees of freedom; strength and
+connectivity checker; Henneberg's type-II step and Laman's theorem; frames with rotational degrees of freedom; strength and
 buckling checks with typed units; Lyapunov certificates in continuous time
 and for robust and performance properties (e.g.\ $\mathcal{H}_\infty$
 bounds via the bounded-real lemma); controllability and observability; certificates with explicit

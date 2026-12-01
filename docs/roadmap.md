@@ -33,6 +33,10 @@
   truss is checked in 2.1 s instead of 14.1 s (GitHub-hosted runner).
 - Examples: stability and Lyapunov certificate producers in **C++, Java and
   Rust** (content-identical to the Python producer).
+- Civil: **assembly-sequence certificates** (`Civil.Assembly`), a first
+  step towards Laman's theorem: Henneberg type-I constructions from the
+  ground or relative to the rigid motions prove the absence of mechanisms
+  with certificates linear in the truss size (method of joints in reverse).
 
 ## Priorities from the state-of-the-art survey
 
@@ -55,7 +59,8 @@ See [state-of-the-art.md](state-of-the-art.md) §9. In short:
 - **Graph**: completeness of `connectedFromB` (`Connected → checker = true`),
   making it a decision procedure (`Decidable g.Connected`).
 - **Civil**:
-  - Laman's theorem in 2D (Henneberg moves);
+  - Laman's theorem in 2D: Henneberg type-II moves, then the generic
+    characterisation (type-I sequences are done, `Civil.Assembly`);
   - member forces from force densities given lengths (over `ℝ`, `√`);
   - stress / buckling checks via `Core.Bounds` and `Core.Units`;
   - frames (rotational DOFs, moments at nodes), 3D moment balance.

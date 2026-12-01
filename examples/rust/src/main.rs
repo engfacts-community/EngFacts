@@ -282,6 +282,197 @@ fn stability_certificate(t: &Truss) -> Result<String, String> {
     ))
 }
 
+/// Rank of a small rational matrix (Gaussian elimination).
+fn rank(rows: &[Vec<Rat>]) -> usize {
+    let mut m: Mat = rows.to_vec();
+    let cols = m.first().map_or(0, |r| r.len());
+    let mut r = 0;
+    for c in 0..cols {
+        if r == m.len() {
+            break;
+        }
+        let Some(piv) = (r..m.len()).find(|&i| !m[i][c].is_zero()) else { continue };
+        m.swap(r, piv);
+        for i in r + 1..m.len() {
+            if m[i][c].is_zero() {
+                continue;
+            }
+            let f = m[i][c] / m[r][c];
+            for j in c..cols {
+                m[i][j] = m[i][j] - f * m[r][j];
+            }
+        }
+        r += 1;
+    }
+    r
+}
+
+fn independent(rows: &[Vec<Rat>], extra: &[Rat]) -> bool {
+    let mut all = rows.to_vec();
+    all.push(extra.to_vec());
+    rank(&all) == all.len()
+}
+
+/// Constraints holding node `v` (JSON fragment, direction row), chosen greedily.
+fn held_by(t: &Truss, v: usize, rigid_base: bool, restrained: &[Vec<bool>], incident: &[Vec<usize>],
+           placed: &[bool]) -> Vec<(String, Vec<Rat>)> {
+    let d = t.coords[0].len();
+    let unit = |k: usize| (0..d).map(|i| Rat::int((i == k) as i128)).collect::<Vec<_>>();
+    let mut cands: Vec<(String, Vec<Rat>)> = Vec::new();
+    if !rigid_base {
+        for k in 0..d {
+            if restrained[v][k] {
+                cands.push((format!("{{\"direction\":{k}}}"), unit(k)));
+            }
+        }
+    }
+    for &j in &incident[v] {
+        let (a, b) = t.elements[j];
+        let w = if a == v { b } else { a };
+        if placed[w] {
+            let delta = (0..d).map(|i| t.coords[w][i] - t.coords[v][i]).collect();
+            cands.push((format!("{{\"element\":{j}}}"), delta));
+        }
+    }
+    let mut chosen: Vec<(String, Vec<Rat>)> = Vec::new();
+    for c in cands {
+        let rows: Mat = chosen.iter().map(|x| x.1.clone()).collect();
+        if chosen.len() < d && independent(&rows, &c.1) {
+            chosen.push(c);
+        }
+    }
+    chosen
+}
+
+/// Greedy Henneberg-type assembly, same search as `assembly_sequence` in
+/// examples/python/engfacts_cert.py: from the ground (fixed directions =
+/// supports) or, with `rigid_base`, relative to d(d+1)/2 base directions.
+/// Returns the JSON fragment `,"assembly":[...]` (and `,"base":[...]`).
+fn assembly_json(t: &Truss, rigid_base: bool) -> Option<String> {
+    let (n, d) = (t.coords.len(), t.coords[0].len());
+    let big_d = d * (d + 1) / 2;
+    let mut restrained = vec![vec![false; d]; n];
+    for (node, f) in &t.supports {
+        for k in 0..d {
+            restrained[*node][k] |= f[k];
+        }
+    }
+    // rigid motions: translations e_a, then rotations x_l e_k - x_k e_l (k < l)
+    let mut modes: Vec<Mat> = Vec::new();
+    for a in 0..d {
+        modes.push((0..n).map(|_| (0..d).map(|k| Rat::int((k == a) as i128)).collect()).collect());
+    }
+    for k in 0..d {
+        for l in k + 1..d {
+            let mut mode = vec![vec![Rat::int(0); d]; n];
+            for i in 0..n {
+                mode[i][k] = t.coords[i][l];
+                mode[i][l] = -t.coords[i][k];
+            }
+            modes.push(mode);
+        }
+    }
+    let mut incident = vec![Vec::new(); n];
+    for (j, &(a, b)) in t.elements.iter().enumerate() {
+        incident[a].push(j);
+        incident[b].push(j);
+    }
+    let mut placed = vec![false; n];
+    let mut n_placed = 0;
+    let (mut steps, mut base): (Vec<String>, Vec<String>) = (Vec::new(), Vec::new());
+    let mut base_rows: Mat = Vec::new();
+    let mut work: std::collections::VecDeque<usize> = (0..n).collect();
+    let unit = |k: usize| (0..d).map(|i| Rat::int((i == k) as i128)).collect::<Vec<_>>();
+    let mut place = |v: usize, chosen: &[(String, Vec<Rat>)], placed: &mut Vec<bool>,
+                     work: &mut std::collections::VecDeque<usize>| {
+        placed[v] = true;
+        let cs: Vec<String> = chosen.iter().map(|c| c.0.clone()).collect();
+        steps.push(format!("{{\"node\":{v},\"constraints\":[{}]}}", cs.join(",")));
+        for &j in &incident[v] {
+            let (a, b) = t.elements[j];
+            work.push_back(if a == v { b } else { a });
+        }
+    };
+    while n_placed < n {
+        while let Some(v) = work.pop_front() {
+            if placed[v] {
+                continue;
+            }
+            let chosen = held_by(t, v, rigid_base, &restrained, &incident, &placed);
+            if chosen.len() == d {
+                place(v, &chosen, &mut placed, &mut work);
+                n_placed += 1;
+            }
+        }
+        if n_placed == n {
+            break;
+        }
+        if !rigid_base {
+            return None;
+        }
+        let mut best: Option<(usize, Vec<(String, Vec<Rat>)>)> = None;
+        for v in (0..n).filter(|&v| !placed[v]) {
+            let c = held_by(t, v, rigid_base, &restrained, &incident, &placed);
+            if best.as_ref().map_or(true, |b| c.len() > b.1.len()) {
+                best = Some((v, c));
+            }
+        }
+        let (v, mut chosen) = best?;
+        for k in 0..d {
+            if chosen.len() == d {
+                break;
+            }
+            let row: Vec<Rat> = modes.iter().map(|mode| mode[v][k]).collect();
+            let rows: Mat = chosen.iter().map(|x| x.1.clone()).collect();
+            if base_rows.len() < big_d && independent(&rows, &unit(k)) && independent(&base_rows, &row) {
+                chosen.push((format!("{{\"direction\":{k}}}"), unit(k)));
+                base.push(format!("{{\"node\":{v},\"direction\":{k}}}"));
+                base_rows.push(row);
+            }
+        }
+        if chosen.len() < d {
+            return None;
+        }
+        place(v, &chosen, &mut placed, &mut work);
+        n_placed += 1;
+    }
+    if !rigid_base {
+        return Some(format!(",\"assembly\":[{}]", steps.join(",")));
+    }
+    if base_rows.len() != big_d {
+        return None;
+    }
+    // rigid motions at the restrained directions must have rank D
+    let mut s_rows: Mat = Vec::new();
+    for i in 0..n {
+        for k in 0..d {
+            if restrained[i][k] {
+                s_rows.push(modes.iter().map(|mode| mode[i][k]).collect());
+            }
+        }
+    }
+    if rank(&s_rows) < big_d {
+        return None;
+    }
+    Some(format!(",\"assembly\":[{}],\"base\":[{}]", steps.join(","), base.join(",")))
+}
+
+/// Assembly certificate: d small integers per node instead of a matrix.
+fn assembly_certificate(t: &Truss) -> Result<String, String> {
+    let a = assembly_json(t, false)
+        .or_else(|| assembly_json(t, true))
+        .ok_or("no assembly sequence found")?;
+    let elems: Vec<String> = t.elements.iter().map(|&(u, v)| format!("{{\"u\":{u},\"v\":{v}}}")).collect();
+    Ok(format!(
+        "{{\"kind\":\"truss-stability\",\"dim\":{},\"coords\":{},\"elements\":[{}],\"supports\":{}{}}}",
+        t.coords[0].len(),
+        matrix(&t.coords),
+        elems.join(","),
+        supports_json(t),
+        a
+    ))
+}
+
 /// Exact M = L diag(D) L^T (L unit lower triangular); errors unless M is positive definite.
 fn ldl(m: &[Vec<Rat>]) -> Result<(Mat, Vec<Rat>), String> {
     let n = m.len();
@@ -383,6 +574,7 @@ fn main() {
     std::fs::write("warren_rust_tampered.json", certificate(&t, &q, &r)).expect("write certificate");
     let produce = || -> Result<(), String> {
         std::fs::write("warren_rust_stability.json", stability_certificate(&t)?).map_err(|e| e.to_string())?;
+        std::fs::write("warren_rust_assembly.json", assembly_certificate(&t)?).map_err(|e| e.to_string())?;
         std::fs::write("lyapunov_rust.json", lyapunov_certificate(&double_integrator_closed_loop())?)
             .map_err(|e| e.to_string())
     };
@@ -390,12 +582,15 @@ fn main() {
         eprintln!("producer error: {e}");
         std::process::exit(2)
     });
-    let ok = check(&root, &["warren_rust.json", "warren_rust_stability.json", "lyapunov_rust.json"]) == 0
+    let ok = check(
+        &root,
+        &["warren_rust.json", "warren_rust_stability.json", "warren_rust_assembly.json", "lyapunov_rust.json"],
+    ) == 0
         && check(&root, &["warren_rust_tampered.json"]) == 1;
     println!(
         "{}",
         if ok {
-            "as expected: equilibrium, stability and Lyapunov certificates verified, tampered rejected"
+            "as expected: equilibrium, stability (inverse and assembly) and Lyapunov certificates verified, tampered rejected"
         } else {
             "UNEXPECTED checker result"
         }

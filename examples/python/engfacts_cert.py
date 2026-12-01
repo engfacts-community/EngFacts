@@ -30,6 +30,7 @@ import json
 import os
 import subprocess
 import tempfile
+from collections import deque
 from dataclasses import dataclass, field
 from fractions import Fraction
 from pathlib import Path
@@ -273,6 +274,143 @@ def stability_certificate(p: TrussProblem) -> dict:
     else:
         d = p.dim
         cert["mechanism"] = [[_rat(u[i * d + k]) for k in range(d)] for i in range(p.n)]
+    return cert
+
+
+def _independent(rows: list[list[Fraction]]) -> bool:
+    return len(_rref(rows)[1]) == len(rows) if rows else True
+
+
+def rigid_modes(p: TrussProblem) -> list[list[list[Fraction]]]:
+    """The ``d(d+1)/2`` rigid motions, in the checker's order: translations
+    ``e_0 .. e_{d-1}``, then for each pair ``k < l`` the rotation
+    ``x_l e_k - x_k e_l``. Each is a displacement field (``n`` rows of ``d``)."""
+    d = p.dim
+    modes = []
+    for a in range(d):
+        modes.append([[Fraction(int(k == a)) for k in range(d)] for _ in range(p.n)])
+    for k in range(d):
+        for l in range(k + 1, d):
+            mode = []
+            for x in p.coords:
+                v = [Fraction(0)] * d
+                v[k], v[l] = Fraction(x[l]), -Fraction(x[k])
+                mode.append(v)
+            modes.append(mode)
+    return modes
+
+
+def assembly_sequence(p: TrussProblem, rigid_base: bool = False
+                      ) -> tuple[list[dict], list[dict] | None] | None:
+    """Greedy Henneberg-type assembly, or ``None``.
+
+    Repeatedly places a node held by ``d`` independent constraints: members
+    to nodes already placed, or *fixed* directions of the node. Each step
+    lists the chosen constraints as ``{"element": j}`` or ``{"direction": k}``.
+
+    * ``rigid_base=False`` (from the ground): fixed directions are the
+      supports. Placing a node never prevents placing another, so the greedy
+      search finds a sequence whenever one exists.
+    * ``rigid_base=True``: fixed directions are chosen freely, up to
+      ``d(d+1)/2`` of them (the *base*), as long as the rigid motions stay
+      independent on them; the supports are checked separately. Returns
+      ``(steps, base)``. This greedy choice is a heuristic.
+    """
+    d = p.dim
+    restrained = set(p.restrained_dofs())
+    D = d * (d + 1) // 2
+    modes = rigid_modes(p) if rigid_base else []
+    incident: list[list[int]] = [[] for _ in range(p.n)]
+    for j, (a, b) in enumerate(p.elements):
+        incident[a].append(j)
+        incident[b].append(j)
+    placed: set[int] = set()
+    steps: list[dict] = []
+    base: list[dict] = []
+    base_rows: list[list[Fraction]] = []
+    unit = lambda k: [Fraction(int(i == k)) for i in range(d)]
+
+    def held_by(v: int) -> list[tuple[dict, list[Fraction]]]:
+        cands: list[tuple[dict, list[Fraction]]] = []
+        if not rigid_base:
+            cands += [({"direction": k}, unit(k)) for k in range(d) if (v, k) in restrained]
+        for j in incident[v]:
+            a, b = p.elements[j]
+            w = b if a == v else a
+            if w in placed:
+                cands.append(({"element": j},
+                              [Fraction(p.coords[w][i]) - Fraction(p.coords[v][i]) for i in range(d)]))
+        chosen: list[tuple[dict, list[Fraction]]] = []
+        for c in cands:
+            if len(chosen) < d and _independent([r for _, r in chosen] + [c[1]]):
+                chosen.append(c)
+        return chosen
+
+    def place(v: int, chosen: list[tuple[dict, list[Fraction]]]) -> None:
+        placed.add(v)
+        steps.append({"node": v, "constraints": [c for c, _ in chosen]})
+        for j in incident[v]:
+            a, b = p.elements[j]
+            work.append(b if a == v else a)
+
+    work = deque(range(p.n))
+    while len(placed) < p.n:
+        while work:  # place every node held by d constraints
+            v = work.popleft()
+            if v not in placed and len(chosen := held_by(v)) == d:
+                place(v, chosen)
+        if len(placed) == p.n:
+            break
+        if not rigid_base:
+            return None
+        # rigid base: take the best-held node, complete it with base directions
+        v, chosen = max(((v, held_by(v)) for v in range(p.n) if v not in placed),
+                        key=lambda t: len(t[1]))
+        for k in range(d):
+            if len(chosen) == d:
+                break
+            row = [mode[v][k] for mode in modes]
+            if (len(base) < D and _independent([r for _, r in chosen] + [unit(k)])
+                    and _independent(base_rows + [row])):
+                chosen.append(({"direction": k}, unit(k)))
+                base.append({"node": v, "direction": k})
+                base_rows.append(row)
+        if len(chosen) < d:
+            return None
+        place(v, chosen)
+    if rigid_base:
+        if len(base) != D:
+            return None
+        # the supports must stop every rigid motion
+        S = [[mode[i][k] for mode in modes] for i, k in restrained]
+        if len(_rref(S)[1]) < D if S else D > 0:
+            return None
+        return steps, base
+    return steps, None
+
+
+def assembly_certificate(p: TrussProblem) -> dict | None:
+    """A ``truss-stability`` certificate with an ``assembly`` sequence.
+
+    Tries an assembly from the ground first, then one relative to a rigid
+    base. Its size is linear in the truss (``d`` small integers per node),
+    whereas a ``rightInverse`` has ``(m + r) · d n`` rationals. ``None`` when
+    no sequence was found (a mechanism, or a stable truss that needs another
+    certificate; use ``stability_certificate``)."""
+    found = assembly_sequence(p) or assembly_sequence(p, rigid_base=True)
+    if found is None:
+        return None
+    steps, base = found
+    cert = {
+        "kind": "truss-stability",
+        "dim": p.dim,
+        "coords": [[_rat(x) for x in row] for row in p.coords],
+        "elements": [{"u": u, "v": v} for u, v in p.elements],
+        "supports": [{"node": i, "restrained": flags} for i, flags in p.supports],
+        "assembly": steps,
+    }
+    if base is not None:
+        cert["base"] = base
     return cert
 
 

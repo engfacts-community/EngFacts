@@ -72,11 +72,12 @@ Then follow the **[tutorial](docs/tutorial.md)**.
 | `Civil.Equilibrium` | force-density nodal equilibrium | **global force balance**, **2D moment balance**, checker soundness |
 | `Civil.Statics` | equilibrium matrix `A`, statics matrix `[A ∣ E]` | **virtual work**, **Maxwell's rule proved necessary**, mechanism detection |
 | `Civil.Determinacy` | stability, determinacy, mechanisms | right inverse ⇒ carries every load; mechanism ⇒ some load cannot be carried; over a field **exactly one exists** (Fredholm alternative); determinate ⇔ carries every load ∧ `m + r = d n` |
+| `Civil.Assembly` | assembly sequences (Henneberg type I, from the ground or relative to the rigid motions) | a valid sequence leaves **no mechanism**, hence carries every load; certificates linear in the truss size |
 | `Cert.Schema` | JSON equilibrium certificates, `VerifiedTruss` | soundness by construction |
-| `Cert.Stability` | JSON stability / mechanism certificates | soundness by construction |
+| `Cert.Stability` | JSON stability / mechanism / assembly certificates | soundness by construction |
 | `Cert.Lyapunov` | JSON Lyapunov certificates | soundness by construction |
 
-121 theorems in about 2,380 lines of Lean. CI audits the axioms of all ~900
+130 theorems in about 2,860 lines of Lean. CI audits the axioms of all ~1,070
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -94,7 +95,7 @@ Three certificate kinds:
 | `kind` | Claim | Example producer |
 |---|---|---|
 | `truss-equilibrium` | a claimed state is in static equilibrium | all languages |
-| `truss-stability` | the truss carries every load (right inverse of `[A ∣ E]`) or is a mechanism | [`truss_stability.py`](examples/python/truss_stability.py) |
+| `truss-stability` | the truss carries every load (right inverse of `[A ∣ E]`, or an assembly sequence) or is a mechanism | [`truss_stability.py`](examples/python/truss_stability.py) |
 | `dlti-lyapunov` | `x[k+1] = A x[k]` is exponentially stable with rate `ρ` | [`lyapunov.py`](examples/python/lyapunov.py) |
 
 Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
