@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ldallolio/EngFacts/schemas/pipe-network.schema.json",
+  "title": "EngFacts pipe network (water distribution) certificate",
+  "description": "Structural shape only. Sizes, continuity and the energy tolerance are checked by engfacts-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "pipes",
+    "reservoirs",
+    "demands",
+    "flows",
+    "heads",
+    "tolerance"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "vector": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "pipe-network"
+    },
+    "pipes": {
+      "type": "array",
+      "description": "Pipe u -> v (flow orientation) with head loss resistance * Q * |Q|.",
+      "items": {
+        "type": "object",
+        "required": [
+          "u",
+          "v",
+          "resistance"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "u": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "v": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "resistance": {
+            "$ref": "#/$defs/rat",
+            "description": "r > 0"
+          }
+        }
+      }
+    },
+    "reservoirs": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Fixed-head nodes (distinct).",
+      "items": {
+        "type": "object",
+        "required": [
+          "node",
+          "head"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "node": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "head": {
+            "$ref": "#/$defs/rat"
+          }
+        }
+      }
+    },
+    "demands": {
+      "$ref": "#/$defs/vector",
+      "description": "Water withdrawn at each node (n entries)."
+    },
+    "flows": {
+      "$ref": "#/$defs/vector",
+      "description": "Flow in each pipe, positive from u to v."
+    },
+    "heads": {
+      "$ref": "#/$defs/vector",
+      "description": "Hydraulic head at each node; n = number of entries."
+    },
+    "tolerance": {
+      "$ref": "#/$defs/rat",
+      "description": "Bound on |H_u - H_v - r Q |Q|| for every pipe."
+    }
+  }
+}

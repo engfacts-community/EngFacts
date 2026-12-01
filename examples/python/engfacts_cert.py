@@ -577,6 +577,142 @@ def ct_lyapunov_certificate(A: Sequence[Sequence[Fraction | int | str]],
     }
 
 
+# ---------------------------------------------------------------------------
+# Water distribution networks (kind = "pipe-network")
+# ---------------------------------------------------------------------------
+
+@dataclass
+class PipeNetwork:
+    """Pipes ``(u, v, r)`` with head loss ``r Q |Q|``; reservoirs ``{node: head}``;
+    demand per node. Coherent units, e.g. m, m³/s, s²/m⁵."""
+
+    n: int
+    pipes: list[tuple[int, int, Fraction]]
+    reservoirs: dict[int, Fraction]
+    demands: list[Fraction]
+
+
+def _solve_dense(M: list[list[float]], b: list[float]) -> list[float]:
+    n = len(M)
+    A = [row[:] + [b[i]] for i, row in enumerate(M)]
+    for c in range(n):
+        piv = max(range(c, n), key=lambda r: abs(A[r][c]))
+        if abs(A[piv][c]) < 1e-300:
+            raise ValueError("singular Jacobian")
+        A[c], A[piv] = A[piv], A[c]
+        for r in range(n):
+            if r != c and A[r][c] != 0:
+                f = A[r][c] / A[c][c]
+                A[r] = [x - f * y for x, y in zip(A[r], A[c])]
+    return [A[i][n] / A[i][i] for i in range(n)]
+
+
+def solve_pipe_network(net: PipeNetwork, iters: int = 100) -> tuple[list[float], list[float]]:
+    """Floating-point steady state by Newton's method (untrusted): flows and heads."""
+    m, junctions = len(net.pipes), [i for i in range(net.n) if i not in net.reservoirs]
+    col = {i: m + k for k, i in enumerate(junctions)}
+    Q = [0.01] * m
+    H = [float(net.reservoirs.get(i, 0)) for i in range(net.n)]
+    if junctions:
+        h0 = max(float(h) for h in net.reservoirs.values())
+        for i in junctions:
+            H[i] = h0
+    for _ in range(iters):
+        F, J = [], []
+        for e, (u, v, r) in enumerate(net.pipes):
+            row = [0.0] * (m + len(junctions))
+            row[e] = -2 * float(r) * max(abs(Q[e]), 1e-9)
+            if u in col:
+                row[col[u]] += 1
+            if v in col:
+                row[col[v]] -= 1
+            F.append(H[u] - H[v] - float(r) * Q[e] * abs(Q[e]))
+            J.append(row)
+        for i in junctions:
+            row = [0.0] * (m + len(junctions))
+            out = float(net.demands[i])
+            for e, (u, v, _) in enumerate(net.pipes):
+                if u == i:
+                    row[e] += 1; out += Q[e]
+                if v == i:
+                    row[e] -= 1; out -= Q[e]
+            F.append(out)
+            J.append(row)
+        if max(abs(f) for f in F) < 1e-13:
+            break
+        dx = _solve_dense(J, [-f for f in F])
+        Q = [q + d for q, d in zip(Q, dx[:m])]
+        for i in junctions:
+            H[i] += dx[col[i]]
+    return Q, H
+
+
+def pipe_network_certificate(net: PipeNetwork, max_den: int = 10**9) -> dict:
+    """A ``pipe-network`` certificate: continuity exact, energy within a tolerance.
+
+    Solves in floating point, then rationalises the flows of the pipes that
+    close loops, computes all other flows **exactly** from continuity on a
+    spanning forest rooted at the reservoirs, and propagates heads exactly
+    along that forest. Only loop-closing pipes keep an energy residual; the
+    tolerance is the largest residual (zero for branched networks)."""
+    Qf, _ = solve_pipe_network(net)
+    m = len(net.pipes)
+    incident: list[list[int]] = [[] for _ in range(net.n)]
+    for e, (u, v, _) in enumerate(net.pipes):
+        incident[u].append(e)
+        incident[v].append(e)
+    parent: dict[int, int | None] = {i: None for i in net.reservoirs}
+    order = list(net.reservoirs)
+    queue = deque(order)
+    while queue:  # multi-source BFS: a forest with one reservoir per tree
+        i = queue.popleft()
+        for e in incident[i]:
+            u, v, _ = net.pipes[e]
+            w = v if u == i else u
+            if w not in parent:
+                parent[w] = e
+                order.append(w)
+                queue.append(w)
+    if len(parent) < net.n:
+        raise ValueError("some junction is not connected to a reservoir")
+    tree = {e for e in parent.values() if e is not None}
+    Q: list[Fraction | None] = [None] * m
+    for e in range(m):
+        if e not in tree:
+            Q[e] = Fraction(Qf[e]).limit_denominator(max_den)
+    for i in reversed(order):  # leaves first: solve continuity for the parent pipe
+        e = parent[i]
+        if e is None:
+            continue
+        out = Fraction(-net.demands[i])  # required net outflow at junction i
+        for f in incident[i]:
+            if f != e:
+                u, v, _ = net.pipes[f]
+                out -= Q[f] if u == i else -Q[f]
+        u, v, _ = net.pipes[e]
+        Q[e] = out if u == i else -out
+    H: dict[int, Fraction] = dict(net.reservoirs)
+    for i in order:  # parents first: exact heads along the forest
+        e = parent[i]
+        if e is None:
+            continue
+        u, v, r = net.pipes[e]
+        loss = r * Q[e] * abs(Q[e])
+        H[i] = H[u] - loss if v == i else H[v] + loss
+    residual = max((abs(H[u] - H[v] - r * Q[e] * abs(Q[e])) for e, (u, v, r) in enumerate(net.pipes)),
+                   default=Fraction(0))
+    tol = Fraction(-((-residual * 10**12) // 1), 10**12)  # round up to 1e-12
+    return {
+        "kind": "pipe-network",
+        "pipes": [{"u": u, "v": v, "resistance": _rat(r)} for u, v, r in net.pipes],
+        "reservoirs": [{"node": i, "head": _rat(h)} for i, h in net.reservoirs.items()],
+        "demands": [_rat(d) for d in net.demands],
+        "flows": [_rat(q) for q in Q],
+        "heads": [_rat(H[i]) for i in range(net.n)],
+        "tolerance": _rat(tol),
+    }
+
+
 @dataclass
 class CheckResult:
     """Outcome of checking one certificate."""
@@ -593,6 +729,9 @@ class CheckResult:
     rho: str | None = None
     #: continuous-time Lyapunov certificates: the certified decay rate, "num/den"
     alpha: str | None = None
+    #: pipe networks: certified energy tolerance and total supply, "num/den"
+    tolerance: str | None = None
+    supply: str | None = None
 
 
 def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
@@ -620,7 +759,8 @@ def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
         o = json.loads(line)
         results.append(CheckResult(o["file"], o["ok"], o.get("error"), o.get("nodes"),
                                    o.get("elements"), o.get("kind"), o.get("verdict"),
-                                   o.get("rho"), o.get("alpha")))
+                                   o.get("rho"), o.get("alpha"), o.get("tolerance"),
+                                   o.get("supply")))
     return results
 
 

@@ -1,6 +1,6 @@
 # Certificate formats
 
-EngFacts reads four kinds of certificates, distinguished by the `kind` field:
+EngFacts reads five kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -8,6 +8,7 @@ EngFacts reads four kinds of certificates, distinguished by the `kind` field:
 | `"truss-stability"` | the truss carries every load (or is a mechanism) | [Stability certificates](#stability-certificates) |
 | `"dlti-lyapunov"` | `x[k+1] = A x[k]` is exponentially stable | [Lyapunov certificates](#lyapunov-certificates) |
 | `"ctlti-lyapunov"` | `ẋ = A x` is exponentially stable | [Continuous time](#continuous-time-ctlti-lyapunov) |
+| `"pipe-network"` | a water network state satisfies continuity exactly and energy within a tolerance | [Pipe network certificates](#pipe-network-certificates) |
 
 Any other `kind` is rejected.
 
@@ -276,6 +277,56 @@ the controller's implementation and model uncertainty are not covered.
 
 **Error messages** are those of `dlti-lyapunov`, with
 `alpha must be > 0` and `-(Aᵀ·P + P·A) - 2·alpha·P ≠ L2·diag(D2)·L2ᵀ`.
+
+# Pipe network certificates
+
+A `pipe-network` certificate claims a steady state of a water distribution
+network. Schema: [`schemas/pipe-network.schema.json`](../schemas/pipe-network.schema.json);
+authoritative definitions: `EngFacts/Energy/Hydraulic/PipeNetwork.lean`,
+`EngFacts/Cert/Energy/PipeNetwork.lean`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `kind` | `"pipe-network"` | required |
+| `pipes` | list of `{u, v, resistance}` | pipe from node `u` to node `v` (flow orientation), head loss `r Q \|Q\|`, `r > 0` |
+| `reservoirs` | list of `{node, head}` | fixed-head nodes, at least one, distinct |
+| `demands` | `n` rationals | water withdrawn at each node |
+| `flows` | one rational per pipe | positive from `u` to `v` |
+| `heads` | `n` rationals | hydraulic head at each node; `n` is the length of this list |
+| `tolerance` | rational | bound on the energy residual of every pipe |
+
+Units must be coherent, e.g. heads in m, flows in m³/s, resistances in s²/m⁵
+(Darcy–Weisbach: `r = 8 f L / (g π² D⁵)`).
+
+**What is checked.** Continuity **exactly** at every junction (net outflow
+through the pipes equals minus the demand), heads at reservoirs as given, and
+`|H_u − H_v − r Q |Q|| ≤ tolerance` on every pipe. Looped networks have
+irrational solutions in general, hence the tolerance; branched networks can
+be certified with `tolerance = 0`.
+
+**What it proves**, for the certified state (`State.Valid`):
+
+* the reservoirs supply exactly the total demand (`Valid.total_supply`);
+* power balance, `Σ Q (H_u − H_v) = Σ H (supply − demand)` (Tellegen,
+  `Valid.power_balance`);
+* the pipes dissipate at least `Σ (r |Q|³ − tolerance · |Q|)`
+  (`Valid.dissipation_ge`);
+* the head drops along every pipe with `Q > 0` and `r Q² > tolerance`
+  (`Valid.head_lt_of_flow_pos`).
+
+It does not prove that the state is close to the exact solution of the
+network equations (that needs a stability estimate of the equations), nor
+anything about pressures, pumps, valves, minor losses or transients.
+`examples/python/pipe_network.py` produces certificates: a Newton solve in
+floating point, rational flows that satisfy continuity exactly on a spanning
+forest of the reservoirs, and heads propagated exactly along it.
+
+**Error messages**: shape errors as for other kinds;
+`pipes[j].resistance must be > 0`, `pipes[j]: endpoints coincide`,
+`reservoirs: at least one reservoir is needed`, `reservoirs[t]: node i repeated`,
+`continuity fails at junction i: outflow …, demand …`,
+`heads[i] differs from the head of reservoir i`,
+`pipes[j]: energy residual … exceeds the tolerance …`.
 
 ## Versioning
 

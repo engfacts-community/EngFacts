@@ -92,6 +92,9 @@ ordered fields and finite sums. \EF{} builds on both.
   mutually exclusive and, over a field, complete; Maxwell's rule proved
   necessary; and assembly-sequence certificates (Henneberg type~I), linear
   in the size of the truss (Section~\ref{sec:civil}).
+\item Flow networks with Tellegen's theorem, and a first energy model:
+  water distribution networks certified with exact continuity and an
+  explicit energy tolerance (Section~\ref{sec:networks}).
 \item Exact Lyapunov certificates for discrete- and continuous-time linear
   systems, with
   proved exponential decay, explicit transient bounds and convergence
@@ -354,6 +357,39 @@ combination, no mechanism exists
 not characterisations: trusses that need Henneberg's type-II step still
 require a right inverse.
 
+\section{Networks and energy}\label{sec:networks}
+
+Many engineering systems are networks carrying a conserved quantity: water
+in pipes, current in circuits and grids, heat in thermal networks. The
+module \code{Core.FlowNetwork} states continuity on a graph
+(\code{Conserves q s}: the net outflow at every vertex equals its injection)
+and proves, over any commutative ring, global balance and Tellegen's
+theorem~\cite{tellegen1952}:
+\begin{lstlisting}
+theorem Conserves.tellegen (h : g.Conserves q s) (p : Fin n → R) :
+    ∑ j, q j * (p (g.edge j).u - p (g.edge j).v) = ∑ i, p i * s i
+\end{lstlisting}
+for any potentials $p$ (heads, voltages, temperatures). No constitutive law
+is involved, so the result holds for approximate states too.
+
+The first energy model, \code{Energy.Hydraulic.PipeNetwork}, describes
+water distribution networks: reservoirs with fixed heads, junctions with
+demands, and pipes with head loss $r Q |Q|$. Looped networks generally have
+irrational solutions, so exact rational certificates rarely exist. A state is
+instead checked \emph{exactly for continuity} and \emph{within an explicit
+tolerance} for energy, $|H_u - H_v - r Q |Q|| \le \tau$ on every pipe. For
+every such state we prove mass balance (the reservoirs supply exactly the
+total demand), power balance (by Tellegen), a lower bound
+$\sum_e (r_e |Q_e|^3 - \tau |Q_e|)$ on the dissipated power, and certified
+flow directions wherever $r_e Q_e^2 > \tau$. The untrusted producer solves
+the network in floating point, then recomputes the flows on a spanning forest
+of the reservoirs exactly from continuity and propagates heads exactly along
+it, so that only loop-closing pipes keep a residual: branched networks are
+certified with $\tau = 0$, and the looped examples with
+$\tau = 10^{-12}$\,m. The certificate concerns the given state; it does not
+bound the distance to the exact solution, which would need a stability
+estimate of the network equations.
+
 \section{Certificates}\label{sec:cert}
 
 The raw certificate (Fig.~\ref{fig:flow}) is untrusted JSON with rationals
@@ -386,9 +422,10 @@ motions and the left inverse for the supports. Its verifier returns a \code{Veri
 determinacy) or a \code{VerifiedMechanism}. For speed, $S$ is evaluated once
 into arrays, the copy is checked against $S$ entry by entry, and the product
 is formed with columns indexed by $\mathrm{Fin}\,m \oplus \mathrm{Fin}\,r$; a
-reindexing lemma transfers the result. Two further kinds,
-\code{dlti-lyapunov} and \code{ctlti-lyapunov}, carry the Lyapunov
-certificates of Section~\ref{sec:control}. The
+reindexing lemma transfers the result. Further kinds carry the Lyapunov
+certificates of Section~\ref{sec:control} (\code{dlti-lyapunov},
+\code{ctlti-lyapunov}) and the pipe network states of
+Section~\ref{sec:networks} (\code{pipe-network}). The
 command-line tool reports \emph{determinate},
 \emph{stable} or \emph{mechanism}, and on failure the first mismatching
 entry of $S G$ or the member that the claimed mode stretches.
@@ -510,7 +547,7 @@ this paper; a weekly workflow records the checking times above.
 Avoiding a native executable was a deliberate choice: linking one requires
 compiling all imported Mathlib modules to object code (about 8{,}700 C files
 in our configuration), which is too costly for a shared machine and
-unnecessary for checking. All 144 library theorems depend only on
+unnecessary for checking. All 158 library theorems depend only on
 \code{propext}, \code{Quot.sound} and \code{Classical.choice}.
 
 \begin{table}[t]
@@ -522,6 +559,7 @@ Module & Lines & Theorems & Highlights \\
 Core.Units (Lean core only) & 206 & 16 & dimension algebra, Hooke's law typing \\
 Core.Bounds & 114 & 6 & positivity closure, unit round trip \\
 Core.Graph (Lean core only) & 175 & 8 & sound connectivity checker \\
+Core.FlowNetwork & 118 & 4 & global balance, Tellegen's theorem \\
 Control.StateSpace & 156 & 11 & superposition, $A^k x_0$, CT equilibria \\
 Control.Stability & 121 & 7 & invariance, ranking functions, quadratic test \\
 Control.Feedback & 136 & 7 & series/parallel/feedback realisations \\
@@ -534,12 +572,14 @@ Civil.Truss.Equilibrium & 175 & 8 & force and moment balance \\
 Civil.Truss.Statics & 231 & 12 & virtual work, Maxwell's rule necessary \\
 Civil.Truss.Determinacy & 421 & 25 & stability alternative, determinacy \\
 Civil.Truss.Assembly & 299 & 8 & assembly sequences, rigid base \\
+Energy.Hydraulic.PipeNetwork & 198 & 8 & mass and power balance, flow direction \\
 Cert.Basic & 94 & 0 & shared JSON helpers \\
 Cert.Truss.Equilibrium & 174 & 2 & equilibrium certificates \\
 Cert.Truss.Stability & 400 & 3 & stability certificates \\
 Cert.Control.Lyapunov & 238 & 4 & Lyapunov certificates \\
+Cert.Energy.PipeNetwork & 171 & 2 & pipe network certificates \\
 \midrule
-Total & 3{,}693 & 144 & \\
+Total & 4{,}180 & 158 & \\
 \bottomrule
 \end{tabular}
 \caption{\EF{} modules (generated by \code{scripts/module\_stats.py}). Lines include docstrings; theorem counts include \code{@[simp]} lemmas.}\label{tab:modules}

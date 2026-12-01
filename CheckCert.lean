@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 import EngFacts.Cert.Truss.Stability
 import EngFacts.Cert.Control.Lyapunov
+import EngFacts.Cert.Energy.PipeNetwork
 
 /-!
 # `engfacts-check`: command-line certificate checker
@@ -15,10 +16,11 @@ Run through the wrapper (no native build of Mathlib required):
 scripts/engfacts-check [--json] CERT.json [CERT.json ...]
 ```
 
-Four certificate kinds are recognised by the `kind` field:
+Five certificate kinds are recognised by the `kind` field:
 `truss-equilibrium` (the default when `kind` is absent), `truss-stability`
-(see `EngFacts/Cert/Truss/Stability.lean`), and `dlti-lyapunov` and
-`ctlti-lyapunov` (see `EngFacts/Cert/Control/Lyapunov.lean`).
+(see `EngFacts/Cert/Truss/Stability.lean`), `dlti-lyapunov` and
+`ctlti-lyapunov` (see `EngFacts/Cert/Control/Lyapunov.lean`), and
+`pipe-network` (see `EngFacts/Cert/Energy/PipeNetwork.lean`).
 
 Exit status: `0` all certificates verified, `1` at least one rejected,
 `2` usage or I/O error.
@@ -27,7 +29,9 @@ With `--json`, one JSON object per certificate is printed per line:
 `{"file": ..., "ok": true, "kind": ..., "nodes": n, "dim": d, "elements": m}`
 (stability certificates add `"verdict"`: `"stable"`, `"determinate"` or
 `"mechanism"`; Lyapunov certificates report `"verdict": "exponentially-stable"`,
-`"states"` and `"rho"` (discrete time) or `"alpha"` (continuous time)), or
+`"states"` and `"rho"` (discrete time) or `"alpha"` (continuous time); pipe
+networks report `"verdict": "steady-state"`, `"nodes"`, `"pipes"`,
+`"tolerance"` and `"supply"`), or
 `{"file": ..., "ok": false, "error": "..."}`.
 
 The guarantee: on `ok`, a `VerifiedTruss` / `VerifiedStability` value was
@@ -90,6 +94,18 @@ def main (args : List String) : IO UInt32 := do
           ("alpha", alpha)]
           (s!"  (exponentially stable: V(x(t)) ≤ exp(-2 alpha t) V(x(0)), alpha = {alpha}; " ++
             s!"states = {V.n})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "pipe-network" then
+      match verifyPipeNetworkJson contents with
+      | .ok V =>
+        let tol := toString V.tol
+        let supply := toString (∑ i, V.state.supply i)
+        report true [("kind", kind), ("verdict", "steady-state"), ("nodes", V.n),
+          ("pipes", V.net.graph.numEdges), ("tolerance", tol), ("supply", supply)]
+          (s!"  (steady state: continuity exact, energy within {tol} per pipe; " ++
+            s!"total supply = total demand = {supply}; nodes = {V.n})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

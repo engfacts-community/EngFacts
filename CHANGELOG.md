@@ -7,6 +7,14 @@ All notable changes to EngFacts are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- First Energy module. `Core.FlowNetwork`: flows on graphs, continuity,
+  global balance and Tellegen's theorem (any commutative ring).
+  `Energy.Hydraulic.PipeNetwork`: water distribution networks with head loss
+  `r Q |Q|`; states checked with exact continuity and an explicit energy
+  tolerance; mass balance, power balance, dissipation bound, certified flow
+  direction. JSON kind `pipe-network`, schema, Python producer (Newton
+  solve, exact continuity on a spanning forest) and
+  `examples/python/pipe_network.py`, corpus, kernel-checked test.
 - Website on GitHub Pages: homepage generated from the README and the guides
   (`scripts/build_site.py`) and the doc-gen4 API reference of every module
   (`Docs` workflow, `leanprover-community/docgen-action`).

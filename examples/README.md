@@ -137,6 +137,16 @@ solution: `V(x(t)) ≤ e^{−2αt} V(x(0))` and convergence to 0. Files:
 `valid_ctlyapunov_*.json`, `invalid_ctlyapunov_{wrong_system,alpha_zero,negative_pivot}.json`.
 The C++, Java and Rust examples produce discrete-time certificates only.
 
+## Water distribution networks (energy)
+
+`python/pipe_network.py` certifies steady states of three networks: a
+branched network (exact, tolerance 0), a network with two loops, and a looped
+network fed by two reservoirs (tolerance `1e-12` m). Continuity always holds
+exactly; the head-loss law `H_u − H_v = r Q |Q|` holds within the certified
+tolerance. Lean then proves mass balance (reservoirs supply exactly the total
+demand) and power balance (Tellegen) for the certified state. Files:
+`valid_pipes_*.json`, `invalid_pipes_{continuity,tolerance_too_small,reservoir_head}.json`.
+
 ## Writing your own producer
 
 You need only:

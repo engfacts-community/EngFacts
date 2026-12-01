@@ -1,0 +1,132 @@
+{
+ "kind": "pipe-network",
+ "pipes": [
+  {
+   "u": 0,
+   "v": 1,
+   "resistance": {
+    "num": 800,
+    "den": 1
+   }
+  },
+  {
+   "u": 1,
+   "v": 2,
+   "resistance": {
+    "num": 2600,
+    "den": 1
+   }
+  },
+  {
+   "u": 1,
+   "v": 3,
+   "resistance": {
+    "num": 2600,
+    "den": 1
+   }
+  },
+  {
+   "u": 3,
+   "v": 4,
+   "resistance": {
+    "num": 5200,
+    "den": 1
+   }
+  },
+  {
+   "u": 3,
+   "v": 5,
+   "resistance": {
+    "num": 5200,
+    "den": 1
+   }
+  }
+ ],
+ "reservoirs": [
+  {
+   "node": 0,
+   "head": {
+    "num": 50,
+    "den": 1
+   }
+  }
+ ],
+ "demands": [
+  {
+   "num": 0,
+   "den": 1
+  },
+  {
+   "num": 1,
+   "den": 200
+  },
+  {
+   "num": 1,
+   "den": 100
+  },
+  {
+   "num": 1,
+   "den": 200
+  },
+  {
+   "num": 1,
+   "den": 125
+  },
+  {
+   "num": 7,
+   "den": 1000
+  }
+ ],
+ "flows": [
+  {
+   "num": 7,
+   "den": 200
+  },
+  {
+   "num": 1,
+   "den": 100
+  },
+  {
+   "num": 2,
+   "den": 50
+  },
+  {
+   "num": 1,
+   "den": 125
+  },
+  {
+   "num": 7,
+   "den": 1000
+  }
+ ],
+ "heads": [
+  {
+   "num": 50,
+   "den": 1
+  },
+  {
+   "num": 2451,
+   "den": 50
+  },
+  {
+   "num": 1219,
+   "den": 25
+  },
+  {
+   "num": 2399,
+   "den": 50
+  },
+  {
+   "num": 59559,
+   "den": 1250
+  },
+  {
+   "num": 119313,
+   "den": 2500
+  }
+ ],
+ "tolerance": {
+  "num": 0,
+  "den": 1
+ }
+}

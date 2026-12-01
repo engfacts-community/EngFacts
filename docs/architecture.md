@@ -12,6 +12,7 @@ Civil/Truss:   Mesh ── Boundary ── Equilibrium ── Statics ── Det
                                        │                                      │
 Cert:          Basic ──────── Truss.Equilibrium                       Truss.Stability
                  │
+Energy:        Core.FlowNetwork ── Hydraulic.PipeNetwork ─────────── Cert: Energy.PipeNetwork
 Control:       StateSpace ── Stability ── Lyapunov.Basic ── Lyapunov.Discrete ─┬─ Cert: Control.Lyapunov
                                                 └──── Lyapunov.Continuous ─┘
                     └──────── Feedback

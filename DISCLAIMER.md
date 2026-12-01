@@ -60,6 +60,10 @@ It does **not** establish that:
   `x[k+1] = A x[k]` or `ẋ = A x`; sampling, discretisation, quantisation, saturation, delays, nonlinear
   effects, model uncertainty and the controller's floating-point
   implementation are not covered;
+* a **pipe network** state certified within a tolerance is close to the exact
+  solution of the network equations, or meets pressure requirements: the
+  certificate concerns the given state of a steady, incompressible model
+  with constant resistances (no pumps, valves, minor losses or transients);
 * the software that produced or will consume the certificate is correct, or
   that the certificate you checked is the one actually used.
 

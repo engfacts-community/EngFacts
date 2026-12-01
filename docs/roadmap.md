@@ -33,6 +33,9 @@
   truss is checked in 2.1 s instead of 14.1 s (GitHub-hosted runner).
 - Examples: stability and Lyapunov certificate producers in **C++, Java and
   Rust** (content-identical to the Python producer).
+- Energy: **water distribution networks** (`Core.FlowNetwork`,
+  `Energy.Hydraulic.PipeNetwork`, kind `pipe-network`): exact continuity,
+  energy within an explicit tolerance, mass and power balance (Tellegen).
 - Control: **continuous-time Lyapunov certificates** (`Control.Lyapunov.Continuous`,
   kind `ctlti-lyapunov`): checked over `ℚ`, transported to `ℝ`; exponential
   decay `V(x(t)) ≤ e^{−2αt} V(x(0))`, transient bounds and convergence for

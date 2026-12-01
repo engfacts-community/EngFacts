@@ -73,6 +73,7 @@ planned).
 | `Core.Units` (Lean core only) | `Dim`, `Quantity d α`, `hooke`, units | dimension identities (`stiffness * length = force`, …) |
 | `Core.Bounds` | `Pos`, `NonNeg`, `InRange`, `PosUnit` | closure of positivity, unit conversion round trip |
 | `Core.Graph` (Lean core only) | `Edge n`, `FinGraph n`, reachability | soundness of the connectivity checker |
+| `Core.FlowNetwork` | flows on graphs, continuity (Kirchhoff's current law) | **global balance**, **Tellegen's theorem** (any commutative ring) |
 | `Control.StateSpace` | `StateSpace R σ ι ο`, `DLTI R n m p`, `ContLTI` | superposition, free/forced split, `x_k = Aᵏ x₀`, CT equilibria |
 | `Control.Stability` | invariant sets, Lyapunov functions | sublevel invariance, ranking-function reachability, quadratic test `AᵀPA ≼ P` |
 | `Control.Feedback` | series, parallel, output feedback | realisations agree with block-diagram semantics |
@@ -84,13 +85,15 @@ planned).
 | `Civil.Truss.Statics` | equilibrium matrix `A`, statics matrix `[A ∣ E]` | **virtual work**, **Maxwell's rule proved necessary**, mechanism detection |
 | `Civil.Truss.Determinacy` | stability, determinacy, mechanisms | right inverse ⇒ carries every load; mechanism ⇒ some load cannot be carried; over a field **exactly one exists** (Fredholm alternative); determinate ⇔ carries every load ∧ `m + r = d n` |
 | `Civil.Truss.Assembly` | assembly sequences (Henneberg type I, from the ground or relative to the rigid motions) | a valid sequence leaves **no mechanism**, hence carries every load; certificates linear in the truss size |
+| `Energy.Hydraulic.PipeNetwork` | water distribution networks: reservoirs, demands, head loss `r Q \|Q\|` | **mass balance**, **power balance**, dissipation bound, certified flow direction, for states with an explicit energy tolerance |
 | `Cert.Basic` | shared JSON helpers (exact rationals, shape checks, untrusted small inverses) | — |
 | `Cert.Truss.Equilibrium` | JSON equilibrium certificates, `VerifiedTruss` | soundness by construction |
 | `Cert.Truss.Stability` | JSON stability / mechanism / assembly certificates | soundness by construction |
 | `Control.Lyapunov.Continuous` | exact Lyapunov certificates for `ẋ = A x` (`P`, `ε`, `α`, two `LDLᵀ` factorisations) | **exponential decay** `V(x(t)) ≤ e^{−2αt} V(x(0))` for every real solution, transient bound per state, **convergence to 0** |
 | `Cert.Control.Lyapunov` | JSON Lyapunov certificates (discrete and continuous time) | soundness by construction |
+| `Cert.Energy.PipeNetwork` | JSON pipe network certificates | soundness by construction |
 
-144 theorems in about 3,700 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~1,170
+158 theorems in about 4,200 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~1,340
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -99,11 +102,11 @@ declarations (`scripts/CheckAxioms.lean`).
 |---|---|---|
 | Python | [`examples/python`](examples/python) | stdlib only; reusable `engfacts_cert.py` |
 | Jupyter | [`EngFacts_truss_certificates.ipynb`](examples/python/EngFacts_truss_certificates.ipynb) | certifies a **floating-point** numpy solve |
-| C++ | [`examples/cpp`](examples/cpp) | C++17, overflow-checked rationals; all three certificate kinds |
-| Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; all three kinds |
-| Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; all three kinds |
+| C++ | [`examples/cpp`](examples/cpp) | C++17, overflow-checked rationals; equilibrium, stability, discrete-time Lyapunov |
+| Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
+| Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-Three certificate kinds:
+Five certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -111,12 +114,14 @@ Three certificate kinds:
 | `truss-stability` | the truss carries every load (right inverse of `[A ∣ E]`, or an assembly sequence) or is a mechanism | [`truss_stability.py`](examples/python/truss_stability.py) |
 | `dlti-lyapunov` | `x[k+1] = A x[k]` is exponentially stable with rate `ρ` | [`lyapunov.py`](examples/python/lyapunov.py) |
 | `ctlti-lyapunov` | `ẋ = A x` is exponentially stable with decay rate `α` | [`lyapunov_continuous.py`](examples/python/lyapunov_continuous.py) |
+| `pipe-network` | a water network state: continuity exact, energy within a tolerance | [`pipe_network.py`](examples/python/pipe_network.py) |
 
 Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [equilibrium](schemas/truss-certificate.schema.json),
 [stability](schemas/truss-stability.schema.json) and
 [Lyapunov](schemas/dlti-lyapunov.schema.json),
-[continuous-time Lyapunov](schemas/ctlti-lyapunov.schema.json)), run
+[continuous-time Lyapunov](schemas/ctlti-lyapunov.schema.json),
+[pipe network](schemas/pipe-network.schema.json)), run
 `scripts/engfacts-check [--json] FILE...`, read the exit status
 (`0` verified, `1` rejected, `2` error).
 

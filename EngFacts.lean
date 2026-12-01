@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 import EngFacts.Cert.Basic
 import EngFacts.Cert.Control.Lyapunov
+import EngFacts.Cert.Energy.PipeNetwork
 import EngFacts.Cert.Truss.Equilibrium
 import EngFacts.Cert.Truss.Stability
 import EngFacts.Civil.Truss.Assembly
@@ -20,8 +21,10 @@ import EngFacts.Control.Lyapunov.Discrete
 import EngFacts.Control.Stability
 import EngFacts.Control.StateSpace
 import EngFacts.Core.Bounds
+import EngFacts.Core.FlowNetwork
 import EngFacts.Core.Graph
 import EngFacts.Core.Units
+import EngFacts.Energy.Hydraulic.PipeNetwork
 
 /-!
 # EngFacts
