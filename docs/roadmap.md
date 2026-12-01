@@ -48,7 +48,7 @@
   ground or relative to the rigid motions prove the absence of mechanisms
   with certificates linear in the truss size (method of joints in reverse).
 
-## v0.3 (planned)
+## v0.3 (released 2026-12-01)
 - Civil: **member strength and Euler buckling checks** (done:
   `Civil.Truss.Strength`, kind `truss-design`); next: inelastic buckling
   curves and design-code partial factors as explicit, documented options.

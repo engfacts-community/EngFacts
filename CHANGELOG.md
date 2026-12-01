@@ -6,6 +6,24 @@ All notable changes to EngFacts are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-01
+
+Mechanics, power grids and economics join structures and control; EngFacts
+can now be used from other software (Python package, GitHub Action).
+
+### Highlights
+- **Truss design**: member strength and Euler buckling, proved over `ℝ` from
+  exact checks (`truss-design`).
+- **Power grids**: DC power flow with line limits and N−1 security for line
+  and generator outages with redispatch (`dc-power-flow`).
+- **Mechanics**: global 3D equilibrium with tolerances (`static-equilibrium`),
+  two-sided natural-frequency bounds (`vibration-frequency`), forced harmonic
+  response with amplitude bounds (`forced-vibration`), certified decay rates
+  (`vibration-decay`).
+- **Economics**: NPV and IRR (`cash-flow`).
+- **Integration**: `engfacts-cert` Python package and a reusable GitHub
+  Action (`uses: engfacts-community/EngFacts@v0.3.0`).
+
 ### Changed
 - `quadForm` and the PSD certificates (`PSDCert`, `PSDCert.nonneg`,
   `PSDCert.map_rat`, `quadForm_*` lemmas) moved from `EngFacts.StateSpace`
@@ -178,5 +196,6 @@ with the API reference of every module, and producers in four languages.
 - Examples in Python (incl. Jupyter notebook), C++, Java and Rust.
 - Documentation, disclaimer, citation metadata and paper draft.
 
-[Unreleased]: https://github.com/engfacts-community/EngFacts/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/engfacts-community/EngFacts/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/engfacts-community/EngFacts/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/engfacts-community/EngFacts/releases/tag/v0.2.0
