@@ -80,6 +80,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Core.Graph` (Lean core only) | `Edge n`, `FinGraph n`, reachability | soundness of the connectivity checker |
 | `Core.FlowNetwork` | flows on graphs, continuity (Kirchhoff's current law), directed walks | **global balance**, **Tellegen's theorem** (any commutative ring), walks are unit flows, **weak duality along walks** |
 | `Core.Potential` | potential, ranking and Lyapunov functions on any step map | **amortised cost bound**, **ranking (iteration) bound**, geometric contraction |
+| `Core.Saturation` | saturation kinetics `a s / (K + s)` | bounds, monotonicity, half-saturation, inverse, double-reciprocal form |
 | `Core.QuadForm`, `Core.QuadForm.Deriv` | quadratic forms, exact positive-semidefiniteness certificates (`LDLᵀ`), derivatives along trajectories | transfer from `ℚ` to `ℝ` |
 | `Core.Dynamics.StateSpace` | `StateSpace R σ ι ο`, `DLTI R n m p`, `ContLTI` | superposition, free/forced split, `x_k = Aᵏ x₀`, CT equilibria |
 | `Core.Dynamics.Stability` | invariant sets, Lyapunov functions | sublevel invariance, ranking-function reachability, quadratic test `AᵀPA ≼ P` |
@@ -117,6 +118,54 @@ checkers. Domains never import each other (checked in CI); see
 | `Mechanical.Vibration.Decay` | first-order form `ż = A z` of a damped system | **exponential decay** of every free vibration at a certified rate `α` |
 | `Mechanical.Vibration.Forced` | harmonic load `F cos Ωt` | exact **steady-state response** solves the equation of motion; **amplitude bounds** `\|xᵢ(t)\| ≤ Aᵢ` for all `t` |
 
+### Chemical engineering (FORD 2.4)
+
+| Module | Contents | Key proved results |
+|---|---|---|
+| `Chemical.Stoichiometry` | reactions: composition matrix, stoichiometric coefficients | **element balance** (decidable) ⇒ **conservation of mass** for any atomic masses; element amounts invariant along the extent of reaction |
+
+### Materials engineering (FORD 2.5)
+
+| Module | Contents | Key proved results |
+|---|---|---|
+| `Materials.Composites` | Voigt (rule of mixtures) and Reuss estimates | `min Eᵢ ≤ E_Reuss ≤ E_Voigt ≤ max Eᵢ` |
+
+### Medical engineering (FORD 2.6)
+
+| Module | Contents | Key proved results |
+|---|---|---|
+| `Medical.Pharmacokinetics` | repeated intravenous dosing, first-order elimination (not medical advice) | peaks increase and stay below the **steady-state peak** `d / (1 − r)` |
+
+### Environmental engineering (FORD 2.7)
+
+| Module | Contents | Key proved results |
+|---|---|---|
+| `Environmental.Treatment` | treatment stages in series | overall removal between the best stage and the sum of stages; **log removal values add** |
+
+### Environmental biotechnology (FORD 2.8)
+
+| Module | Contents | Key proved results |
+|---|---|---|
+| `EnvironmentalBiotech.Chemostat` | chemostat with Monod kinetics | steady states; biomass survives **iff** `D < μ(S_in)` (**washout** criterion) |
+
+### Industrial biotechnology (FORD 2.9)
+
+| Module | Contents | Key proved results |
+|---|---|---|
+| `IndustrialBiotech.EnzymeKinetics` | Michaelis–Menten kinetics, competitive inhibition | `v < V_max`, `v(K_m) = V_max / 2`, substrate for a given fraction, **Lineweaver–Burk**, inhibition never increases the rate |
+
+### Nano-technology (FORD 2.10)
+
+| Module | Contents | Key proved results |
+|---|---|---|
+| `Nanotechnology.SizeEffects` | particle in a box, nanoparticle surface | levels scale as `1/L²` (**quantum confinement**), gap `3h²/(8mL²)`, sphere `S/V = 3/r` |
+
+### Other engineering and technologies (FORD 2.11)
+
+| Module | Contents | Key proved results |
+|---|---|---|
+| `Other.Food.ThermalProcessing` | D, z and F values of thermal processing (not a process approval) | decimal reductions add up to `F / D_ref`; an `n`-D process leaves at most `N₀ 10⁻ⁿ` |
+
 ### Economics and business (FORD 5.2)
 
 | Module | Contents | Key proved results |
@@ -136,7 +185,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Economics.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-243 theorems in about 7,400 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~2,340
+282 theorems in about 8,400 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~2,500
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages

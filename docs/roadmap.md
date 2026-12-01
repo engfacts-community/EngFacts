@@ -92,6 +92,12 @@ See [state-of-the-art.md](state-of-the-art.md) §9. In short:
    reference + verified checker); cascaded continued-fraction rationalisation
    (as in vorc) in the Python helper.
 
+## v0.4 (in progress)
+- Every FORD 2 field (2.1–2.11) has a first module (done); next: JSON
+  certificate kinds for the new fields where a producer would emit data
+  (stoichiometry, treatment trains, chemostat design), and deeper content
+  in 2.4 (reactor balances) and 2.7 (mass balances of water bodies).
+
 ## Next
 - **Graph**: completeness of `connectedFromB` (`Connected → checker = true`),
   making it a decision procedure (`Decidable g.Connected`).

@@ -39,6 +39,10 @@ DOMAINS = {
     "Materials": ("2.5", "Materials engineering"),
     "Medical": ("2.6", "Medical engineering"),
     "Environmental": ("2.7", "Environmental engineering"),
+    "EnvironmentalBiotech": ("2.8", "Environmental biotechnology"),
+    "IndustrialBiotech": ("2.9", "Industrial biotechnology"),
+    "Nanotechnology": ("2.10", "Nano-technology"),
+    "Other": ("2.11", "Other engineering and technologies"),
     "Economics": ("5.2", "Economics and business"),
 }
 LAYERS = {"Core", "Cert"}

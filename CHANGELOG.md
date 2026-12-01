@@ -6,6 +6,22 @@ All notable changes to EngFacts are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- One first module for every second-level field of FORD 2 (Engineering and
+  technology) that had none, each with tests:
+  - 2.4 `Chemical.Stoichiometry`: element balance, conservation of mass;
+  - 2.5 `Materials.Composites`: Voigt and Reuss bounds;
+  - 2.6 `Medical.Pharmacokinetics`: accumulation under repeated dosing;
+  - 2.7 `Environmental.Treatment`: removal in series, log removal values;
+  - 2.8 `EnvironmentalBiotech.Chemostat`: Monod steady state and washout;
+  - 2.9 `IndustrialBiotech.EnzymeKinetics`: Michaelis–Menten,
+    Lineweaver–Burk, competitive inhibition;
+  - 2.10 `Nanotechnology.SizeEffects`: quantum confinement,
+    surface-to-volume ratio;
+  - 2.11 `Other.Food.ThermalProcessing`: D, z and F values.
+- `Core.Saturation`: saturation kinetics shared by 2.8 and 2.9.
+- `scripts/check_layers.py` registers all eleven FORD 2 fields.
+
 ## [0.3.0] - 2026-12-01
 
 Mechanics, power grids and economics join structures and control; the

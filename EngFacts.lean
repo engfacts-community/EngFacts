@@ -15,6 +15,7 @@ import EngFacts.Cert.Mechanical.Statics.Equilibrium
 import EngFacts.Cert.Mechanical.Vibration.Decay
 import EngFacts.Cert.Mechanical.Vibration.Forced
 import EngFacts.Cert.Mechanical.Vibration.Frequency
+import EngFacts.Chemical.Stoichiometry
 import EngFacts.Civil.Hydraulic.PipeNetwork
 import EngFacts.Civil.Truss.Assembly
 import EngFacts.Civil.Truss.Boundary
@@ -34,15 +35,23 @@ import EngFacts.Core.Graph
 import EngFacts.Core.Potential
 import EngFacts.Core.QuadForm
 import EngFacts.Core.QuadForm.Deriv
+import EngFacts.Core.Saturation
 import EngFacts.Core.Units
 import EngFacts.Economics.DiscountedCashFlow
 import EngFacts.Electrical.Control.Delay
 import EngFacts.Electrical.Control.Feedback
 import EngFacts.Electrical.Power.DCPowerFlow
+import EngFacts.Environmental.Treatment
+import EngFacts.EnvironmentalBiotech.Chemostat
+import EngFacts.IndustrialBiotech.EnzymeKinetics
+import EngFacts.Materials.Composites
 import EngFacts.Mechanical.Statics.Wrench
 import EngFacts.Mechanical.Vibration.Decay
 import EngFacts.Mechanical.Vibration.Forced
 import EngFacts.Mechanical.Vibration.Linear
+import EngFacts.Medical.Pharmacokinetics
+import EngFacts.Nanotechnology.SizeEffects
+import EngFacts.Other.Food.ThermalProcessing
 
 /-!
 # EngFacts

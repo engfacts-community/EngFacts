@@ -33,12 +33,23 @@ changes its import path, never the names of its declarations.
 | `EngFacts/Civil/` | 2.1 Civil engineering | `Truss/`: pin-jointed trusses (meshes, supports, equilibrium, statics matrix and virtual work, stability and determinacy, assembly sequences, member strength and Euler buckling); `Hydraulic/`: water distribution networks (`PipeNetwork`: continuity, head loss, mass and power balance) | v0.2 |
 | `EngFacts/Electrical/` | 2.2 Electrical, electronic and information engineering | `Power/`: transmission grids, DC power flow, line limits, N−1 security for line and generator outages (`DCPowerFlow`); `Control/`: automation and control systems, i.e. interconnections (`Feedback`) and sampled-data loops with a computation delay (`Delay`) | v0.2 |
 | `EngFacts/Mechanical/` | 2.3 Mechanical engineering | `Statics/`: rigid-body statics, wrench systems (`Wrench`); `Vibration/`: linear vibrations, natural frequencies (`Linear`), harmonic response (`Forced`), decay rates (`Decay`) | v0.3 |
+| `EngFacts/Chemical/` | 2.4 Chemical engineering | reaction stoichiometry: element balance, conservation of mass, extent of reaction (`Stoichiometry`) | v0.4 |
+| `EngFacts/Materials/` | 2.5 Materials engineering | composites: Voigt and Reuss bounds, rule of mixtures (`Composites`) | v0.4 |
+| `EngFacts/Medical/` | 2.6 Medical engineering | pharmacokinetics of repeated dosing, accumulation bound (`Pharmacokinetics`) | v0.4 |
+| `EngFacts/Environmental/` | 2.7 Environmental engineering | treatment trains: removal in series, log removal values (`Treatment`) | v0.4 |
+| `EngFacts/EnvironmentalBiotech/` | 2.8 Environmental biotechnology | chemostat with Monod kinetics: steady state and washout (`Chemostat`) | v0.4 |
+| `EngFacts/IndustrialBiotech/` | 2.9 Industrial biotechnology | enzyme kinetics: Michaelis–Menten, Lineweaver–Burk, competitive inhibition (`EnzymeKinetics`) | v0.4 |
+| `EngFacts/Nanotechnology/` | 2.10 Nano-technology | size effects: quantum confinement, surface-to-volume ratio (`SizeEffects`) | v0.4 |
+| `EngFacts/Other/` | 2.11 Other engineering and technologies | `Food/`: thermal processing, D, z and F values (`ThermalProcessing`) | v0.4 |
 | `EngFacts/Economics/` | 5.2 Economics and business | engineering economics: discounted cash flow, NPV, IRR (`DiscountedCashFlow`) | v0.3 |
 
-The other engineering fields (2.4 Chemical, 2.5 Materials, 2.6 Medical,
-2.7 Environmental engineering, …) get their folder, with the names
-registered in `scripts/check_layers.py`, when their first module lands; no
-empty placeholder folders or files are created.
+Every second-level field of FORD 2 (Engineering and technology), 2.1 to
+2.11, has a folder with at least one real module; the folder names are
+registered in `scripts/check_layers.py`. A field outside FORD 2 (such as
+5.2) gets a folder only when its first module lands; no empty placeholder
+folders or files are created. Folder names shorten the FORD names
+(`EnvironmentalBiotech` for 2.8, `Other` for 2.11), and 2.11 is split by
+topic (`Other/Food/`).
 
 Inside a domain, subfolders name engineering topics (`Truss`, `Power`,
 `Vibration`). FORD fixes only the fields (Table 2.2 of the Frascati Manual),
@@ -60,6 +71,7 @@ is an EngFacts decision, recorded here:
 | `Core.Graph`, `Core.FlowNetwork` | finite graphs and connectivity; flows, continuity, Tellegen's theorem, walks as unit flows |
 | `Core.QuadForm`, `Core.QuadForm.Deriv` | quadratic forms, exact positive-semidefiniteness certificates, derivatives along trajectories |
 | `Core.Potential` | potential, ranking and Lyapunov functions on any step map |
+| `Core.Saturation` | saturation (hyperbolic) kinetics `a s / (K + s)`, shared by enzyme (2.9) and microbial (2.8) kinetics |
 | `Core.Dynamics.*` | state-space systems (`StateSpace`), invariance and Lyapunov arguments (`Stability`), exact Lyapunov certificates in discrete and continuous time and under bounded disturbances (`Lyapunov/`) |
 
 ### Where does a new module go?
@@ -100,7 +112,7 @@ Some subjects span several FORD fields. They are indexes, not folders:
 | `Mechanical/Wind/` | power curves, Betz limit, rotor loads |
 | `Mechanical/Nuclear/` | point kinetics, decay chains, criticality (`k_eff`) |
 | `Mechanical/Thermo/` | cycles and heat exchangers |
-| `Chemical/` (2.4) | reactor mass and energy balances |
+| `Chemical/` (2.4) | reactor mass and energy balances, chemical equilibrium |
 
 `Core.Units` will gain electric current, temperature and amount of substance
 before the first electrical, thermal or nuclear module that needs them.

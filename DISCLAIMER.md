@@ -70,6 +70,20 @@ It does **not** establish that:
   them; the one-sample-delay model (`Electrical.Control.Delay`) holds only if
   the control task always completes within one sampling period, a timing
   guarantee that EngFacts assumes and does not check;
+* the **medical** (pharmacokinetics) module is a textbook model, **not
+  medical advice**: it must never be used to choose doses for patients;
+  real dosing depends on absorption, nonlinear elimination, interactions and
+  patient variability;
+* the **food** thermal-processing module is **not a process approval**:
+  commercial sterilisation must be established and validated by a
+  qualified process authority under the applicable regulations; cold-spot
+  temperatures, heat penetration and non-log-linear survival are not
+  covered;
+* the **chemostat**, **enzyme**, **treatment-train**, **composite** and
+  **nanoscale** modules state properties of idealised models (steady
+  states, independent stages, Voigt/Reuss estimates rather than the true
+  effective modulus, one-dimensional infinite wells); they do not predict
+  the behaviour of a real plant, material or device;
 * a **pipe network** state certified within a tolerance is close to the exact
   solution of the network equations, or meets pressure requirements: the
   certificate concerns the given state of a steady, incompressible model
