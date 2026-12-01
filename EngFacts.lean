@@ -7,6 +7,7 @@ import EngFacts.Cert.Basic
 import EngFacts.Cert.Control.Lyapunov
 import EngFacts.Cert.Energy.DCPowerFlow
 import EngFacts.Cert.Energy.PipeNetwork
+import EngFacts.Cert.Mechanics.Decay
 import EngFacts.Cert.Mechanics.Forced
 import EngFacts.Cert.Mechanics.Frequency
 import EngFacts.Cert.Truss.Design
@@ -32,6 +33,7 @@ import EngFacts.Core.QuadForm.Deriv
 import EngFacts.Core.Units
 import EngFacts.Energy.Grid.DCPowerFlow
 import EngFacts.Energy.Hydraulic.PipeNetwork
+import EngFacts.Mechanics.Vibration.Decay
 import EngFacts.Mechanics.Vibration.Forced
 import EngFacts.Mechanics.Vibration.Linear
 

@@ -378,5 +378,89 @@
     }
    ]
   }
+ ],
+ "generators": [
+  {
+   "bus": 0,
+   "output": {
+    "num": 53,
+    "den": 10
+   },
+   "participation": {
+    "num": 1,
+    "den": 1
+   },
+   "capacity": {
+    "num": 10,
+    "den": 1
+   }
+  },
+  {
+   "bus": 4,
+   "output": {
+    "num": 47,
+    "den": 10
+   },
+   "participation": {
+    "num": 1,
+    "den": 1
+   },
+   "capacity": {
+    "num": 11,
+    "den": 1
+   }
+  }
+ ],
+ "generatorContingencies": [
+  {
+   "generator": 0,
+   "angles": [
+    {
+     "num": 0,
+     "den": 1
+    },
+    {
+     "num": -144170703,
+     "den": 2309005000
+    },
+    {
+     "num": -180180549,
+     "den": 2309005000
+    },
+    {
+     "num": -1836882,
+     "den": 57725125
+    },
+    {
+     "num": 10142568,
+     "den": 288625625
+    }
+   ]
+  },
+  {
+   "generator": 1,
+   "angles": [
+    {
+     "num": 0,
+     "den": 1
+    },
+    {
+     "num": -487183469,
+     "den": 6927015000
+    },
+    {
+     "num": -637237967,
+     "den": 6927015000
+    },
+    {
+     "num": -2163454,
+     "den": 34635075
+    },
+    {
+     "num": -16289536,
+     "den": 865876875
+    }
+   ]
+  }
  ]
 }

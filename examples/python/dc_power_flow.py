@@ -17,6 +17,12 @@ N−1 secure (the producer reports the first outage that overloads a line),
 so no N−1 certificate is produced; with a second circuit on lines 0–1 and 3–4 it is, and Lean checks
 the post-contingency power flow of every single line outage.
 
+**Generator outages**: generators at buses 0 (5.3 p.u.) and 4 (4.7 p.u.) with
+equal participation factors. With capacities of 8 p.u. the grid lacks reserve
+(losing one generator requires 10 p.u. from the other); with capacities of 10
+and 11 p.u. every single generator outage is survived, and Lean checks the
+redispatched power flow, every line and every remaining generator.
+
 Usage:
     python3 dc_power_flow.py            # build, check, print a summary
     python3 dc_power_flow.py --write    # also refresh examples/certificates/
@@ -61,7 +67,16 @@ def main() -> int:
         return 1
     except ValueError as e:
         print(f"five_bus N-1: {e}")
-    certs["reinforced_n1"] = dc_power_flow_certificate(reinforced(), n1=True, emergency_factor=F(5, 4))
+    gens_small = [(0, F(53, 10), F(1), F(8)), (4, F(47, 10), F(1), F(8))]
+    gens = [(0, F(53, 10), F(1), F(10)), (4, F(47, 10), F(1), F(11))]
+    try:
+        dc_power_flow_certificate(reinforced(), n1=True, emergency_factor=F(5, 4), generators=gens_small)
+        print("small reserve: UNEXPECTED certificate")
+        return 1
+    except ValueError as e:
+        print(f"small reserve: {e}")
+    certs["reinforced_n1"] = dc_power_flow_certificate(reinforced(), n1=True, emergency_factor=F(5, 4),
+                                                       generators=gens)
     bad = {"overload_peak": dc_power_flow_certificate(peak)}
     c = copy.deepcopy(certs["five_bus"])
     c["angles"][2]["num"] += 1
@@ -69,6 +84,9 @@ def main() -> int:
     c = copy.deepcopy(certs["reinforced_n1"])
     c["contingencies"][3]["angles"] = c["contingencies"][2]["angles"]  # another outage's flow
     bad["n1_wrong_contingency"] = c
+    c = copy.deepcopy(certs["reinforced_n1"])
+    c["generators"][1]["capacity"] = {"num": 8, "den": 1}   # not enough reserve
+    bad["generator_capacity"] = c
     for name, g in {"five_bus": cases["five_bus"], "overload_peak": peak}.items():
         flows = line_flows(g, dc_power_flow(g))
         load = max(abs(f) / l[3] for f, l in zip(flows, g.lines))

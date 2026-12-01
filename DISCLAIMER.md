@@ -71,8 +71,12 @@ It does **not** establish that:
   with constant resistances (no pumps, valves, minor losses or transients);
 * a **DC power flow** certificate means the AC grid is secure: it concerns
   the lossless DC approximation; an N−1 certificate covers single line
-  outages with unchanged injections only (no generator outages, redispatch,
-  N−2, voltage or reactive power limits);
+  outages with unchanged injections and single generator outages with
+  redispatch by participation factors only (no N−2, ramping limits,
+  protection, dynamics, voltage or reactive power limits);
+* a **vibration-decay** certificate bounds the real damping: the rate
+  concerns the linear model with the given `M`, `C`, `K` (damping models are
+  notoriously uncertain);
 * a **forced-vibration** certificate bounds the real vibration: it concerns
   the steady state of the linear model under one harmonic load (no
   transients, other frequencies, or modelling errors of `M`, `C`, `K`);

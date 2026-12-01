@@ -27,6 +27,7 @@ DISCLAIMER.md at the repository root.
 from __future__ import annotations
 
 import json
+import math
 import os
 import subprocess
 import tempfile
@@ -586,19 +587,40 @@ def clyap_exact(A: Sequence[Sequence[Fraction]], Q: Sequence[Sequence[Fraction]]
 
 def ct_lyapunov_certificate(A: Sequence[Sequence[Fraction | int | str]],
                             P: Sequence[Sequence[Fraction]] | None = None,
-                            eps: Fraction | None = None, alpha: Fraction | None = None) -> dict:
+                            eps: Fraction | None = None, alpha: Fraction | None = None,
+                            Q: Sequence[Sequence[Fraction]] | None = None,
+                            maximize_alpha: bool = False, digits: int = 4) -> dict:
     """Build a ``ctlti-lyapunov`` certificate for ``ẋ = A x``.
 
-    By default ``P`` solves ``AᵀP + PA = −I`` exactly; then
-    ``ε = 1/(2·trace P⁻¹)`` (at most half the smallest eigenvalue of ``P``) and
-    ``α = 1/(4·trace P)`` (so ``I − 2αP ≽ I/2``) always work when ``A`` is
-    Hurwitz. ``P``, ``ε`` and ``α`` can be supplied instead. Raises
+    By default ``P`` solves ``AᵀP + PA = −Q`` exactly (``Q = I`` unless given);
+    then ``ε = 1/(2·trace P⁻¹)`` (at most half the smallest eigenvalue of ``P``),
+    and for ``Q = I`` the rate ``α = 1/(4·trace P)`` always works when ``A`` is
+    Hurwitz. With ``maximize_alpha=True``, ``α`` is the
+    largest value (rounded down to ``digits`` significant digits) for which
+    ``Q − 2αP`` is positive definite, found by bisection with exact ``LDLᵀ``
+    factorisations. A well-scaled ``Q`` (e.g. an energy weighting) gives much
+    sharper rates. ``P``, ``ε`` and ``α`` can be supplied instead. Raises
     ``ValueError`` when no certificate is found (e.g. ``A`` unstable).
     """
     A = _frac_matrix(A)
     n = len(A)
-    P = _frac_matrix(P) if P is not None else clyap_exact(A)
+    P = _frac_matrix(P) if P is not None else clyap_exact(A, Q)
     I = [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
+    if alpha is None and maximize_alpha:
+        At = _transpose(A)
+        AtP, PA = _matmul(At, P), _matmul(P, A)
+        Qeff = [[-(AtP[i][j] + PA[i][j]) for j in range(n)] for i in range(n)]
+        shifted = lambda a: [[Qeff[i][j] - 2 * a * P[i][j] for j in range(n)] for i in range(n)]
+        if not _positive_definite(Qeff):
+            raise ValueError("-(AᵀP + PA) is not positive definite: no certificate (is A unstable?)")
+        lo, hi = Fraction(0), min(Qeff[i][i] / (2 * P[i][i]) for i in range(n) if P[i][i] > 0)
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if _positive_definite(shifted(mid)) else (lo, mid)
+        if lo == 0:
+            raise ValueError("no positive decay rate: no certificate")
+        e = math.floor(math.log10(lo)) - digits + 1
+        alpha = Fraction(math.floor(lo / Fraction(10) ** e)) * Fraction(10) ** e
     if eps is None or alpha is None:
         try:
             Pinv = inverse(P)
@@ -826,13 +848,55 @@ def n1_contingencies(grid: DCGrid, emergency: Sequence[Fraction]) -> list[dict]:
     return out
 
 
+def redispatch(grid: DCGrid, generators: Sequence[tuple[int, Fraction, Fraction, Fraction]],
+               k: int) -> tuple[list[Fraction], list[Fraction]]:
+    """Injections and generator outputs after generator ``k`` trips: the others
+    pick up its output in proportion to their participation factors (the rule
+    ``DCGrid.redispatch`` of the Lean library). Generators are
+    ``(bus, output, participation, capacity)``."""
+    den = sum(Fraction(a) for j, (_, _, a, _) in enumerate(generators) if j != k)
+    if den == 0:
+        raise ValueError(f"generator {k}: the other generators have zero total participation")
+    lost = Fraction(generators[k][1])
+    post = [Fraction(0) if j == k else Fraction(out) + Fraction(a) * (lost / den)
+            for j, (_, out, a, _) in enumerate(generators)]
+    inj = [Fraction(p) for p in grid.injections]
+    for (bus, out, _, _), new in zip(generators, post):
+        inj[bus] += new - Fraction(out)
+    return inj, post
+
+
+def generator_contingencies(grid: DCGrid, generators, emergency: Sequence[Fraction]) -> list[dict]:
+    """Exact post-contingency angles for every single generator outage, or
+    ``ValueError`` naming the first outage that overloads a line or a
+    generator."""
+    out = []
+    for k in range(len(generators)):
+        inj, post = redispatch(grid, generators, k)
+        angles = dc_power_flow(DCGrid(grid.n, grid.lines, grid.slack, inj))
+        for j, (u, v, b, _) in enumerate(grid.lines):
+            f = b * (angles[u] - angles[v])
+            if abs(f) > emergency[j]:
+                raise ValueError(f"not N-1 secure: after the outage of generator {k}, line {j} "
+                                 f"carries {float(f):+.3f} p.u. > emergency limit {float(emergency[j]):.3f}")
+        for j, ((_, _, _, cap), new) in enumerate(zip(generators, post)):
+            if j != k and new > cap:
+                raise ValueError(f"not N-1 secure: after the outage of generator {k}, generator {j} "
+                                 f"must produce {float(new):.3f} p.u. > capacity {float(cap):.3f}")
+        out.append({"generator": k, "angles": [_rat(a) for a in angles]})
+    return out
+
+
 def dc_power_flow_certificate(grid: DCGrid, angles: Sequence[Fraction] | None = None,
-                              n1: bool = False, emergency_factor: Fraction | int = 1) -> dict:
+                              n1: bool = False, emergency_factor: Fraction | int = 1,
+                              generators=None) -> dict:
     """A ``dc-power-flow`` certificate with exact angles (solved here unless
     given). The checker also verifies that every line is within its limit.
     With ``n1=True`` it adds post-contingency states for every single line
-    outage, checked against emergency limits ``emergency_factor × limit``
-    (raises ``ValueError`` if the grid is not N−1 secure)."""
+    outage, checked against emergency limits ``emergency_factor × limit``,
+    and, if ``generators`` ``(bus, output, participation, capacity)`` are
+    given, for every single generator outage with redispatch (raises
+    ``ValueError`` if the grid is not N−1 secure)."""
     if angles is None:
         angles = dc_power_flow(grid)
     cert = _dc_cert(grid, angles)
@@ -840,6 +904,11 @@ def dc_power_flow_certificate(grid: DCGrid, angles: Sequence[Fraction] | None = 
         emergency = [Fraction(emergency_factor) * f for *_, f in grid.lines]
         cert["emergencyLimits"] = [_rat(e) for e in emergency]
         cert["contingencies"] = n1_contingencies(grid, emergency)
+        if generators:
+            cert["generators"] = [{"bus": bus, "output": _rat(Fraction(o)), "participation":
+                                   _rat(Fraction(a)), "capacity": _rat(Fraction(c))}
+                                  for bus, o, a, c in generators]
+            cert["generatorContingencies"] = generator_contingencies(grid, generators, emergency)
     return cert
 
 
@@ -930,6 +999,38 @@ def forced_vibration_certificate(M, C, K, F, omega, limits) -> dict:
     v = lambda xs: [_rat(Fraction(x)) for x in xs]
     return {"kind": "forced-vibration", "M": m(M), "C": m(C), "K": m(K), "F": v(F),
             "omega": _rat(Fraction(omega)), "a": v(a), "b": v(b), "amplitudeLimits": v(limits)}
+
+
+def first_order_matrix(M, C, K) -> tuple[Mat, Mat]:
+    """``M⁻¹`` (exact) and ``A = [[0, I], [−M⁻¹K, −M⁻¹C]]`` for the state ``(x, ẋ)``."""
+    M, C, K = _frac_matrix(M), _frac_matrix(C), _frac_matrix(K)
+    n = len(M)
+    Minv = inverse(M)
+    MK, MC = _matmul(Minv, K), _matmul(Minv, C)
+    A = [[Fraction(0)] * (2 * n) for _ in range(2 * n)]
+    for i in range(n):
+        A[i][n + i] = Fraction(1)
+        for j in range(n):
+            A[n + i][j] = -MK[i][j]
+            A[n + i][n + j] = -MC[i][j]
+    return Minv, A
+
+
+def vibration_decay_certificate(M, C, K) -> dict:
+    """A ``vibration-decay`` certificate: a continuous-time Lyapunov certificate
+    (``ct_lyapunov_certificate``) for the first-order form of
+    ``M ẍ + C ẋ + K x = 0``, with the energy weighting ``Q = blockdiag(K, M)`` and
+    the largest certifiable ``α`` for that ``P``. Raises ``ValueError`` without
+    damping (no decay)."""
+    Minv, A = first_order_matrix(M, C, K)
+    Kf, Mf = _frac_matrix(K), _frac_matrix(M)
+    n = len(Mf)
+    Q = [[(Kf[i][j] if i < n and j < n else Mf[i - n][j - n] if i >= n and j >= n else Fraction(0))
+          for j in range(2 * n)] for i in range(2 * n)]          # energy weighting
+    ct = ct_lyapunov_certificate(A, Q=Q, maximize_alpha=True)
+    m = lambda X: [[_rat(x) for x in row] for row in _frac_matrix(X)]
+    return {"kind": "vibration-decay", "M": m(M), "C": m(C), "K": m(K), "Minv": m(Minv),
+            **{k: ct[k] for k in ("P", "epsilon", "alpha", "L1", "D1", "L2", "D2")}}
 
 
 @dataclass

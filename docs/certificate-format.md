@@ -1,6 +1,6 @@
 # Certificate formats
 
-EngFacts reads nine kinds of certificates, distinguished by the `kind` field:
+EngFacts reads ten kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -11,6 +11,7 @@ EngFacts reads nine kinds of certificates, distinguished by the `kind` field:
 | `"ctlti-lyapunov"` | `ẋ = A x` is exponentially stable | [Continuous time](#continuous-time-ctlti-lyapunov) |
 | `"dc-power-flow"` | a DC power flow solution with every line within its limit (optionally N−1 secure) | [DC power flow certificates](#dc-power-flow-certificates) |
 | `"vibration-frequency"` | every natural frequency is at least a bound | [Natural-frequency certificates](#natural-frequency-certificates) |
+| `"vibration-decay"` | every free vibration decays at least like `e^{−αt}` | [Vibration-decay certificates](#vibration-decay-certificates) |
 | `"forced-vibration"` | the steady-state response to a harmonic load stays within amplitude limits | [Forced-vibration certificates](#forced-vibration-certificates) |
 | `"pipe-network"` | a water network state satisfies continuity exactly and energy within a tolerance | [Pipe network certificates](#pipe-network-certificates) |
 
@@ -419,9 +420,26 @@ cannot be certified. `dc_power_flow_certificate(grid, n1=True,
 emergency_factor=...)` computes the states exactly or reports the first
 failing outage.
 
+**Generator outages** (optional fields):
+
+| Field | Type | Meaning |
+|---|---|---|
+| `generators` | list of `{bus, output, participation, capacity}` | base output, participation factor `≥ 0` and capacity (p.u.) |
+| `generatorContingencies` | one `{generator, angles}` per generator, each exactly once | bus angles after the outage of `generator` |
+
+When generator `k` trips, each other generator `j` takes the share
+`α_j / Σ_{l≠k} α_l` of its output (`DCGrid.redispatch`; the slack bus
+absorbs the rest automatically). For every `k` the checker verifies a valid
+power flow for the redispatched injections, every line within its emergency
+limit, and every remaining generator within its capacity
+(`DCGrid.GenSecure`); Lean also proves that the lost output is exactly
+replaced (`sum_redispatch`). The base injections are taken as given: their
+consistency with the generator outputs is the producer's responsibility.
+
 **Limits.** The DC approximation itself: no losses, reactive power or voltage
 magnitudes, no AC feasibility. N−1 covers single line outages with
-unchanged injections (no redispatch, generator outages or N−2).
+unchanged injections and single generator outages with redispatch by
+participation factors (no N−2, ramping limits, protection or dynamics).
 
 **Error messages**: shape errors; `contingencies: expected one per line`,
 `contingencies[t]: line k listed twice`,
@@ -464,6 +482,32 @@ covered), and says nothing about response amplitudes or damping.
 **Error messages**: shape errors; `epsilon must be > 0`, `D0[i] is negative`,
 `D[i] is negative`, `M - epsilon·I ≠ L0·diag(D0)·L0ᵀ`,
 `K - lambda·M ≠ L·diag(D)·Lᵀ`.
+
+# Vibration-decay certificates
+
+A `vibration-decay` certificate claims that every free vibration of
+`M ẍ + C ẋ + K x = 0` decays at least like `e^{−α t}`. Schema:
+[`schemas/vibration-decay.schema.json`](../schemas/vibration-decay.schema.json);
+authoritative definitions: `EngFacts/Mechanics/Vibration/Decay.lean`,
+`EngFacts/Cert/Mechanics/Decay.lean`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `kind` | `"vibration-decay"` | required |
+| `M`, `C`, `K`, `Minv` | `n × n` rationals | mass, damping, stiffness, and `M⁻¹` (checked: `Minv · M = I`) |
+| `P`, `epsilon`, `alpha`, `L1`, `D1`, `L2`, `D2` | as for `ctlti-lyapunov`, size `2n` | Lyapunov certificate for `A = [[0, I], [−M⁻¹K, −M⁻¹C]]`, state `(x, ẋ)` with displacements first |
+
+**What it proves** (`VerifiedDecay.sq_le`): for every real free vibration,
+every displacement satisfies `x_i(t)² ≤ e^{−2αt} V(z(0)) / ε` for `t ≥ 0`
+(velocities likewise, `decay_vel_sq_le`), and the structure comes to rest.
+
+`examples/python/vibration_decay.py` produces certificates with the energy
+weighting `Q = blockdiag(K, M)` and the largest certifiable `α`, within a
+few percent of the true decay rate of the slowest mode.
+
+**Error messages**: shape errors; `Minv · M ≠ I`, `epsilon must be > 0`,
+`alpha must be > 0`, `P - epsilon·I ≠ L1·diag(D1)·L1ᵀ`,
+`-(AᵀP + PA) - 2·alpha·P ≠ L2·diag(D2)·L2ᵀ for A = …`.
 
 # Forced-vibration certificates
 

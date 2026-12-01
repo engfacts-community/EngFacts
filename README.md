@@ -87,8 +87,9 @@ planned).
 | `Civil.Truss.Strength` | member strength and Euler buckling checks | `\|N\| ≤ A σ_allow` and `\|N\| ≤ π² E I / (γ L²)` over `ℝ` from exact rational checks |
 | `Civil.Truss.Assembly` | assembly sequences (Henneberg type I, from the ground or relative to the rigid motions) | a valid sequence leaves **no mechanism**, hence carries every load; certificates linear in the truss size |
 | `Energy.Hydraulic.PipeNetwork` | water distribution networks: reservoirs, demands, head loss `r Q \|Q\|` | **mass balance**, **power balance**, dissipation bound, certified flow direction, for states with an explicit energy tolerance |
-| `Energy.Grid.DCPowerFlow` | transmission grids in the DC approximation: susceptances, line limits, slack bus, line outages | **slack balance**, `Σ θ P = Σ f²/b ≥ 0`; exact checking of flows and line limits; **N−1 security** |
+| `Energy.Grid.DCPowerFlow` | transmission grids in the DC approximation: susceptances, line limits, slack bus, line and generator outages, redispatch | **slack balance**, `Σ θ P = Σ f²/b ≥ 0`; exact checking of flows and line limits; **N−1 security** for line and generator outages |
 | `Mechanics.Vibration.Linear` | `M ẍ + C ẋ + K x = 0` | **energy never increases** (dissipative damping), conserved without damping; **natural-frequency certificates** `ω² ≥ λ` |
+| `Mechanics.Vibration.Decay` | first-order form `ż = A z` of a damped system | **exponential decay** of every free vibration at a certified rate `α` |
 | `Mechanics.Vibration.Forced` | harmonic load `F cos Ωt` | exact **steady-state response** solves the equation of motion; **amplitude bounds** `\|xᵢ(t)\| ≤ Aᵢ` for all `t` |
 | `Cert.Basic` | shared JSON helpers (exact rationals, shape checks, untrusted small inverses) | — |
 | `Cert.Truss.Equilibrium` | JSON equilibrium certificates, `VerifiedTruss` | soundness by construction |
@@ -97,9 +98,9 @@ planned).
 | `Control.Lyapunov.Continuous` | exact Lyapunov certificates for `ẋ = A x` (`P`, `ε`, `α`, two `LDLᵀ` factorisations) | **exponential decay** `V(x(t)) ≤ e^{−2αt} V(x(0))` for every real solution, transient bound per state, **convergence to 0** |
 | `Cert.Control.Lyapunov` | JSON Lyapunov certificates (discrete and continuous time) | soundness by construction |
 | `Cert.Energy.PipeNetwork`, `Cert.Energy.DCPowerFlow` | JSON pipe network and DC power flow certificates | soundness by construction |
-| `Cert.Mechanics.Frequency`, `Cert.Mechanics.Forced` | JSON natural-frequency and forced-vibration certificates | soundness by construction |
+| `Cert.Mechanics.Frequency`, `Cert.Mechanics.Forced`, `Cert.Mechanics.Decay` | JSON natural-frequency, forced-vibration and decay certificates | soundness by construction |
 
-194 theorems in about 5,700 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~1,830
+206 theorems in about 6,200 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~2,050
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -112,7 +113,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-Nine certificate kinds:
+Ten certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -123,6 +124,7 @@ Nine certificate kinds:
 | `ctlti-lyapunov` | `ẋ = A x` is exponentially stable with decay rate `α` | [`lyapunov_continuous.py`](examples/python/lyapunov_continuous.py) |
 | `dc-power-flow` | a DC power flow solution, every line within its limit; optionally N−1 secure | [`dc_power_flow.py`](examples/python/dc_power_flow.py) |
 | `vibration-frequency` | every natural frequency is at least `√λ / 2π` | [`vibration.py`](examples/python/vibration.py) |
+| `vibration-decay` | every free vibration decays at least like `e^{−αt}` | [`vibration_decay.py`](examples/python/vibration_decay.py) |
 | `forced-vibration` | the steady-state response to `F cos Ωt` stays within amplitude limits | [`forced_vibration.py`](examples/python/forced_vibration.py) |
 | `pipe-network` | a water network state: continuity exact, energy within a tolerance | [`pipe_network.py`](examples/python/pipe_network.py) |
 
@@ -135,7 +137,8 @@ Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [pipe network](schemas/pipe-network.schema.json),
 [DC power flow](schemas/dc-power-flow.schema.json),
 [natural frequency](schemas/vibration-frequency.schema.json),
-[forced vibration](schemas/forced-vibration.schema.json)), run
+[forced vibration](schemas/forced-vibration.schema.json),
+[vibration decay](schemas/vibration-decay.schema.json)), run
 `scripts/engfacts-check [--json] FILE...`, read the exit status
 (`0` verified, `1` rejected, `2` error).
 

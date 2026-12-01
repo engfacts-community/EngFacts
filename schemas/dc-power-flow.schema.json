@@ -115,6 +115,56 @@
           }
         }
       }
+    },
+    "generators": {
+      "type": "array",
+      "description": "Optional (generator outages): bus, base output, participation factor (>= 0) and capacity (p.u.).",
+      "items": {
+        "type": "object",
+        "required": [
+          "bus",
+          "output",
+          "participation",
+          "capacity"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "bus": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "output": {
+            "$ref": "#/$defs/rat"
+          },
+          "participation": {
+            "$ref": "#/$defs/rat"
+          },
+          "capacity": {
+            "$ref": "#/$defs/rat"
+          }
+        }
+      }
+    },
+    "generatorContingencies": {
+      "type": "array",
+      "description": "Optional: one entry per generator, each exactly once: the angles after its outage and redispatch.",
+      "items": {
+        "type": "object",
+        "required": [
+          "generator",
+          "angles"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "generator": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "angles": {
+            "$ref": "#/$defs/vector"
+          }
+        }
+      }
     }
   }
 }

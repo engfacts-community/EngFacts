@@ -3,7 +3,7 @@
 % Compile with LuaLaTeX (latexmk -lualatex): listings needs one token per Unicode character.
 \usepackage{fontspec}
 \setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath,amssymb,mathtools}
 \usepackage{booktabs}
 \usepackage{listings}
 \usepackage{xcolor}
@@ -427,6 +427,11 @@ $k$; the checker verifies Kirchhoff's law with line $k$ carrying nothing and
 every other line within its emergency limit, and the result is a proof of
 \code{N1Secure}. The 5-bus grid as built is not N$-$1 secure (the producer
 names the failing outage); with two additional circuits it is certified.
+Generator outages are handled the same way: when generator $k$ trips, the
+others pick up its output in proportion to participation factors, a rule
+defined in Lean (\code{redispatch}, which provably replaces the lost output
+exactly), and the certificate gives the redispatched power flow, checked
+against the emergency line limits and the remaining generator capacities.
 
 \section{Mechanics: linear vibrations}\label{sec:mechanics}
 
@@ -461,6 +466,20 @@ other solution differs from $x$ by a free vibration, whose energy never
 increases. The example certifies that a machine on an elastic foundation
 vibrates by at most 0.1\,mm at 1500\,rpm, and produces no certificate at
 300\,rpm, close to resonance, where the amplitude reaches 13\,mm.
+
+How fast do free vibrations die out? Writing the system as $\dot z = A z$
+with $z = (x, \dot x)$ and $A = \begin{psmallmatrix} 0 & I \\ -M^{-1}K &
+-M^{-1}C\end{psmallmatrix}$ ($M^{-1}$ is part of the certificate and checked),
+Lean proves that every mechanical solution solves $\dot z = A z$, so a
+continuous-time Lyapunov certificate (Section~\ref{sec:control}) gives
+$x_i(t)^2 \le e^{-2\alpha t} V(z(0))/\varepsilon$ for every free vibration.
+Producing a \emph{sharp} rate matters in practice: with the Lyapunov equation
+weighted by $Q = I$, the certified rate for the machine foundation is
+$1.6 \times 10^{-4}\,\mathrm{s}^{-1}$, three orders of magnitude below the true
+$0.318\,\mathrm{s}^{-1}$; weighting by the mechanical energy,
+$Q = \mathrm{diag}(K, M)$, and maximising $\alpha$ by exact bisection gives
+$0.315\,\mathrm{s}^{-1}$. The untrusted producer is free to be clever; the
+checker stays the same.
 
 \section{Certificates}\label{sec:cert}
 
@@ -575,7 +594,7 @@ measured on GitHub-hosted runners (4 cores) by the project's continuous
 integration and benchmark workflows. On top of the prebuilt Mathlib cache,
 every module compiles in under 3\,s; the whole Lean job (fetching the
 Mathlib cache, building, running the tests) takes about 2 minutes, and
-auditing the axioms of all 1{,}831 EngFacts declarations about 30\,s.
+auditing the axioms of all 2{,}051 EngFacts declarations about 30\,s.
 Checking one small certificate through the interpreter takes 1.6\,s on the
 runner of Table~\ref{tab:bench} (AMD EPYC~7763), almost all of it loading
 the Lean environment; eight Warren trusses (3 to 17 nodes) in a single call
@@ -620,7 +639,7 @@ this paper; a weekly workflow records the checking times above.
 Avoiding a native executable was a deliberate choice: linking one requires
 compiling all imported Mathlib modules to object code (about 8{,}700 C files
 in our configuration), which is too costly for a shared machine and
-unnecessary for checking. All 194 library theorems depend only on
+unnecessary for checking. All 206 library theorems depend only on
 \code{propext}, \code{Quot.sound} and \code{Classical.choice}.
 
 \begin{table}[t]
@@ -648,20 +667,22 @@ Civil.Truss.Determinacy & 421 & 25 & stability alternative, determinacy \\
 Civil.Truss.Assembly & 299 & 8 & assembly sequences, rigid base \\
 Civil.Truss.Strength & 206 & 5 & member strength, Euler buckling \\
 Energy.Hydraulic.PipeNetwork & 198 & 8 & mass and power balance, flow direction \\
-Energy.Grid.DCPowerFlow & 227 & 7 & slack balance, line limits, N$-$1 \\
+Energy.Grid.DCPowerFlow & 334 & 10 & slack balance, N$-$1 (lines, generators) \\
 Mechanics.Vibration.Linear & 214 & 7 & energy decay, frequency bounds \\
 Mechanics.Vibration.Forced & 210 & 6 & harmonic steady state, amplitude bounds \\
+Mechanics.Vibration.Decay & 124 & 6 & decay rates of free vibrations \\
 Cert.Basic & 94 & 0 & shared JSON helpers \\
 Cert.Truss.Equilibrium & 174 & 2 & equilibrium certificates \\
 Cert.Truss.Design & 136 & 2 & design certificates \\
 Cert.Truss.Stability & 400 & 3 & stability certificates \\
 Cert.Control.Lyapunov & 238 & 4 & Lyapunov certificates \\
 Cert.Energy.PipeNetwork & 171 & 2 & pipe network certificates \\
-Cert.Energy.DCPowerFlow & 215 & 3 & DC power flow certificates \\
+Cert.Energy.DCPowerFlow & 347 & 5 & DC power flow certificates \\
+Cert.Mechanics.Decay & 155 & 1 & vibration-decay certificates \\
 Cert.Mechanics.Forced & 132 & 2 & forced-vibration certificates \\
 Cert.Mechanics.Frequency & 127 & 1 & frequency certificates \\
 \midrule
-Total & 5{,}708 & 194 & \\
+Total & 6{,}226 & 206 & \\
 \bottomrule
 \end{tabular}
 \caption{\EF{} modules (generated by \code{scripts/module\_stats.py}). Lines include docstrings; theorem counts include \code{@[simp]} lemmas.}\label{tab:modules}

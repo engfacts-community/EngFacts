@@ -35,6 +35,13 @@ The model is linear, so states are checked **exactly** over `ℚ`.
   `DCGrid.N1Secure`: the base case is valid and within normal limits, and
   for **every** single line outage there is a valid post-contingency state
   within the emergency limits (decidable over `ℚ`).
+* Generator outages: `DCGrid.Generator` (bus, output, participation factor,
+  capacity); `DCGrid.postOutput` and `DCGrid.redispatch`: when generator `k`
+  trips, the others pick up its output in proportion to their participation
+  factors; `State.ValidFor P` (power flow with injections `P`);
+  `DCGrid.GenSecure`: after every single generator outage, a valid power
+  flow with the redispatched injections, every line within its emergency
+  limit and every remaining generator within its capacity.
 
 ## Main statements
 
@@ -47,13 +54,19 @@ The model is linear, so states are checked **exactly** over `ℚ`.
   `State.ValidWithout.slack_balance` after an outage.
 * `N1Secure.post_within_limits`: after the outage of any line `k`, every
   remaining line carries at most its emergency limit.
+* `sum_redispatch`: redispatch preserves the total injection (the lost
+  output is exactly replaced); `GenSecure.within_limits`,
+  `GenSecure.within_capacity`.
 
 ## Implementation notes
 
 Scope: the DC approximation itself (no losses, no reactive power, no voltage
 magnitudes, no AC feasibility), steady state. Contingencies are single line
-outages with unchanged injections (no generator redispatch, no generator
-outages, no N−2). An outage that islands part of the grid has no valid
+outages with unchanged injections, and single generator outages with
+redispatch by participation factors (no N−2, no ramping limits, no
+protection or dynamic behaviour). The base injections are taken as given;
+their consistency with the generator outputs is the producer's responsibility
+(the redispatch is defined relative to them). An outage that islands part of the grid has no valid
 post-contingency state, so such a grid is never certified N−1 secure.
 Per-unit values must be coherent.
 
@@ -221,6 +234,100 @@ theorem N1Secure.post_within_limits {base : G.State} {post : Fin G.graph.numEdge
     {F : Fin G.graph.numEdges → K} (h : G.N1Secure base post F) (k j : Fin G.graph.numEdges)
     (hj : j ≠ k) : |(post k).flow j| ≤ F j :=
   (h.2.2 k).2 j hj
+
+/-! ### Generator outages and redispatch -/
+
+/-- A generator: bus, output, participation factor for redispatch, capacity. -/
+structure Generator (n : ℕ) (K : Type) where
+  /-- Bus of the generator. -/
+  bus : Fin n
+  /-- Output in the base case (p.u.). -/
+  output : K
+  /-- Participation factor `α ≥ 0` in redispatch. -/
+  participation : K
+  /-- Maximum output (p.u.). -/
+  capacity : K
+
+variable {g : ℕ} (gens : Fin g → Generator n K)
+
+/-- Sum of the participation factors of the generators other than `k`. -/
+def shareDen (k : Fin g) : K := ∑ j, if j = k then 0 else (gens j).participation
+
+/-- Output of generator `j` after generator `k` trips: `0` for `k`; otherwise
+the base output plus its share `α j / Σ_{l ≠ k} α l` of the lost output. -/
+def postOutput (k j : Fin g) : K :=
+  if j = k then 0
+  else (gens j).output + (gens j).participation * ((gens k).output / shareDen gens k)
+
+/-- Injections after the outage of generator `k`: each bus changes by the
+change of output of its generators. -/
+def redispatch (G : DCGrid n K) (k : Fin g) (i : Fin n) : K :=
+  G.injection i + ∑ j, if (gens j).bus = i then postOutput gens k j - (gens j).output else 0
+
+/-- **The lost output is exactly replaced**: if the other generators have
+positive total participation, redispatch preserves the total injection. -/
+theorem sum_redispatch (G : DCGrid n K) (k : Fin g) (hk : shareDen gens k ≠ 0) :
+    ∑ i, redispatch gens G k i = ∑ i, G.injection i := by
+  simp only [redispatch, Finset.sum_add_distrib, add_eq_left]
+  rw [Finset.sum_comm]
+  simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+  set c := (gens k).output / shareDen gens k
+  have hpt : ∀ j, postOutput gens k j - (gens j).output =
+      (if j = k then -(gens k).output else 0) +
+        (if j = k then 0 else (gens j).participation * c) := by
+    intro j
+    by_cases h : j = k
+    · subst h; simp [postOutput]
+    · simp [postOutput, h, c]
+  rw [Finset.sum_congr rfl fun j _ => hpt j, Finset.sum_add_distrib, Finset.sum_ite_eq']
+  have hsum : ∑ j, (if j = k then (0 : K) else (gens j).participation * c) = (gens k).output := by
+    have : ∑ j, (if j = k then (0 : K) else (gens j).participation * c) = shareDen gens k * c := by
+      rw [shareDen, Finset.sum_mul]
+      exact Finset.sum_congr rfl fun j _ => by split_ifs <;> ring
+    rw [this]
+    simp only [c]
+    field_simp
+  simp only [Finset.mem_univ, ite_true, hsum]
+  ring
+
+namespace State
+
+/-- A power flow solution for the injections `P` (slack angle `0`, Kirchhoff's
+law at every other bus). -/
+def ValidFor (S : G.State) (P : Fin n → K) : Prop :=
+  S.angle G.slack = 0 ∧ ∀ i, i ≠ G.slack → G.graph.netOutflow S.flow i = P i
+
+instance [DecidableEq K] (S : G.State) (P : Fin n → K) : Decidable (S.ValidFor P) := by
+  unfold ValidFor; infer_instance
+
+end State
+
+/-- **Generator N−1 security**: after the outage of any generator `k`, the
+state `post k` is a valid power flow for the redispatched injections, every
+line is within its emergency limit `F`, and every remaining generator is
+within its capacity. -/
+def GenSecure (G : DCGrid n K) (post : Fin g → G.State) (F : Fin G.graph.numEdges → K) :
+    Prop :=
+  ∀ k, (post k).ValidFor (redispatch gens G k) ∧ (∀ j, |(post k).flow j| ≤ F j) ∧
+    ∀ j, j ≠ k → postOutput gens k j ≤ (gens j).capacity
+
+instance [DecidableEq K] (post : Fin g → G.State) (F : Fin G.graph.numEdges → K) :
+    Decidable (G.GenSecure gens post F) := by
+  unfold GenSecure; infer_instance
+
+variable {gens}
+
+/-- After any generator outage, every line is within its emergency limit. -/
+theorem GenSecure.within_limits {post : Fin g → G.State} {F : Fin G.graph.numEdges → K}
+    (h : G.GenSecure gens post F) (k : Fin g) (j : Fin G.graph.numEdges) :
+    |(post k).flow j| ≤ F j :=
+  (h k).2.1 j
+
+/-- After any generator outage, every remaining generator is within capacity. -/
+theorem GenSecure.within_capacity {post : Fin g → G.State} {F : Fin G.graph.numEdges → K}
+    (h : G.GenSecure gens post F) (k j : Fin g) (hj : j ≠ k) :
+    postOutput gens k j ≤ (gens j).capacity :=
+  (h k).2.2 j hj
 
 end DCGrid
 

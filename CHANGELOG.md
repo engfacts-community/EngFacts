@@ -15,6 +15,20 @@ All notable changes to EngFacts are documented here. The format follows
   is unaffected; external code must drop the `StateSpace.` prefix.
 
 ### Added
+- Generator outages with redispatch for DC power flow: `DCGrid.Generator`,
+  `redispatch` by participation factors, `sum_redispatch` (lost output exactly
+  replaced), `State.ValidFor`, `DCGrid.GenSecure` (power flow, emergency line
+  limits, generator capacities after every single generator outage);
+  optional `generators` and `generatorContingencies` in `dc-power-flow`
+  certificates; Python `redispatch`, `generator_contingencies`.
+- `Mechanics.Vibration.Decay`: first-order form `ż = A z` of a damped system
+  (`firstOrder`, checked `M⁻¹`), every mechanical solution solves it, and a
+  continuous-time Lyapunov certificate gives exponential decay of every
+  displacement and velocity at a certified rate. JSON kind `vibration-decay`,
+  schema, Python `vibration_decay_certificate` (energy weighting, largest
+  certifiable rate by exact bisection: within a few percent of the true
+  rate) and `examples/python/vibration_decay.py`, kernel-checked test.
+- `ct_lyapunov_certificate` accepts a weighting `Q` and `maximize_alpha`.
 - N−1 security for DC power flow: post-contingency states with one line out
   of service (`State.flowWithout`, `State.ValidWithout`), emergency limits,
   `DCGrid.N1Secure`, `slack_balance_of`; optional `emergencyLimits` and

@@ -515,6 +515,20 @@ theorem triGrid_n1 : triGrid.N1Secure triFlow triPost (fun _ => 2) := by decide 
 example : |(triPost ⟨0, by decide⟩).flow ⟨1, by decide⟩| ≤ 2 :=
   triGrid_n1.post_within_limits _ _ (by decide)
 
+/-- Two generators of `1/2` p.u. at buses 0 and 2, equal participation, capacity `2`. -/
+def triGens : Fin 2 → DCGrid.Generator 3 ℚ := ![⟨0, 1/2, 1, 2⟩, ⟨2, 1/2, 1, 2⟩]
+
+/-- Angles after the outage of each generator (with redispatch). -/
+def triGenPost : Fin 2 → triGrid.State := ![⟨![0, -1/30, 1/30]⟩, ⟨![0, -1/15, -1/30]⟩]
+
+/-- Kernel-checked: every single generator outage is survived. -/
+theorem triGrid_genSecure : triGrid.GenSecure triGens triGenPost (fun _ => 2) := by
+  decide +kernel
+
+/-- The lost output is exactly replaced. -/
+example : ∑ i, DCGrid.redispatch triGens triGrid 0 i = ∑ i, triGrid.injection i :=
+  DCGrid.sum_redispatch triGens triGrid 0 (by decide +kernel)
+
 /-- The same flow as a JSON certificate. -/
 def triFlowBody : String :=
   "{\"kind\":\"dc-power-flow\",\"lines\":[" ++
@@ -541,7 +555,7 @@ def triFlowN1Json : String :=
   "},{\"num\":1,\"den\":20}]}," ++
   "{\"line\":2,\"angles\":[{\"num\":0,\"den\":1},{\"num\":-1,\"den\":20},{\"num\":0,\"den\":1}]}]}"
 
-#guard (Cert.verifyDCPowerFlowJson triFlowN1Json matches .ok ⟨_, _, _, _, _, _, true, _⟩)
+#guard (match Cert.verifyDCPowerFlowJson triFlowN1Json with | .ok V => V.n1 | .error _ => false)
 -- Emergency limits of 1/2 are exceeded after the outage of line 0.
 #guard (Cert.verifyDCPowerFlowJson (triFlowN1Json.replace
   "\"emergencyLimits\":[{\"num\":2,\"den\":1}" "\"emergencyLimits\":[{\"num\":1,\"den\":2}")
@@ -610,5 +624,38 @@ example (t : ℝ) :
 /-- An amplitude limit of `1/2` is too strict (`√2/2 > 1/2`). -/
 example : ¬ (⟨![1], 1, ![1/2], ![1/2], ![1/2]⟩ :
     LinearVibration.HarmonicCert (Fin 1) ℚ).Valid oneDof := by decide +kernel
+
+/-! ## Decay of free vibrations -/
+
+/-- `ẍ + 3 ẋ + 2 x = 0` (poles `−1`, `−2`). -/
+def dampedOsc : LinearVibration (Fin 1) ℚ := ⟨1, 3, 2⟩
+
+/-- Its decay certificate (`α = 817/2000`), from `vibration_decay_certificate`. -/
+def dampedCert : StateSpace.CTLyapunovCert (Fin 1 ⊕ Fin 1) ℚ where
+  P := Matrix.fromBlocks !![13/6] !![1/2] !![1/2] !![1/3]
+  eps := 17/180
+  alpha := 817/2000
+  L₁ := Matrix.fromBlocks 1 0 !![90/373] 1
+  D₁ := Sum.elim ![373/180] ![7939/67140]
+  L₂ := Matrix.fromBlocks 1 0 !![-2451/1379] 1
+  D₂ := Sum.elim ![1379/6000] ![13313/8274000]
+
+theorem dampedCert_valid : dampedCert.Valid (LinearVibration.firstOrder 1 dampedOsc) := by
+  decide +kernel
+
+/-- Hence every free vibration of the oscillator decays like `e^{−0.4085 t}`. -/
+example {x v : ℝ → Fin 1 → ℝ}
+    (h : (⟨dampedOsc.M.map (Rat.cast : ℚ → ℝ), dampedOsc.C.map Rat.cast,
+      dampedOsc.K.map Rat.cast⟩ : LinearVibration (Fin 1) ℝ).IsSolution x v) {t : ℝ}
+    (ht : 0 ≤ t) :
+    x t 0 ^ 2 ≤ Real.exp (-(2 * (dampedCert.alpha : ℝ)) * t) *
+      quadForm (dampedCert.P.map Rat.cast) (LinearVibration.state x v 0) /
+        (dampedCert.eps : ℝ) := by
+  have hc := dampedCert_valid.map_rat
+  rw [LinearVibration.firstOrder_map] at hc
+  have hM : (1 : Matrix (Fin 1) (Fin 1) ℚ).map (Rat.cast : ℚ → ℝ) * dampedOsc.M.map Rat.cast =
+      1 := by
+    ext i j; fin_cases i; fin_cases j; simp [dampedOsc]
+  exact LinearVibration.decay_sq_le hM hc h ht 0
 
 end EngFacts.Tests

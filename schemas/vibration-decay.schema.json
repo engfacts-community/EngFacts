@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/engfacts-community/EngFacts/schemas/vibration-decay.schema.json",
+  "title": "EngFacts vibration-decay certificate",
+  "description": "Structural shape only. M^-1 M = I and the Lyapunov factorisations are checked exactly by engfacts-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "M",
+    "C",
+    "K",
+    "Minv",
+    "P",
+    "epsilon",
+    "alpha",
+    "L1",
+    "D1",
+    "L2",
+    "D2"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "vector": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "matrix": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/vector"
+      }
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "vibration-decay"
+    },
+    "M": {
+      "$ref": "#/$defs/matrix",
+      "description": "mass matrix (n x n)"
+    },
+    "C": {
+      "$ref": "#/$defs/matrix",
+      "description": "damping matrix"
+    },
+    "K": {
+      "$ref": "#/$defs/matrix",
+      "description": "stiffness matrix"
+    },
+    "Minv": {
+      "$ref": "#/$defs/matrix",
+      "description": "inverse of M (checked)"
+    },
+    "P": {
+      "$ref": "#/$defs/matrix",
+      "description": "Lyapunov matrix for the state (x, x') (2n x 2n, displacements first)"
+    },
+    "epsilon": {
+      "$ref": "#/$defs/rat"
+    },
+    "alpha": {
+      "$ref": "#/$defs/rat",
+      "description": "certified decay rate: every component decays at least like exp(-alpha t)"
+    },
+    "L1": {
+      "$ref": "#/$defs/matrix"
+    },
+    "D1": {
+      "$ref": "#/$defs/vector"
+    },
+    "L2": {
+      "$ref": "#/$defs/matrix"
+    },
+    "D2": {
+      "$ref": "#/$defs/vector"
+    }
+  }
+}

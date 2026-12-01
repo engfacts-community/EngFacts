@@ -165,9 +165,12 @@ a 30 % peak-load case that overloads a line and a certificate with a wrong
 angle are rejected. **N−1** (emergency ratings 125 %): the grid as built is
 not N−1 secure (the producer names the outage that overloads a line); with a
 second circuit on lines 0–1 and 3–4 it is certified, with the post-contingency
-flow of every single line outage checked. Files:
-`valid_dcflow_{five_bus,reinforced_n1}.json`,
-`invalid_dcflow_{overload_peak,wrong_angle,n1_wrong_contingency}.json`.
+flow of every single line outage checked. **Generator outages**: with
+generators at buses 0 and 4 of 8 p.u. capacity the grid lacks reserve; with
+10 and 11 p.u. every single generator outage is survived (redispatch by
+participation factors, lines within emergency limits, generators within
+capacity). Files: `valid_dcflow_{five_bus,reinforced_n1}.json`,
+`invalid_dcflow_{overload_peak,wrong_angle,n1_wrong_contingency,generator_capacity}.json`.
 
 ## Natural frequencies (mechanics)
 
@@ -177,6 +180,15 @@ foundation (`f ≥ 4.918 Hz`), without any eigenvalue solver: the bound is
 found by bisection with exact `LDLᵀ` factorisations. A certificate claiming
 twice the true `λ` is rejected. Files: `valid_frequency_*.json`,
 `invalid_frequency_lambda_too_large.json`.
+
+## Decay of free vibrations (mechanics)
+
+`python/vibration_decay.py` certifies that every free vibration of the
+machine foundation and of the shear frame (stiffness-proportional damping)
+decays at least like `e^{−αt}`, with `α = 0.315` and `0.4159` 1/s: within a
+few percent of the true rate of the slowest mode, thanks to the energy
+weighting of the Lyapunov equation. The undamped frame gets no certificate.
+Files: `valid_decay_*.json`, `invalid_decay_wrong_structure.json`.
 
 ## Forced vibration (mechanics)
 

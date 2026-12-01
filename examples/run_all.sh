@@ -45,6 +45,7 @@ if ! skip python && command -v python3 >/dev/null; then
   (cd "$HERE/python" && python3 dc_power_flow.py >/dev/null) && record python-dcflow PASS || record python-dcflow FAIL
   (cd "$HERE/python" && python3 vibration.py >/dev/null) && record python-vibration PASS || record python-vibration FAIL
   (cd "$HERE/python" && python3 forced_vibration.py >/dev/null) && record python-forced PASS || record python-forced FAIL
+  (cd "$HERE/python" && python3 vibration_decay.py >/dev/null) && record python-decay PASS || record python-decay FAIL
 else record python-lyapunov SKIPPED; fi
 
 if ! skip cpp && command -v "${CXX:-g++}" >/dev/null; then
