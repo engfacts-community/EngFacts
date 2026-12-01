@@ -30,10 +30,13 @@ jobs:
         with:
           fetch-depth: 0
 
-      # doc-gen4 documents every imported Mathlib module in parallel; the
-      # 16 GB of a standard runner are not enough without swap.
-      - name: Add swap space
+      # doc-gen4 documents every imported Mathlib module in parallel. Lake
+      # then grows large, and starting `git` from it fails under the default
+      # overcommit heuristic ("resource exhausted, not enough memory"):
+      # allow overcommit and add swap.
+      - name: Memory settings (overcommit, swap)
         run: |
+          sudo sysctl -w vm.overcommit_memory=1
           sudo swapoff -a || true
           sudo fallocate -l 12G /swapfile2
           sudo chmod 600 /swapfile2
