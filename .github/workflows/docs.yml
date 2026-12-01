@@ -30,6 +30,18 @@ jobs:
         with:
           fetch-depth: 0
 
+      # doc-gen4 documents every imported Mathlib module in parallel; the
+      # 16 GB of a standard runner are not enough without swap.
+      - name: Add swap space
+        run: |
+          sudo swapoff -a || true
+          sudo fallocate -l 12G /swapfile2
+          sudo chmod 600 /swapfile2
+          sudo mkswap /swapfile2
+          sudo swapon /swapfile2
+          free -h
+          df -h /
+
       - uses: leanprover/lean-action@v1
         with:
           use-mathlib-cache: true
