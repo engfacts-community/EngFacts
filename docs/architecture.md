@@ -7,7 +7,7 @@ Module paths below are relative to `EngFacts/`; see
 
 ```
 Core (foundations, FORD 1.1 / 1.3)
-  Units (Init)   Bounds   Graph (Init) ── FlowNetwork   Potential   Saturation
+  Units (Physlib)   Bounds   Graph (Init) ── FlowNetwork   Potential   Saturation
   QuadForm ── QuadForm.Deriv
   Dynamics: StateSpace ── Stability ── Lyapunov.{Discrete, Continuous, Disturbance}
                 │                │                              │
@@ -33,7 +33,7 @@ CheckCert.lean (run by scripts/engfacts-check) imports all Cert.* checkers.
 
 The layering is checked in CI by `scripts/check_layers.py`.
 
-`Core.Units` and `Core.Graph` depend only on Lean core, so they build in
+`Core.Units` depends only on the dimensions of Physlib, and `Core.Graph` only on Lean core, so they build in
 seconds. Other modules import the **specific** Mathlib files they need,
 never `import Mathlib`.
 

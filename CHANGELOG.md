@@ -26,6 +26,19 @@ All notable changes to EngFacts are documented here. The format follows
 - `lakefile.toml`: description, keywords, license and homepage for Reservoir.
 - `CLAUDE.md`: guide for coding agents.
 
+- Fortran example producer (`examples/fortran`).
+- Buckling laws with a name and a version: `euler` 1, `johnson-parabola` 1.
+- Electrical, thermal and chemical dimensions.
+
+### Changed (breaking)
+- `truss-design` certificates must name `strengthLaw` and `bucklingLaw` and give
+  `effectiveLengthFactor`, `piSqLower` and each member's `yieldStress`. The
+  built-in `9.869` is gone. Python: `design_certificate` takes a `Buckling`.
+- `Core.Units`: dimensions come from Physlib (new dependency); `Dim.mul_comm`,
+  `Dim.mul_assoc`, `Dim.one_mul` and `Dim.div_self` are now the group lemmas.
+- `Thermal.*` and `Treatment.logRemoval_prod`: the base of the logarithm is a
+  parameter.
+
 ### Removed
 - Python build outputs that were committed by mistake.
 

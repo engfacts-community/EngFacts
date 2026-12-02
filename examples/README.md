@@ -13,10 +13,11 @@ Every example follows the same pattern:
    machine-readable output);
 4. it tampers with one force density and confirms the checker rejects it.
 
+The Fortran program writes the same kinds, except the assembly sequence.
 The C++, Java and Rust programs each write four certificates
 (`truss-equilibrium`; `truss-stability` twice, with a right inverse and with
 an assembly sequence; `dlti-lyapunov`), check them in one call, and check a
-tampered copy. All four languages emit byte-identical equilibrium
+tampered copy. Python, C++, Java and Rust emit byte-identical equilibrium
 certificates, and stability / Lyapunov certificates with the same content as
 `certificates/valid_stability_warren4.json`,
 `certificates/valid_stability_assembly_warren4.json` and
@@ -31,6 +32,7 @@ covers indeterminate trusses and mechanisms.
 | `python/` | Python ≥ 3.9, stdlib only | `fractions.Fraction` | `python3 warren_truss.py 4` |
 | `python/EngFacts_truss_certificates.ipynb` | Jupyter | numpy floats → rationals | open in Jupyter |
 | `cpp/` | C++17 (GCC/Clang) | `int64` rationals, `__int128` overflow detection | `make run` |
+| `fortran/` | Fortran 2018 (tested with gfortran) | `int64` rationals, 128-bit overflow detection | `make run` |
 | `java/` | Java ≥ 17 | `BigInteger` rationals | `java WarrenTruss.java 4` |
 | `rust/` | Rust 2021, no crates | checked `i128` rationals | `cargo run --release -- 4` |
 | `python/truss_stability.py` | Python, stdlib only | exact rank analysis | `python3 truss_stability.py` |
@@ -153,17 +155,18 @@ series RLC circuit and a coupled 3-state system. An undamped oscillator
 certificates are rejected. The theorems then hold for every **real**
 solution: `V(x(t)) ≤ e^{−2αt} V(x(0))` and convergence to 0. Files:
 `valid_ctlyapunov_*.json`, `invalid_ctlyapunov_{wrong_system,alpha_zero,negative_pivot}.json`.
-The C++, Java and Rust examples produce discrete-time certificates only.
+The C++, Fortran, Java and Rust examples produce discrete-time certificates only.
 
 ## Truss design: member strength and buckling
 
 `python/truss_design.py` certifies a 4-panel steel Warren truss (S235 tubes,
 50 kN per top node): equilibrium, and for every member `|N| ≤ A σ_allow` and,
-in compression, `|N| ≤ π² E I / (γ L²)` with `γ = 2`. The same truss with
-`γ = 3` (buckling) and with an undersized top chord (strength) is rejected.
-Floating-point utilisations are printed for information only. Files:
-`valid_design_warren4_steel.json`,
-`invalid_design_{buckling_factor3,undersized_top_chord}.json`.
+in compression, `|N|` below the capacity of a **named law**: Euler version 1
+with `γ = 2`, or, with 40 kN, Johnson's parabola version 1 with `γ = 5/4`.
+Rejected: `γ = 3`, Johnson's law at 50 kN (stricter here than Euler's law), an
+undersized chord, a "lower bound" above `π²`, and an unknown law version.
+Floating-point utilisations are for information only. Files:
+`valid_design_*.json`, `invalid_design_*.json`.
 
 ## Water distribution networks (energy)
 

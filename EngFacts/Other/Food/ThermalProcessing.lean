@@ -35,6 +35,9 @@ temperature where the decimal reduction time is `D` leaves
 
 ## Implementation notes
 
+The reduction base `b > 1` is a parameter; the usual D, z and F values are
+those for `b = 10`.
+
 Temperatures are those of the cold spot, held constant during each stage;
 heating and cooling lags, non-log-linear survival curves and heat
 penetration are not covered.
@@ -55,48 +58,50 @@ namespace EngFacts
 
 namespace Thermal
 
-/-- Decimal reduction time at temperature `T`: `D_ref · 10^{(T_ref − T)/z}`. -/
-noncomputable def dValue (Dref Tref z T : ℝ) : ℝ := Dref * (10 : ℝ) ^ ((Tref - T) / z)
+/-- `b`-fold reduction time (`b = 10`: decimal reduction time) at temperature `T`:
+`D_ref · b^{(T_ref − T)/z}`. -/
+noncomputable def dValue (b Dref Tref z T : ℝ) : ℝ := Dref * b ^ ((Tref - T) / z)
 
 variable {ι : Type} [Fintype ι]
 
 /-- Lethality (F value) of the stages `(t i, T i)`: equivalent time at `T_ref`. -/
-noncomputable def lethality (Tref z : ℝ) (t T : ι → ℝ) : ℝ :=
-  ∑ i, t i * (10 : ℝ) ^ ((T i - Tref) / z)
+noncomputable def lethality (b Tref z : ℝ) (t T : ι → ℝ) : ℝ :=
+  ∑ i, t i * b ^ ((T i - Tref) / z)
 
-/-- Total number of decimal reductions `Σᵢ tᵢ / D(Tᵢ)`. -/
-noncomputable def logReduction (Dref Tref z : ℝ) (t T : ι → ℝ) : ℝ :=
-  ∑ i, t i / dValue Dref Tref z (T i)
+/-- Total number of `b`-fold reductions `Σᵢ tᵢ / D(Tᵢ)`. -/
+noncomputable def logReduction (b Dref Tref z : ℝ) (t T : ι → ℝ) : ℝ :=
+  ∑ i, t i / dValue b Dref Tref z (T i)
 
-/-- **Decimal reductions add up to `F / D_ref`.** -/
-theorem logReduction_eq {Dref : ℝ} (hD : 0 < Dref) (Tref z : ℝ) (t T : ι → ℝ) :
-    logReduction Dref Tref z t T = lethality Tref z t T / Dref := by
+/-- **Reductions add up to `F / D_ref`.** -/
+theorem logReduction_eq {b Dref : ℝ} (hb : 1 < b) (hD : 0 < Dref) (Tref z : ℝ) (t T : ι → ℝ) :
+    logReduction b Dref Tref z t T = lethality b Tref z t T / Dref := by
   unfold logReduction lethality dValue
   rw [Finset.sum_div]
   refine Finset.sum_congr rfl fun i _ => ?_
-  have h : (10 : ℝ) ^ ((T i - Tref) / z) = ((10 : ℝ) ^ ((Tref - T i) / z))⁻¹ := by
-    rw [← Real.rpow_neg (by norm_num)]
+  have h : b ^ ((T i - Tref) / z) = (b ^ ((Tref - T i) / z))⁻¹ := by
+    rw [← Real.rpow_neg (by linarith)]
     congr 1
     ring
   rw [h]
-  have : (0 : ℝ) < (10 : ℝ) ^ ((Tref - T i) / z) := Real.rpow_pos_of_pos (by norm_num) _
+  have : (0 : ℝ) < b ^ ((Tref - T i) / z) := Real.rpow_pos_of_pos (by linarith) _
   field_simp
 
-/-- **Survivors** after the stages: `N₀ Πᵢ 10^{−tᵢ/D(Tᵢ)} = N₀ · 10^{−F/D_ref}`. -/
-theorem survivors_eq {Dref : ℝ} (hD : 0 < Dref) (Tref z N₀ : ℝ) (t T : ι → ℝ) :
-    N₀ * ∏ i, (10 : ℝ) ^ (-(t i / dValue Dref Tref z (T i))) =
-      N₀ * (10 : ℝ) ^ (-(lethality Tref z t T / Dref)) := by
-  rw [← Real.rpow_sum_of_pos (by norm_num), Finset.sum_neg_distrib, ← logReduction_eq hD]
+/-- **Survivors** after the stages: `N₀ Πᵢ b^{−tᵢ/D(Tᵢ)} = N₀ · b^{−F/D_ref}`. -/
+theorem survivors_eq {b Dref : ℝ} (hb : 1 < b) (hD : 0 < Dref) (Tref z N₀ : ℝ) (t T : ι → ℝ) :
+    N₀ * ∏ i, b ^ (-(t i / dValue b Dref Tref z (T i))) =
+      N₀ * b ^ (-(lethality b Tref z t T / Dref)) := by
+  rw [← Real.rpow_sum_of_pos (by linarith), Finset.sum_neg_distrib, ← logReduction_eq hb hD]
   rfl
 
-/-- **`n`-D process**: if `F ≥ n D_ref`, at most `N₀ · 10^{−n}` survive. -/
-theorem survivors_le {Dref : ℝ} (hD : 0 < Dref) (Tref z N₀ n : ℝ) (hN : 0 ≤ N₀) (t T : ι → ℝ)
-    (hF : n * Dref ≤ lethality Tref z t T) :
-    N₀ * ∏ i, (10 : ℝ) ^ (-(t i / dValue Dref Tref z (T i))) ≤ N₀ * (10 : ℝ) ^ (-n) := by
-  rw [survivors_eq hD]
+/-- **`n`-D process**: if `F ≥ n D_ref`, at most `N₀ · b^{−n}` survive. -/
+theorem survivors_le {b Dref : ℝ} (hb : 1 < b) (hD : 0 < Dref) (Tref z N₀ n : ℝ) (hN : 0 ≤ N₀)
+    (t T : ι → ℝ)
+    (hF : n * Dref ≤ lethality b Tref z t T) :
+    N₀ * ∏ i, b ^ (-(t i / dValue b Dref Tref z (T i))) ≤ N₀ * b ^ (-n) := by
+  rw [survivors_eq hb hD]
   apply mul_le_mul_of_nonneg_left _ hN
-  apply Real.rpow_le_rpow_of_exponent_le (by norm_num)
-  have : n ≤ lethality Tref z t T / Dref := by rwa [le_div_iff₀ hD]
+  apply Real.rpow_le_rpow_of_exponent_le hb.le
+  have : n ≤ lethality b Tref z t T / Dref := by rwa [le_div_iff₀ hD]
   linarith
 
 end Thermal

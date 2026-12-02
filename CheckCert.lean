@@ -43,7 +43,7 @@ With `--json`, one JSON object per certificate is printed per line:
 (stability certificates add `"verdict"`: `"stable"`, `"determinate"` or
 `"mechanism"`; Lyapunov certificates report `"verdict": "exponentially-stable"`,
 `"states"` and `"rho"` (discrete time) or `"alpha"` (continuous time); designs report
-`"verdict": "design-ok"`, `"nodes"`, `"elements"` and `"bucklingFactor"`; pipe
+`"verdict": "design-ok"`, `"nodes"`, `"elements"`, `"bucklingFactor"` and `"bucklingLaw"`; pipe
 networks report `"verdict": "steady-state"`, `"nodes"`, `"pipes"`,
 `"tolerance"` and `"supply"`; DC power flows report `"verdict": "secure"` or `"n-1-secure"`,
 `"buses"`, `"lines"` and `"slackInjection"`; frequency certificates report
@@ -64,6 +64,9 @@ see `DISCLAIMER.md` for what it does not mean.
 -/
 
 open Lean EngFacts.Cert
+
+/-- `π` in floating point, used only to print frequencies, never in a check. -/
+def piFloat : Float := 3.141592653589793
 
 def usage : String :=
   "usage: engfacts-check [--json] CERT.json [CERT.json ...]\n\n" ++
@@ -134,10 +137,12 @@ def main (args : List String) : IO UInt32 := do
     else if kind == "truss-design" then
       match verifyDesignJson contents with
       | .ok V =>
-        let γ := toString V.gamma
+        let γ := toString V.params.factor
+        let law := s!"{V.law.name} v{V.law.version}"
         report true [("kind", kind), ("verdict", "design-ok"), ("nodes", V.truss.n),
-          ("dim", V.truss.d), ("elements", V.truss.mesh.numElements), ("bucklingFactor", γ)]
-          (s!"  (design ok: equilibrium, member strength and Euler buckling " ++
+          ("dim", V.truss.d), ("elements", V.truss.mesh.numElements), ("bucklingFactor", γ),
+          ("bucklingLaw", law)]
+          (s!"  (design ok: equilibrium, member strength and buckling law {law} " ++
             s!"(factor {γ}) verified; nodes = {V.truss.n}, elements = {V.truss.mesh.numElements})")
       | .error e =>
         failed := true
@@ -163,10 +168,10 @@ def main (args : List String) : IO UInt32 := do
       | .ok V =>
         let lam := toString V.cert.lam
         let fmin := Float.sqrt (Float.ofInt V.cert.lam.num / Float.ofNat V.cert.lam.den) /
-          (2 * 3.141592653589793)
+          (2 * piFloat)
         let upper := V.upper.map toString
         let fmax := V.upper.map fun μ =>
-          Float.sqrt (Float.ofInt μ.num / Float.ofNat μ.den) / (2 * 3.141592653589793)
+          Float.sqrt (Float.ofInt μ.num / Float.ofNat μ.den) / (2 * piFloat)
         report true ([("kind", toJson kind), ("verdict", toJson "frequency-bound"),
           ("dofs", toJson V.n), ("lambda", toJson lam)] ++
           (upper.map fun u => [("upper", toJson u)]).getD [])

@@ -426,18 +426,19 @@ compression, $|N| \le \pi^2 E I / (\gamma L^2)$ with a safety factor
 $\gamma$. The axial force is $N = q L$ with $L = \sqrt{\ell^2}$, so neither
 check is rational. The checker decides squared forms instead,
 $q^2 \ell^2 \le (A\sigma_{\mathrm{allow}})^2$ and
-$\gamma^2 q^2 \ell^6 \le (c E I)^2$ with $c = 9.869 \le \pi^2$ (from
-Mathlib's $\pi > 3.1415$), and Lean proves the real statements with
+$\gamma^2 q^2 \ell^6 \le (c E I)^2$ for a rational $c$ given in the
+certificate and checked to be at most $\pi^2$ (Mathlib's 20-digit bound), here
+for Euler's law with effective length factor 1. The buckling law is named, with
+a version; Johnson's parabola is also available. Then Lean proves the real statements with
 $\sqrt{\cdot}$ and $\pi$:
 \begin{lstlisting}
-theorem DesignOK.buckling (h : S.DesignOK props γ) (j) (hq : S.q j < 0) :
+theorem DesignOK.buckling (h : S.DesignOK law props b)
+    (hpi : (b.piSq : ℝ) ≤ Real.pi ^ 2) (j) (hq : S.q j < 0) :
     |(S.q j : ℝ) * Real.sqrt (M.sqLength (M.elem j))| ≤
-      Real.pi ^ 2 * ((props j).young * (props j).inertia : ℚ) /
-        (γ * M.sqLength (M.elem j))
+      law.capacity (props j) b (M.sqLength (M.elem j))
 \end{lstlisting}
-The scope is stated in the docstring and the disclaimer: elastic buckling
-of pin-ended members only, without imperfections, inelastic buckling or
-design-code factors.
+The theorem compares a force with the formula of the chosen law. Whether the
+formula suits a real member, and design-code factors, are outside its scope.
 
 \section{Networks and energy}\label{sec:networks}
 

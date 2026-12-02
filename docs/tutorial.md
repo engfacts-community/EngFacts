@@ -35,7 +35,7 @@ cd examples/python && python3 warren_truss.py 6
 
 Read `python/engfacts_cert/__init__.py`: the only EngFacts-specific parts are
 `to_certificate` (about 10 lines) and `check` (calls the CLI). Equivalent
-programs exist in C++, Java and Rust under `examples/`. The notebook
+programs exist in C++, Fortran, Java and Rust under `examples/`. The notebook
 `EngFacts_truss_certificates.ipynb` shows how to certify a **floating-point**
 solution.
 

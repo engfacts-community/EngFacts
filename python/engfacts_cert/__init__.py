@@ -190,39 +190,71 @@ class Member:
 
     area: Fraction
     allowable_stress: Fraction
+    yield_stress: Fraction
     young_modulus: Fraction
     second_moment: Fraction
 
 
+#: Buckling laws known to the checker, as ``(name, version)``.
+EULER_V1 = ("euler", 1)
+JOHNSON_V1 = ("johnson-parabola", 1)
+#: Strength law known to the checker.
+ALLOWABLE_STRESS_V1 = ("allowable-stress", 1)
+
+
+@dataclass(frozen=True)
+class Buckling:
+    """A buckling law with all its parameters (nothing is assumed by default).
+
+    ``pi_sq`` is the rational used in place of π²; the checker rejects it
+    unless it is a certified lower bound."""
+
+    law: tuple[str, int]
+    factor: Fraction
+    length_factor: Fraction
+    pi_sq: Fraction
+
+
 def member_utilisation(p: TrussProblem, q: Sequence[Fraction], members: Sequence[Member],
-                       gamma: Fraction) -> list[tuple[float, float]]:
-    """Floating-point utilisations ``(|N| / (A σ), |N| / N_Euler)`` per member
-    (``N_Euler = π² E I / (γ L²)``, only for members in compression; ``0``
-    otherwise). For display only: the checker decides exactly."""
-    import math
+                       buckling: Buckling) -> list[tuple[float, float]]:
+    """Floating-point utilisations ``(strength, buckling)`` per member, under the
+    laws of the certificate (buckling is ``0`` in tension). For display only:
+    the checker decides exactly, and also checks the range of the law."""
+    if buckling.law not in (EULER_V1, JOHNSON_V1):
+        raise ValueError(f"unknown buckling law {buckling.law}")
     out = []
     for (u, v), qe, mb in zip(p.elements, q, members):
         L2 = sum((float(p.coords[v][k]) - float(p.coords[u][k])) ** 2 for k in range(p.dim))
         N = float(qe) * math.sqrt(L2)
         strength = abs(N) / float(mb.area * mb.allowable_stress)
-        euler = math.pi ** 2 * float(mb.young_modulus * mb.second_moment) / (float(gamma) * L2)
-        out.append((strength, abs(N) / euler if qe < 0 else 0.0))
+        T = float(buckling.length_factor) ** 2 * L2
+        euler = math.pi ** 2 * float(mb.young_modulus * mb.second_moment) / T
+        if buckling.law == EULER_V1:
+            load = euler
+        else:
+            squash = float(mb.area * mb.yield_stress)
+            load = squash * (1 - squash / (4 * euler))
+        out.append((strength, abs(N) * float(buckling.factor) / load if qe < 0 else 0.0))
     return out
 
 
-def design_certificate(p: TrussProblem, members: Sequence[Member], gamma: Fraction | int = 2,
-                       q: Sequence[Fraction] | None = None, r: Sequence[Vec] | None = None) -> dict:
+def design_certificate(p: TrussProblem, members: Sequence[Member], buckling: Buckling,
+                       q: Sequence[Fraction] | None = None, r: Sequence[Vec] | None = None,
+                       strength_law: tuple[str, int] = ALLOWABLE_STRESS_V1) -> dict:
     """A ``truss-design`` certificate: the exact equilibrium state (solved
-    here unless ``q``, ``r`` are given) plus member properties and the
-    buckling safety factor ``gamma``."""
+    here unless ``q``, ``r`` are given), member properties and the laws."""
     if q is None or r is None:
         q, r = solve_exact(p)
-    cert = to_certificate(p, q, r)
-    cert = {"kind": "truss-design", **cert}
+    cert = {"kind": "truss-design", **to_certificate(p, q, r)}
     cert["members"] = [{"area": _rat(m.area), "allowableStress": _rat(m.allowable_stress),
+                        "yieldStress": _rat(m.yield_stress),
                         "youngModulus": _rat(m.young_modulus), "secondMoment": _rat(m.second_moment)}
                        for m in members]
-    cert["bucklingFactor"] = _rat(Fraction(gamma))
+    cert["strengthLaw"] = {"name": strength_law[0], "version": strength_law[1]}
+    cert["bucklingLaw"] = {"name": buckling.law[0], "version": buckling.law[1]}
+    cert["bucklingFactor"] = _rat(Fraction(buckling.factor))
+    cert["effectiveLengthFactor"] = _rat(Fraction(buckling.length_factor))
+    cert["piSqLower"] = _rat(Fraction(buckling.pi_sq))
     return cert
 
 

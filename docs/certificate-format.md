@@ -5,7 +5,7 @@ EngFacts reads twelve kinds of certificates, distinguished by the `kind` field:
 | `kind` | Claims | Section |
 |---|---|---|
 | `"truss-equilibrium"` (or absent) | a given state is in static equilibrium | [Equilibrium certificates](#equilibrium-certificates) |
-| `"truss-design"` | equilibrium, plus member strength and Euler buckling | [Design certificates](#design-certificates) |
+| `"truss-design"` | equilibrium, plus member strength and a named buckling law | [Design certificates](#design-certificates) |
 | `"truss-stability"` | the truss carries every load (or is a mechanism) | [Stability certificates](#stability-certificates) |
 | `"dlti-lyapunov"` | `x[k+1] = A x[k]` is exponentially stable | [Lyapunov certificates](#lyapunov-certificates) |
 | `"ctlti-lyapunov"` | `ẋ = A x` is exponentially stable | [Continuous time](#continuous-time-ctlti-lyapunov) |
@@ -94,8 +94,14 @@ above, with `"kind": "truss-design"`) plus:
 
 | Field | Type | Meaning |
 |---|---|---|
-| `members` | one object per element, in element order | `area` `A`, `allowableStress` `σ_allow`, `youngModulus` `E`, `secondMoment` `I` (about the buckling axis), all rationals `> 0` |
-| `bucklingFactor` | rational `γ > 0` | safety factor on the Euler load |
+| `members` | one object per element, in element order | `area` `A`, `allowableStress` `σ_allow`, `yieldStress` `σ_y`, `youngModulus` `E`, `secondMoment` `I` (about the buckling axis), all rationals `> 0` |
+| `strengthLaw` | `{"name": "allowable-stress", "version": 1}` | the strength law |
+| `bucklingLaw` | `{"name", "version"}` | `euler` 1 or `johnson-parabola` 1 |
+| `bucklingFactor` | rational `γ > 0` | safety factor on the buckling load |
+| `effectiveLengthFactor` | rational `k > 0` | effective length `k ℓ` (`1` for pinned ends) |
+| `piSqLower` | rational `c > 0` | used in place of `π²`; at most the square of `3.14159265358979323846` |
+
+All are required: a certificate without a named law is rejected.
 
 Schema: [`schemas/truss-design.schema.json`](../schemas/truss-design.schema.json);
 authoritative definitions: `EngFacts/Civil/Truss/Strength.lean`,
@@ -105,28 +111,33 @@ authoritative definitions: `EngFacts/Civil/Truss/Strength.lean`,
 every member with force density `q` and squared length `ℓ²`,
 
 * strength: `q² ℓ² ≤ (A σ_allow)²`;
-* buckling, if `q < 0`: `γ² q² ℓ⁶ ≤ (9.869 · E I)²`.
+* buckling, if `q < 0`, with `T = k² ℓ²` and `N_y = A σ_y`:
+  * `euler` 1: `γ² q² ℓ² T² ≤ (c E I)²`;
+  * `johnson-parabola` 1: `N_y T ≤ 2 c E I` (range of the law) and
+    `γ² q² ℓ² ≤ (N_y (1 − N_y T / (4 c E I)))²`.
 
 **What it proves** (`Cert.VerifiedDesign.strength`, `.buckling`), over `ℝ`,
-with the axial force `N = q · √ℓ²` and member length `L = √ℓ²`:
+with the axial force `N = q · √ℓ²`:
 
 * `|N| ≤ A σ_allow` for every member;
-* `|N| ≤ π² E I / (γ L²)` for every member in compression
-  (`9.869 ≤ π²`, so the exact check is slightly conservative).
+* for every member in compression, `|N|` is at most the capacity of the named
+  law (`BucklingLaw.capacity`): `π² E I / (γ T)` for `euler` 1, and
+  `N_y (1 − N_y T / (4 π² E I)) / γ` for `johnson-parabola` 1.
 
-**Limits.** Pin-ended members (effective length = member length), elastic
-(Euler) buckling only, axial forces only. Not covered: inelastic buckling of
-short and intermediate members (where the Euler load overestimates the
-capacity), imperfections, local and lateral-torsional buckling, connections,
-self-weight and bending, out-of-plane buckling, fatigue, dynamics, and the
-partial factors and buckling curves of design codes. Choosing `σ_allow` and
-`γ` is the engineer's responsibility. See [DISCLAIMER.md](../DISCLAIMER.md).
+**Limits.** This compares forces with a formula. Whether the formula suits a
+real member is an engineering decision: Euler's load overestimates short
+members, and Johnson's formula is empirical. No law here is a design code.
+Not covered: imperfections, local and lateral-torsional buckling, connections,
+self-weight and bending, out-of-plane buckling, fatigue, dynamics. See
+[DISCLAIMER.md](../DISCLAIMER.md).
 
 **Error messages**: those of equilibrium certificates, then
+`strengthLaw: unknown law …`, `bucklingLaw: unknown law …`,
 `members: expected m entries …`, `members[j].<field> must be > 0`,
-`bucklingFactor must be > 0`,
+`<parameter> must be > 0`,
 `members[j]: strength check fails (axial force exceeds area × allowableStress)`,
-`members[j]: Euler buckling check fails (compression exceeds 9.869·E·I / (bucklingFactor · L²))`.
+`members[j]: buckling check fails (law <name> version <v>: above its capacity or outside its range)`,
+`piSqLower is not a certified lower bound of π²`.
 
 `examples/python/truss_design.py` produces certificates
 (`design_certificate`) for a steel Warren truss and prints floating-point

@@ -18,7 +18,7 @@ turns them into **proof-carrying checkers** for results computed by ordinary
 programs in any language.
 
 ```text
- your solver (Python / C++ / Java / Rust / …)  ──►  certificate.json  ──►  engfacts-check (Lean)
+ your solver (Python / C++ / Fortran / Java / …)  ──►  certificate.json  ──►  engfacts-check (Lean)
         untrusted, fast, floating point ok          exact rationals          VERIFIED + proof, or a precise error
 ```
 
@@ -75,7 +75,7 @@ checkers. Domains never import each other (checked in CI); see
 
 | Module | Contents | Key proved results |
 |---|---|---|
-| `Core.Units` (Lean core only) | `Dim`, `Quantity d α`, `hooke`, units | dimension identities (`stiffness * length = force`, …) |
+| `Core.Units` | `Dim` (Physlib dimensions over the 7 SI base quantities), `Quantity d α`, `hooke`, units | dimension identities (`stiffness * length = force`, …) |
 | `Core.Bounds` | `Pos`, `NonNeg`, `InRange`, `PosUnit` | closure of positivity, unit conversion round trip |
 | `Core.Graph` (Lean core only) | `Edge n`, `FinGraph n`, reachability | **decidable connectivity**: the checker is sound and complete |
 | `Core.FlowNetwork` | flows on graphs, continuity (Kirchhoff's current law), directed walks | **global balance**, **Tellegen's theorem** (any commutative ring), walks are unit flows, **weak duality along walks** |
@@ -97,7 +97,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Civil.Truss.Equilibrium` | force-density nodal equilibrium | **global force balance**, **2D moment balance**, checker soundness |
 | `Civil.Truss.Statics` | equilibrium matrix `A`, statics matrix `[A ∣ E]` | **virtual work**, **Maxwell's rule proved necessary**, mechanism detection |
 | `Civil.Truss.Determinacy` | stability, determinacy, mechanisms | right inverse ⇒ carries every load; mechanism ⇒ some load cannot be carried; over a field **exactly one exists** (Fredholm alternative); determinate ⇔ carries every load ∧ `m + r = d n` |
-| `Civil.Truss.Strength` | member strength and Euler buckling checks | `\|N\| ≤ A σ_allow` and `\|N\| ≤ π² E I / (γ L²)` over `ℝ` from exact rational checks |
+| `Civil.Truss.Strength` | member strength; buckling under a named, versioned law (Euler, Johnson) | `\|N\| ≤ A σ_allow` and `\|N\| ≤` capacity of the chosen law, over `ℝ`, from exact rational checks |
 | `Civil.Truss.Assembly` | assembly sequences (Henneberg type I, from the ground or relative to the rigid motions) | a valid sequence leaves **no mechanism**, hence carries every load; certificates linear in the truss size |
 | `Civil.Hydraulic.PipeNetwork` | water distribution networks: reservoirs, demands, head loss `r Q \|Q\|` | **mass balance**, **power balance**, dissipation bound, certified flow direction, for states with an explicit energy tolerance |
 
@@ -185,7 +185,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Economics.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-291 theorems in about 8,500 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~2,500
+288 theorems in about 8,600 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~2,500
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -195,6 +195,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Python | [`examples/python`](examples/python) | stdlib only; producers in the [`engfacts-cert`](python) package |
 | Jupyter | [`EngFacts_truss_certificates.ipynb`](examples/python/EngFacts_truss_certificates.ipynb) | certifies a **floating-point** numpy solve |
 | C++ | [`examples/cpp`](examples/cpp) | C++17, overflow-checked rationals; equilibrium, stability, discrete-time Lyapunov |
+| Fortran | [`examples/fortran`](examples/fortran) | Fortran 2018, overflow-checked rationals; equilibrium, stability, discrete-time Lyapunov |
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
@@ -203,7 +204,7 @@ Twelve certificate kinds:
 | `kind` | Claim | Example producer |
 |---|---|---|
 | `truss-equilibrium` | a claimed state is in static equilibrium | all languages |
-| `truss-design` | equilibrium, and every member passes strength and Euler buckling checks | [`truss_design.py`](examples/python/truss_design.py) |
+| `truss-design` | equilibrium, and every member passes strength and a chosen, versioned buckling law | [`truss_design.py`](examples/python/truss_design.py) |
 | `truss-stability` | the truss carries every load (right inverse of `[A ∣ E]`, or an assembly sequence) or is a mechanism | [`truss_stability.py`](examples/python/truss_stability.py) |
 | `dlti-lyapunov` | `x[k+1] = A x[k]` is exponentially stable with rate `ρ` | [`lyapunov.py`](examples/python/lyapunov.py) |
 | `ctlti-lyapunov` | `ẋ = A x` is exponentially stable with decay rate `α` | [`lyapunov_continuous.py`](examples/python/lyapunov_continuous.py) |
@@ -267,6 +268,7 @@ Your project must use the same Lean and Mathlib versions (below).
 |---|---|
 | Lean | `v4.36.0` (`lean-toolchain`) |
 | Mathlib | `v4.36.0` (exact commit in `lake-manifest.json`) |
+| Physlib | `v4.36.0` (units only: three small files are built) |
 | SciLean | not yet (see below) |
 
 **SciLean.** Its `master` currently targets Lean `v4.28.0-rc1` and needs a

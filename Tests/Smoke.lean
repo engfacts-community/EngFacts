@@ -448,13 +448,21 @@ def triSolQ : TrussSolution triBCQ where
   P := ![0, 0, ![0, -2]]
   r := ![![0, 1], ![0, 1], 0]
 
-/-- Every member: `A = 1`, `σ_allow = 10`, `E = 100`, `I = 1`. -/
-def triProps : Fin triMeshQ.numElements → MemberProps ℚ := fun _ => ⟨1, 10, 100, 1⟩
+/-- Every member: `A = 1`, `σ_allow = σ_y = 10`, `E = 100`, `I = 1`. -/
+def triProps : Fin triMeshQ.numElements → MemberProps ℚ := fun _ => ⟨1, 10, 10, 100, 1⟩
 
 theorem triSolQ_valid : triSolQ.Valid := by decide +kernel
 
 /-- Kernel-checked design check with buckling factor `γ = 2`. -/
-theorem triDesign_ok : triSolQ.DesignOK triProps 2 := by decide +kernel
+theorem triDesign_ok : triSolQ.DesignOK .eulerV1 triProps ⟨2, 1, 9869 / 1000⟩ := by
+  decide +kernel
+
+/-- The same design under Johnson's parabola. -/
+example : triSolQ.DesignOK .johnsonV1 triProps ⟨2, 1, 9869 / 1000⟩ := by decide +kernel
+
+/-- `9.869` is a certified lower bound of `π²`; `9.87` is not. -/
+example : (9869 / 1000 : ℚ) ≤ piSqCertified := by decide +kernel
+example : ¬ (9870 / 1000 : ℚ) ≤ piSqCertified := by decide +kernel
 
 /-- Member 0 of the triangle (the left rafter, in compression). -/
 def rafter : Fin triMeshQ.numElements := ⟨0, by decide⟩
@@ -462,18 +470,23 @@ def rafter : Fin triMeshQ.numElements := ⟨0, by decide⟩
 /-- Hence, over `ℝ`, the compressed member 0 (`N = −√2`) is below its Euler
 load divided by `γ`. -/
 example : |((triSolQ.q rafter : ℚ) : ℝ) * Real.sqrt (triMeshQ.sqLength (triMeshQ.elem rafter))| ≤
-    Real.pi ^ 2 * (((triProps rafter).young * (triProps rafter).inertia : ℚ) : ℝ) /
-      (((2 : ℚ) : ℝ) * (triMeshQ.sqLength (triMeshQ.elem rafter) : ℝ)) :=
-  triDesign_ok.buckling rafter (by decide)
+    BucklingLaw.eulerV1.capacity (triProps rafter) ⟨2, 1, 9869 / 1000⟩
+      (triMeshQ.sqLength (triMeshQ.elem rafter)) :=
+  triDesign_ok.buckling (piSqCertified_le (by decide +kernel)) rafter (by decide)
 
 /-- The same design as a JSON certificate. -/
 def triDesignJson : String :=
   (goodCert.replace "{\n  \"dim\"" "{\"kind\":\"truss-design\",\n  \"dim\"").replace
     "\n}" (",\"members\":[" ++ triMember ++ "," ++ triMember ++ "," ++ triMember ++ "]," ++
+      "\"strengthLaw\":{\"name\":\"allowable-stress\",\"version\":1}," ++
+      "\"bucklingLaw\":{\"name\":\"euler\",\"version\":1}," ++
+      "\"effectiveLengthFactor\":{\"num\":1,\"den\":1}," ++
+      "\"piSqLower\":{\"num\":9869,\"den\":1000}," ++
       "\"bucklingFactor\":{\"num\":2,\"den\":1}}")
 where
   triMember : String :=
     "{\"area\":{\"num\":1,\"den\":1},\"allowableStress\":{\"num\":10,\"den\":1}," ++
+    "\"yieldStress\":{\"num\":10,\"den\":1}," ++
     "\"youngModulus\":{\"num\":100,\"den\":1},\"secondMoment\":{\"num\":1,\"den\":1}}"
 
 #guard (Cert.verifyDesignJson triDesignJson).toBool
@@ -484,8 +497,14 @@ where
   matches .error "members[0]: strength check fails (axial force exceeds area × allowableStress)")
 -- A buckling factor of 10000 makes the compressed members fail.
 #guard (Cert.verifyDesignJson (triDesignJson.replace "\"bucklingFactor\":{\"num\":2,"
-  "\"bucklingFactor\":{\"num\":10000,") matches .error "members[0]: Euler buckling check \
-    fails (compression exceeds 9.869·E·I / (bucklingFactor · L²))")
+  "\"bucklingFactor\":{\"num\":10000,") matches .error "members[0]: buckling check \
+    fails (law euler version 1: above its capacity or outside its range)")
+-- A law must be named with a known version; `π²` must be bounded from below.
+#guard !(Cert.verifyDesignJson (triDesignJson.replace "\"euler\",\"version\":1"
+  "\"euler\",\"version\":2")).toBool
+#guard (Cert.verifyDesignJson (triDesignJson.replace "\"euler\"" "\"johnson-parabola\"")).toBool
+#guard (Cert.verifyDesignJson (triDesignJson.replace "9869,\"den\":1000" "987,\"den\":100")
+  matches .error "piSqLower is not a certified lower bound of π²")
 
 /-! ## DC power flow -/
 
@@ -795,8 +814,8 @@ example (h m L : ℝ) (hm : m ≠ 0) (hL : L ≠ 0) :
 
 /-- 2.11: a 12-D process leaves at most `N₀ · 10⁻¹²` survivors. -/
 example {ι : Type} [Fintype ι] (Dref Tref z N₀ : ℝ) (hD : 0 < Dref) (hN : 0 ≤ N₀) (t T : ι → ℝ)
-    (hF : 12 * Dref ≤ Thermal.lethality Tref z t T) :
-    N₀ * ∏ i, (10 : ℝ) ^ (-(t i / Thermal.dValue Dref Tref z (T i))) ≤ N₀ * (10 : ℝ) ^ (-12 : ℝ) :=
-  Thermal.survivors_le hD Tref z N₀ 12 hN t T hF
+    (hF : 12 * Dref ≤ Thermal.lethality 10 Tref z t T) :
+    N₀ * ∏ i, (10 : ℝ) ^ (-(t i / Thermal.dValue 10 Dref Tref z (T i))) ≤ N₀ * (10 : ℝ) ^ (-12 : ℝ) :=
+  Thermal.survivors_le (by norm_num) hD Tref z N₀ 12 hN t T hF
 
 end EngFacts.Tests

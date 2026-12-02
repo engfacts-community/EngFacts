@@ -1,0 +1,770 @@
+{
+ "kind": "truss-design",
+ "dim": 2,
+ "coords": [
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 2,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 4,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 6,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 8,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 1,
+    "den": 1
+   },
+   {
+    "num": 1,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 3,
+    "den": 1
+   },
+   {
+    "num": 1,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 5,
+    "den": 1
+   },
+   {
+    "num": 1,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 7,
+    "den": 1
+   },
+   {
+    "num": 1,
+    "den": 1
+   }
+  ]
+ ],
+ "elements": [
+  {
+   "u": 0,
+   "v": 1,
+   "q": {
+    "num": 50000,
+    "den": 1
+   }
+  },
+  {
+   "u": 1,
+   "v": 2,
+   "q": {
+    "num": 100000,
+    "den": 1
+   }
+  },
+  {
+   "u": 2,
+   "v": 3,
+   "q": {
+    "num": 100000,
+    "den": 1
+   }
+  },
+  {
+   "u": 3,
+   "v": 4,
+   "q": {
+    "num": 50000,
+    "den": 1
+   }
+  },
+  {
+   "u": 5,
+   "v": 6,
+   "q": {
+    "num": -75000,
+    "den": 1
+   }
+  },
+  {
+   "u": 6,
+   "v": 7,
+   "q": {
+    "num": -100000,
+    "den": 1
+   }
+  },
+  {
+   "u": 7,
+   "v": 8,
+   "q": {
+    "num": -75000,
+    "den": 1
+   }
+  },
+  {
+   "u": 0,
+   "v": 5,
+   "q": {
+    "num": -100000,
+    "den": 1
+   }
+  },
+  {
+   "u": 5,
+   "v": 1,
+   "q": {
+    "num": 50000,
+    "den": 1
+   }
+  },
+  {
+   "u": 1,
+   "v": 6,
+   "q": {
+    "num": -50000,
+    "den": 1
+   }
+  },
+  {
+   "u": 6,
+   "v": 2,
+   "q": {
+    "num": 0,
+    "den": 1
+   }
+  },
+  {
+   "u": 2,
+   "v": 7,
+   "q": {
+    "num": 0,
+    "den": 1
+   }
+  },
+  {
+   "u": 7,
+   "v": 3,
+   "q": {
+    "num": -50000,
+    "den": 1
+   }
+  },
+  {
+   "u": 3,
+   "v": 8,
+   "q": {
+    "num": 50000,
+    "den": 1
+   }
+  },
+  {
+   "u": 8,
+   "v": 4,
+   "q": {
+    "num": -100000,
+    "den": 1
+   }
+  }
+ ],
+ "loads": [
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": -50000,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": -50000,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": -50000,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": -50000,
+    "den": 1
+   }
+  ]
+ ],
+ "supports": [
+  {
+   "node": 0,
+   "restrained": [
+    true,
+    true
+   ]
+  },
+  {
+   "node": 4,
+   "restrained": [
+    false,
+    true
+   ]
+  }
+ ],
+ "reactions": [
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 100000,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 100000,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ]
+ ],
+ "members": [
+  {
+   "area": {
+    "num": 659,
+    "den": 500000
+   },
+   "allowableStress": {
+    "num": 2350000000,
+    "den": 11
+   },
+   "yieldStress": {
+    "num": 235000000,
+    "den": 1
+   },
+   "youngModulus": {
+    "num": 210000000000,
+    "den": 1
+   },
+   "secondMoment": {
+    "num": 29,
+    "den": 25000000
+   }
+  },
+  {
+   "area": {
+    "num": 659,
+    "den": 500000
+   },
+   "allowableStress": {
+    "num": 2350000000,
+    "den": 11
+   },
+   "yieldStress": {
+    "num": 235000000,
+    "den": 1
+   },
+   "youngModulus": {
+    "num": 210000000000,
+    "den": 1
+   },
+   "secondMoment": {
+    "num": 29,
+    "den": 25000000
+   }
+  },
+  {
+   "area": {
+    "num": 659,
+    "den": 500000
+   },
+   "allowableStress": {
+    "num": 2350000000,
+    "den": 11
+   },
+   "yieldStress": {
+    "num": 235000000,
+    "den": 1
+   },
+   "youngModulus": {
+    "num": 210000000000,
+    "den": 1
+   },
+   "secondMoment": {
+    "num": 29,
+    "den": 25000000
+   }
+  },
+  {
+   "area": {
+    "num": 659,
+    "den": 500000
+   },
+   "allowableStress": {
+    "num": 2350000000,
+    "den": 11
+   },
+   "yieldStress": {
+    "num": 235000000,
+    "den": 1
+   },
+   "youngModulus": {
+    "num": 210000000000,
+    "den": 1
+   },
+   "secondMoment": {
+    "num": 29,
+    "den": 25000000
+   }
+  },
+  {
+   "area": {
+    "num": 659,
+    "den": 500000
+   },
+   "allowableStress": {
+    "num": 2350000000,
+    "den": 11
+   },
+   "yieldStress": {
+    "num": 235000000,
+    "den": 1
+   },
+   "youngModulus": {
+    "num": 210000000000,
+    "den": 1
+   },
+   "secondMoment": {
+    "num": 29,
+    "den": 25000000
+   }
+  },
+  {
+   "area": {
+    "num": 659,
+    "den": 500000
+   },
+   "allowableStress": {
+    "num": 2350000000,
+    "den": 11
+   },
+   "yieldStress": {
+    "num": 235000000,
+    "den": 1
+   },
+   "youngModulus": {
+    "num": 210000000000,
+    "den": 1
+   },
+   "secondMoment": {
+    "num": 29,
+    "den": 25000000
+   }
+  },
+  {
+   "area": {
+    "num": 659,
+    "den": 500000
+   },
+   "allowableStress": {
+    "num": 2350000000,
+    "den": 11
+   },
+   "yieldStress": {
+    "num": 235000000,
+    "den": 1
+   },
+   "youngModulus": {
+    "num": 210000000000,
+    "den": 1
+   },
+   "secondMoment": {
+    "num": 29,
+    "den": 25000000
+   }
+  },
+  {
+   "area": {
+    "num": 707,
+    "den": 1000000
+   },
+   "allowableStress": {
+    "num": 2350000000,
+    "den": 11
+   },
+   "yieldStress": {
+    "num": 235000000,
+    "den": 1
+   },
+   "youngModulus": {
+    "num": 210000000000,
+    "den": 1
+   },
+   "secondMoment": {
+    "num": 141,
+    "den": 500000000
+   }
+  },
+  {
+   "area": {
+    "num": 707,
+    "den": 1000000
+   },
+   "allowableStress": {
+    "num": 2350000000,
+    "den": 11
+   },
+   "yieldStress": {
+    "num": 235000000,
+    "den": 1
+   },
+   "youngModulus": {
+    "num": 210000000000,
+    "den": 1
+   },
+   "secondMoment": {
+    "num": 141,
+    "den": 500000000
+   }
+  },
+  {
+   "area": {
+    "num": 707,
+    "den": 1000000
+   },
+   "allowableStress": {
+    "num": 2350000000,
+    "den": 11
+   },
+   "yieldStress": {
+    "num": 235000000,
+    "den": 1
+   },
+   "youngModulus": {
+    "num": 210000000000,
+    "den": 1
+   },
+   "secondMoment": {
+    "num": 141,
+    "den": 500000000
+   }
+  },
+  {
+   "area": {
+    "num": 707,
+    "den": 1000000
+   },
+   "allowableStress": {
+    "num": 2350000000,
+    "den": 11
+   },
+   "yieldStress": {
+    "num": 235000000,
+    "den": 1
+   },
+   "youngModulus": {
+    "num": 210000000000,
+    "den": 1
+   },
+   "secondMoment": {
+    "num": 141,
+    "den": 500000000
+   }
+  },
+  {
+   "area": {
+    "num": 707,
+    "den": 1000000
+   },
+   "allowableStress": {
+    "num": 2350000000,
+    "den": 11
+   },
+   "yieldStress": {
+    "num": 235000000,
+    "den": 1
+   },
+   "youngModulus": {
+    "num": 210000000000,
+    "den": 1
+   },
+   "secondMoment": {
+    "num": 141,
+    "den": 500000000
+   }
+  },
+  {
+   "area": {
+    "num": 707,
+    "den": 1000000
+   },
+   "allowableStress": {
+    "num": 2350000000,
+    "den": 11
+   },
+   "yieldStress": {
+    "num": 235000000,
+    "den": 1
+   },
+   "youngModulus": {
+    "num": 210000000000,
+    "den": 1
+   },
+   "secondMoment": {
+    "num": 141,
+    "den": 500000000
+   }
+  },
+  {
+   "area": {
+    "num": 707,
+    "den": 1000000
+   },
+   "allowableStress": {
+    "num": 2350000000,
+    "den": 11
+   },
+   "yieldStress": {
+    "num": 235000000,
+    "den": 1
+   },
+   "youngModulus": {
+    "num": 210000000000,
+    "den": 1
+   },
+   "secondMoment": {
+    "num": 141,
+    "den": 500000000
+   }
+  },
+  {
+   "area": {
+    "num": 707,
+    "den": 1000000
+   },
+   "allowableStress": {
+    "num": 2350000000,
+    "den": 11
+   },
+   "yieldStress": {
+    "num": 235000000,
+    "den": 1
+   },
+   "youngModulus": {
+    "num": 210000000000,
+    "den": 1
+   },
+   "secondMoment": {
+    "num": 141,
+    "den": 500000000
+   }
+  }
+ ],
+ "strengthLaw": {
+  "name": "allowable-stress",
+  "version": 1
+ },
+ "bucklingLaw": {
+  "name": "euler",
+  "version": 999
+ },
+ "bucklingFactor": {
+  "num": 2,
+  "den": 1
+ },
+ "effectiveLengthFactor": {
+  "num": 1,
+  "den": 1
+ },
+ "piSqLower": {
+  "num": 9869,
+  "den": 1000
+ }
+}

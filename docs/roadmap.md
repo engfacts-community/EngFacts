@@ -72,7 +72,7 @@
   free vibrations (done: `Mechanical.Vibration.Decay`, kind `vibration-decay`);
   next: strength of materials (beams).
 - Community starter issues: continuous-time Lyapunov producers in C++/Java/
-  Rust, electrical and thermal dimensions in `Core.Units`, LMI notebook,
+  Rust, LMI notebook,
   minimum service pressure in pipe networks, bibliography verification.
 
 ## Priorities from the state-of-the-art survey
@@ -86,7 +86,7 @@ See [state-of-the-art.md](state-of-the-art.md) §9. In short:
 2. **Control:** exact Lyapunov/LMI certificate checker over ℚ (LDLᵀ), reusing
    ideas from `leanprover/sos`; align definitions with Doll & Shames'
    control library rather than duplicating general stability theory.
-3. **Units:** freeze `Core.Units`; work towards a shared Lean units library
+3. **Units:** `Core.Units` now uses Physlib dimensions (done); work towards a shared Lean units library
    with Bobbin et al., `lean-units` and Physlib.
 4. **Certificates:** follow the VIPR recipe (versioned format, corpus,
    reference + verified checker); cascaded continued-fraction rationalisation
@@ -99,6 +99,9 @@ See [state-of-the-art.md](state-of-the-art.md) §9. In short:
   in 2.4 (reactor balances) and 2.7 (mass balances of water bodies).
 
 ## Next
+- **Explicit laws**: design checks name their law and version (done); next: the
+  head-loss law of pipe networks (today fixed to `r Q |Q|`), the N−1 criterion,
+  and more member laws (a design code only with its edition and clause).
 - **Graph** (done): the connectivity checker is complete, so `Connected` is
   decidable.
 - **Civil**:
@@ -120,7 +123,7 @@ See [state-of-the-art.md](state-of-the-art.md) §9. In short:
   - controllability / observability matrices and the rank tests;
   - continuous-time: matrix exponential solution (existence of solutions of
     `ẋ = A x`; the Lyapunov theorems already hold for any solution);
-  - C++/Java/Rust producers for `ctlti-lyapunov`;
+  - C++/Fortran/Java/Rust producers for `ctlti-lyapunov`;
 - **Cert**:
   - code generator: `cert.json → Generated/Design.lean` with a
     `decide +kernel` theorem, for kernel-level checking in CI;

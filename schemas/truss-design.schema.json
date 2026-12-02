@@ -1,18 +1,22 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/engfacts-community/EngFacts/schemas/truss-design.schema.json",
-  "title": "EngFacts truss design certificate (equilibrium, member strength, Euler buckling)",
+  "title": "EngFacts truss design certificate (equilibrium, member strength, buckling)",
   "description": "A truss-equilibrium certificate plus member properties and a buckling safety factor. Structural shape only; see docs/certificate-format.md.",
   "type": "object",
   "required": [
     "bucklingFactor",
+    "bucklingLaw",
     "coords",
     "dim",
+    "effectiveLengthFactor",
     "elements",
     "kind",
     "loads",
     "members",
+    "piSqLower",
     "reactions",
+    "strengthLaw",
     "supports"
   ],
   "additionalProperties": false,
@@ -117,6 +121,7 @@
         "required": [
           "area",
           "allowableStress",
+          "yieldStress",
           "youngModulus",
           "secondMoment"
         ],
@@ -133,13 +138,63 @@
           },
           "secondMoment": {
             "$ref": "#/$defs/rat"
+          },
+          "yieldStress": {
+            "$ref": "#/$defs/rat"
           }
         }
       }
     },
     "bucklingFactor": {
       "$ref": "#/$defs/rat",
-      "description": "Safety factor gamma > 0 on the Euler load."
+      "description": "Safety factor gamma > 0 on the buckling load."
+    },
+    "strengthLaw": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "enum": [
+            "allowable-stress"
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "bucklingLaw": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "enum": [
+            "euler",
+            "johnson-parabola"
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "effectiveLengthFactor": {
+      "$ref": "#/$defs/rat",
+      "description": "Effective length factor k > 0 (1 for pinned ends)."
+    },
+    "piSqLower": {
+      "$ref": "#/$defs/rat",
+      "description": "Rational lower bound of pi squared."
     }
   }
 }

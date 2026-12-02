@@ -84,14 +84,15 @@ instance : Mul (NonNeg α) := ⟨fun a b => ⟨a.1 * b.1, mul_nonneg a.2 b.2⟩�
 end NonNeg
 
 /-- A unit of measure whose SI scale factor is proved positive. -/
-structure PosUnit (d : Dim) (α : Type) [Field α] [LinearOrder α] [IsStrictOrderedRing α]
+structure PosUnit {B : Type} [DimensionBasis B] (d : Dimension B) (α : Type)
+    [Field α] [LinearOrder α] [IsStrictOrderedRing α]
     extends MeasureUnit d α where
   /-- The scale factor to SI is strictly positive. -/
   toSI_pos : 0 < toSI
 
 namespace PosUnit
 
-variable {d : Dim}
+variable {B : Type} [DimensionBasis B] {d : Dimension B}
 
 /-- Round trip: entering `x` in unit `u` and reading it back in `u` gives `x`. -/
 @[simp] theorem toUnit_ofUnit (u : PosUnit d α) (x : α) :

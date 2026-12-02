@@ -91,10 +91,11 @@ theorem removal_le_sum (h0 : ∀ i, 0 ≤ η i) (h1 : ∀ i, η i ≤ 1) : remov
   unfold removal passing
   linarith
 
-/-- **Log removal values add**: `−log₁₀ Πᵢ pᵢ = Σᵢ (−log₁₀ pᵢ)` for the
-fractions `pᵢ > 0` passing each stage. -/
-theorem logRemoval_prod (p : ι → ℝ) (hp : ∀ i, 0 < p i) :
-    -Real.logb 10 (∏ i, p i) = ∑ i, -Real.logb 10 (p i) := by
+/-- **Log removal values add**: `−log_b Πᵢ pᵢ = Σᵢ (−log_b pᵢ)` for the
+fractions `pᵢ > 0` passing each stage, in any base `b` (`b = 10` for the usual
+log removal values). -/
+theorem logRemoval_prod (b : ℝ) (p : ι → ℝ) (hp : ∀ i, 0 < p i) :
+    -Real.logb b (∏ i, p i) = ∑ i, -Real.logb b (p i) := by
   rw [Real.logb_prod _ _ fun i _ => (hp i).ne', ← sum_neg_distrib]
 
 end Treatment

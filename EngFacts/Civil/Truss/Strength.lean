@@ -8,61 +8,48 @@ import Mathlib.Data.Rat.Cast.Order
 import EngFacts.Civil.Truss.Equilibrium
 
 /-!
-# Member strength and Euler buckling checks
+# Member strength and buckling checks under named, versioned laws
 
-A valid truss state (`TrussSolution.Valid`) says the structure is in
-equilibrium; it does not say that the members can carry their forces. This
-module adds the two checks a designer makes for every pin-jointed member:
-
-* **strength**: `|N| ≤ A · σ_allow` (axial stress within the allowable
-  stress, which already includes the material safety factor);
-* **Euler buckling** of members in compression, pin-ended (effective length
-  factor `1`), with a safety factor `γ ≥ 1`: `|N| ≤ π² E I / (γ L²)`.
-
-The axial force of member `e` is `N = q_e · L_e` with `L_e = √(ℓ²_e)`, where
-`ℓ²_e = Mesh.sqLength e`. Square roots and `π` are irrational, so the
-checkable conditions (`StrengthOK`, `BucklingOK`) are stated without them:
-`q² ℓ² ≤ (A σ)²` and `γ² q² ℓ⁶ ≤ (c E I)²` with the rational constant
-`c = piSqLower = 9.869 ≤ π²`, which makes the exact buckling check slightly
-conservative. Both are decidable over `ℚ`; the theorems then give the real
-statements with `√` and `π`.
+A truss member of force density `q` and length `ℓ` carries the axial force
+`N = q ℓ`. This module checks `N` against a capacity given by a **named and
+versioned law** chosen by the user. Every number in a law is a parameter.
 
 ## Main definitions
 
-* `MemberProps K`: area `A`, allowable stress `σ_allow`, Young's modulus `E`,
-  second moment of area `I` (about the weak axis).
-* `piSqLower`: the rational lower bound `9869 / 1000` for `π²`.
+* `MemberProps K`: area, allowable stress, yield stress, Young's modulus,
+  second moment of area.
+* `BucklingLaw`: `eulerV1` (elastic) or `johnsonV1` (parabola, short columns).
+* `BucklingParams K`: safety factor `γ`, effective length factor `k`, and the
+  rational `piSq` used in place of `π²`.
+* `BucklingLaw.capacity`: the real capacity each law stands for.
 * `Mesh.StrengthOK`, `Mesh.BucklingOK`, `TrussSolution.DesignOK` (decidable).
 
 ## Main statements
 
-* `piSqLower_le`: `9.869 ≤ π²` (from `Real.pi_gt_d4`).
-* `Mesh.abs_axialForce_le_of_strengthOK`: `|q √ℓ²| ≤ A σ_allow` over `ℝ`.
+* `Mesh.abs_axialForce_le_of_strengthOK`: `|N| ≤ A σ_allow` over `ℝ`.
 * `Mesh.abs_axialForce_le_of_bucklingOK`: for a member in compression,
-  `|q √ℓ²| ≤ π² E I / (γ ℓ²)` over `ℝ`.
-* `TrussSolution.DesignOK.strength`, `TrussSolution.DesignOK.buckling`: the
-  same for every member of a checked design.
+  `|N| ≤ capacity` of the chosen law over `ℝ`, provided `piSq ≤ π²`.
+* `piSqCertified_le`: every `piSq ≤ piSqCertified` satisfies that proviso.
 
 ## Implementation notes
 
-Scope, stated plainly: linear-elastic, pin-ended members with axial forces
-only; Euler (elastic) buckling about the axis given by `I`, effective length
-equal to the member length. **Not covered**: inelastic buckling (short and
-intermediate columns, where the Euler load overestimates capacity),
-imperfections and residual stresses, lateral-torsional and local buckling,
-connection design, self-weight and bending of members, out-of-plane
-buckling of the whole truss, fatigue, dynamic loads, and the partial
-factors of any design code. Allowable stresses and `γ` are inputs: choosing
-them is the engineer's responsibility. Units must be coherent (e.g. N, m,
-Pa, m², m⁴).
+What is proved is that `N` is below the capacity **formula** of the chosen
+law, nothing more. That the formula describes a real member is an engineering
+assumption: both laws concern pin-jointed members with axial force only, and
+Johnson's is empirical. Not covered: imperfections, residual stresses, local
+and lateral-torsional buckling, connections, bending, fatigue, dynamics. No
+law here is a design code. A law never changes once released: a changed
+formula gets a new version. Units must be coherent.
 
 ## References
 
-* [L. Euler, *Methodus inveniendi lineas curvas*][euler1744]
+* [L. Euler, *Methodus inveniendi lineas curvas*][euler1744] (`eulerV1`)
+* J. B. Johnson's parabolic column formula, tangent to Euler's curve at half
+  the yield load (`johnsonV1`)
 
 ## Tags
 
-strength, buckling, Euler load, member check, truss design
+strength, buckling, Euler load, Johnson parabola, member check, truss design
 -/
 
 open Finset
@@ -75,22 +62,72 @@ structure MemberProps (K : Type) where
   area : K
   /-- Allowable axial stress `σ_allow` (material safety factor included). -/
   allowStress : K
+  /-- Yield stress `σ_y` (no safety factor); used by `BucklingLaw.johnsonV1`. -/
+  yieldStress : K
   /-- Young's modulus `E`. -/
   young : K
   /-- Second moment of area `I` about the buckling (weak) axis. -/
   inertia : K
 
-/-- Rational lower bound for `π²` used in buckling checks: `9.869`. -/
-def piSqLower : ℚ := 9869 / 1000
+/-- A named, versioned buckling law. The version is part of the law. -/
+inductive BucklingLaw where
+  /-- Euler's elastic load, version 1: `π² E I / (γ (k ℓ)²)`. -/
+  | eulerV1
+  /-- Johnson's parabola, version 1: `A σ_y (1 − A σ_y (k ℓ)² / (4 π² E I)) / γ`,
+  only where `A σ_y (k ℓ)² ≤ 2 π² E I`. -/
+  | johnsonV1
+  deriving DecidableEq, Repr
 
-/-- `9.869 ≤ π²`, so buckling checks with `piSqLower` are conservative. -/
-theorem piSqLower_le : ((piSqLower : ℚ) : ℝ) ≤ Real.pi ^ 2 := by
-  have h := Real.pi_gt_d4
-  have h0 : (0 : ℝ) ≤ 3.1415 := by norm_num
-  have : (3.1415 : ℝ) ^ 2 ≤ Real.pi ^ 2 := pow_le_pow_left₀ h0 h.le 2
-  simp only [piSqLower]
-  push_cast
-  nlinarith
+/-- The name of a law, as written in certificates. -/
+def BucklingLaw.name : BucklingLaw → String
+  | eulerV1 => "euler"
+  | johnsonV1 => "johnson-parabola"
+
+/-- The version of a law, as written in certificates. -/
+def BucklingLaw.version : BucklingLaw → Nat
+  | eulerV1 => 1
+  | johnsonV1 => 1
+
+/-- Every available law. -/
+def BucklingLaw.all : List BucklingLaw := [eulerV1, johnsonV1]
+
+/-- Find a law by exact name and version. -/
+def BucklingLaw.find? (name : String) (version : Nat) : Option BucklingLaw :=
+  all.find? fun l => l.name == name && l.version == version
+
+/-- Parameters of a buckling check. -/
+structure BucklingParams (K : Type) where
+  /-- Safety factor `γ` on the law's load. -/
+  factor : K
+  /-- Effective length factor `k` (`1` for pinned ends): effective length `k ℓ`. -/
+  lengthFactor : K
+  /-- Rational used in place of `π²`; safe when at most `π²`. -/
+  piSq : K
+
+/-- The largest value of `piSq` the certificate checker accepts: the square of
+the first 20 decimals of `π` (Mathlib's `Real.pi_gt_d20`). -/
+def piSqCertified : ℚ := (314159265358979323846 / 100000000000000000000) ^ 2
+
+/-- Any `c ≤ piSqCertified` is at most `π²`. -/
+theorem piSqCertified_le {c : ℚ} (hc : c ≤ piSqCertified) : (c : ℝ) ≤ Real.pi ^ 2 := by
+  have h : (314159265358979323846 / 100000000000000000000 : ℝ) ≤ Real.pi := by
+    have := Real.pi_gt_d20
+    norm_num at this ⊢
+    linarith
+  have h2 : ((piSqCertified : ℚ) : ℝ) ≤ Real.pi ^ 2 := by
+    simp only [piSqCertified]
+    push_cast
+    exact pow_le_pow_left₀ (by norm_num) h 2
+  exact le_trans (by exact_mod_cast hc) h2
+
+/-- **The real capacity each law stands for**, for squared length `s = ℓ²`. -/
+noncomputable def BucklingLaw.capacity (law : BucklingLaw) (p : MemberProps ℚ)
+    (b : BucklingParams ℚ) (s : ℝ) : ℝ :=
+  let EI : ℝ := (p.young * p.inertia : ℚ)
+  let Ny : ℝ := (p.area * p.yieldStress : ℚ)
+  match law with
+  | .eulerV1 => Real.pi ^ 2 * EI / (b.factor * (b.lengthFactor ^ 2 * s))
+  | .johnsonV1 => Ny * (1 - Ny * (b.lengthFactor ^ 2 * s) / (4 * Real.pi ^ 2 * EI)) / b.factor
 
 namespace Mesh
 
@@ -101,19 +138,30 @@ variable {n d : ℕ} {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K
 def StrengthOK (M : Mesh n d K) (p : MemberProps K) (e : Edge n) (q : K) : Prop :=
   0 ≤ p.area * p.allowStress ∧ q ^ 2 * M.sqLength e ≤ (p.area * p.allowStress) ^ 2
 
-/-- **Euler buckling check** of a member in compression (`q < 0`), with
-safety factor `γ`: `γ² q² ℓ⁶ ≤ (c E I)²`, `c = piSqLower`. -/
-def BucklingOK (M : Mesh n d K) (p : MemberProps K) (γ : K) (e : Edge n) (q : K) : Prop :=
-  q < 0 → 0 < γ ∧ 0 ≤ p.young * p.inertia ∧
-    γ ^ 2 * q ^ 2 * M.sqLength e ^ 3 ≤ ((piSqLower : K) * p.young * p.inertia) ^ 2
+/-- **Buckling check** under `law`, for a member in compression (`q < 0`),
+written without square roots. Tension members pass. -/
+def BucklingOK (M : Mesh n d K) (law : BucklingLaw) (p : MemberProps K) (b : BucklingParams K)
+    (e : Edge n) (q : K) : Prop :=
+  q < 0 → 0 < b.factor ∧ 0 < b.lengthFactor ∧ 0 < b.piSq ∧ 0 < p.young * p.inertia ∧
+    match law with
+    | .eulerV1 =>
+      b.factor ^ 2 * (q ^ 2 * M.sqLength e) * (b.lengthFactor ^ 2 * M.sqLength e) ^ 2 ≤
+        (b.piSq * (p.young * p.inertia)) ^ 2
+    | .johnsonV1 =>
+      0 < p.area * p.yieldStress ∧
+      p.area * p.yieldStress * (b.lengthFactor ^ 2 * M.sqLength e) ≤
+        2 * b.piSq * (p.young * p.inertia) ∧
+      b.factor ^ 2 * (q ^ 2 * M.sqLength e) ≤
+        (p.area * p.yieldStress * (1 - p.area * p.yieldStress *
+          (b.lengthFactor ^ 2 * M.sqLength e) / (4 * b.piSq * (p.young * p.inertia)))) ^ 2
 
 instance (M : Mesh n d K) (p : MemberProps K) (e : Edge n) (q : K) :
     Decidable (M.StrengthOK p e q) := by
   unfold StrengthOK; infer_instance
 
-instance (M : Mesh n d K) (p : MemberProps K) (γ : K) (e : Edge n) (q : K) :
-    Decidable (M.BucklingOK p γ e q) := by
-  unfold BucklingOK; infer_instance
+instance (M : Mesh n d K) (law : BucklingLaw) (p : MemberProps K) (b : BucklingParams K)
+    (e : Edge n) (q : K) : Decidable (M.BucklingOK law p b e q) := by
+  cases law <;> unfold BucklingOK <;> infer_instance
 
 variable (M : Mesh n d ℚ)
 
@@ -128,43 +176,60 @@ theorem abs_axialForce_le_of_strengthOK {p : MemberProps ℚ} {e : Edge n} {q : 
   rw [mul_pow, Real.sq_sqrt hs]
   exact_mod_cast h.2
 
-/-- **Euler buckling**: if the check holds over `ℚ` and the member is in
-compression, `|N| ≤ π² E I / (γ ℓ²)` over `ℝ` (with `ℓ² > 0`). -/
-theorem abs_axialForce_le_of_bucklingOK {p : MemberProps ℚ} {γ : ℚ} {e : Edge n} {q : ℚ}
-    (h : M.BucklingOK p γ e q) (hq : q < 0) (hl : 0 < M.sqLength e) :
-    |(q : ℝ) * Real.sqrt (M.sqLength e)| ≤
-      Real.pi ^ 2 * (p.young * p.inertia : ℚ) / ((γ : ℝ) * (M.sqLength e : ℝ)) := by
-  obtain ⟨hγ, hEI, hb⟩ := h hq
-  set s : ℝ := ((M.sqLength e : ℚ) : ℝ) with hs_def
-  set L := Real.sqrt s
-  set C : ℚ := piSqLower * p.young * p.inertia
-  have hs : 0 < s := by rw [hs_def]; exact_mod_cast hl
-  have hL : 0 ≤ L := Real.sqrt_nonneg s
-  have hLs : L ^ 2 = s := Real.sq_sqrt hs.le
-  have hγ' : (0 : ℝ) < γ := by exact_mod_cast hγ
-  have hEI' : (0 : ℝ) ≤ ((p.young * p.inertia : ℚ) : ℝ) := by exact_mod_cast hEI
-  have hC : (0 : ℝ) ≤ (C : ℝ) := by
-    have : (0 : ℚ) ≤ C := by
-      simp only [C, mul_assoc]; exact mul_nonneg (by norm_num [piSqLower]) hEI
-    exact_mod_cast this
-  -- `γ |q| L ℓ² ≤ c E I`, by squaring
-  have hsq : ((γ : ℝ) * |(q : ℝ)| * L * s) ^ 2 ≤ (C : ℝ) ^ 2 := by
-    have e1 : ((γ : ℝ) * |(q : ℝ)| * L * s) ^ 2 =
-        ((γ ^ 2 * q ^ 2 * M.sqLength e ^ 3 : ℚ) : ℝ) := by
-      rw [mul_pow, mul_pow, mul_pow, sq_abs, hLs]
-      push_cast [hs_def]
-      ring
-    rw [e1]
-    exact_mod_cast hb
-  have key : (γ : ℝ) * |(q : ℝ)| * L * s ≤ C :=
-    le_trans (le_abs_self _) (abs_le_of_sq_le_sq hsq hC)
-  have hpi : (C : ℝ) ≤ Real.pi ^ 2 * ((p.young * p.inertia : ℚ) : ℝ) := by
-    have : (C : ℝ) = ((piSqLower : ℚ) : ℝ) * ((p.young * p.inertia : ℚ) : ℝ) := by
-      simp only [C]; push_cast; ring
-    rw [this]
-    exact mul_le_mul_of_nonneg_right piSqLower_le hEI'
-  rw [abs_mul, abs_of_nonneg hL, le_div_iff₀ (mul_pos hγ' hs)]
-  nlinarith [abs_nonneg (q : ℝ)]
+/-- **Buckling**: if the check holds over `ℚ` with `piSq ≤ π²` and the member
+is in compression, `|N| ≤ law.capacity` over `ℝ`. -/
+theorem abs_axialForce_le_of_bucklingOK {law : BucklingLaw} {p : MemberProps ℚ}
+    {b : BucklingParams ℚ} {e : Edge n} {q : ℚ} (h : M.BucklingOK law p b e q)
+    (hpi : (b.piSq : ℝ) ≤ Real.pi ^ 2) (hq : q < 0) (hl : 0 < M.sqLength e) :
+    |(q : ℝ) * Real.sqrt (M.sqLength e)| ≤ law.capacity p b (M.sqLength e) := by
+  obtain ⟨hγ, hk, hc, hEI, hb⟩ := h hq
+  have hs : (0 : ℝ) < (M.sqLength e : ℝ) := by exact_mod_cast hl
+  have hγ' : (0 : ℝ) < b.factor := by exact_mod_cast hγ
+  have hk' : (0 : ℝ) < b.lengthFactor := by exact_mod_cast hk
+  have hc' : (0 : ℝ) < b.piSq := by exact_mod_cast hc
+  have hEI' : (0 : ℝ) < ((p.young * p.inertia : ℚ) : ℝ) := by exact_mod_cast hEI
+  have hN : ((q : ℝ) * Real.sqrt (M.sqLength e)) ^ 2 = (q : ℝ) ^ 2 * M.sqLength e := by
+    rw [mul_pow, Real.sq_sqrt hs.le]
+  set N : ℝ := (q : ℝ) * Real.sqrt (M.sqLength e)
+  set EI : ℝ := ((p.young * p.inertia : ℚ) : ℝ) with hEIdef
+  set Ny : ℝ := ((p.area * p.yieldStress : ℚ) : ℝ) with hNydef
+  cases law with
+  | eulerV1 =>
+    have hb' : (b.factor : ℝ) ^ 2 * ((q : ℝ) ^ 2 * M.sqLength e) *
+        ((b.lengthFactor : ℝ) ^ 2 * M.sqLength e) ^ 2 ≤ (b.piSq * EI) ^ 2 := by
+      rw [hEIdef]; exact_mod_cast hb
+    have hT : (0 : ℝ) < (b.lengthFactor : ℝ) ^ 2 * M.sqLength e := by positivity
+    have hsq : ((b.factor : ℝ) * |N| * ((b.lengthFactor : ℝ) ^ 2 * M.sqLength e)) ^ 2 ≤
+        (b.piSq * EI) ^ 2 := by
+      rw [mul_pow, mul_pow, sq_abs, hN]; exact hb'
+    have key := le_trans (le_abs_self _) (abs_le_of_sq_le_sq hsq (by positivity))
+    have hm : (b.piSq : ℝ) * EI ≤ Real.pi ^ 2 * EI := mul_le_mul_of_nonneg_right hpi hEI'.le
+    change |N| ≤ Real.pi ^ 2 * EI / (b.factor * ((b.lengthFactor : ℝ) ^ 2 * M.sqLength e))
+    rw [le_div_iff₀ (mul_pos hγ' hT)]
+    linarith
+  | johnsonV1 =>
+    obtain ⟨hNy, hrange, hb⟩ := hb
+    have hNy' : (0 : ℝ) < Ny := by rw [hNydef]; exact_mod_cast hNy
+    set T : ℝ := (b.lengthFactor : ℝ) ^ 2 * M.sqLength e with hT
+    have hT0 : 0 < T := by positivity
+    have hr' : Ny * T ≤ 2 * b.piSq * EI := by
+      rw [hNydef, hT, hEIdef]; exact_mod_cast hrange
+    have hb' : (b.factor : ℝ) ^ 2 * ((q : ℝ) ^ 2 * M.sqLength e) ≤
+        (Ny * (1 - Ny * T / (4 * b.piSq * EI))) ^ 2 := by
+      rw [hNydef, hT, hEIdef]; exact_mod_cast hb
+    have hfrac : Ny * T / (4 * b.piSq * EI) ≤ 1 := by
+      rw [div_le_one (by positivity)]
+      nlinarith [mul_pos hc' hEI']
+    have hsq : ((b.factor : ℝ) * |N|) ^ 2 ≤ (Ny * (1 - Ny * T / (4 * b.piSq * EI))) ^ 2 := by
+      rw [mul_pow, sq_abs, hN]; exact hb'
+    have key := le_trans (le_abs_self _)
+      (abs_le_of_sq_le_sq hsq (mul_nonneg hNy'.le (by linarith)))
+    have hmono : Ny * T / (4 * Real.pi ^ 2 * EI) ≤ Ny * T / (4 * b.piSq * EI) := by
+      apply div_le_div_of_nonneg_left (by positivity) (by positivity)
+      nlinarith [mul_le_mul_of_nonneg_right hpi hEI'.le]
+    change |N| ≤ Ny * (1 - Ny * T / (4 * Real.pi ^ 2 * EI)) / b.factor
+    rw [le_div_iff₀ hγ']
+    nlinarith [mul_le_mul_of_nonneg_left hmono hNy'.le]
 
 end Mesh
 
@@ -174,33 +239,33 @@ variable {n d : ℕ} {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K
 variable {M : Mesh n d K} {B : Boundary M}
 
 /-- **Design check** of a truss state: every member passes the strength
-check and, if compressed, the Euler buckling check with safety factor `γ`. -/
-def DesignOK (S : TrussSolution B) (props : Fin M.numElements → MemberProps K) (γ : K) :
-    Prop :=
+check and, if compressed, the buckling check of `law` with parameters `b`. -/
+def DesignOK (S : TrussSolution B) (law : BucklingLaw)
+    (props : Fin M.numElements → MemberProps K) (b : BucklingParams K) : Prop :=
   ∀ j, M.StrengthOK (props j) (M.elem j) (S.q j) ∧
-    M.BucklingOK (props j) γ (M.elem j) (S.q j)
+    M.BucklingOK law (props j) b (M.elem j) (S.q j)
 
-instance (S : TrussSolution B) (props : Fin M.numElements → MemberProps K)
-    (γ : K) : Decidable (S.DesignOK props γ) := by
+instance (S : TrussSolution B) (law : BucklingLaw) (props : Fin M.numElements → MemberProps K)
+    (b : BucklingParams K) : Decidable (S.DesignOK law props b) := by
   unfold DesignOK; infer_instance
 
 end TrussSolution
 
 /-- Strength of every member of a checked design (axial force `q √ℓ²`). -/
 theorem TrussSolution.DesignOK.strength {n d : ℕ} {M : Mesh n d ℚ} {B : Boundary M}
-    {S : TrussSolution B} {props : Fin M.numElements → MemberProps ℚ} {γ : ℚ}
-    (h : S.DesignOK props γ) (j : Fin M.numElements) :
+    {S : TrussSolution B} {law : BucklingLaw} {props : Fin M.numElements → MemberProps ℚ}
+    {b : BucklingParams ℚ} (h : S.DesignOK law props b) (j : Fin M.numElements) :
     |(S.q j : ℝ) * Real.sqrt (M.sqLength (M.elem j))| ≤
       (((props j).area * (props j).allowStress : ℚ) : ℝ) :=
   M.abs_axialForce_le_of_strengthOK (h j).1
 
-/-- Euler buckling of every compressed member of a checked design. -/
+/-- Every compressed member of a checked design is below the capacity of `law`. -/
 theorem TrussSolution.DesignOK.buckling {n d : ℕ} {M : Mesh n d ℚ} {B : Boundary M}
-    {S : TrussSolution B} {props : Fin M.numElements → MemberProps ℚ} {γ : ℚ}
-    (h : S.DesignOK props γ) (j : Fin M.numElements) (hq : S.q j < 0) :
+    {S : TrussSolution B} {law : BucklingLaw} {props : Fin M.numElements → MemberProps ℚ}
+    {b : BucklingParams ℚ} (h : S.DesignOK law props b) (hpi : (b.piSq : ℝ) ≤ Real.pi ^ 2)
+    (j : Fin M.numElements) (hq : S.q j < 0) :
     |(S.q j : ℝ) * Real.sqrt (M.sqLength (M.elem j))| ≤
-      Real.pi ^ 2 * (((props j).young * (props j).inertia : ℚ) : ℝ) /
-        ((γ : ℝ) * (M.sqLength (M.elem j) : ℝ)) :=
-  M.abs_axialForce_le_of_bucklingOK (h j).2 hq (M.sqLength_pos (List.get_mem _ _))
+      law.capacity (props j) b (M.sqLength (M.elem j)) :=
+  M.abs_axialForce_le_of_bucklingOK (h j).2 hpi hq (M.sqLength_pos (List.get_mem _ _))
 
 end EngFacts

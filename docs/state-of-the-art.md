@@ -66,9 +66,7 @@ versions or upstreaming to Mathlib**.
 
 **Implication.** EngFacts' `Dim` (integer exponents of L, M, T) is a small
 special case of the Bobbin / `lean-units` designs, which use rational exponents
-over arbitrary base dimensions. Recommendation: keep `Core.Units` Init-only and
-tiny for v0.x, and open a discussion with those authors and Physlib about a shared,
-Mathlib-quality units library that EngFacts can depend on later.
+over arbitrary base dimensions. Since v0.4, `Core.Units` uses the dimensions of Physlib.
 
 ---
 
@@ -194,8 +192,7 @@ stabilises, or follow the LAProof style of rounding-error bounds.
 3. **Control:** exact Lyapunov/LMI certificate checker (LDLᵀ over ℚ), reusing
    `leanprover/sos` ideas; align definitions with Doll & Shames; port
    `outputFeedback` to `WellPosed` with `D ≠ 0`.
-4. **Units:** do not grow `Core.Units` further; start a shared-units
-   discussion (Bobbin et al., `lean-units`, Physlib).
+4. **Units:** `Core.Units` uses Physlib (done); contribute missing pieces there.
 5. **Certificates:** adopt the VIPR recipe (versioned format, corpus,
    reference and verified checkers); implement vorc-style cascaded
    rationalisation in the Python helper.

@@ -13,7 +13,7 @@ Goal: a complete, general and useful community library. Public repository:
   `EngFacts/Cert/`: JSON checkers, same tree as the models they check.
 - `CheckCert.lean`: the command-line checker, run through `scripts/engfacts-check`.
 - `Tests/`: checked when built. `examples/certificates/`: `valid_*` must pass, `invalid_*` must fail.
-- `python/engfacts_cert/`: Python producers. `examples/{python,cpp,java,rust}`: example producers.
+- `python/engfacts_cert/`: Python producers. `examples/{python,cpp,fortran,java,rust}`: example producers.
 - `schemas/`: JSON Schemas. `action.yml`: the reusable GitHub Action.
 - `docs/organization.md` (layout, module template), `docs/roadmap.md`,
   `docs/certificate-format.md`, `docs/paper/`.
@@ -25,9 +25,12 @@ Goal: a complete, general and useful community library. Public repository:
   (units, signs, simplifications). Never claim that a real structure or device is safe.
 - Work over exact numbers (`ℤ`, `ℚ`, any field). Every Bool checker has a soundness theorem.
 - Fields never import each other: shared code moves to `Core`. Nothing outside `Cert` imports `Cert`.
-- Import specific Mathlib files. `Core.Units` and `Core.Graph` import nothing.
-- `Core.Units` is frozen in the roadmap, but issue #3 and `docs/organization.md` ask to extend it.
-  Ask the user before changing it.
+- Import specific Mathlib files. `Core.Graph` imports nothing.
+- `Core.Units` uses Physlib's dimensions; import only `Physlib.Units.*`. The Physlib, Mathlib and
+  Lean versions move together.
+- No magic numbers. Make every constant a parameter, or name, document and cite it. A design check
+  names its law and version (`BucklingLaw`); a released law never changes, it gets a new version.
+- Never post issues, comments or messages in the user's name; draft the text instead.
 - Lines of at most 100 characters; standard file header; any warning fails CI.
 
 ## Commands

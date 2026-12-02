@@ -3,20 +3,25 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
+import Physlib.Units.ISQDimensionBase
+
 /-!
 # Dimensional analysis at the type level
 
-A `Dim` records the integer exponents of the SI base dimensions used in
-mechanics (length `L`, mass `M`, time `T`). A `Quantity d α` is a value of
-carrier type `α` tagged with dimension `d`. Addition and subtraction only
-typecheck between quantities of the **same** dimension; multiplication and
-division combine dimensions, so a stiffness times a length is
-*definitionally* a force.
+Physical dimensions come from [Physlib](https://github.com/leanprover-community/physlib):
+`Dim` is Physlib's `Dimension` over the seven base quantities of the
+International System of Quantities (length, mass, time, electric current,
+temperature, amount of substance, luminous intensity), with rational
+exponents. EngFacts adds the derived dimensions engineers use and `Quantity`.
+
+A `Quantity d α` is a value of carrier type `α` tagged with a dimension `d`
+over **any** Physlib basis. Addition and subtraction only typecheck between
+quantities of the **same** dimension; multiplication and division combine
+dimensions.
 
 ## Main definitions
 
-* `Dim`, with `Dim.mul`, `Dim.div` and the named dimensions `Dim.length`,
-  `Dim.force`, `Dim.stiffness`, `Dim.stress`, …
+* `Dim` and the named dimensions `Dim.length`, `Dim.force`, `Dim.voltage`, …
 * `Quantity d α` and the abbreviations `Length`, `Force`, `Stiffness`,
   `Time`, `Moment`.
 * `hooke`: Hooke's law `F = k · x`, typed `Stiffness → Length → Force`.
@@ -25,19 +30,15 @@ division combine dimensions, so a stiffness times a length is
 
 ## Main statements
 
-* `Dim.mul_comm`, `Dim.mul_assoc`, `Dim.one_mul`, `Dim.div_self`: the
-  dimension algebra.
 * `Dim.euler_load`, `Dim.stress_mul_area`: the member checks of
   `EngFacts.Civil.Truss.Strength` compare forces with forces.
-* `Dim.stiffness_mul_length`, `Dim.force_mul_length`, `Dim.force_div_area`:
-  dimension identities used in mechanics.
+* `Dim.stiffness_mul_length`, `Dim.voltage_mul_current`, …: dimension
+  identities. The group laws (`mul_comm`, …) are those of Physlib.
 
 ## Implementation notes
 
-Only Lean core (`Init`) is imported, so this module builds in seconds. Only
-the mechanical base dimensions are covered; electrical, thermal and amount
-of substance dimensions will be added when the energy domains need them
-(see `docs/organization.md`).
+Physlib has its own quantity type, `WithDim`, whose products are defined over
+`ℝ` only. EngFacts checks exact rationals, so `Quantity` allows any carrier.
 
 ## Tags
 
@@ -46,72 +47,59 @@ units, dimensional analysis, physical quantity
 
 namespace EngFacts
 
-/-- Exponents of the mechanical base dimensions: length, mass, time. -/
-structure Dim where
-  /-- Exponent of length `L`. -/
-  L : Int
-  /-- Exponent of mass `M`. -/
-  M : Int
-  /-- Exponent of time `T`. -/
-  T : Int
-  deriving DecidableEq, Repr
+open Dimension
+
+/-- Dimensions over the seven ISQ base quantities, from Physlib. -/
+abbrev Dim := Dimension ISQDimensionBase
 
 namespace Dim
 
-/-- The dimensionless dimension `L⁰ M⁰ T⁰`. -/
-def one : Dim := ⟨0, 0, 0⟩
-
-/-- Product of dimensions: exponents add. -/
-def mul (a b : Dim) : Dim := ⟨a.L + b.L, a.M + b.M, a.T + b.T⟩
-
-/-- Quotient of dimensions: exponents subtract. -/
-def div (a b : Dim) : Dim := ⟨a.L - b.L, a.M - b.M, a.T - b.T⟩
-
-instance : Mul Dim := ⟨mul⟩
-instance : Div Dim := ⟨div⟩
-instance : One Dim := ⟨one⟩
-
 /-- Length `L`. -/
-def length : Dim := ⟨1, 0, 0⟩
+def length : Dim := single .length
 /-- Mass `M`. -/
-def mass : Dim := ⟨0, 1, 0⟩
+def mass : Dim := single .mass
 /-- Time `T`. -/
-def time : Dim := ⟨0, 0, 1⟩
+def time : Dim := single .time
+/-- Electric current `I`. -/
+def current : Dim := single .current
+/-- Thermodynamic temperature `Θ`. -/
+def temperature : Dim := single .temperature
+/-- Amount of substance `N`. -/
+def amount : Dim := single .amount
 /-- Area `L²`. -/
-def area : Dim := ⟨2, 0, 0⟩
+def area : Dim := length * length
+/-- Volume `L³`. -/
+def volume : Dim := area * length
 /-- Velocity `L T⁻¹`. -/
-def velocity : Dim := ⟨1, 0, -1⟩
+def velocity : Dim := length / time
+/-- Acceleration `L T⁻²`. -/
+def acceleration : Dim := velocity / time
 /-- Force `M L T⁻²` (newton). -/
-def force : Dim := ⟨1, 1, -2⟩
+def force : Dim := mass * acceleration
 /-- Axial / spring stiffness `M T⁻²` (N/m). -/
-def stiffness : Dim := ⟨0, 1, -2⟩
+def stiffness : Dim := force / length
 /-- Moment / torque `M L² T⁻²` (N·m). -/
-def moment : Dim := ⟨2, 1, -2⟩
+def moment : Dim := force * length
 /-- Stress / pressure `M L⁻¹ T⁻²` (Pa). -/
-def stress : Dim := ⟨-1, 1, -2⟩
+def stress : Dim := force / area
+/-- Second moment of area (bending, buckling) `L⁴`. -/
+def secondMoment : Dim := area * area
+/-- Energy `M L² T⁻²` (joule); the same dimension as `moment`. -/
+def energy : Dim := force * length
+/-- Power `M L² T⁻³` (watt). -/
+def power : Dim := energy / time
+/-- Electric charge `I T` (coulomb). -/
+def charge : Dim := current * time
+/-- Voltage `M L² T⁻³ I⁻¹` (volt). -/
+def voltage : Dim := power / current
+/-- Electric resistance (ohm). -/
+def resistance : Dim := voltage / current
+/-- Heat flux `M T⁻³` (W/m²). -/
+def heatFlux : Dim := power / area
+/-- Molar concentration `N L⁻³`. -/
+def concentration : Dim := amount / volume
 
-@[simp] theorem mul_def (a b : Dim) : a * b = ⟨a.L + b.L, a.M + b.M, a.T + b.T⟩ := rfl
-@[simp] theorem div_def (a b : Dim) : a / b = ⟨a.L - b.L, a.M - b.M, a.T - b.T⟩ := rfl
-
-/-- Dimension multiplication is commutative. -/
-theorem mul_comm (a b : Dim) : a * b = b * a := by
-  simp only [mul_def, Int.add_comm]
-
-/-- Dimension multiplication is associative. -/
-theorem mul_assoc (a b c : Dim) : a * b * c = a * (b * c) := by
-  simp only [mul_def, Int.add_assoc]
-
-/-- `1` is a left identity for dimension multiplication. -/
-theorem one_mul (a : Dim) : 1 * a = a := by
-  show Dim.mul one a = a
-  cases a; simp [Dim.mul, one]
-
-/-- Dividing a dimension by itself gives the dimensionless dimension. -/
-theorem div_self (a : Dim) : a / a = 1 := by
-  show Dim.div a a = one
-  simp [Dim.div, one, Int.sub_self]
-
-/-- Hooke's law is dimensionally consistent: stiffness × length = force. -/
+/-- Hooke's law is consistent: stiffness × length = force. -/
 theorem stiffness_mul_length : stiffness * length = force := by decide
 
 /-- Force × length = moment. -/
@@ -120,26 +108,40 @@ theorem force_mul_length : force * length = moment := by decide
 /-- Force / area = stress. -/
 theorem force_div_area : force / area = stress := by decide
 
-/-- Second moment of area `I` (bending, buckling): `L⁴`. -/
-def secondMoment : Dim := ⟨4, 0, 0⟩
-
 /-- The Euler load `π² E I / L²` is a force (`π²` is dimensionless). -/
 theorem euler_load : stress * secondMoment / (length * length) = force := by decide
 
 /-- Stress times area is a force (`N = σ A`). -/
 theorem stress_mul_area : stress * area = force := by decide
 
+/-- Voltage × current = power. -/
+theorem voltage_mul_current : voltage * current = power := by decide
+
+/-- Ohm's law is consistent: resistance × current = voltage. -/
+theorem resistance_mul_current : resistance * current = voltage := by decide
+
+/-- Heat flux × area = power. -/
+theorem heatFlux_mul_area : heatFlux * area = power := by decide
+
 end Dim
 
 /-- A value of carrier `α` carrying the physical dimension `d` in its type. -/
-structure Quantity (d : Dim) (α : Type) where
+structure Quantity {B : Type} [DimensionBasis B] (d : Dimension B) (α : Type) where
   /-- The underlying numerical value (in coherent SI units). -/
   val : α
-  deriving DecidableEq, Repr
+
+/-- Show the value (the dimension is in the type). -/
+instance {B : Type} [DimensionBasis B] {d : Dimension B} {α : Type} [Repr α] :
+    Repr (Quantity d α) := ⟨fun q n => reprPrec q.val n⟩
+
+/-- Two quantities of the same dimension are equal when their values are. -/
+instance {B : Type} [DimensionBasis B] {d : Dimension B} {α : Type} [DecidableEq α] :
+    DecidableEq (Quantity d α) := fun a b =>
+  decidable_of_iff (a.val = b.val) ⟨fun h => by cases a; cases b; cases h; rfl, fun h => h ▸ rfl⟩
 
 namespace Quantity
 
-variable {α : Type} {d d₁ d₂ : Dim}
+variable {B : Type} [DimensionBasis B] {α : Type} {d d₁ d₂ : Dimension B}
 
 /-- Same-dimension addition. Adding a force to a length does not typecheck. -/
 instance [Add α] : Add (Quantity d α) := ⟨fun a b => ⟨a.val + b.val⟩⟩
@@ -196,7 +198,7 @@ def hooke {α : Type} [Mul α] (k : Stiffness α) (δ : Length α) : Force α :=
 /-- A unit of measure for dimension `d`: a name and a scale factor to SI
 (e.g. `mm` has `toSI = 1/1000`). Positivity of the factor lives in
 `EngFacts.Core.Bounds`, which needs an ordered field. -/
-structure MeasureUnit (d : Dim) (α : Type) where
+structure MeasureUnit {B : Type} [DimensionBasis B] (d : Dimension B) (α : Type) where
   /-- Display symbol, e.g. `"mm"`. -/
   symbol : String
   /-- Multiplicative factor converting a value in this unit to SI. -/
@@ -204,7 +206,7 @@ structure MeasureUnit (d : Dim) (α : Type) where
 
 namespace MeasureUnit
 
-variable {α : Type} {d : Dim}
+variable {B : Type} [DimensionBasis B] {α : Type} {d : Dimension B}
 
 /-- Interpret a raw number expressed in unit `u` as an SI quantity. -/
 def ofUnit [Mul α] (u : MeasureUnit d α) (x : α) : Quantity d α := ⟨x * u.toSI⟩

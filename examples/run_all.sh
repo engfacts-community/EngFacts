@@ -55,6 +55,10 @@ if ! skip cpp && command -v "${CXX:-g++}" >/dev/null; then
   (cd "$HERE/cpp" && make -s warren_truss && ./warren_truss 4 >/dev/null) && record cpp PASS || record cpp FAIL
 else record cpp SKIPPED; fi
 
+if ! skip fortran && command -v "${FC:-gfortran}" >/dev/null; then
+  (cd "$HERE/fortran" && make -s FC="${FC:-gfortran}" warren_truss && ./warren_truss 4 >/dev/null) && record fortran PASS || record fortran FAIL
+else record fortran SKIPPED; fi
+
 if ! skip java && command -v java >/dev/null; then
   (cd "$HERE/java" && java WarrenTruss.java 4 >/dev/null) && record java PASS || record java FAIL
 else record java SKIPPED; fi

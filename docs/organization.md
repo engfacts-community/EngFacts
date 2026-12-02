@@ -114,14 +114,14 @@ Some subjects span several FORD fields. They are indexes, not folders:
 | `Mechanical/Thermo/` | cycles and heat exchangers |
 | `Chemical/` (2.4) | reactor mass and energy balances, chemical equilibrium |
 
-`Core.Units` will gain electric current, temperature and amount of substance
-before the first electrical, thermal or nuclear module that needs them.
+`Core.Units` takes its dimensions from Physlib: the seven base quantities of
+the International System, including current, temperature and amount.
 
 ### Dependencies
 
 Checked in CI by `scripts/check_layers.py`:
 
-* `Core` imports `Core` only (plus Lean core, Batteries and Mathlib).
+* `Core` imports `Core` only (plus Lean core, Batteries, Mathlib and Physlib).
 * A domain imports `Core` and its own modules only. Domains never import
   each other: shared material moves to `Core`.
 * `Cert/<path>/` checks the modules under `<path>/`; it imports `Cert.Basic`,

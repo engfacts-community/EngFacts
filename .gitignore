@@ -6,6 +6,9 @@
 examples/python/out/
 examples/cpp/warren_truss
 examples/cpp/*.json
+examples/fortran/warren_truss
+examples/fortran/*.mod
+examples/fortran/*.json
 examples/java/*.json
 examples/rust/target/
 examples/rust/*.json
