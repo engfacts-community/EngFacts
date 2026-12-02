@@ -13,7 +13,7 @@ Core (foundations, FORD 1.1 / 1.3)
                 │                │                              │
 Domains (FORD fields; each imports Core and its own modules only)
   Civil (2.1)        Truss.{Mesh, Boundary, Equilibrium, Statics, Determinacy, Assembly,
-                     Strength};  Hydraulic.PipeNetwork
+                     Strength};  Steel.EN1993Compression;  Hydraulic.PipeNetwork
   Electrical (2.2)   Power.DCPowerFlow;  Control.{Feedback, Delay}
   Mechanical (2.3)   Statics.Wrench;  Vibration.{Linear, Forced, Decay}
   Chemical (2.4) Stoichiometry   Materials (2.5) Composites   Medical (2.6) Pharmacokinetics

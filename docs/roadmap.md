@@ -99,8 +99,9 @@ See [state-of-the-art.md](state-of-the-art.md) §9. In short:
   in 2.4 (reactor balances) and 2.7 (mass balances of water bodies).
 
 ## Next
-- **Compliance** (`Core.Compliance`, done: foundation): first real rule, with its
-  text, edition and jurisdiction, reviewed by someone who applies it;
+- **Compliance** (`Core.Compliance`, done: foundation; first Eurocode clauses in
+  `Civil.Steel.EN1993Compression`, not yet independently reviewed): more clauses,
+  national annexes from their official texts, the 2022 edition;
   certificates that name the rule and list the evidence they rely on.
 - **Explicit laws**: design checks name their law and version (done); next: the
   head-loss law of pipe networks (today fixed to `r Q |Q|`), the N−1 criterion,

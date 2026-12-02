@@ -17,6 +17,7 @@ import EngFacts.Cert.Mechanical.Vibration.Forced
 import EngFacts.Cert.Mechanical.Vibration.Frequency
 import EngFacts.Chemical.Stoichiometry
 import EngFacts.Civil.Hydraulic.PipeNetwork
+import EngFacts.Civil.Steel.EN1993Compression
 import EngFacts.Civil.Truss.Assembly
 import EngFacts.Civil.Truss.Boundary
 import EngFacts.Civil.Truss.Determinacy

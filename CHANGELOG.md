@@ -26,6 +26,8 @@ All notable changes to EngFacts are documented here. The format follows
 - `lakefile.toml`: description, keywords, license and homepage for Reservoir.
 - `CLAUDE.md`: guide for coding agents.
 
+- `Civil.Steel.EN1993Compression`: Eurocode 3 clauses for members in axial
+  compression, as a `Rule`.
 - `Core.Compliance`: compliance with laws, regulations and standards, separate
   from claims about models.
 - Fortran example producer (`examples/fortran`).
