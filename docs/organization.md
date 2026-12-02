@@ -32,7 +32,7 @@ changes its import path, never the names of its declarations.
 |---|---|---|---|
 | `EngFacts/Civil/` | 2.1 Civil engineering | `Truss/`: pin-jointed trusses (meshes, supports, equilibrium, statics matrix and virtual work, stability and determinacy, assembly sequences, member strength and Euler buckling); `Steel/`: Eurocode 3 clauses (`EN1993Compression`); `Hydraulic/`: water distribution networks (`PipeNetwork`: continuity, head loss, mass and power balance) | v0.2 |
 | `EngFacts/Electrical/` | 2.2 Electrical, electronic and information engineering | `Power/`: transmission grids, DC power flow, line limits, N−1 security for line and generator outages (`DCPowerFlow`); `Control/`: automation and control systems, i.e. interconnections (`Feedback`) and sampled-data loops with a computation delay (`Delay`) | v0.2 |
-| `EngFacts/Mechanical/` | 2.3 Mechanical engineering | `Statics/`: rigid-body statics, wrench systems (`Wrench`); `Nuclear/`: reactor physics (`Multiplication`, `KEff`, `PointKinetics`), heat (`FuelRod`, `DecayHeat`), `Shielding`, `Validation` against experiments, regulations by country (`CriticalitySafety`, `CoreCooling`, `DoseLimits`); `Vibration/`: linear vibrations, natural frequencies (`Linear`), harmonic response (`Forced`), decay rates (`Decay`) | v0.3 |
+| `EngFacts/Mechanical/` | 2.3 Mechanical engineering | `Statics/`: rigid-body statics, wrench systems (`Wrench`); `Nuclear/`: reactor physics (`Multiplication`, `KEff`, `PointKinetics`, `Xenon`, `FuelUse`), heat (`FuelRod`, `DecayHeat`), `Shielding`, `Validation` against experiments (`PublishedBenchmarks`), regulations by country (`CoreDesign`, `CriticalitySafety`, `CoreCooling`, `DoseLimits`); `Vibration/`: linear vibrations, natural frequencies (`Linear`), harmonic response (`Forced`), decay rates (`Decay`) | v0.3 |
 | `EngFacts/Chemical/` | 2.4 Chemical engineering | reaction stoichiometry: element balance, conservation of mass, extent of reaction (`Stoichiometry`) | v0.4 |
 | `EngFacts/Materials/` | 2.5 Materials engineering | composites: Voigt and Reuss bounds, rule of mixtures (`Composites`) | v0.4 |
 | `EngFacts/Medical/` | 2.6 Medical engineering | pharmacokinetics of repeated dosing, accumulation bound (`Pharmacokinetics`) | v0.4 |
@@ -112,7 +112,7 @@ Some subjects span several FORD fields. They are indexes, not folders:
 | `Electrical/Circuits/` | resistive and RLC circuits on `Core.FlowNetwork` |
 | `Mechanical/Strength/` | stress, strain, beam theory, fatigue |
 | `Mechanical/Wind/` | power curves, Betz limit, rotor loads |
-| `Mechanical/Nuclear/` | decay chains, xenon, burnup, transport; French design guide; more countries |
+| `Mechanical/Nuclear/` | decay chains, burnup of many nuclides, transport; thermal benchmarks; more countries |
 | `Mechanical/Thermo/` | cycles and heat exchangers |
 | `Chemical/` (2.4) | reactor mass and energy balances, chemical equilibrium |
 

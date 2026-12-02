@@ -127,6 +127,7 @@ private def asnRef (article : String) : RuleRef where
   edition := "7 October 2014, approved by the order of 20 November 2014"
   clause := article
   jurisdiction := .country .france
+  force := .binding
 
 /-- Regulations transcribed so far. -/
 def criticalityRegulations : List CriticalityRegulation := [

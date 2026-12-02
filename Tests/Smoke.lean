@@ -821,7 +821,7 @@ example {ι : Type} [Fintype ι] (Dref Tref z N₀ : ℝ) (hD : 0 < Dref) (hN : 
 /-! ## Compliance (an invented rule, for the test only) -/
 
 /-- A reference to the invented rule. -/
-def testRef (clause : String) : RuleRef := ⟨"EngFacts tests", "invented", "1", clause, .none⟩
+def testRef (clause : String) : RuleRef := ⟨"EngFacts tests", "invented", "1", clause, .none, .standard⟩
 
 /-- Cases `(height, inspected)`: above 10, the height is limited to 20 and an
 inspection is required. -/
@@ -859,7 +859,7 @@ def heb200 (N : ℚ) (p₁ p₂ p₃ : Prop) : EN1993.Compression where
   inertia := 20030000
   length := 4000
   curve := .c
-  national := ⟨.france, ⟨"EngFacts tests", "invented", "1", "1", .none⟩, 1, 1⟩
+  national := ⟨.france, ⟨"EngFacts tests", "invented", "1", "1", .none, .standard⟩, 1, 1⟩
   ClassAtMost3 := p₁
   CurveFromTable62 := p₂
   TorsionNotGoverning := p₃
@@ -926,5 +926,25 @@ example (p q : Prop) : ∀ R ∈ Nuclear.CoolingRegulation.find? "US" "10-cfr-50
   simp [Nuclear.CoolingRegulation.find?, Nuclear.coolingRegulations, Nuclear.CoolingResult.Check,
     Nuclear.celsius, Country.unitedStates]
   norm_num
+
+/-- Uncertainty `0.003` covers the worst bias of the published benchmarks. -/
+example : Nuclear.worstBias Nuclear.fastBenchmarks ≤ 3 / 1000 := by
+  rw [Nuclear.worstBias_fastBenchmarks]; norm_num
+
+/-- The French design guide is a recommendation; the dose articles are binding. -/
+example : (Nuclear.coreDesignRegulations.all fun R => R.voidRef.force == .recommendation) ∧
+    (Nuclear.doseRegulations.all fun R => R.limits.all fun c => c.ref.force == .binding) := by
+  decide +kernel
+
+/-- Feedback with negative coefficients: one balanced power, at `P = 1`. -/
+example (P : ℝ) :
+    (⟨3, -1, -1, -1, id, id, id⟩ : Nuclear.Feedback).reactivity P < 0 ↔ 1 < P := by
+  refine Nuclear.Feedback.reactivity_neg_iff _ (Nuclear.Feedback.reactivity_strictAnti _
+    (by norm_num) (by norm_num) (by norm_num) strictMono_id monotone_id monotone_id) ?_
+  norm_num [Nuclear.Feedback.reactivity]
+
+/-- Fuel: stock 100, one per unit energy, conversion `1/2`, power 2: 50 units of time to 50. -/
+example : (⟨100, 1, 1 / 2, 2⟩ : Nuclear.FuelUse ℚ).cycleLength 50 = 50 := by
+  norm_num [Nuclear.FuelUse.cycleLength, Nuclear.FuelUse.netRate]
 
 end EngFacts.Tests

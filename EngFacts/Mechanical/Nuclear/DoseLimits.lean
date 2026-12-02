@@ -232,6 +232,7 @@ private def labourCode (article edition : String) : RuleRef where
   edition := "version shown as of " ++ edition
   clause := article
   jurisdiction := .country .france
+  force := .binding
 
 /-- Regulations transcribed so far. France: R. 4451-6 speaks of any worker,
 young ones included; R. 4451-8 of those at least sixteen and under eighteen. -/

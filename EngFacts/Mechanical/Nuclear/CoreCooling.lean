@@ -97,6 +97,7 @@ private def cfrRef (paragraph : String) : RuleRef where
   edition := "eCFR, 30 November 2026"
   clause := paragraph
   jurisdiction := .country .unitedStates
+  force := .binding
 
 /-- Regulations transcribed so far. -/
 def coolingRegulations : List CoolingRegulation := [

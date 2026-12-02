@@ -51,6 +51,16 @@ regulation, standard, law, compliance, design code
 
 namespace EngFacts
 
+/-- The legal force of a text. -/
+inductive LegalForce where
+  /-- Law, regulation or decision that must be followed. -/
+  | binding
+  /-- Guide: other means are accepted if justified. -/
+  | recommendation
+  /-- Standard: followed when a law or contract refers to it. -/
+  | standard
+  deriving DecidableEq, Repr
+
 /-- The exact text a requirement comes from. Two editions are two texts. -/
 structure RuleRef where
   /-- Who issued it (parliament, agency, standards body). -/
@@ -63,6 +73,8 @@ structure RuleRef where
   clause : String
   /-- Where it has legal force; a standard may have none by itself. -/
   jurisdiction : Jurisdiction
+  /-- Its legal force. -/
+  force : LegalForce
   deriving DecidableEq, Repr
 
 /-- One requirement of a rule, on cases of type `Case`. -/

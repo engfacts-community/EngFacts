@@ -108,6 +108,10 @@ checkers. Domains never import each other (checked in CI); see
 | `Mechanical.Nuclear.DecayHeat` | decay heat after shutdown | never rises: cooling that suffices once **suffices ever after** |
 | `Mechanical.Nuclear.Validation` | code against benchmark experiments | bias bound; validated subcriticality, with representativity as evidence |
 | `Mechanical.Nuclear.CoreCooling` | emergency core cooling criteria, country as data; United States: 10 CFR 50.46(b) | exact checks leave only the criteria that need evidence |
+| `Mechanical.Nuclear.PublishedBenchmarks` | three published critical experiments and a calculation of each | the worst bias, exactly |
+| `Mechanical.Nuclear.CoreDesign` | feedback coefficients and shutdown, country as data; France: ASN guide 22 (a recommendation) | checks leave only evidence; negative coefficients make reactivity **fall** with power |
+| `Mechanical.Nuclear.Xenon` | iodine and xenon | equilibrium and saturation; xenon rises after a shutdown **exactly** when `γ_X λ_X < γ_I s` |
+| `Mechanical.Nuclear.FuelUse` | fissile stock at constant power | cycle length; breeding |
 | `Mechanical.Nuclear.Shielding` | attenuation through layers, build-up factor | a thickness test that meets a target |
 | `Mechanical.Nuclear.CriticalitySafety` | criticality regulations, country as data; France: ASN decision 2014-DC-0462, articles 2-3, 2-4, 3-2.2 | exact checks plus explicit evidence give compliance; **compliance implies subcriticality** if the uncertainties are right |
 | `Mechanical.Nuclear.DoseLimits` | dose limits of workers, country as data; France: Code du travail R. 4451-6 to R. 4451-8 | monthly totals bound **every** period of consecutive months; compliance for a named reading of the law |
@@ -199,7 +203,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Economics.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-361 theorems in about 10,900 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~3,500
+376 theorems in about 11,400 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~3,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages

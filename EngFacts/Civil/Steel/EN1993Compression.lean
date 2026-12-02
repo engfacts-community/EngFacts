@@ -65,6 +65,7 @@ def clause (c : String) : RuleRef where
   edition := "2005 (with the corrigendum AC2)"
   clause := c
   jurisdiction := .none
+  force := .standard
 
 /-- Buckling curves. Which one applies is given by Table 6.2. -/
 inductive Curve where
