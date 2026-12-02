@@ -908,4 +908,23 @@ example : (Nuclear.DoseRegulation.find? "FR" "code-travail-dose-v1").isSome ∧
     (Country.parse? "IT").isSome ∧ (Country.parse? "XX") = none := by
   decide +kernel
 
+/-! ## Reactor physics -/
+
+/-- Two unknowns: `k` is exactly `3/2`, and a rough importance brackets it. -/
+example : Nuclear.ImportanceBound (ι := Fin 2) (fun i j => if i = j then (2 : ℚ) else 0)
+    (fun i j => if i = j then 1 else 2) (fun _ => 1) (3 / 2) (3 / 2) := by
+  decide +kernel
+
+/-- One group of precursors: positive reactivity, growing power. -/
+example (D : Nuclear.Delayed (Fin 1)) : 0 < D.inhour 1 :=
+  (D.inhour_pos_iff fun i => by linarith [D.decay_pos i]).mpr one_pos
+
+/-- 1200 °C, 10 % and 0.5 % pass the United States limits; 1205 °C does not. -/
+example (p q : Prop) : ∀ R ∈ Nuclear.CoolingRegulation.find? "US" "10-cfr-50.46-v1",
+    Nuclear.CoolingResult.Check ⟨1200, 1 / 10, 1 / 200, p, q⟩ R ∧
+    ¬ Nuclear.CoolingResult.Check ⟨1205, 1 / 10, 1 / 200, p, q⟩ R := by
+  simp [Nuclear.CoolingRegulation.find?, Nuclear.coolingRegulations, Nuclear.CoolingResult.Check,
+    Nuclear.celsius, Country.unitedStates]
+  norm_num
+
 end EngFacts.Tests

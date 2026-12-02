@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/engfacts-community/EngFacts/schemas/k-eff-bounds.schema.json",
+  "title": "EngFacts multiplication factor certificate",
+  "description": "Structural shape only; square matrices. The bracket is checked by engfacts-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "loss",
+    "production",
+    "importance",
+    "lower",
+    "upper"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "k-eff-bounds"
+    },
+    "loss": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    },
+    "production": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    },
+    "importance": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "lower": {
+      "$ref": "#/$defs/rat"
+    },
+    "upper": {
+      "$ref": "#/$defs/rat"
+    }
+  }
+}

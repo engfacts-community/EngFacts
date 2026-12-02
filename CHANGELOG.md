@@ -26,6 +26,9 @@ All notable changes to EngFacts are documented here. The format follows
 - `lakefile.toml`: description, keywords, license and homepage for Reservoir.
 - `CLAUDE.md`: guide for coding agents.
 
+- `Mechanical.Nuclear`: reactor physics (`KEff`, `PointKinetics`, `FuelRod`,
+  `DecayHeat`, `Shielding`), code validation, emergency core cooling criteria by
+  country (United States); certificate kind `k-eff-bounds` with a Python producer.
 - `Core.Country`: ISO 3166 country codes; `RuleRef.jurisdiction` is now typed.
 - `Mechanical.Nuclear`: neutron generations; criticality and worker dose regulations
   as `Rule`s, with the country as data (France so far); new certificate kind

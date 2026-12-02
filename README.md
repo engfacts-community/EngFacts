@@ -102,6 +102,13 @@ checkers. Domains never import each other (checked in CI); see
 | `Civil.Truss.Strength` | member strength; buckling under a named, versioned law (Euler, Johnson) | `\|N\| ≤ A σ_allow` and `\|N\| ≤` capacity of the chosen law, over `ℝ`, from exact rational checks |
 | `Civil.Truss.Assembly` | assembly sequences (Henneberg type I, from the ground or relative to the rigid motions) | a valid sequence leaves **no mechanism**, hence carries every load; certificates linear in the truss size |
 | `Mechanical.Nuclear.Multiplication` | neutron generations with factor `k` and a source | a margin below 1 **bounds the population for ever**; at `k ≥ 1` it grows without bound |
+| `Mechanical.Nuclear.KEff` | discrete criticality problem `F φ = k M φ` | an importance vector **brackets `k`**, whatever program found it |
+| `Mechanical.Nuclear.PointKinetics` | point kinetics with delayed neutrons, power feedback | inhour solutions solve the equations; power grows **exactly** when reactivity is positive; a negative coefficient self-corrects |
+| `Mechanical.Nuclear.FuelRod` | pellet temperature, coolant heating, boiling margin (DNBR) | heat balance; hottest at the centre; margin survives a bounded correlation error |
+| `Mechanical.Nuclear.DecayHeat` | decay heat after shutdown | never rises: cooling that suffices once **suffices ever after** |
+| `Mechanical.Nuclear.Validation` | code against benchmark experiments | bias bound; validated subcriticality, with representativity as evidence |
+| `Mechanical.Nuclear.CoreCooling` | emergency core cooling criteria, country as data; United States: 10 CFR 50.46(b) | exact checks leave only the criteria that need evidence |
+| `Mechanical.Nuclear.Shielding` | attenuation through layers, build-up factor | a thickness test that meets a target |
 | `Mechanical.Nuclear.CriticalitySafety` | criticality regulations, country as data; France: ASN decision 2014-DC-0462, articles 2-3, 2-4, 3-2.2 | exact checks plus explicit evidence give compliance; **compliance implies subcriticality** if the uncertainties are right |
 | `Mechanical.Nuclear.DoseLimits` | dose limits of workers, country as data; France: Code du travail R. 4451-6 to R. 4451-8 | monthly totals bound **every** period of consecutive months; compliance for a named reading of the law |
 | `Civil.Steel.EN1993Compression` | Eurocode 3 (EN 1993-1-1:2005): class 1–3 members in axial compression, national factors as parameters | reduction factor well defined, `0 < χ ≤ 1`; exact checks plus explicit evidence give **compliance with the transcribed clauses** |
@@ -188,11 +195,11 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Civil.Truss.Stability` | JSON stability / mechanism / assembly certificates | soundness by construction |
 | `Cert.Core.Dynamics.Lyapunov` | JSON Lyapunov certificates (discrete and continuous time) | soundness by construction |
 | `Cert.Civil.Hydraulic.PipeNetwork`, `Cert.Electrical.Power.DCPowerFlow` | JSON pipe network and DC power flow certificates | soundness by construction |
-| `Cert.Mechanical.Nuclear.WorkerDose` | JSON worker dose certificates | soundness by construction |
+| `Cert.Mechanical.Nuclear.KEff`, `Cert.Mechanical.Nuclear.WorkerDose` | JSON multiplication factor and worker dose certificates | soundness by construction |
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Economics.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-329 theorems in about 10,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~3,200
+361 theorems in about 10,900 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~3,500
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -206,7 +213,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-Thirteen certificate kinds:
+Fourteen certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -220,6 +227,7 @@ Thirteen certificate kinds:
 | `vibration-decay` | every free vibration decays at least like `e^{−αt}` | [`vibration_decay.py`](examples/python/vibration_decay.py) |
 | `forced-vibration` | the steady-state response to `F cos Ωt` stays within amplitude limits | [`forced_vibration.py`](examples/python/forced_vibration.py) |
 | `static-equilibrium` | applied loads and reactions balance (3D, within tolerances) | [`equilibrium.py`](examples/python/equilibrium.py) |
+| `k-eff-bounds` | the multiplication factor `k` of a reactor model lies in a bracket | [`k_eff.py`](examples/python/k_eff.py) |
 | `worker-dose` | monthly doses respect the dose limits for workers of a chosen country (France so far) | [`worker_dose.py`](examples/python/worker_dose.py) |
 | `cash-flow` | exact NPV; IRR in a bracket (unique for conventional cash flows) | [`cash_flow.py`](examples/python/cash_flow.py) |
 | `pipe-network` | a water network state: continuity exact, energy within a tolerance | [`pipe_network.py`](examples/python/pipe_network.py) |
@@ -236,6 +244,7 @@ Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [forced vibration](schemas/forced-vibration.schema.json),
 [vibration decay](schemas/vibration-decay.schema.json),
 [static equilibrium](schemas/static-equilibrium.schema.json),
+[multiplication factor](schemas/k-eff-bounds.schema.json),
 [worker dose](schemas/worker-dose.schema.json),
 [cash flow](schemas/cash-flow.schema.json)), run
 `scripts/engfacts-check [--json] FILE...`, read the exit status

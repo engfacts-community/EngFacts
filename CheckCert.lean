@@ -9,6 +9,7 @@ import EngFacts.Cert.Core.Dynamics.Lyapunov
 import EngFacts.Cert.Economics.CashFlow
 import EngFacts.Cert.Electrical.Power.DCPowerFlow
 import EngFacts.Cert.Civil.Hydraulic.PipeNetwork
+import EngFacts.Cert.Mechanical.Nuclear.KEff
 import EngFacts.Cert.Mechanical.Nuclear.WorkerDose
 import EngFacts.Cert.Mechanical.Vibration.Decay
 import EngFacts.Cert.Mechanical.Statics.Equilibrium
@@ -24,7 +25,7 @@ Run through the wrapper (no native build of Mathlib required):
 scripts/engfacts-check [--json] CERT.json [CERT.json ...]
 ```
 
-Thirteen certificate kinds are recognised by the `kind` field:
+Fourteen certificate kinds are recognised by the `kind` field:
 `truss-equilibrium` (the default when `kind` is absent), `truss-design`
 (equilibrium plus member strength and buckling, see
 `EngFacts/Cert/Civil/Truss/Design.lean`), `truss-stability`
@@ -32,7 +33,8 @@ Thirteen certificate kinds are recognised by the `kind` field:
 `ctlti-lyapunov` (see `EngFacts/Cert/Core/Dynamics/Lyapunov.lean`), and
 `pipe-network` (see `EngFacts/Cert/Civil/Hydraulic/`), `dc-power-flow` (see
 `EngFacts/Cert/Electrical/Power/`), `vibration-frequency`, `forced-vibration`,
-`vibration-decay`, `static-equilibrium` and `worker-dose` (see `EngFacts/Cert/Mechanical/`),
+`vibration-decay`, `static-equilibrium`, `k-eff-bounds` and
+`worker-dose` (see `EngFacts/Cert/Mechanical/`),
 and `cash-flow` (see
 `EngFacts/Cert/Economics/CashFlow.lean`).
 
@@ -53,7 +55,9 @@ networks report `"verdict": "steady-state"`, `"nodes"`, `"pipes"`,
 certificates report `"verdict": "amplitude-ok"`, `"dofs"` and `"omega"`;
 decay certificates report `"verdict": "decays"`, `"dofs"` and `"alpha"`;
 equilibrium certificates report `"verdict": "balanced"`, `"wrenches"`,
-`"forceTolerance"` and `"momentTolerance"`; worker doses report
+`"forceTolerance"` and `"momentTolerance"`; multiplication factors
+report `"verdict"` (`"subcritical"`, `"supercritical"` or `"k-bounded"`), `"unknowns"`,
+`"lower"` and `"upper"`; worker doses report
 `"verdict": "within-limits"`,
 `"country"`, `"law"`, `"reading"`, `"months"` and `"evidenceNeeded"`; cash flows report
 `"verdict"` (`"irr-bracketed"` or `"npv"`), `"npv"` at the discount rate,
@@ -204,6 +208,17 @@ def main (args : List String) : IO UInt32 := do
                 (if V.conventional then " and is unique (conventional cash flows);" else ";")
               | none => "") ++
             s!" periods = {V.n})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "k-eff-bounds" then
+      match verifyKEffJson contents with
+      | .ok V =>
+        let verdict := if V.hi < 1 then "subcritical" else
+          if 1 < V.lo then "supercritical" else "k-bounded"
+        report true [("kind", kind), ("verdict", verdict), ("unknowns", V.n),
+          ("lower", toString V.lo), ("upper", toString V.hi)]
+          s!"  ({verdict}: {V.lo} ≤ k ≤ {V.hi} for the discrete model; unknowns = {V.n})"
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

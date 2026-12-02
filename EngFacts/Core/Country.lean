@@ -72,6 +72,9 @@ theorem Country.parse?_code (c : Country) : Country.parse? c.code = some c := by
 /-- France. -/
 def Country.france : Country := ⟨"FR", by decide +kernel⟩
 
+/-- United States. -/
+def Country.unitedStates : Country := ⟨"US", by decide +kernel⟩
+
 /-- Where a text has legal force. -/
 inductive Jurisdiction where
   /-- A country. -/

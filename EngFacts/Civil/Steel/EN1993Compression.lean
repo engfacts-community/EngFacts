@@ -32,7 +32,7 @@ cross-section resistance (6.2.4) and flexural buckling (6.3.1).
 
 ## Implementation notes
 
-Source read: the English text with the corrigenda marked AC1 and AC2. The
+Source read: the English text with the corrigendum marked AC2. The
 amendment A1:2014, other corrigenda and the edition of 2022 were **not** read.
 National annexes may fix `γ_M0` and `γ_M1`: they are parameters, with no
 default. **Which edition and annex apply, and whether they bind, depends on
@@ -62,7 +62,7 @@ namespace EN1993
 def clause (c : String) : RuleRef where
   issuer := "CEN"
   identifier := "EN 1993-1-1"
-  edition := "2005 (with AC1 and AC2)"
+  edition := "2005 (with the corrigendum AC2)"
   clause := c
   jurisdiction := .none
 

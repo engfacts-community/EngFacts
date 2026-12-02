@@ -1,6 +1,6 @@
 # Certificate formats
 
-EngFacts reads thirteen kinds of certificates, distinguished by the `kind` field:
+EngFacts reads fourteen kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -14,6 +14,7 @@ EngFacts reads thirteen kinds of certificates, distinguished by the `kind` field
 | `"vibration-decay"` | every free vibration decays at least like `e^{−αt}` | [Vibration-decay certificates](#vibration-decay-certificates) |
 | `"forced-vibration"` | the steady-state response to a harmonic load stays within amplitude limits | [Forced-vibration certificates](#forced-vibration-certificates) |
 | `"static-equilibrium"` | applied loads and reactions balance (3D, within tolerances) | [Static-equilibrium certificates](#static-equilibrium-certificates) |
+| `"k-eff-bounds"` | the multiplication factor of a discrete reactor model lies in a bracket | [Multiplication factor certificates](#multiplication-factor-certificates) |
 | `"worker-dose"` | monthly doses respect the limits for workers of a chosen country | [Worker dose certificates](#worker-dose-certificates) |
 | `"cash-flow"` | exact NPV; an IRR lies in a bracket (unique for conventional cash flows) | [Cash-flow certificates](#cash-flow-certificates) |
 | `"pipe-network"` | a water network state satisfies continuity exactly and energy within a tolerance | [Pipe network certificates](#pipe-network-certificates) |
@@ -615,6 +616,30 @@ deformations, or the load model.
 
 **Error messages**: shape errors; `force balance fails along X: |ΣF| = … > …`,
 `moment balance about the origin fails about Y: |ΣM| = … > …`.
+
+# Multiplication factor certificates
+
+A `k-eff-bounds` certificate brackets `k` in the discrete criticality problem
+`F φ = k M φ`. Schema:
+[`schemas/k-eff-bounds.schema.json`](../schemas/k-eff-bounds.schema.json);
+authoritative definitions: `EngFacts/Mechanical/Nuclear/KEff.lean`,
+`EngFacts/Cert/Mechanical/Nuclear/KEff.lean`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `loss`, `production` | square matrices of rationals | `M` (leakage, absorption, scattering), `F` (fission) |
+| `importance` | rationals | `w`, an approximate adjoint flux |
+| `lower`, `upper` | rationals | bracket of `k` |
+
+**What it proves** (`VerifiedKEff.mem_Icc`): every real non-negative, non-zero
+flux that solves the problem has its `k` in the bracket. A poor `w` only makes
+the bracket wider.
+
+**Limits.** The discrete model only: mesh, cross sections and geometry are not
+covered. Existence of a non-negative flux is not proved.
+
+**Error messages**: shape errors, `weighted loss … is not positive`, `lower
+bound … not proved`, `upper bound … not proved`.
 
 # Worker dose certificates
 

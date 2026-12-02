@@ -18,6 +18,7 @@ kind                      producer
 ``forced-vibration``      ``forced_vibration_certificate``
 ``vibration-decay``       ``vibration_decay_certificate``
 ``static-equilibrium``    ``static_equilibrium_certificate``
+``k-eff-bounds``          ``k_eff_certificate``
 ``worker-dose``           ``worker_dose_certificate``
 ``cash-flow``             ``cash_flow_certificate``
 ========================  ==========================================================
@@ -1163,6 +1164,55 @@ def static_equilibrium_certificate(applied, reactions, force_tolerance=None,
     return {"kind": "static-equilibrium", "applied": [w(*a) for a in applied],
             "reactions": [w(*r) for r in reactions],
             "forceTolerance": _rat(tf), "momentTolerance": _rat(tm)}
+
+
+# ---------------------------------------------------------------------------
+# Bounds of the multiplication factor (kind = "k-eff-bounds")
+# ---------------------------------------------------------------------------
+
+def _solve_float(A, b):
+    """Gaussian elimination with partial pivoting (floats)."""
+    n = len(A)
+    M = [list(map(float, row)) + [float(b[i])] for i, row in enumerate(A)]
+    for c in range(n):
+        p = max(range(c, n), key=lambda r: abs(M[r][c]))
+        M[c], M[p] = M[p], M[c]
+        for r in range(c + 1, n):
+            f = M[r][c] / M[c][c]
+            for k in range(c, n + 1):
+                M[r][k] -= f * M[c][k]
+    x = [0.0] * n
+    for i in reversed(range(n)):
+        x[i] = (M[i][n] - sum(M[i][k] * x[k] for k in range(i + 1, n))) / M[i][i]
+    return x
+
+
+def k_eff_certificate(loss, production, iterations: int = 300,
+                      step=Fraction(1, 10**6), digits: int = 10**9) -> dict:
+    """A ``k-eff-bounds`` certificate for ``F φ = k M φ`` with loss matrix ``M`` and
+    production matrix ``F`` (fractions). The importance comes from a floating-point
+    power iteration on the transposed problem; the bracket is then computed exactly
+    from it and rounded outwards to ``step``."""
+    n = len(loss)
+    M = [[Fraction(x) for x in row] for row in loss]
+    F = [[Fraction(x) for x in row] for row in production]
+    Mt = [[M[i][j] for i in range(n)] for j in range(n)]
+    w = [1.0] * n
+    for _ in range(iterations):
+        w = _solve_float(Mt, [sum(float(F[i][j]) * w[i] for i in range(n)) for j in range(n)])
+        top = max(abs(x) for x in w)
+        w = [x / top for x in w]
+    v = [Fraction(round(x * digits), digits) for x in w]
+    wm = [sum(v[i] * M[i][j] for i in range(n)) for j in range(n)]
+    wf = [sum(v[i] * F[i][j] for i in range(n)) for j in range(n)]
+    if min(wm) <= 0:
+        raise ValueError("the weighted losses are not all positive: no bracket found")
+    ratios = [f / m for f, m in zip(wf, wm)]
+    mat = lambda A: [[_rat(x) for x in row] for row in A]
+    return {"kind": "k-eff-bounds", "loss": mat(M), "production": mat(F),
+            "importance": [_rat(x) for x in v],
+            "lower": _rat(min(ratios) // step * step),
+            "upper": _rat(-(-max(ratios) // step) * step)}
 
 
 # ---------------------------------------------------------------------------

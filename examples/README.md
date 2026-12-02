@@ -222,6 +222,12 @@ frequency, the amplitude (13 mm) exceeds the limit and no certificate is
 produced. Files: `valid_forced_machine_1500rpm.json`,
 `invalid_forced_{limit_too_strict,wrong_speed}.json`.
 
+## Multiplication factor (nuclear)
+
+`python/k_eff.py` brackets `k` for a two-group slab reactor model (invented
+data): a thin slab is proved subcritical, a thick one supercritical. Files:
+`valid_keff_*.json`, `invalid_keff_*.json`.
+
 ## Worker doses (nuclear)
 
 `python/worker_dose.py` certifies monthly doses against the regulation of a
