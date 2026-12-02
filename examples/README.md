@@ -222,6 +222,13 @@ frequency, the amplitude (13 mm) exceeds the limit and no certificate is
 produced. Files: `valid_forced_machine_1500rpm.json`,
 `invalid_forced_{limit_too_strict,wrong_speed}.json`.
 
+## Worker doses (nuclear)
+
+`python/worker_dose.py` certifies monthly doses against the regulation of a
+chosen country, here France (Code du travail,
+R. 4451-6 to R. 4451-8), with a named reading of "twelve consecutive months".
+All doses are invented. Files: `valid_dose_*.json`, `invalid_dose_*.json`.
+
 ## Global equilibrium (mechanics)
 
 `python/equilibrium.py` certifies the global equilibrium of a 3D frame load

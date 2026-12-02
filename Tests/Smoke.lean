@@ -821,7 +821,7 @@ example {ι : Type} [Fintype ι] (Dref Tref z N₀ : ℝ) (hD : 0 < Dref) (hN : 
 /-! ## Compliance (an invented rule, for the test only) -/
 
 /-- A reference to the invented rule. -/
-def testRef (clause : String) : RuleRef := ⟨"EngFacts tests", "invented", "1", clause, "none"⟩
+def testRef (clause : String) : RuleRef := ⟨"EngFacts tests", "invented", "1", clause, .none⟩
 
 /-- Cases `(height, inspected)`: above 10, the height is limited to 20 and an
 inspection is required. -/
@@ -859,7 +859,7 @@ def heb200 (N : ℚ) (p₁ p₂ p₃ : Prop) : EN1993.Compression where
   inertia := 20030000
   length := 4000
   curve := .c
-  national := ⟨⟨"EngFacts tests", "invented", "1", "1", "none"⟩, 1, 1⟩
+  national := ⟨.france, ⟨"EngFacts tests", "invented", "1", "1", .none⟩, 1, 1⟩
   ClassAtMost3 := p₁
   CurveFromTable62 := p₂
   TorsionNotGoverning := p₃
@@ -876,5 +876,36 @@ example (p₁ p₂ p₃ : Prop) :
     ¬ (heb200 1500000 p₁ p₂ p₃).Check (98696 / 10000) (1034 / 1000) := by
   norm_num [EN1993.Compression.Check, EN1993.Compression.ratio, heb200, EN1993.phi,
     EN1993.Curve.alpha, EN1993.plateau, piSqCertified]
+
+/-! ## Nuclear engineering, regulations as data -/
+
+/-- `k = 0.9`, one source neutron: never more than ten neutrons. -/
+example (t : ℕ) : Nuclear.generation (9 / 10 : ℚ) 1 0 t ≤ 10 := by
+  have h := Nuclear.generation_le (k := (9 / 10 : ℚ)) (s := 1) (n₀ := 0) (m := 1 / 10)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) le_rfl t
+  norm_num at h ⊢
+  exact h
+
+/-- `k_eff = 0.93`, uncertainty `0.01`, margin `0.05` (invented): within it. -/
+example (p : Prop) (k : ℝ) : (⟨93 / 100, 1 / 100, 1 / 20, p, k⟩ :
+    Nuclear.Configuration).Below := by
+  norm_num [Nuclear.Configuration.Below]
+
+/-- `k_eff = 0.95` with the same uncertainty and margin is not. -/
+example (p : Prop) (k : ℝ) : ¬ (⟨95 / 100, 1 / 100, 1 / 20, p, k⟩ :
+    Nuclear.Configuration).Below := by
+  norm_num [Nuclear.Configuration.Below]
+
+/-- 20 mSv in each of two Januaries is within 20 mSv per twelve calendar months, not per
+thirteen months. -/
+example : Nuclear.MonthsOK 12 .calendarMonths 20 [20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20] ∧
+    ¬ Nuclear.MonthsOK 12 .anyDay 20 [20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20] := by
+  decide +kernel
+
+/-- The country is a parameter: France has a regulation, Italy has none yet. -/
+example : (Nuclear.DoseRegulation.find? "FR" "code-travail-dose-v1").isSome ∧
+    Nuclear.DoseRegulation.find? "IT" "code-travail-dose-v1" = none ∧
+    (Country.parse? "IT").isSome ∧ (Country.parse? "XX") = none := by
+  decide +kernel
 
 end EngFacts.Tests

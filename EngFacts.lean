@@ -11,6 +11,7 @@ import EngFacts.Cert.Civil.Truss.Stability
 import EngFacts.Cert.Core.Dynamics.Lyapunov
 import EngFacts.Cert.Economics.CashFlow
 import EngFacts.Cert.Electrical.Power.DCPowerFlow
+import EngFacts.Cert.Mechanical.Nuclear.WorkerDose
 import EngFacts.Cert.Mechanical.Statics.Equilibrium
 import EngFacts.Cert.Mechanical.Vibration.Decay
 import EngFacts.Cert.Mechanical.Vibration.Forced
@@ -27,6 +28,7 @@ import EngFacts.Civil.Truss.Statics
 import EngFacts.Civil.Truss.Strength
 import EngFacts.Core.Bounds
 import EngFacts.Core.Compliance
+import EngFacts.Core.Country
 import EngFacts.Core.Dynamics.Lyapunov.Continuous
 import EngFacts.Core.Dynamics.Lyapunov.Discrete
 import EngFacts.Core.Dynamics.Lyapunov.Disturbance
@@ -47,6 +49,9 @@ import EngFacts.Environmental.Treatment
 import EngFacts.EnvironmentalBiotech.Chemostat
 import EngFacts.IndustrialBiotech.EnzymeKinetics
 import EngFacts.Materials.Composites
+import EngFacts.Mechanical.Nuclear.CriticalitySafety
+import EngFacts.Mechanical.Nuclear.DoseLimits
+import EngFacts.Mechanical.Nuclear.Multiplication
 import EngFacts.Mechanical.Statics.Wrench
 import EngFacts.Mechanical.Vibration.Decay
 import EngFacts.Mechanical.Vibration.Forced

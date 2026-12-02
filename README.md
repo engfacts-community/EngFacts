@@ -78,6 +78,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Core.Units` | `Dim` (Physlib dimensions over the 7 SI base quantities), `Quantity d α`, `hooke`, units | dimension identities (`stiffness * length = force`, …) |
 | `Core.Bounds` | `Pos`, `NonNeg`, `InRange`, `PosUnit` | closure of positivity, unit conversion round trip |
 | `Core.Compliance` (Lean core only) | laws, regulations and standards: exact references, scope, requirements | compliance from checks **plus explicit evidence**; stricter rules |
+| `Core.Country` (Lean core only) | ISO 3166-1 country codes, jurisdictions | reading a code gives its country |
 | `Core.Graph` (Lean core only) | `Edge n`, `FinGraph n`, reachability | **decidable connectivity**: the checker is sound and complete |
 | `Core.FlowNetwork` | flows on graphs, continuity (Kirchhoff's current law), directed walks | **global balance**, **Tellegen's theorem** (any commutative ring), walks are unit flows, **weak duality along walks** |
 | `Core.Potential` | potential, ranking and Lyapunov functions on any step map | **amortised cost bound**, **ranking (iteration) bound**, geometric contraction |
@@ -100,6 +101,9 @@ checkers. Domains never import each other (checked in CI); see
 | `Civil.Truss.Determinacy` | stability, determinacy, mechanisms | right inverse ⇒ carries every load; mechanism ⇒ some load cannot be carried; over a field **exactly one exists** (Fredholm alternative); determinate ⇔ carries every load ∧ `m + r = d n` |
 | `Civil.Truss.Strength` | member strength; buckling under a named, versioned law (Euler, Johnson) | `\|N\| ≤ A σ_allow` and `\|N\| ≤` capacity of the chosen law, over `ℝ`, from exact rational checks |
 | `Civil.Truss.Assembly` | assembly sequences (Henneberg type I, from the ground or relative to the rigid motions) | a valid sequence leaves **no mechanism**, hence carries every load; certificates linear in the truss size |
+| `Mechanical.Nuclear.Multiplication` | neutron generations with factor `k` and a source | a margin below 1 **bounds the population for ever**; at `k ≥ 1` it grows without bound |
+| `Mechanical.Nuclear.CriticalitySafety` | criticality regulations, country as data; France: ASN decision 2014-DC-0462, articles 2-3, 2-4, 3-2.2 | exact checks plus explicit evidence give compliance; **compliance implies subcriticality** if the uncertainties are right |
+| `Mechanical.Nuclear.DoseLimits` | dose limits of workers, country as data; France: Code du travail R. 4451-6 to R. 4451-8 | monthly totals bound **every** period of consecutive months; compliance for a named reading of the law |
 | `Civil.Steel.EN1993Compression` | Eurocode 3 (EN 1993-1-1:2005): class 1–3 members in axial compression, national factors as parameters | reduction factor well defined, `0 < χ ≤ 1`; exact checks plus explicit evidence give **compliance with the transcribed clauses** |
 | `Civil.Hydraulic.PipeNetwork` | water distribution networks: reservoirs, demands, head loss `r Q \|Q\|` | **mass balance**, **power balance**, dissipation bound, certified flow direction, for states with an explicit energy tolerance |
 
@@ -184,10 +188,11 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Civil.Truss.Stability` | JSON stability / mechanism / assembly certificates | soundness by construction |
 | `Cert.Core.Dynamics.Lyapunov` | JSON Lyapunov certificates (discrete and continuous time) | soundness by construction |
 | `Cert.Civil.Hydraulic.PipeNetwork`, `Cert.Electrical.Power.DCPowerFlow` | JSON pipe network and DC power flow certificates | soundness by construction |
+| `Cert.Mechanical.Nuclear.WorkerDose` | JSON worker dose certificates | soundness by construction |
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Economics.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-306 theorems in about 9,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~2,500
+329 theorems in about 10,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~3,200
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -201,7 +206,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-Twelve certificate kinds:
+Thirteen certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -215,6 +220,7 @@ Twelve certificate kinds:
 | `vibration-decay` | every free vibration decays at least like `e^{−αt}` | [`vibration_decay.py`](examples/python/vibration_decay.py) |
 | `forced-vibration` | the steady-state response to `F cos Ωt` stays within amplitude limits | [`forced_vibration.py`](examples/python/forced_vibration.py) |
 | `static-equilibrium` | applied loads and reactions balance (3D, within tolerances) | [`equilibrium.py`](examples/python/equilibrium.py) |
+| `worker-dose` | monthly doses respect the dose limits for workers of a chosen country (France so far) | [`worker_dose.py`](examples/python/worker_dose.py) |
 | `cash-flow` | exact NPV; IRR in a bracket (unique for conventional cash flows) | [`cash_flow.py`](examples/python/cash_flow.py) |
 | `pipe-network` | a water network state: continuity exact, energy within a tolerance | [`pipe_network.py`](examples/python/pipe_network.py) |
 
@@ -230,6 +236,7 @@ Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [forced vibration](schemas/forced-vibration.schema.json),
 [vibration decay](schemas/vibration-decay.schema.json),
 [static equilibrium](schemas/static-equilibrium.schema.json),
+[worker dose](schemas/worker-dose.schema.json),
 [cash flow](schemas/cash-flow.schema.json)), run
 `scripts/engfacts-check [--json] FILE...`, read the exit status
 (`0` verified, `1` rejected, `2` error).

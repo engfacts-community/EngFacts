@@ -64,7 +64,7 @@ def clause (c : String) : RuleRef where
   identifier := "EN 1993-1-1"
   edition := "2005 (with AC1 and AC2)"
   clause := c
-  jurisdiction := "none by itself; see the national annex and national law"
+  jurisdiction := .none
 
 /-- Buckling curves. Which one applies is given by Table 6.2. -/
 inductive Curve where
@@ -167,6 +167,8 @@ theorem chi_eq_one (k : Curve) {l : ℝ} (hl : 0 ≤ l) (h : l ≤ 1 / 5) : chi 
 
 /-- Partial factors chosen by a country, with the text that fixes them. -/
 structure NationalChoice where
+  /-- Country whose choices these are. -/
+  country : Country
   /-- The national annex or law. -/
   ref : RuleRef
   /-- `γ_M0`, 6.1(1). -/

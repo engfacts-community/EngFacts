@@ -47,6 +47,7 @@ if ! skip python && command -v python3 >/dev/null; then
   (cd "$HERE/python" && python3 forced_vibration.py >/dev/null) && record python-forced PASS || record python-forced FAIL
   (cd "$HERE/python" && python3 vibration_decay.py >/dev/null) && record python-decay PASS || record python-decay FAIL
   (cd "$HERE/python" && python3 cash_flow.py >/dev/null) && record python-cash_flow PASS || record python-cash_flow FAIL
+  (cd "$HERE/python" && python3 worker_dose.py >/dev/null) && record python-worker-dose PASS || record python-worker-dose FAIL
   (cd "$HERE/python" && python3 equilibrium.py >/dev/null) && record python-equilibrium PASS || record python-equilibrium FAIL
   (cd "$HERE/python" && python3 digital_controller.py >/dev/null) && record python-digital_controller PASS || record python-digital_controller FAIL
 else record python-lyapunov SKIPPED; fi

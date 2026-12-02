@@ -26,6 +26,10 @@ All notable changes to EngFacts are documented here. The format follows
 - `lakefile.toml`: description, keywords, license and homepage for Reservoir.
 - `CLAUDE.md`: guide for coding agents.
 
+- `Core.Country`: ISO 3166 country codes; `RuleRef.jurisdiction` is now typed.
+- `Mechanical.Nuclear`: neutron generations; criticality and worker dose regulations
+  as `Rule`s, with the country as data (France so far); new certificate kind
+  `worker-dose` with a Python producer.
 - `Civil.Steel.EN1993Compression`: Eurocode 3 clauses for members in axial
   compression, as a `Rule`.
 - `Core.Compliance`: compliance with laws, regulations and standards, separate

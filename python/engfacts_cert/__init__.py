@@ -18,6 +18,7 @@ kind                      producer
 ``forced-vibration``      ``forced_vibration_certificate``
 ``vibration-decay``       ``vibration_decay_certificate``
 ``static-equilibrium``    ``static_equilibrium_certificate``
+``worker-dose``           ``worker_dose_certificate``
 ``cash-flow``             ``cash_flow_certificate``
 ========================  ==========================================================
 
@@ -1162,6 +1163,30 @@ def static_equilibrium_certificate(applied, reactions, force_tolerance=None,
     return {"kind": "static-equilibrium", "applied": [w(*a) for a in applied],
             "reactions": [w(*r) for r in reactions],
             "forceTolerance": _rat(tf), "momentTolerance": _rat(tm)}
+
+
+# ---------------------------------------------------------------------------
+# Worker dose limits, by country (kind = "worker-dose")
+# ---------------------------------------------------------------------------
+
+#: France: transcription of the Code du travail, R. 4451-6 to R. 4451-8 (country, law).
+FR_CODE_TRAVAIL_V1 = ("FR", "code-travail-dose-v1")
+
+
+def worker_dose_certificate(whole_body, skin, extremities, lens, *, country: str, law: str,
+                            reading: str, group: str = "adult", unborn=None) -> dict:
+    """A ``worker-dose`` certificate: monthly doses in mSv, oldest first.
+    ``skin`` is for the most exposed 1 cm². ``country`` is an ISO 3166-1 two-letter
+    code and ``law`` a regulation of that country. ``reading`` says what
+    "consecutive months" means (``"calendar-months"`` or ``"any-day"``); it has no
+    default, because the law does not say. ``group`` is ``"adult"`` or ``"young"``."""
+    cert = {"kind": "worker-dose", "country": country, "law": law, "reading": reading, "group": group}
+    for name, doses in (("wholeBody", whole_body), ("skin", skin),
+                        ("extremities", extremities), ("lens", lens)):
+        cert[name] = [_rat(Fraction(x)) for x in doses]
+    if unborn is not None:
+        cert["unborn"] = _rat(Fraction(unborn))
+    return cert
 
 
 # ---------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 # Certificate formats
 
-EngFacts reads twelve kinds of certificates, distinguished by the `kind` field:
+EngFacts reads thirteen kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -14,6 +14,7 @@ EngFacts reads twelve kinds of certificates, distinguished by the `kind` field:
 | `"vibration-decay"` | every free vibration decays at least like `e^{−αt}` | [Vibration-decay certificates](#vibration-decay-certificates) |
 | `"forced-vibration"` | the steady-state response to a harmonic load stays within amplitude limits | [Forced-vibration certificates](#forced-vibration-certificates) |
 | `"static-equilibrium"` | applied loads and reactions balance (3D, within tolerances) | [Static-equilibrium certificates](#static-equilibrium-certificates) |
+| `"worker-dose"` | monthly doses respect the limits for workers of a chosen country | [Worker dose certificates](#worker-dose-certificates) |
 | `"cash-flow"` | exact NPV; an IRR lies in a bracket (unique for conventional cash flows) | [Cash-flow certificates](#cash-flow-certificates) |
 | `"pipe-network"` | a water network state satisfies continuity exactly and energy within a tolerance | [Pipe network certificates](#pipe-network-certificates) |
 
@@ -614,6 +615,39 @@ deformations, or the load model.
 
 **Error messages**: shape errors; `force balance fails along X: |ΣF| = … > …`,
 `moment balance about the origin fails about Y: |ΣM| = … > …`.
+
+# Worker dose certificates
+
+A `worker-dose` certificate gives the monthly doses of a worker and claims
+that they respect a regulation. The country is a parameter; only France is
+transcribed so far (Code du travail, R. 4451-6 to R. 4451-8). Schema:
+[`schemas/worker-dose.schema.json`](../schemas/worker-dose.schema.json);
+authoritative definitions: `EngFacts/Mechanical/Nuclear/DoseLimits.lean`,
+`EngFacts/Cert/Mechanical/Nuclear/WorkerDose.lean`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `country` | ISO 3166-1 two-letter code, e.g. `"FR"` | country of the regulation |
+| `law` | `"code-travail-dose-v1"` | named, versioned regulation of that country |
+| `reading` | `"calendar-months"` or `"any-day"` | when a period of consecutive months may start |
+| `group` | `"adult"` or `"young"` | eighteen or more; sixteen or seventeen |
+| `wholeBody`, `skin`, `extremities`, `lens` | rationals, same length | mSv per month, oldest first; `skin` is the most exposed 1 cm² |
+| `unborn` | rational | optional: mSv from the declaration of pregnancy to birth |
+
+**What it proves** (`VerifiedWorkerDose.compliesGiven`): every worker whose
+real doses are bounded by these totals complies with the transcribed articles.
+With `unborn`, one duty remains to be shown by evidence: keeping that dose as
+low as reasonably possible.
+
+**Limits.** The French text does not say on which day the twelve months may start. With
+`any-day`, thirteen months are checked against the limit: a refusal does not
+prove a breach. Doses before the first month are not counted. Emergencies,
+radon, zones, classification and the public are not covered. Not reviewed by a
+lawyer or a radiation protection expert.
+
+**Error messages**: shape errors, `negative dose`, unknown `country`, `law`, `reading` or
+`group`, `R. 4451-6: wholeBody exceeds 20 mSv over …`, `R. 4451-7: unborn must
+be below 1 mSv`.
 
 # Cash-flow certificates
 

@@ -25,7 +25,8 @@ Goal: a complete, general and useful community library. Public repository:
   (units, signs, simplifications). Never claim that a real structure or device is safe.
 - Work over exact numbers (`ℤ`, `ℚ`, any field). Every Bool checker has a soundness theorem.
 - Fields never import each other: shared code moves to `Core`. Nothing outside `Cert` imports `Cert`.
-- Import specific Mathlib files. `Core.Graph` and `Core.Compliance` import nothing.
+- Import specific Mathlib files. `Core.Graph` and `Core.Country` import nothing;
+  `Core.Compliance` imports only `Core.Country`.
 - `Core.Units` uses Physlib's dimensions; import only `Physlib.Units.*`. The Physlib, Mathlib and
   Lean versions move together.
 - No magic numbers. Make every constant a parameter, or name, document and cite it. A design check
@@ -33,6 +34,8 @@ Goal: a complete, general and useful community library. Public repository:
 - Engineering is not only applied physics: in some domains, complying with a law or standard is the
   proof. Keep mathematical, model and compliance claims apart (`docs/architecture.md`). Never
   transcribe a rule from memory: cite issuer, edition, clause and jurisdiction, and have it reviewed.
+- The country is a parameter (`Core.Country`, ISO 3166): a national regulation is data, never a
+  type, module or certificate kind of its own.
 - Never post issues, comments or messages in the user's name; draft the text instead.
 - Lines of at most 100 characters; standard file header; any warning fails CI.
 

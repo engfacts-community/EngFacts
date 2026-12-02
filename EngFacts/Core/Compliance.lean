@@ -3,6 +3,8 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
+import EngFacts.Core.Country
+
 /-!
 # Compliance with laws, regulations and standards
 
@@ -40,7 +42,7 @@ not show that the transcription is faithful, that the case data are true,
 that the rule is in force at the place and date, or that an authority agrees.
 Compliance does not imply physical safety, and a safe design need not comply:
 either direction needs its own theorem (`Guarantees`). Rules are data of type
-`Rule`; none is built in. Only Lean core (`Init`) is imported.
+`Rule`; none is built in. Only `Core.Country` and Lean core are imported.
 
 ## Tags
 
@@ -60,7 +62,7 @@ structure RuleRef where
   /-- Article or clause. -/
   clause : String
   /-- Where it has legal force; a standard may have none by itself. -/
-  jurisdiction : String
+  jurisdiction : Jurisdiction
   deriving DecidableEq, Repr
 
 /-- One requirement of a rule, on cases of type `Case`. -/

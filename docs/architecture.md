@@ -15,7 +15,8 @@ Domains (FORD fields; each imports Core and its own modules only)
   Civil (2.1)        Truss.{Mesh, Boundary, Equilibrium, Statics, Determinacy, Assembly,
                      Strength};  Steel.EN1993Compression;  Hydraulic.PipeNetwork
   Electrical (2.2)   Power.DCPowerFlow;  Control.{Feedback, Delay}
-  Mechanical (2.3)   Statics.Wrench;  Vibration.{Linear, Forced, Decay}
+  Mechanical (2.3)   Statics.Wrench;  Nuclear.{Multiplication, CriticalitySafety, DoseLimits};
+                     Vibration.{Linear, Forced, Decay}
   Chemical (2.4) Stoichiometry   Materials (2.5) Composites   Medical (2.6) Pharmacokinetics
   Environmental (2.7) Treatment   EnvironmentalBiotech (2.8) Chemostat ◄── Core.Saturation
   IndustrialBiotech (2.9) EnzymeKinetics ◄── Core.Saturation   Nanotechnology (2.10) SizeEffects

@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/engfacts-community/EngFacts/schemas/worker-dose.schema.json",
+  "title": "EngFacts worker dose certificate",
+  "description": "Structural shape only; doses in mSv, oldest month first, four lists of the same length. The limits are checked by engfacts-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "country",
+    "law",
+    "reading",
+    "group",
+    "wholeBody",
+    "skin",
+    "extremities",
+    "lens"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "worker-dose"
+    },
+    "country": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$",
+      "description": "ISO 3166-1 two-letter code"
+    },
+    "law": {
+      "type": "string",
+      "description": "name of a regulation of the country"
+    },
+    "reading": {
+      "enum": [
+        "calendar-months",
+        "any-day"
+      ]
+    },
+    "group": {
+      "enum": [
+        "adult",
+        "young"
+      ]
+    },
+    "wholeBody": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "skin": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "extremities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "lens": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "unborn": {
+      "$ref": "#/$defs/rat"
+    }
+  }
+}
