@@ -26,6 +26,8 @@ All notable changes to EngFacts are documented here. The format follows
 - `lakefile.toml`: description, keywords, license and homepage for Reservoir.
 - `CLAUDE.md`: guide for coding agents.
 
+- `Core.Compliance`: compliance with laws, regulations and standards, separate
+  from claims about models.
 - Fortran example producer (`examples/fortran`).
 - Buckling laws with a name and a version: `euler` 1, `johnson-parabola` 1.
 - Electrical, thermal and chemical dimensions.

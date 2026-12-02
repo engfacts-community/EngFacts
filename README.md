@@ -77,6 +77,7 @@ checkers. Domains never import each other (checked in CI); see
 |---|---|---|
 | `Core.Units` | `Dim` (Physlib dimensions over the 7 SI base quantities), `Quantity d α`, `hooke`, units | dimension identities (`stiffness * length = force`, …) |
 | `Core.Bounds` | `Pos`, `NonNeg`, `InRange`, `PosUnit` | closure of positivity, unit conversion round trip |
+| `Core.Compliance` (Lean core only) | laws, regulations and standards: exact references, scope, requirements | compliance from checks **plus explicit evidence**; stricter rules |
 | `Core.Graph` (Lean core only) | `Edge n`, `FinGraph n`, reachability | **decidable connectivity**: the checker is sound and complete |
 | `Core.FlowNetwork` | flows on graphs, continuity (Kirchhoff's current law), directed walks | **global balance**, **Tellegen's theorem** (any commutative ring), walks are unit flows, **weak duality along walks** |
 | `Core.Potential` | potential, ranking and Lyapunov functions on any step map | **amortised cost bound**, **ranking (iteration) bound**, geometric contraction |
@@ -185,7 +186,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Economics.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-288 theorems in about 8,600 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~2,500
+293 theorems in about 8,700 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~2,500
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages

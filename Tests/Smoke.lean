@@ -818,4 +818,27 @@ example {ι : Type} [Fintype ι] (Dref Tref z N₀ : ℝ) (hD : 0 < Dref) (hN : 
     N₀ * ∏ i, (10 : ℝ) ^ (-(t i / Thermal.dValue 10 Dref Tref z (T i))) ≤ N₀ * (10 : ℝ) ^ (-12 : ℝ) :=
   Thermal.survivors_le (by norm_num) hD Tref z N₀ 12 hN t T hF
 
+/-! ## Compliance (an invented rule, for the test only) -/
+
+/-- A reference to the invented rule. -/
+def testRef (clause : String) : RuleRef := ⟨"EngFacts tests", "invented", "1", clause, "none"⟩
+
+/-- Cases `(height, inspected)`: above 10, the height is limited to 20 and an
+inspection is required. -/
+def testRule : Rule (Nat × Prop) := ⟨[
+  ⟨testRef "1", fun c => 10 < c.1, fun c => c.1 ≤ 20⟩,
+  ⟨testRef "2", fun c => 10 < c.1, fun c => c.2⟩]⟩
+
+/-- The height is checked; the inspection is left to evidence. -/
+theorem testRule_given (p : Prop) : testRule.CompliesGiven [testRef "2"] (15, p) := by
+  simp [Rule.CompliesGiven, testRule, testRef]
+
+/-- With evidence of the inspection, the case complies. -/
+example (p : Prop) (hp : p) : testRule.Complies (15, p) :=
+  (testRule_given p).complies (by simp [testRule, testRef, hp])
+
+/-- Too high: no evidence can help. -/
+example (p : Prop) : ¬ testRule.Complies (30, p) := by
+  simp [Rule.Complies, testRule]
+
 end EngFacts.Tests

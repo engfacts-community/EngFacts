@@ -68,6 +68,7 @@ is an EngFacts decision, recorded here:
 | Module | Contents |
 |---|---|
 | `Core.Units`, `Core.Bounds` | physical dimensions and units; positivity and range refinements |
+| `Core.Compliance` | compliance with laws, regulations and standards |
 | `Core.Graph`, `Core.FlowNetwork` | finite graphs and connectivity; flows, continuity, Tellegen's theorem, walks as unit flows |
 | `Core.QuadForm`, `Core.QuadForm.Deriv` | quadratic forms, exact positive-semidefiniteness certificates, derivatives along trajectories |
 | `Core.Potential` | potential, ranking and Lyapunov functions on any step map |

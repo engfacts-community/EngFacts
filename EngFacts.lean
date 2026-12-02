@@ -25,6 +25,7 @@ import EngFacts.Civil.Truss.Mesh
 import EngFacts.Civil.Truss.Statics
 import EngFacts.Civil.Truss.Strength
 import EngFacts.Core.Bounds
+import EngFacts.Core.Compliance
 import EngFacts.Core.Dynamics.Lyapunov.Continuous
 import EngFacts.Core.Dynamics.Lyapunov.Discrete
 import EngFacts.Core.Dynamics.Lyapunov.Disturbance

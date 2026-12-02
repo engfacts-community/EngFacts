@@ -7,7 +7,7 @@ Module paths below are relative to `EngFacts/`; see
 
 ```
 Core (foundations, FORD 1.1 / 1.3)
-  Units (Physlib)   Bounds   Graph (Init) ── FlowNetwork   Potential   Saturation
+  Compliance (Init)   Units (Physlib)   Bounds   Graph (Init) ── FlowNetwork   Potential   Saturation
   QuadForm ── QuadForm.Deriv
   Dynamics: StateSpace ── Stability ── Lyapunov.{Discrete, Continuous, Disturbance}
                 │                │                              │
@@ -36,6 +36,20 @@ The layering is checked in CI by `scripts/check_layers.py`.
 `Core.Units` depends only on the dimensions of Physlib, and `Core.Graph` only on Lean core, so they build in
 seconds. Other modules import the **specific** Mathlib files they need,
 never `import Mathlib`.
+
+## Kinds of claim
+
+Engineering builds on mathematics and physics but is not reducible to them.
+EngFacts keeps three kinds of claim apart, and never turns one into another
+without a theorem:
+
+| Claim | Example | What it rests on |
+|---|---|---|
+| mathematical | a balanced flow conserves mass | Lean |
+| about a model | the axial force is below Euler's formula | Lean, and the model being suitable |
+| compliance | the case meets clause X of law Y, edition Z | Lean, a faithful transcription, true data, evidence |
+
+In some domains the third kind is the one that counts (`Core.Compliance`).
 
 ## Design principles
 
