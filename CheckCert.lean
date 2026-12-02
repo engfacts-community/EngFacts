@@ -54,7 +54,8 @@ certificates report `"verdict": "amplitude-ok"`, `"dofs"` and `"omega"`;
 decay certificates report `"verdict": "decays"`, `"dofs"` and `"alpha"`;
 equilibrium certificates report `"verdict": "balanced"`, `"wrenches"`,
 `"forceTolerance"` and `"momentTolerance"`; worker doses report
-`"verdict": "within-limits"`, `"country"`, `"law"`, `"reading"`, `"months"` and `"evidenceNeeded"`; cash flows report
+`"verdict": "within-limits"`,
+`"country"`, `"law"`, `"reading"`, `"months"` and `"evidenceNeeded"`; cash flows report
 `"verdict"` (`"irr-bracketed"` or `"npv"`), `"npv"` at the discount rate,
 `"irrBracket"` and `"conventional"`), or
 `{"file": ..., "ok": false, "error": "..."}`.
@@ -215,11 +216,12 @@ def main (args : List String) : IO UInt32 := do
         let months := V.totals.wholeBody.length
         let evidence := if V.unborn.isSome then
           V.regulation.evidence.map (·.clause) else []
-        report true [("kind", kind), ("verdict", "within-limits"), ("country", V.regulation.country.code),
-          ("law", V.regulation.name),
+        report true [("kind", kind), ("verdict", "within-limits"),
+          ("country", V.regulation.country.code), ("law", V.regulation.name),
           ("reading", reading), ("months", months), ("evidenceNeeded", toJson evidence)]
-          (s!"  (within the limits of {V.regulation.country.code} {V.regulation.name}, " ++
-            s!"reading {reading}, for the recorded doses; evidence still needed: {evidence}; months = {months})")
+          (s!"  (within the limits of {V.regulation.country.code} " ++
+            s!"{V.regulation.name}, reading {reading}, for the recorded doses; " ++
+            s!"evidence still needed: {evidence}; months = {months})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"
