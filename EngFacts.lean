@@ -54,6 +54,7 @@ import EngFacts.Environmental.Treatment
 import EngFacts.EnvironmentalBiotech.Chemostat
 import EngFacts.IndustrialBiotech.EnzymeKinetics
 import EngFacts.Materials.Composites
+import EngFacts.Mechanical.Nuclear.Containment
 import EngFacts.Mechanical.Nuclear.CoreCooling
 import EngFacts.Mechanical.Nuclear.CoreDesign
 import EngFacts.Mechanical.Nuclear.CriticalitySafety
@@ -62,11 +63,14 @@ import EngFacts.Mechanical.Nuclear.DoseLimits
 import EngFacts.Mechanical.Nuclear.FuelRod
 import EngFacts.Mechanical.Nuclear.FuelUse
 import EngFacts.Mechanical.Nuclear.KEff
+import EngFacts.Mechanical.Nuclear.LatticeBenchmarks
 import EngFacts.Mechanical.Nuclear.Multiplication
 import EngFacts.Mechanical.Nuclear.Plant
 import EngFacts.Mechanical.Nuclear.PointKinetics
+import EngFacts.Mechanical.Nuclear.PressureEquipment
 import EngFacts.Mechanical.Nuclear.PublishedBenchmarks
 import EngFacts.Mechanical.Nuclear.Shielding
+import EngFacts.Mechanical.Nuclear.SteamGenerator
 import EngFacts.Mechanical.Nuclear.ThermalBenchmarks
 import EngFacts.Mechanical.Nuclear.Validation
 import EngFacts.Mechanical.Nuclear.Xenon

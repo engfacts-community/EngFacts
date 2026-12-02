@@ -115,6 +115,10 @@ checkers. Domains never import each other (checked in CI); see
 | `Mechanical.Nuclear.Xenon` | iodine and xenon | equilibrium and saturation; xenon rises after a shutdown **exactly** when `γ_X λ_X < γ_I s` |
 | `Mechanical.Nuclear.FuelUse` | fissile stock at constant power | cycle length; breeding |
 | `Mechanical.Nuclear.ThermalBenchmarks` | 140 published experiments with low-enriched uranium in water | the worst bias; refused for applications, since no range was published |
+| `Mechanical.Nuclear.LatticeBenchmarks` | 34 published experiments, with their range | worst bias; **anything outside the range is refused** |
+| `Mechanical.Nuclear.SteamGenerator` | hot water boils water through tubes | heat bounds; **fewer tubes never transfer more heat** |
+| `Mechanical.Nuclear.Containment` | pressure after a steam release; leaks | within the design pressure; bound of the loss |
+| `Mechanical.Nuclear.PressureEquipment` | pressure equipment rules by country (France: orders of 1999 and 2015) | compliance, with the evidence left visible |
 | `Mechanical.Nuclear.Plant` | fuel pool, supplies, safety trains, net power; France: ASN guide 22 (a recommendation) | time to boil; a store lasts; checks leave only the failure assumptions |
 | `Mechanical.Thermal.HeatCycle` | heat cycle of any power plant | **no cycle beats Carnot**; waste heat and cooling water |
 | `Mechanical.Pressure.ThinVessel` | thin cylinder under pressure | force balance; **thick vessels are refused** |
@@ -209,7 +213,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Economics.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-405 theorems in about 12,500 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,200
+425 theorems in about 13,200 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,400
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages

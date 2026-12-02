@@ -972,4 +972,41 @@ example : (⟨1, 100, 5⟩ : Pressure.Vessel).Check 10 30 ∧
 example : (⟨80, 1⟩ : Nuclear.Store).Covers 72 ∧ ¬ (⟨70, 1⟩ : Nuclear.Store).Covers 72 := by
   decide +kernel
 
+/-! ## Lattices, steam generator, containment, pressure equipment -/
+
+/-- A use between the two lattices is accepted; power reactor enrichment is refused. -/
+example : (⟨Nuclear.latticeCode, Nuclear.latticePoint (82 / 100),
+      ⟨9 / 10, 5 / 1000, 5 / 100, True, 0⟩⟩ : Nuclear.Application).Check
+        (Nuclear.latticeValidation 2) ∧
+    ¬ (⟨Nuclear.latticeCode, [("enrichment", 4), ("pelletDiameter", 52578 / 100000),
+      ("pitch", 82 / 100), ("temperature", 25), ("boron", 0)],
+      ⟨9 / 10, 5 / 1000, 5 / 100, True, 0⟩⟩ : Nuclear.Application).Check
+        (Nuclear.latticeValidation 2) := by
+  decide +kernel
+
+/-- Invented steam generator: accepted in the tested range, refused outside it. -/
+example : (⟨10, 30, 320, 280⟩ : Nuclear.SteamGenerator).Check
+      [[("speed", 1)], [("speed", 5)]] [("speed", 3)] 300 ∧
+    ¬ (⟨10, 30, 320, 280⟩ : Nuclear.SteamGenerator).Check
+      [[("speed", 1)], [("speed", 5)]] [("speed", 6)] 300 := by
+  decide +kernel
+
+/-- Invented containment: accepted in the tested range, refused outside it. -/
+example : (⟨1000, 100, 300, 1 / 2⟩ : Nuclear.Containment).Check
+      [[("T", 300)], [("T", 450)]] [("T", 400)] 1000 400 400 ∧
+    ¬ (⟨1000, 100, 300, 1 / 2⟩ : Nuclear.Containment).Check
+      [[("T", 300)], [("T", 450)]] [("T", 500)] 1000 400 400 := by
+  decide +kernel
+
+/-- Invented steels: 50 J is enough at 590 MPa and not at 600 MPa. -/
+example : ∀ R ∈ Nuclear.materialRegulations,
+    R.Holds ⟨22 / 100, 50, 590⟩ ∧ ¬ R.Holds ⟨22 / 100, 50, 600⟩ := by
+  decide +kernel
+
+/-- Invented circuit: a test at 1.2 times the design pressure passes, 1.19 does not. -/
+example : ∀ R ∈ Nuclear.circuitRegulations,
+    R.Check ⟨100, 100, 100, 105, 115, 120, 10, ⟨2, 2, 2, 2, 2⟩, True⟩ ∧
+    ¬ R.Check ⟨100, 100, 100, 105, 115, 119, 10, ⟨2, 2, 2, 2, 2⟩, True⟩ := by
+  decide +kernel
+
 end EngFacts.Tests
