@@ -26,13 +26,16 @@ members).
 * `FinGraph.connectedFromB_sound`: a `true` answer of the checker implies
   `ConnectedFrom` (via `expand_sound`, `reachClosureAux_sound`,
   `reachClosure_sound`).
+* `FinGraph.connectedFromB_iff`, `FinGraph.connected_iff`: the checker is also
+  complete, so `Reach`, `ConnectedFrom` and `Connected` are decidable.
 * `FinGraph.Reach.trans`, `FinGraph.Reach.symm`,
   `FinGraph.connected_of_connectedFrom`.
 
 ## Implementation notes
 
-Only Lean core (`Init`) is imported. Completeness of the checker
-(`Connected → connectedFromB = true`) is on the roadmap.
+Only Lean core (`Init`) is imported. Completeness is a counting argument:
+every round either marks a new vertex or changes nothing from then on, and
+there are only `n` vertices to mark.
 
 ## Tags
 
@@ -169,6 +172,102 @@ theorem Reach.symm {g : FinGraph n} {a b : Fin n} (h : g.Reach a b) : g.Reach b 
 /-- Connectivity from one vertex implies full connectivity. -/
 theorem connected_of_connectedFrom {s : Fin n} (h : g.ConnectedFrom s) : g.Connected :=
   fun a b => Reach.trans (h a).symm (h b)
+
+/-! ### Completeness: connectivity is decidable -/
+
+/-- Marking more elements, with at least one new one, strictly raises the count. -/
+private theorem countP_lt {α : Type} {p q : α → Bool} (hpq : ∀ a, p a = true → q a = true)
+    {x : α} (hp : p x = false) (hq : q x = true) :
+    ∀ {l : List α}, x ∈ l → l.countP p < l.countP q
+  | [], h => by cases h
+  | a :: l, h => by
+    have hle : l.countP p ≤ l.countP q := List.countP_mono_left fun b _ => hpq b
+    rw [List.countP_cons, List.countP_cons]
+    rcases List.mem_cons.mp h with rfl | h
+    · simp only [hp, hq]
+      simp only [Bool.false_eq_true, ite_false, ite_true]
+      omega
+    · have ih := countP_lt hpq hp hq h
+      have hpa := hpq a
+      cases ha : p a <;> cases hb : q a <;> simp_all <;> omega
+
+/-- `expand` never unmarks a vertex. -/
+theorem le_expand (m : Fin n → Bool) (v : Fin n) (h : m v = true) : g.expand m v = true := by
+  simp [expand, h]
+
+/-- After `k` rounds, either the marking is stable or more than `k` vertices are marked. -/
+private theorem stable_or_lt_count (s : Fin n) : ∀ k,
+    g.expand (g.reachClosureAux s k) = g.reachClosureAux s k ∨
+      k < (List.finRange n).countP (g.reachClosureAux s k)
+  | 0 => .inr (List.countP_pos_iff.mpr ⟨s, List.mem_finRange s, by simp [reachClosureAux]⟩)
+  | k + 1 => by
+    rcases stable_or_lt_count s k with h | h
+    · left
+      show g.expand (g.expand _) = g.expand _
+      rw [h, h]
+    · by_cases hs : ∀ v, g.expand (g.reachClosureAux s k) v = true →
+          g.reachClosureAux s k v = true
+      · left
+        have e : g.expand (g.reachClosureAux s k) = g.reachClosureAux s k :=
+          funext fun v => Bool.eq_iff_iff.mpr ⟨hs v, g.le_expand _ v⟩
+        show g.expand (g.expand _) = g.expand _
+        rw [e, e]
+      · right
+        obtain ⟨v, hv⟩ := Classical.not_forall.mp hs
+        obtain ⟨hq, hp⟩ := Classical.not_imp.mp hv
+        have hlt := countP_lt (g.le_expand (g.reachClosureAux s k))
+          (Bool.eq_false_iff.mpr hp) hq (List.mem_finRange v)
+        exact Nat.lt_of_le_of_lt h hlt
+
+/-- After `n` rounds the marking is stable. -/
+theorem expand_reachClosure (s : Fin n) :
+    g.expand (g.reachClosure s) = g.reachClosure s := by
+  rcases g.stable_or_lt_count s n with h | h
+  · exact h
+  · have hle := List.countP_le_length (p := g.reachClosureAux s n) (l := List.finRange n)
+    rw [List.length_finRange] at hle
+    omega
+
+/-- Vertices stay marked in every later round. -/
+theorem reachClosureAux_self (s : Fin n) : ∀ k, g.reachClosureAux s k s = true
+  | 0 => by simp [reachClosureAux]
+  | k + 1 => g.le_expand _ s (reachClosureAux_self s k)
+
+/-- **Completeness** of the reachability checker: it marks every reachable vertex. -/
+theorem reachClosure_complete {s v : Fin n} (h : g.Reach s v) : g.reachClosure s v = true := by
+  induction h with
+  | refl => exact g.reachClosureAux_self s n
+  | tail _ hadj ih =>
+    obtain ⟨e, he, hej⟩ := hadj
+    rw [← g.expand_reachClosure s]
+    simp only [expand, Bool.or_eq_true, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq]
+    right
+    rcases hej with ⟨rfl, hv⟩ | ⟨rfl, hu⟩
+    · exact ⟨e, he, .inl ⟨ih, hv⟩⟩
+    · exact ⟨e, he, .inr ⟨ih, hu⟩⟩
+
+/-- The reachability checker answers `true` exactly for the reachable vertices. -/
+theorem reachClosure_iff {s v : Fin n} : g.reachClosure s v = true ↔ g.Reach s v :=
+  ⟨g.reachClosure_sound s v, g.reachClosure_complete⟩
+
+/-- The connectivity checker answers `true` exactly when every vertex is reachable. -/
+theorem connectedFromB_iff {s : Fin n} : g.connectedFromB s = true ↔ g.ConnectedFrom s :=
+  ⟨g.connectedFromB_sound s, fun h =>
+    List.all_eq_true.mpr fun v _ => g.reachClosure_complete (h v)⟩
+
+/-- An undirected graph is connected exactly when one given vertex reaches all others. -/
+theorem connected_iff (s : Fin n) : g.Connected ↔ g.ConnectedFrom s :=
+  ⟨fun h => h s, g.connected_of_connectedFrom⟩
+
+instance (s v : Fin n) : Decidable (g.Reach s v) := decidable_of_iff _ g.reachClosure_iff
+
+instance (s : Fin n) : Decidable (g.ConnectedFrom s) :=
+  decidable_of_iff _ g.connectedFromB_iff
+
+/-- Connectivity is decidable (checked from vertex `0`; trivial without vertices). -/
+instance decidableConnected : {n : Nat} → (g : FinGraph n) → Decidable g.Connected
+  | 0, _ => isTrue fun s => s.elim0
+  | _ + 1, g => decidable_of_iff _ (g.connected_iff 0).symm
 
 end FinGraph
 

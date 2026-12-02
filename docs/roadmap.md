@@ -99,8 +99,8 @@ See [state-of-the-art.md](state-of-the-art.md) §9. In short:
   in 2.4 (reactor balances) and 2.7 (mass balances of water bodies).
 
 ## Next
-- **Graph**: completeness of `connectedFromB` (`Connected → checker = true`),
-  making it a decision procedure (`Decidable g.Connected`).
+- **Graph** (done): the connectivity checker is complete, so `Connected` is
+  decidable.
 - **Civil**:
   - Laman's theorem in 2D: Henneberg type-II moves, then the generic
     characterisation (type-I sequences are done, `Civil.Truss.Assembly`);

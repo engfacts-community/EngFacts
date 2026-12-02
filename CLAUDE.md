@@ -1,0 +1,64 @@
+# EngFacts
+
+Lean 4 library of engineering models with proved theorems, plus checkers for results computed by
+other programs. A solver in any language writes a JSON certificate with exact fractions; a Lean
+checker accepts it (with a proof) or says what is wrong. The solver is never trusted.
+
+Goal: a complete, general and useful community library. Public repository:
+`engfacts-community/EngFacts` (Apache-2.0). Website: https://engfacts-community.github.io/EngFacts/
+
+## Where things are
+
+- `EngFacts/Core/`: shared foundations. `EngFacts/<Field>/`: one folder per OECD FORD field.
+  `EngFacts/Cert/`: JSON checkers, same tree as the models they check.
+- `CheckCert.lean`: the command-line checker, run through `scripts/engfacts-check`.
+- `Tests/`: checked when built. `examples/certificates/`: `valid_*` must pass, `invalid_*` must fail.
+- `python/engfacts_cert/`: Python producers. `examples/{python,cpp,java,rust}`: example producers.
+- `schemas/`: JSON Schemas. `action.yml`: the reusable GitHub Action.
+- `docs/organization.md` (layout, module template), `docs/roadmap.md`,
+  `docs/certificate-format.md`, `docs/paper/`.
+
+## Rules (CONTRIBUTING.md has the full list)
+
+- No `sorry`, `admit` or `native_decide`. Only the three standard axioms; CI checks every declaration.
+- Every definition and public theorem has a docstring saying what it means and what it does not
+  (units, signs, simplifications). Never claim that a real structure or device is safe.
+- Work over exact numbers (`ℤ`, `ℚ`, any field). Every Bool checker has a soundness theorem.
+- Fields never import each other: shared code moves to `Core`. Nothing outside `Cert` imports `Cert`.
+- Import specific Mathlib files. `Core.Units` and `Core.Graph` import nothing.
+- `Core.Units` is frozen in the roadmap, but issue #3 and `docs/organization.md` ask to extend it.
+  Ask the user before changing it.
+- Lines of at most 100 characters; standard file header; any warning fails CI.
+
+## Commands
+
+```bash
+lake exe cache get                   # first time; never build Mathlib
+nice -n 19 lake build --wfail && nice -n 19 lake test
+python3 scripts/mk_all.py            # after adding a file: regenerates EngFacts.lean
+python3 scripts/check_layers.py      # import rules
+lake env lean scripts/Lint.lean
+lake env lean --run scripts/CheckAxioms.lean
+scripts/engfacts-check examples/certificates/valid_*.json
+```
+
+`scripts/ci_local.sh` runs the Lean CI job, but rebuilds EngFacts from scratch. Prefer GitHub
+Actions for full runs.
+
+## When changing things
+
+- New module: run `mk_all.py`, add a test, update the README table, `docs/organization.md`,
+  `docs/architecture.md` and `CHANGELOG.md`.
+- New certificate kind: also the dispatch in `CheckCert.lean`, schema, `docs/certificate-format.md`,
+  Python producer, valid and invalid examples.
+- Release: the version is in `lakefile.toml`, `python/pyproject.toml`, `CITATION.cff`, `README.md`
+  and `CHANGELOG.md`. Tag `vX.Y.Z`; Reservoir reads these tags.
+- Sign commits off (`git commit -s`).
+
+## Reservoir
+
+There is no upload. Reservoir scans GitHub and needs a public non-fork repository, a root
+`lake-manifest.json`, a recognised open-source license and 2 stars. All are met. Its scan uses GitHub
+code search, so a repository missing from that search is not found. Check the listing at
+https://reservoir.lean-lang.org/@engfacts-community/engfacts. The package details it shows come from
+`lakefile.toml` (preview: `lake reservoir-config`) and from the GitHub description and topics.

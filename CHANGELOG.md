@@ -21,6 +21,13 @@ All notable changes to EngFacts are documented here. The format follows
   - 2.11 `Other.Food.ThermalProcessing`: D, z and F values.
 - `Core.Saturation`: saturation kinetics shared by 2.8 and 2.9.
 - `scripts/check_layers.py` registers all eleven FORD 2 fields.
+- `Core.Graph`: the connectivity checker is complete (`connectedFromB_iff`);
+  `Reach`, `ConnectedFrom` and `Connected` are decidable.
+- `lakefile.toml`: description, keywords, license and homepage for Reservoir.
+- `CLAUDE.md`: guide for coding agents.
+
+### Removed
+- Python build outputs that were committed by mistake.
 
 ## [0.3.0] - 2026-12-01
 

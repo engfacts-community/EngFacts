@@ -23,3 +23,7 @@ docs/paper/build.log
 .elan/
 site/
 docbuild/
+
+# Python packaging
+python/build/
+*.egg-info/

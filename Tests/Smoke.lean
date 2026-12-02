@@ -43,6 +43,11 @@ example : tri.Connected :=
 /-- Two disjoint vertices are *not* reported connected. -/
 example : (⟨[]⟩ : FinGraph 2).connectedFromB 0 = false := by decide
 
+/-- Connectivity is decidable, in both directions. -/
+example : tri.Connected := by decide +kernel
+example : ¬ (⟨[]⟩ : FinGraph 2).Connected := by decide +kernel
+example : (⟨[]⟩ : FinGraph 0).Connected := by decide +kernel
+
 /-! ## Control: discrete LTI -/
 
 /-- Discretised double integrator (unit step) over `ℤ`. -/

@@ -1,5 +1,13 @@
 name = "engfacts"
 version = "0.3.0"
+# Read by Reservoir (https://reservoir.lean-lang.org).
+description = "Machine-checked engineering models and proof-carrying certificate checkers"
+keywords = ["engineering", "formal-verification", "certificates", "control-theory",
+  "structural-engineering", "mechanics", "power-systems", "units"]
+homepage = "https://engfacts-community.github.io/EngFacts/"
+license = "Apache-2.0"
+licenseFiles = ["LICENSE"]
+readmeFile = "README.md"
 defaultTargets = ["EngFacts"]
 testDriver = "Tests"
 # Mathlib uses the Lean module system; EngFacts files are deliberately not

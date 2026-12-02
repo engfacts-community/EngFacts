@@ -1,7 +1,0 @@
-README.md
-pyproject.toml
-engfacts_cert/__init__.py
-engfacts_cert.egg-info/PKG-INFO
-engfacts_cert.egg-info/SOURCES.txt
-engfacts_cert.egg-info/dependency_links.txt
-engfacts_cert.egg-info/top_level.txt
