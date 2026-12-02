@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/engfacts-community/EngFacts/schemas/core-cooling.schema.json",
+  "title": "EngFacts core cooling certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "country",
+    "law",
+    "cladding",
+    "oxidation",
+    "hydrogen"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "core-cooling"
+    },
+    "country": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$"
+    },
+    "law": {
+      "type": "string"
+    },
+    "cladding": {
+      "$ref": "#/$defs/rat"
+    },
+    "oxidation": {
+      "$ref": "#/$defs/rat"
+    },
+    "hydrogen": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

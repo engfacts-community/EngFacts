@@ -1,6 +1,6 @@
 # Certificate formats
 
-EngFacts reads fourteen kinds of certificates, distinguished by the `kind` field:
+EngFacts reads sixteen kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -15,6 +15,8 @@ EngFacts reads fourteen kinds of certificates, distinguished by the `kind` field
 | `"forced-vibration"` | the steady-state response to a harmonic load stays within amplitude limits | [Forced-vibration certificates](#forced-vibration-certificates) |
 | `"static-equilibrium"` | applied loads and reactions balance (3D, within tolerances) | [Static-equilibrium certificates](#static-equilibrium-certificates) |
 | `"k-eff-bounds"` | the multiplication factor of a discrete reactor model lies in a bracket | [Multiplication factor certificates](#multiplication-factor-certificates) |
+| `"k-eff-validation"` | a calculation is subcritical, inside the range of its benchmarks | [Validation certificates](#validation-certificates) |
+| `"core-cooling"` | accident results respect the criteria of a country | [Core cooling certificates](#core-cooling-certificates) |
 | `"worker-dose"` | monthly doses respect the limits for workers of a chosen country | [Worker dose certificates](#worker-dose-certificates) |
 | `"cash-flow"` | exact NPV; an IRR lies in a bracket (unique for conventional cash flows) | [Cash-flow certificates](#cash-flow-certificates) |
 | `"pipe-network"` | a water network state satisfies continuity exactly and energy within a tolerance | [Pipe network certificates](#pipe-network-certificates) |
@@ -640,6 +642,44 @@ covered. Existence of a non-negative flux is not proved.
 
 **Error messages**: shape errors, `weighted loss … is not positive`, `lower
 bound … not proved`, `upper bound … not proved`.
+
+# Validation certificates
+
+A `k-eff-validation` certificate gives a program, its benchmarks with their
+parameters, and a calculation. Schema:
+[`schemas/k-eff-validation.schema.json`](../schemas/k-eff-validation.schema.json);
+authoritative definitions: `EngFacts/Core/Validity.lean`,
+`EngFacts/Mechanical/Nuclear/Validation.lean`,
+`EngFacts/Cert/Mechanical/Nuclear/Validation.lean`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `program`, `library` | strings | validated program and nuclear data, with versions |
+| `benchmarks` | list of `measured`, `uncertainty`, `calculated`, `parameters` | experiments and their calculation |
+| `application` | `program`, `library`, `parameters`, `calculated`, `uncertainty`, `margin` | the calculation to accept |
+
+**Range.** It is computed from the benchmarks: every parameter of the
+application must lie between two of them, and no parameter may be left out.
+Another program or library is refused. **Out of range there is no proof.**
+
+**What it proves** (`VerifiedValidation.keffTrue_lt_one`): the real `k` is below `1`, if evidence
+shows that in range the code errs no more than on the benchmarks.
+
+**Limits.** One parameter at a time: unusual combinations and gaps between
+benchmarks are not detected. Unrecorded parameters cannot be checked.
+
+**Error messages**: shape errors, `out of range: …`, `uncertainty is less than the worst
+bias …`, `k with uncertainty is not below 1 …`.
+
+# Core cooling certificates
+
+A `core-cooling` certificate gives `cladding` (°C), `oxidation` and `hydrogen`
+(fractions), with `country` and `law`. Schema:
+[`schemas/core-cooling.schema.json`](../schemas/core-cooling.schema.json); definitions:
+`EngFacts/Mechanical/Nuclear/CoreCooling.lean`,
+`EngFacts/Cert/Mechanical/Nuclear/CoreCooling.lean`. Transcribed so far: `US`,
+`10-cfr-50.46-v1`. Coolable geometry and long-term cooling remain evidence; the calculation
+itself is not checked.
 
 # Worker dose certificates
 

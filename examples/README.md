@@ -228,6 +228,12 @@ produced. Files: `valid_forced_machine_1500rpm.json`,
 data): a thin slab is proved subcritical, a thick one supercritical. Files:
 `valid_keff_*.json`, `invalid_keff_*.json`.
 
+## Validation and core cooling (nuclear)
+
+`python/nuclear_validation.py`: a calculation accepted inside the range of its
+benchmarks and refused outside (invented data), and core cooling criteria by
+country. Files: `*_validation_*.json`, `*_cooling_*.json`.
+
 ## Worker doses (nuclear)
 
 `python/worker_dose.py` certifies monthly doses against the regulation of a

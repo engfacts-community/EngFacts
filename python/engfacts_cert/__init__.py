@@ -19,6 +19,8 @@ kind                      producer
 ``vibration-decay``       ``vibration_decay_certificate``
 ``static-equilibrium``    ``static_equilibrium_certificate``
 ``k-eff-bounds``          ``k_eff_certificate``
+``k-eff-validation``      ``k_eff_validation_certificate``
+``core-cooling``          ``core_cooling_certificate``
 ``worker-dose``           ``worker_dose_certificate``
 ``cash-flow``             ``cash_flow_certificate``
 ========================  ==========================================================
@@ -1213,6 +1215,34 @@ def k_eff_certificate(loss, production, iterations: int = 300,
             "importance": [_rat(x) for x in v],
             "lower": _rat(min(ratios) // step * step),
             "upper": _rat(-(-max(ratios) // step) * step)}
+
+
+# ---------------------------------------------------------------------------
+# Validation of a criticality code (kind = "k-eff-validation"), core cooling
+# ---------------------------------------------------------------------------
+
+def k_eff_validation_certificate(code, benchmarks, application) -> dict:
+    """A ``k-eff-validation`` certificate. ``code`` is ``(program, library)``;
+    ``benchmarks`` are ``(measured, uncertainty, calculated, parameters)``;
+    ``application`` is ``(code, parameters, calculated, uncertainty, margin)``;
+    parameters are dictionaries. The checker refuses an application whose
+    parameters are outside the benchmarks: nothing is checked here."""
+    q = lambda x: _rat(Fraction(x))
+    par = lambda d: [{"name": n, "value": q(v)} for n, v in d.items()]
+    used, params, calc, unc, margin = application
+    return {"kind": "k-eff-validation", "program": code[0], "library": code[1],
+            "benchmarks": [{"measured": q(m), "uncertainty": q(u), "calculated": q(c),
+                            "parameters": par(d)} for m, u, c, d in benchmarks],
+            "application": {"program": used[0], "library": used[1], "parameters": par(params),
+                            "calculated": q(calc), "uncertainty": q(unc), "margin": q(margin)}}
+
+
+def core_cooling_certificate(cladding, oxidation, hydrogen, *, country: str, law: str) -> dict:
+    """A ``core-cooling`` certificate: peak cladding temperature in °C, oxidation
+    and hydrogen as fractions, against a regulation of a country (ISO 3166-1)."""
+    q = lambda x: _rat(Fraction(x))
+    return {"kind": "core-cooling", "country": country, "law": law, "cladding": q(cladding),
+            "oxidation": q(oxidation), "hydrogen": q(hydrogen)}
 
 
 # ---------------------------------------------------------------------------

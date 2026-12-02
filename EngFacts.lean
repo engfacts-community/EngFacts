@@ -11,7 +11,9 @@ import EngFacts.Cert.Civil.Truss.Stability
 import EngFacts.Cert.Core.Dynamics.Lyapunov
 import EngFacts.Cert.Economics.CashFlow
 import EngFacts.Cert.Electrical.Power.DCPowerFlow
+import EngFacts.Cert.Mechanical.Nuclear.CoreCooling
 import EngFacts.Cert.Mechanical.Nuclear.KEff
+import EngFacts.Cert.Mechanical.Nuclear.Validation
 import EngFacts.Cert.Mechanical.Nuclear.WorkerDose
 import EngFacts.Cert.Mechanical.Statics.Equilibrium
 import EngFacts.Cert.Mechanical.Vibration.Decay
@@ -40,8 +42,10 @@ import EngFacts.Core.Graph
 import EngFacts.Core.Potential
 import EngFacts.Core.QuadForm
 import EngFacts.Core.QuadForm.Deriv
+import EngFacts.Core.Redundancy
 import EngFacts.Core.Saturation
 import EngFacts.Core.Units
+import EngFacts.Core.Validity
 import EngFacts.Economics.DiscountedCashFlow
 import EngFacts.Electrical.Control.Delay
 import EngFacts.Electrical.Control.Feedback
@@ -59,12 +63,16 @@ import EngFacts.Mechanical.Nuclear.FuelRod
 import EngFacts.Mechanical.Nuclear.FuelUse
 import EngFacts.Mechanical.Nuclear.KEff
 import EngFacts.Mechanical.Nuclear.Multiplication
+import EngFacts.Mechanical.Nuclear.Plant
 import EngFacts.Mechanical.Nuclear.PointKinetics
 import EngFacts.Mechanical.Nuclear.PublishedBenchmarks
 import EngFacts.Mechanical.Nuclear.Shielding
+import EngFacts.Mechanical.Nuclear.ThermalBenchmarks
 import EngFacts.Mechanical.Nuclear.Validation
 import EngFacts.Mechanical.Nuclear.Xenon
+import EngFacts.Mechanical.Pressure.ThinVessel
 import EngFacts.Mechanical.Statics.Wrench
+import EngFacts.Mechanical.Thermal.HeatCycle
 import EngFacts.Mechanical.Vibration.Decay
 import EngFacts.Mechanical.Vibration.Forced
 import EngFacts.Mechanical.Vibration.Linear

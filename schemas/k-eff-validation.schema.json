@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/engfacts-community/EngFacts/schemas/k-eff-validation.schema.json",
+  "title": "EngFacts validated subcriticality certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "program",
+    "library",
+    "benchmarks",
+    "application"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "k-eff-validation"
+    },
+    "program": {
+      "type": "string"
+    },
+    "library": {
+      "type": "string"
+    },
+    "benchmarks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "measured",
+          "uncertainty",
+          "calculated",
+          "parameters"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "measured": {
+            "$ref": "#/$defs/rat"
+          },
+          "uncertainty": {
+            "$ref": "#/$defs/rat"
+          },
+          "calculated": {
+            "$ref": "#/$defs/rat"
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/parameter"
+            }
+          }
+        }
+      }
+    },
+    "application": {
+      "type": "object",
+      "required": [
+        "program",
+        "library",
+        "parameters",
+        "calculated",
+        "uncertainty",
+        "margin"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "program": {
+          "type": "string"
+        },
+        "library": {
+          "type": "string"
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/parameter"
+          }
+        },
+        "calculated": {
+          "$ref": "#/$defs/rat"
+        },
+        "uncertainty": {
+          "$ref": "#/$defs/rat"
+        },
+        "margin": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "parameter": {
+      "type": "object",
+      "required": [
+        "name",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    }
+  }
+}

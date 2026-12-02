@@ -44,13 +44,13 @@ namespace EngFacts
 namespace Nuclear
 
 /-- Godiva (HMF001-002). -/
-def godiva : Benchmark := ⟨1, 1 / 1000, 100019 / 100000⟩
+def godiva : Benchmark := ⟨1, 1 / 1000, 100019 / 100000, []⟩
 
 /-- Jezebel (PMF001-001). -/
-def jezebel : Benchmark := ⟨1, 2 / 1000, 100010 / 100000⟩
+def jezebel : Benchmark := ⟨1, 2 / 1000, 100010 / 100000, []⟩
 
 /-- Jezebel-23 (UMF001-001). -/
-def jezebel23 : Benchmark := ⟨1, 2 / 1000, 99983 / 100000⟩
+def jezebel23 : Benchmark := ⟨1, 2 / 1000, 99983 / 100000, []⟩
 
 /-- The three benchmarks. -/
 def fastBenchmarks : List Benchmark := [godiva, jezebel, jezebel23]

@@ -36,6 +36,8 @@ Goal: a complete, general and useful community library. Public repository:
   transcribe a rule from memory: cite issuer, edition, clause and jurisdiction, and have it reviewed.
 - The country is a parameter (`Core.Country`, ISO 3166): a national regulation is data, never a
   type, module or certificate kind of its own.
+- A validated model must refuse use outside its range: use `Core.Validity` (the proof needs
+  membership in the range), with the range computed from the tests.
 - Never post issues, comments or messages in the user's name; draft the text instead.
 - Lines of at most 100 characters; standard file header; any warning fails CI.
 

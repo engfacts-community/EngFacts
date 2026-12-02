@@ -3,6 +3,7 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
+import EngFacts.Core.Validity
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Tactic.FieldSimp
@@ -17,6 +18,7 @@ import Mathlib.Tactic.Positivity
 * `Nuclear.pelletTemp`: temperature in a pellet with uniform heat source.
 * `Nuclear.outletTemp`: coolant temperature after it took the power `Q`.
 * `Nuclear.DNBOK`: margin to the departure from nucleate boiling.
+* `Nuclear.DNBValidated`: the same, refused outside the range of the correlation.
 
 ## Main statements
 
@@ -114,6 +116,24 @@ theorem DNBOK.flux_lt_of_error {Z : Type} {limit e : ℝ} {critical actual real 
   have h1 := mul_le_mul_of_nonneg_left (h z).2 he.le
   have h2 := lt_mul_of_one_lt_left (h z).1 hl
   linarith [hr z]
+
+/-- **Boiling margin with a validated correlation**: every state must be in the
+range of the correlation, or there is no proof. -/
+def DNBValidated {X Z : Type} (m : ValidatedModel X) (limit : ℚ) (state : Z → X)
+    (actual : Z → ℚ) : Prop :=
+  ∀ z, m.Valid (state z) ∧ 0 < actual z ∧
+    limit * actual z ≤ m.formula (state z) * (1 - m.error)
+
+/-- The real critical flux exceeds the flux everywhere. -/
+theorem DNBValidated.flux_lt {X Z : Type} {m : ValidatedModel X} {limit : ℚ} {state : Z → X}
+    {actual : Z → ℚ} {real : X → ℚ} (h : DNBValidated m limit state actual)
+    (hm : m.Correct real) (hl : 1 < limit) (z : Z) : actual z < real (state z) :=
+  (lt_mul_of_one_lt_left (h z).2.1 hl).trans_le (m.le_of_le hm (h z).1 (h z).2.2)
+
+/-- One state out of range and nothing is proved. -/
+theorem not_dnbValidated {X Z : Type} {m : ValidatedModel X} {limit : ℚ} {state : Z → X}
+    {actual : Z → ℚ} {z : Z} (hz : ¬ m.Valid (state z)) :
+    ¬ DNBValidated m limit state actual := fun h => hz (h z).1
 
 end Nuclear
 

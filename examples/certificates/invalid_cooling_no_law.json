@@ -1,0 +1,17 @@
+{
+ "kind": "core-cooling",
+ "country": "FR",
+ "law": "10-cfr-50.46-v1",
+ "cladding": {
+  "num": 1150,
+  "den": 1
+ },
+ "oxidation": {
+  "num": 1,
+  "den": 10
+ },
+ "hydrogen": {
+  "num": 1,
+  "den": 200
+ }
+}

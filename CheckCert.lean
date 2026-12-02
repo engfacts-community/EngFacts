@@ -9,7 +9,9 @@ import EngFacts.Cert.Core.Dynamics.Lyapunov
 import EngFacts.Cert.Economics.CashFlow
 import EngFacts.Cert.Electrical.Power.DCPowerFlow
 import EngFacts.Cert.Civil.Hydraulic.PipeNetwork
+import EngFacts.Cert.Mechanical.Nuclear.CoreCooling
 import EngFacts.Cert.Mechanical.Nuclear.KEff
+import EngFacts.Cert.Mechanical.Nuclear.Validation
 import EngFacts.Cert.Mechanical.Nuclear.WorkerDose
 import EngFacts.Cert.Mechanical.Vibration.Decay
 import EngFacts.Cert.Mechanical.Statics.Equilibrium
@@ -25,7 +27,7 @@ Run through the wrapper (no native build of Mathlib required):
 scripts/engfacts-check [--json] CERT.json [CERT.json ...]
 ```
 
-Fourteen certificate kinds are recognised by the `kind` field:
+Sixteen certificate kinds are recognised by the `kind` field:
 `truss-equilibrium` (the default when `kind` is absent), `truss-design`
 (equilibrium plus member strength and buckling, see
 `EngFacts/Cert/Civil/Truss/Design.lean`), `truss-stability`
@@ -33,8 +35,8 @@ Fourteen certificate kinds are recognised by the `kind` field:
 `ctlti-lyapunov` (see `EngFacts/Cert/Core/Dynamics/Lyapunov.lean`), and
 `pipe-network` (see `EngFacts/Cert/Civil/Hydraulic/`), `dc-power-flow` (see
 `EngFacts/Cert/Electrical/Power/`), `vibration-frequency`, `forced-vibration`,
-`vibration-decay`, `static-equilibrium`, `k-eff-bounds` and
-`worker-dose` (see `EngFacts/Cert/Mechanical/`),
+`vibration-decay`, `static-equilibrium`, `k-eff-bounds`,
+`k-eff-validation`, `core-cooling` and `worker-dose` (see `EngFacts/Cert/Mechanical/`),
 and `cash-flow` (see
 `EngFacts/Cert/Economics/CashFlow.lean`).
 
@@ -57,7 +59,9 @@ decay certificates report `"verdict": "decays"`, `"dofs"` and `"alpha"`;
 equilibrium certificates report `"verdict": "balanced"`, `"wrenches"`,
 `"forceTolerance"` and `"momentTolerance"`; multiplication factors
 report `"verdict"` (`"subcritical"`, `"supercritical"` or `"k-bounded"`), `"unknowns"`,
-`"lower"` and `"upper"`; worker doses report
+`"lower"` and `"upper"`; validations report
+`"verdict": "validated-subcritical"`, `"benchmarks"` and `"evidenceNeeded"`; core cooling reports
+`"verdict": "within-limits"`, `"country"`, `"law"` and `"evidenceNeeded"`; worker doses report
 `"verdict": "within-limits"`,
 `"country"`, `"law"`, `"reading"`, `"months"` and `"evidenceNeeded"`; cash flows report
 `"verdict"` (`"irr-bracketed"` or `"npv"`), `"npv"` at the discount rate,
@@ -219,6 +223,31 @@ def main (args : List String) : IO UInt32 := do
         report true [("kind", kind), ("verdict", verdict), ("unknowns", V.n),
           ("lower", toString V.lo), ("upper", toString V.hi)]
           s!"  ({verdict}: {V.lo} ≤ k ≤ {V.hi} for the discrete model; unknowns = {V.n})"
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "k-eff-validation" then
+      match verifyValidationJson contents with
+      | .ok V =>
+        let n := V.code.benchmarks.length
+        let evidence := ["in range, the code errs no more than on the benchmarks",
+          "the margin is sufficient"]
+        report true [("kind", kind), ("verdict", "validated-subcritical"), ("benchmarks", n),
+          ("evidenceNeeded", toJson evidence)]
+          (s!"  (subcritical, in the range of {n} benchmarks; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "core-cooling" then
+      match verifyCoolingJson contents with
+      | .ok V =>
+        let evidence := V.regulation.evidence.map fun r => s!"{r.identifier} {r.clause}"
+        report true [("kind", kind), ("verdict", "within-limits"),
+          ("country", V.regulation.country.code), ("law", V.regulation.name),
+          ("evidenceNeeded", toJson evidence)]
+          (s!"  (within the limits of {V.regulation.country.code} {V.regulation.name}; " ++
+            s!"evidence still needed: {evidence})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

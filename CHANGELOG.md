@@ -32,6 +32,11 @@ All notable changes to EngFacts are documented here. The format follows
 - `Core.Compliance`: `RuleRef.force` (binding, recommendation or standard).
 - `Mechanical.Nuclear`: `CoreDesign` (French guide 22), `Xenon`, `FuelUse`,
   `PublishedBenchmarks`.
+- `Core.Validity`: validated models need a proof that they are used in range;
+  kind `k-eff-validation` refuses anything outside its benchmarks.
+- The rest of a nuclear plant: `Mechanical.Nuclear.Plant`, `Mechanical.Thermal.HeatCycle`,
+  `Mechanical.Pressure.ThinVessel`, `Core.Redundancy`; kind `core-cooling`.
+- `Mechanical.Nuclear.ThermalBenchmarks`: 140 published experiments.
 - `Core.Country`: ISO 3166 country codes; `RuleRef.jurisdiction` is now typed.
 - `Mechanical.Nuclear`: neutron generations; criticality and worker dose regulations
   as `Rule`s, with the country as data (France so far); new certificate kind
