@@ -24,6 +24,7 @@ from engfacts_cert import (ENGFACTS_HOME, check, core_cooling_certificate,
                            k_eff_validation_certificate)
 
 CODE = ("demo-code 1.0", "demo-library 1")
+FRENCH_GUIDE = "technical-guidelines-2000-surge-line-v1"
 BENCHMARKS = [
     (1, F(1, 1000), F(1002, 1000), {"enrichment": F(2), "moderation": F(2)}),
     (1, F(2, 1000), F(999, 1000), {"enrichment": F(5), "moderation": F(4)}),
@@ -43,7 +44,8 @@ def cooling(cladding, country="US", law="10-cfr-50.46-v1"):
 
 
 def main() -> int:
-    good = {"validation_in_range": case(), "cooling_us": cooling(1150)}
+    good = {"validation_in_range": case(), "cooling_us": cooling(1150),
+            "cooling_fr": cooling(1150, "FR", FRENCH_GUIDE)}
     bad = {
         "validation_enrichment": case(enrichment=F(6)),
         "validation_moderation": case(moderation=F(1)),
@@ -52,6 +54,7 @@ def main() -> int:
         "validation_missing_parameter": case(parameters={"enrichment": F(4)}),
         "validation_uncertainty": case(uncertainty=F(1, 1000)),
         "cooling_too_hot": cooling(1205),
+        "cooling_fr_at_limit": cooling(1200, "FR", FRENCH_GUIDE),
         "cooling_no_law": cooling(1150, country="FR"),
     }
     results = check(list(good.values()) + list(bad.values()))

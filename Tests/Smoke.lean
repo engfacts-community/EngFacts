@@ -924,7 +924,7 @@ example (p q : Prop) : ∀ R ∈ Nuclear.CoolingRegulation.find? "US" "10-cfr-50
     Nuclear.CoolingResult.Check ⟨1200, 1 / 10, 1 / 200, p, q⟩ R ∧
     ¬ Nuclear.CoolingResult.Check ⟨1205, 1 / 10, 1 / 200, p, q⟩ R := by
   simp [Nuclear.CoolingRegulation.find?, Nuclear.coolingRegulations, Nuclear.CoolingResult.Check,
-    Nuclear.celsius, Country.unitedStates]
+    Nuclear.CoolingRegulation.Within, Nuclear.celsius, Country.unitedStates]
   norm_num
 
 /-- Uncertainty `0.003` covers the worst bias of the published benchmarks. -/
@@ -1007,6 +1007,31 @@ example : ∀ R ∈ Nuclear.materialRegulations,
 example : ∀ R ∈ Nuclear.circuitRegulations,
     R.Check ⟨100, 100, 100, 105, 115, 120, 10, ⟨2, 2, 2, 2, 2⟩, True⟩ ∧
     ¬ R.Check ⟨100, 100, 100, 105, 115, 119, 10, ⟨2, 2, 2, 2, 2⟩, True⟩ := by
+  decide +kernel
+
+/-! ## Reference data -/
+
+/-- Between the rod experiments: accepted. Enrichment 5 % or too much boron: refused. -/
+example :
+    let use (e b : ℚ) : Nuclear.Application := ⟨Nuclear.rodCode,
+      [("enrichment", e), ("fissionEnergy", 3 / 10), ("pitch", 13 / 10), ("waterToFuel", 18 / 10),
+        ("hydrogenToFissile", 120), ("boron", b)], ⟨9 / 10, 2 / 100, 5 / 100, True, 0⟩⟩
+    (use 4 1000).Check (Nuclear.rodValidation (5 / 1000) 2) ∧
+      ¬ (use 5 1000).Check (Nuclear.rodValidation (5 / 1000) 2) ∧
+      ¬ (use 4 3000).Check (Nuclear.rodValidation (5 / 1000) 2) := by
+  decide +kernel
+
+/-- The building of the tests is in range; one ten times larger is refused. -/
+example :
+    Validity.InHull Nuclear.cvtrRange [("volume", Nuclear.cvtrVolume), ("steam", 7600)] ∧
+    ¬ Validity.InHull Nuclear.cvtrRange
+      [("volume", 10 * Nuclear.cvtrVolume), ("steam", 7600)] := by
+  decide +kernel
+
+/-- 1200 °C: within the American limit, not below the French one. -/
+example : ∀ R ∈ Nuclear.coolingRegulations,
+    (⟨1200, 1 / 10, 1 / 200, True, True⟩ : Nuclear.CoolingResult).Check R ↔
+      R.country = .unitedStates := by
   decide +kernel
 
 end EngFacts.Tests

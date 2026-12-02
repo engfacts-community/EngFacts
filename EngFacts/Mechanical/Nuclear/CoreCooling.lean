@@ -12,8 +12,8 @@ import Mathlib.Tactic.NormNum
 # Acceptance criteria of emergency core cooling, by country
 
 The criteria for a loss of coolant accident. The country is data
-(`CoolingRegulation`); the first one transcribed is the United States, whose
-text is public and gives numbers.
+(`CoolingRegulation`); the first one transcribed are the United States (a regulation) and
+France (a guide).
 
 ## Main definitions
 
@@ -35,6 +35,11 @@ fuel types and the definitions of oxidation are not covered; `CoolingResult`
 holds the results of a model the regulator accepts, which is evidence. Not
 reviewed by a nuclear safety expert. Other countries need other data, or
 other fields if their law has another structure.
+
+France: technical guidelines of 2000, section D.2.2, read in English, in our own words. It is
+a **recommendation** for new pressurized water reactors, and these numbers are written
+**for one accident**, the surge line break in reactor state A. Its limits are strict.
+Its other criteria (reactivity accidents, boiling crisis, overpressure) are not covered.
 
 ## Tags
 
@@ -79,6 +84,8 @@ structure CoolingRegulation where
   name : String
   /-- Numerical limits. -/
   limits : CoolingLimits
+  /-- The limits themselves are excluded ("lower than"). -/
+  strict : Bool
   /-- Peak cladding temperature. -/
   claddingRef : RuleRef
   /-- Oxidation. -/
@@ -99,16 +106,43 @@ private def cfrRef (paragraph : String) : RuleRef where
   jurisdiction := .country .unitedStates
   force := .binding
 
-/-- Regulations transcribed so far. -/
+/-- A section of the French and German technical guidelines, used in France. -/
+private def guidelinesRef (part : String) : RuleRef where
+  issuer := "Groupe permanent chargé des réacteurs (GPR) and German experts"
+  identifier := "Technical guidelines, next generation of pressurized water reactors"
+  edition := "adopted on 19 and 26 October 2000"
+  clause := "D.2.2, " ++ part
+  jurisdiction := .country .france
+  force := .recommendation
+
+/-- Regulations and guides transcribed so far. -/
 def coolingRegulations : List CoolingRegulation := [
   { country := .unitedStates
     name := "10-cfr-50.46-v1"
     limits := ⟨celsius 2200, 17 / 100, 1 / 100⟩
+    strict := false
     claddingRef := cfrRef "(b)(1)"
     oxidationRef := cfrRef "(b)(2)"
     hydrogenRef := cfrRef "(b)(3)"
     coolableRef := cfrRef "(b)(4)"
-    longTermRef := cfrRef "(b)(5)" }]
+    longTermRef := cfrRef "(b)(5)" },
+  { country := .france
+    name := "technical-guidelines-2000-surge-line-v1"
+    limits := ⟨1200, 17 / 100, 1 / 100⟩
+    strict := true
+    claddingRef := guidelinesRef "peak cladding temperature"
+    oxidationRef := guidelinesRef "cladding oxidation"
+    hydrogenRef := guidelinesRef "hydrogen"
+    coolableRef := guidelinesRef "no long deteriorated cooling"
+    longTermRef := guidelinesRef "long-term coolability, criterion justified by the designer" }]
+
+/-- A result against a limit. -/
+def CoolingRegulation.Within (R : CoolingRegulation) (x limit : ℚ) : Prop :=
+  x ≤ limit ∧ (R.strict = true → x ≠ limit)
+
+instance CoolingRegulation.decidableWithin (R : CoolingRegulation) (x limit : ℚ) :
+    Decidable (R.Within x limit) := by
+  unfold CoolingRegulation.Within; infer_instance
 
 /-- The regulation of a country with this name. -/
 def CoolingRegulation.find? (country name : String) : Option CoolingRegulation :=
@@ -117,9 +151,9 @@ def CoolingRegulation.find? (country name : String) : Option CoolingRegulation :
 /-- A regulation as a rule. -/
 def CoolingRegulation.rule (R : CoolingRegulation) : Rule CoolingResult where
   requirements := [
-    ⟨R.claddingRef, fun _ => True, fun c => c.cladding ≤ R.limits.cladding⟩,
-    ⟨R.oxidationRef, fun _ => True, fun c => c.oxidation ≤ R.limits.oxidation⟩,
-    ⟨R.hydrogenRef, fun _ => True, fun c => c.hydrogen ≤ R.limits.hydrogen⟩,
+    ⟨R.claddingRef, fun _ => True, fun c => R.Within c.cladding R.limits.cladding⟩,
+    ⟨R.oxidationRef, fun _ => True, fun c => R.Within c.oxidation R.limits.oxidation⟩,
+    ⟨R.hydrogenRef, fun _ => True, fun c => R.Within c.hydrogen R.limits.hydrogen⟩,
     ⟨R.coolableRef, fun _ => True, fun c => c.Coolable⟩,
     ⟨R.longTermRef, fun _ => True, fun c => c.LongTerm⟩]
 
@@ -129,8 +163,8 @@ def CoolingRegulation.evidence (R : CoolingRegulation) : List RuleRef :=
 
 /-- **Exact check** of the three numerical criteria. -/
 def CoolingResult.Check (c : CoolingResult) (R : CoolingRegulation) : Prop :=
-  c.cladding ≤ R.limits.cladding ∧ c.oxidation ≤ R.limits.oxidation ∧
-    c.hydrogen ≤ R.limits.hydrogen
+  R.Within c.cladding R.limits.cladding ∧ R.Within c.oxidation R.limits.oxidation ∧
+    R.Within c.hydrogen R.limits.hydrogen
 
 instance CoolingResult.decidableCheck (c : CoolingResult) (R : CoolingRegulation) :
     Decidable (c.Check R) := by

@@ -32,6 +32,8 @@ All notable changes to EngFacts are documented here. The format follows
 - `Core.Compliance`: `RuleRef.force` (binding, recommendation or standard).
 - `Mechanical.Nuclear`: `CoreDesign` (French guide 22), `Xenon`, `FuelUse`,
   `PublishedBenchmarks`.
+- `Mechanical.Nuclear.{RodBenchmarks, ContainmentTests}`: published experiments with their range.
+- Core cooling criteria: France (technical guidelines of 2000), with strict limits.
 - `Mechanical.Nuclear.LatticeBenchmarks`: 34 published experiments with their range.
 - `Mechanical.Nuclear.{SteamGenerator, Containment, PressureEquipment}`.
 - `Core.Validity`: validated models need a proof that they are used in range;

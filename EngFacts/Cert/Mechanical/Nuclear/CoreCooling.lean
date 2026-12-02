@@ -77,14 +77,14 @@ def verifyCooling (c : CoolingLit) : Except String VerifiedCooling := do
         {coolingRegulations.map fun R => s!"{R.country.code} {R.name}"})"
   checkVector "results" #[c.cladding, c.oxidation, c.hydrogen] 3
   if c.oxidation.toRat < 0 ∨ c.hydrogen.toRat < 0 then throw "results: negative fraction"
-  if h1 : c.cladding.toRat ≤ R.limits.cladding then
-    if h2 : c.oxidation.toRat ≤ R.limits.oxidation then
-      if h3 : c.hydrogen.toRat ≤ R.limits.hydrogen then
+  if h1 : R.Within c.cladding.toRat R.limits.cladding then
+    if h2 : R.Within c.oxidation.toRat R.limits.oxidation then
+      if h3 : R.Within c.hydrogen.toRat R.limits.hydrogen then
         pure ⟨R, fun p q => ⟨c.cladding.toRat, c.oxidation.toRat, c.hydrogen.toRat, p, q⟩,
           fun _ _ => ⟨h1, h2, h3⟩⟩
-      else throw s!"{R.hydrogenRef.clause}: hydrogen exceeds {R.limits.hydrogen}"
-    else throw s!"{R.oxidationRef.clause}: oxidation exceeds {R.limits.oxidation}"
-  else throw s!"{R.claddingRef.clause}: cladding exceeds {R.limits.cladding} °C"
+      else throw s!"{R.hydrogenRef.clause}: hydrogen is not within the limit {R.limits.hydrogen}"
+    else throw s!"{R.oxidationRef.clause}: oxidation is not within the limit {R.limits.oxidation}"
+  else throw s!"{R.claddingRef.clause}: cladding is not within the limit {R.limits.cladding} °C"
 
 /-- Parse a JSON string and `verifyCooling` it. -/
 def verifyCoolingJson (s : String) : Except String VerifiedCooling := do

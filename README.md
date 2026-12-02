@@ -116,6 +116,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Mechanical.Nuclear.FuelUse` | fissile stock at constant power | cycle length; breeding |
 | `Mechanical.Nuclear.ThermalBenchmarks` | 140 published experiments with low-enriched uranium in water | the worst bias; refused for applications, since no range was published |
 | `Mechanical.Nuclear.LatticeBenchmarks` | 34 published experiments, with their range | worst bias; **anything outside the range is refused** |
+| `Mechanical.Nuclear.RodBenchmarks` | 25 published experiments with light water reactor rods | worst bias; **refused outside the range** |
+| `Mechanical.Nuclear.ContainmentTests` | three steam tests of a real containment | the model never gives less than measured; other sizes refused |
 | `Mechanical.Nuclear.SteamGenerator` | hot water boils water through tubes | heat bounds; **fewer tubes never transfer more heat** |
 | `Mechanical.Nuclear.Containment` | pressure after a steam release; leaks | within the design pressure; bound of the loss |
 | `Mechanical.Nuclear.PressureEquipment` | pressure equipment rules by country (France: orders of 1999 and 2015) | compliance, with the evidence left visible |
@@ -213,7 +215,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Economics.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-425 theorems in about 13,200 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,400
+433 theorems in about 13,500 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,400
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -243,7 +245,7 @@ Sixteen certificate kinds:
 | `static-equilibrium` | applied loads and reactions balance (3D, within tolerances) | [`equilibrium.py`](examples/python/equilibrium.py) |
 | `k-eff-bounds` | the multiplication factor `k` of a reactor model lies in a bracket | [`k_eff.py`](examples/python/k_eff.py) |
 | `k-eff-validation` | a calculation is subcritical; **refused outside the range of its benchmarks** | [`nuclear_validation.py`](examples/python/nuclear_validation.py) |
-| `core-cooling` | accident results respect the criteria of a country (United States so far) | [`nuclear_validation.py`](examples/python/nuclear_validation.py) |
+| `core-cooling` | accident results respect the criteria of a country (United States; France, from a guide) | [`nuclear_validation.py`](examples/python/nuclear_validation.py) |
 | `worker-dose` | monthly doses respect the dose limits for workers of a chosen country (France so far) | [`worker_dose.py`](examples/python/worker_dose.py) |
 | `cash-flow` | exact NPV; IRR in a bracket (unique for conventional cash flows) | [`cash_flow.py`](examples/python/cash_flow.py) |
 | `pipe-network` | a water network state: continuity exact, energy within a tolerance | [`pipe_network.py`](examples/python/pipe_network.py) |

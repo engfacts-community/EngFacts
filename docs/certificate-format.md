@@ -678,7 +678,8 @@ A `core-cooling` certificate gives `cladding` (°C), `oxidation` and `hydrogen`
 [`schemas/core-cooling.schema.json`](../schemas/core-cooling.schema.json); definitions:
 `EngFacts/Mechanical/Nuclear/CoreCooling.lean`,
 `EngFacts/Cert/Mechanical/Nuclear/CoreCooling.lean`. Transcribed so far: `US`,
-`10-cfr-50.46-v1`. Coolable geometry and long-term cooling remain evidence; the calculation
+`10-cfr-50.46-v1` (a regulation), and `FR`, `technical-guidelines-2000-surge-line-v1` (a
+guide, for one accident, whose limits are strict: 1200 °C is refused). Coolable geometry and long-term cooling remain evidence; the calculation
 itself is not checked.
 
 # Worker dose certificates

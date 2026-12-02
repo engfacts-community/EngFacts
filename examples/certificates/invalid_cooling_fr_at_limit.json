@@ -1,0 +1,17 @@
+{
+ "kind": "core-cooling",
+ "country": "FR",
+ "law": "technical-guidelines-2000-surge-line-v1",
+ "cladding": {
+  "num": 1200,
+  "den": 1
+ },
+ "oxidation": {
+  "num": 1,
+  "den": 10
+ },
+ "hydrogen": {
+  "num": 1,
+  "den": 200
+ }
+}
