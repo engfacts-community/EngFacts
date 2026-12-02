@@ -30,3 +30,6 @@ docbuild/
 # Python packaging
 python/build/
 *.egg-info/
+
+# Other sources
+references/
