@@ -771,7 +771,7 @@ def halfJson (eta : String) : String :=
 -- `η = 1` gives `(1 + η) ρ = 1`: rejected.
 #guard !(Cert.verifyLyapunovJson (halfJson "{\"num\":1,\"den\":1}")).toBool
 
-/-! ## One model per FORD engineering field 2.4–2.11 -/
+/-! ## One model for several engineering fields -/
 
 /-- 2.4: methane combustion `CH₄ + 2 O₂ → CO₂ + 2 H₂O` (elements C, H, O;
 species CH₄, O₂, CO₂, H₂O). -/
@@ -1327,4 +1327,26 @@ example :
     let c (stages : ℕ) : Distillation.Column :=
       ⟨⟨5 / 2, 2, 1 / 2, 95 / 100, 1 / 2, 5⟩, stages⟩
     (c 11).Check ∧ ¬ (c 8).Check := by
+  decide +kernel
+
+/-! ## Cars, routes, risk -/
+
+/-- Car: accepted; refused when it is too fast. -/
+example :
+    let c (speed : ℚ) : Braking.Design := ⟨speed, 3 / 2, 5, 45⟩
+    (c 14).Check ∧ ¬ (c 28).Check := by
+  decide +kernel
+
+/-- Route with a detour that is shorter: accepted; the direct link is refused. -/
+example :
+    let g : Routing.Network := ⟨[(0, 1, 4), (0, 2, 1), (2, 1, 2)]⟩
+    let p : ℕ → ℚ := fun i => if i = 1 then 3 else if i = 2 then 1 else 0
+    g.Check [(0, 2, 1), (2, 1, 2)] 0 1 p ∧ ¬ g.Check [(0, 1, 4)] 0 1 p := by
+  decide +kernel
+
+/-- Two pumps: accepted; refused when one alone causes the accident. -/
+example :
+    let c (causes : List (Finset (Fin 2))) : Risk.Study 2 :=
+      ⟨![1 / 100, 1 / 100], causes, 1 / 10000⟩
+    (c [{0, 1}]).Check ∧ ¬ (c [{0}, {1}]).Check := by
   decide +kernel

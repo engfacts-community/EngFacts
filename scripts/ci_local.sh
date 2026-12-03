@@ -15,6 +15,7 @@ if ! command -v lake >/dev/null; then
 fi
 python3 scripts/mk_all.py --check
 python3 scripts/check_layers.py
+python3 scripts/classification.py --check
 python3 scripts/check_guide.py
 # Rebuild Englib itself from scratch (cheap): copies made with `tar` (e.g.
 # `aec sync`) keep file times that can make Lake reuse stale .olean files.

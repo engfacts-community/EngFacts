@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads forty-nine kinds of certificates, distinguished by the `kind` field:
+Englib reads fifty-two kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -46,6 +46,9 @@ Englib reads forty-nine kinds of certificates, distinguished by the `kind` field
 | `"pid"` | a controller with three actions keeps a mass stable | [PID certificates](#pid-certificates) |
 | `"chemical-equilibrium"` | a chemical reaction stops inside a bracket | [Chemical equilibrium certificates](#chemical-equilibrium-certificates) |
 | `"column"` | a distillation column has enough ideal stages | [Column certificates](#column-certificates) |
+| `"braking"` | a car stops within a free distance | [Braking certificates](#braking-certificates) |
+| `"route"` | no route between two places is shorter | [Route certificates](#route-certificates) |
+| `"risk"` | the chance of an accident is below a limit | [Risk certificates](#risk-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
@@ -337,7 +340,7 @@ conservative by one or two orders of magnitude
 (`examples/python/digital_controller.py` compares it with a simulation).
 A controller with a one-sample computation delay is certified by passing
 the augmented matrix `[[A, B K], [I, 0]]` as `A`
-(`Electrical.Control.Delay`).
+(`Control.Delay`).
 
 `examples/python/lyapunov.py` produces certificates: it solves
 `AᵀPA − P = −I` exactly (so `P ≽ I`), and uses `ε = 1/2`,
@@ -657,8 +660,8 @@ deformations, or the load model.
 A `k-eff-bounds` certificate brackets `k` in the discrete criticality problem
 `F φ = k M φ`. Schema:
 [`schemas/k-eff-bounds.schema.json`](../schemas/k-eff-bounds.schema.json);
-authoritative definitions: `Englib/Mechanical/Nuclear/KEff.lean`,
-`Englib/Cert/Mechanical/Nuclear/KEff.lean`.
+authoritative definitions: `Englib/Resources/Nuclear/KEff.lean`,
+`Englib/Cert/Resources/Nuclear/KEff.lean`.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -682,8 +685,8 @@ A `k-eff-validation` certificate gives a program, its benchmarks with their
 parameters, and a calculation. Schema:
 [`schemas/k-eff-validation.schema.json`](../schemas/k-eff-validation.schema.json);
 authoritative definitions: `Englib/Core/Validity.lean`,
-`Englib/Mechanical/Nuclear/Validation.lean`,
-`Englib/Cert/Mechanical/Nuclear/Validation.lean`.
+`Englib/Resources/Nuclear/Validation.lean`,
+`Englib/Cert/Resources/Nuclear/Validation.lean`.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -709,8 +712,8 @@ bias …`, `k with uncertainty is not below 1 …`.
 A `core-cooling` certificate gives `cladding` (°C), `oxidation` and `hydrogen`
 (fractions), with `country` and `law`. Schema:
 [`schemas/core-cooling.schema.json`](../schemas/core-cooling.schema.json); definitions:
-`Englib/Mechanical/Nuclear/CoreCooling.lean`,
-`Englib/Cert/Mechanical/Nuclear/CoreCooling.lean`. Transcribed so far: `US`,
+`Englib/Resources/Nuclear/CoreCooling.lean`,
+`Englib/Cert/Resources/Nuclear/CoreCooling.lean`. Transcribed so far: `US`,
 `10-cfr-50.46-v1` (a regulation), and `FR`, `technical-guidelines-2000-surge-line-v1` (a
 guide, for one accident, whose limits are strict: 1200 °C is refused). Coolable geometry and long-term cooling remain evidence; the calculation
 itself is not checked.
@@ -752,7 +755,7 @@ suction side (`suction`, `suctionLoss`, `required`, `margin`), `weight` (of the 
 volume), `efficiency`, `motor` (power), the bracket `lo`, `hi` of the flow, and `tests` and
 `conditions` (lists of named parameters). Schema:
 [`schemas/pump.schema.json`](../schemas/pump.schema.json); definitions:
-`Englib/Mechanical/Fluid/Pump.lean`, `Englib/Cert/Mechanical/Fluid/Pump.lean`.
+`Englib/FluidThermal/Fluid/Pump.lean`, `Englib/Cert/FluidThermal/Fluid/Pump.lean`.
 
 **Range.** `lo` and `hi` are compared with the parameter `flow` of the tests. Every other
 parameter of the tests (such as the speed) must be given as a condition.
@@ -767,8 +770,8 @@ A `heat-exchanger` certificate gives `arrangement` (`"parallel"` or `"counter"`)
 `coldFlow` (mass flow times heat capacity), `conductance` (dirt included), `hot` and `cold` (inlet
 temperatures), `needed` (heat), `tests` and `conditions`. Schema:
 [`schemas/heat-exchanger.schema.json`](../schemas/heat-exchanger.schema.json); definitions:
-`Englib/Mechanical/Thermal/HeatExchanger.lean`,
-`Englib/Cert/Mechanical/Thermal/HeatExchanger.lean`.
+`Englib/FluidThermal/Heat/HeatExchanger.lean`,
+`Englib/Cert/FluidThermal/Heat/HeatExchanger.lean`.
 
 **Range.** Flows and inlet temperatures are always compared with the tests.
 
@@ -809,7 +812,7 @@ A `pipe-loss` certificate gives, in consistent units, `friction` (upper bound of
 factor), `length`, `diameter`, `roughness` (size of the bumps), `speed`, `viscosity` (kinematic),
 `gravity`, `allowed` (head loss), `tests` and `conditions`. Schema:
 [`schemas/pipe-loss.schema.json`](../schemas/pipe-loss.schema.json); definitions:
-`Englib/Mechanical/Fluid/Turbulent.lean`, `Englib/Cert/Mechanical/Fluid/Turbulent.lean`.
+`Englib/FluidThermal/Fluid/Turbulent.lean`, `Englib/Cert/FluidThermal/Fluid/Turbulent.lean`.
 
 **Range.** The parameters `reynolds` and `roughness` (relative to the diameter) of the tests are
 always compared with the values computed from the data.
@@ -821,7 +824,7 @@ shows that in range the friction factor is at most `friction`.
 
 A `drift` certificate gives the matrix `A` of `x[k+1] = A x[k] + w[k]`, the tolerance
 `spread` of each entry, the largest `disturbance` and `start`, a claimed `box` and the `limit`. Schema: [`schemas/drift.schema.json`](../schemas/drift.schema.json);
-definitions: `Englib/Electrical/Control/Drift.lean`, `Englib/Cert/Electrical/Control/Drift.lean`.
+definitions: `Englib/Control/Drift.lean`, `Englib/Cert/Control/Drift.lean`.
 
 **What it proves**: no state ever goes beyond `limit`, for every matrix within the tolerance (it
 may change at every step) and every disturbance within its bound. Nothing is claimed between steps.
@@ -840,7 +843,7 @@ definitions: `Englib/Civil/Geotech/Footing.lean`, `Englib/Cert/Civil/Geotech/Foo
 A `heat-loss` certificate gives `room` and `cold` temperatures, the loss per degree `extra` of
 joints and air changes, `heating`, the lowest surface temperature `dew`, and `walls` (`area`,
 resistances `inside` and `outside` of the air, `layers`). Schema: [`schemas/heat-loss.schema.json`](../schemas/heat-loss.schema.json);
-definitions: `Englib/Civil/Building/HeatLoss.lean`, `Englib/Cert/Civil/Building/HeatLoss.lean`.
+definitions: `Englib/Building/HeatLoss.lean`, `Englib/Cert/Building/HeatLoss.lean`.
 
 **What it proves**: whenever it is no colder outside than `cold`, the loss is at most `heating` and
 every inside surface is at least at `dew`.
@@ -885,8 +888,8 @@ Schema: [`schemas/concrete-section.schema.json`](../schemas/concrete-section.sch
 
 A `schedule` certificate gives
 `duration`, `before` (pairs of tasks, numbered from 0), `start`, `finish` and a `critical` chain.
-Schema: [`schemas/schedule.schema.json`](../schemas/schedule.schema.json); definitions: `Englib/Other/Industrial/Schedule.lean`,
-`Englib/Cert/Other/Industrial/Schedule.lean`.
+Schema: [`schemas/schedule.schema.json`](../schemas/schedule.schema.json); definitions: `Englib/Manufacturing/Schedule.lean`,
+`Englib/Cert/Manufacturing/Schedule.lean`.
 
 **What it proves**: a plan is possible and no plan is shorter.
 
@@ -894,8 +897,8 @@ Schema: [`schemas/schedule.schema.json`](../schemas/schedule.schema.json); defin
 
 A `floating` certificate gives
 `length`, `breadth`, `deck`, `mass`, `centre`, `water`, `tilt`, `margin`.
-Schema: [`schemas/floating.schema.json`](../schemas/floating.schema.json); definitions: `Englib/Mechanical/Marine/Floating.lean`,
-`Englib/Cert/Mechanical/Marine/Floating.lean`.
+Schema: [`schemas/floating.schema.json`](../schemas/floating.schema.json); definitions: `Englib/Maritime/Floating.lean`,
+`Englib/Cert/Maritime/Floating.lean`.
 
 **What it proves**: a box-shaped barge comes back after a tilt.
 
@@ -923,7 +926,7 @@ A certificate of kind `logic` gives
 `inputs` (how many), and two circuits `left` and `right`, each with `gates` (the two wires each NAND
 gate reads) and `outputs` (wires). Wires are numbered: first the inputs, then one per gate.
 Schema: [`schemas/logic.schema.json`](../schemas/logic.schema.json); definitions:
-`Englib/Electrical/Electronics/Logic.lean`, `Englib/Cert/Electrical/Electronics/Logic.lean`.
+`Englib/Electronics/Logic.lean`, `Englib/Cert/Electronics/Logic.lean`.
 
 **What it proves**: two circuits of NAND gates give the same outputs.
 
@@ -932,7 +935,7 @@ Schema: [`schemas/logic.schema.json`](../schemas/logic.schema.json); definitions
 A certificate of kind `amplifier` gives
 `alone`, `rLow`, `rHigh`, `sLow`, `sHigh`, `low`, `high`.
 Schema: [`schemas/amplifier.schema.json`](../schemas/amplifier.schema.json); definitions:
-`Englib/Electrical/Electronics/Amplifier.lean`, `Englib/Cert/Electrical/Electronics/Amplifier.lean`.
+`Englib/Electronics/Amplifier.lean`, `Englib/Cert/Electronics/Amplifier.lean`.
 
 **What it proves**: the gain of an amplifier with feedback stays within limits.
 
@@ -941,7 +944,7 @@ Schema: [`schemas/amplifier.schema.json`](../schemas/amplifier.schema.json); def
 A certificate of kind `queue` gives
 `arrive`, `serve`, `places`, `lost`.
 Schema: [`schemas/queue.schema.json`](../schemas/queue.schema.json); definitions:
-`Englib/Other/Industrial/Queue.lean`, `Englib/Cert/Other/Industrial/Queue.lean`.
+`Englib/Manufacturing/Queue.lean`, `Englib/Cert/Manufacturing/Queue.lean`.
 
 **What it proves**: a waiting line with few places loses few customers.
 
@@ -950,7 +953,7 @@ Schema: [`schemas/queue.schema.json`](../schemas/queue.schema.json); definitions
 A certificate of kind `sampling` gives
 `size`, `allowed`, `good`, `refuse`, `bad`, `miss`.
 Schema: [`schemas/sampling.schema.json`](../schemas/sampling.schema.json); definitions:
-`Englib/Other/Industrial/Quality.lean`, `Englib/Cert/Other/Industrial/Quality.lean`.
+`Englib/Manufacturing/Quality.lean`, `Englib/Cert/Manufacturing/Quality.lean`.
 
 **What it proves**: both risks of a sampling plan are small.
 
@@ -959,7 +962,7 @@ Schema: [`schemas/sampling.schema.json`](../schemas/sampling.schema.json); defin
 A certificate of kind `dosing` gives
 `dose`, `keepLow`, `keepHigh`, `after`, `low`, `high`.
 Schema: [`schemas/dosing.schema.json`](../schemas/dosing.schema.json); definitions:
-`Englib/Medical/Dosing.lean`, `Englib/Cert/Medical/Dosing.lean`.
+`Englib/Biomedical/Dosing.lean`, `Englib/Cert/Biomedical/Dosing.lean`.
 
 **What it proves**: repeated doses stay between two concentrations (not medical advice).
 
@@ -996,7 +999,7 @@ Schema: [`schemas/joint-group.schema.json`](../schemas/joint-group.schema.json);
 A certificate of kind `pid` gives
 `massLow`, `massHigh`, `damping`, `stiffness`, `kp`, `ki`, `kd`.
 Schema: [`schemas/pid.schema.json`](../schemas/pid.schema.json); definitions:
-`Englib/Electrical/Control/PID.lean`, `Englib/Cert/Electrical/Control/PID.lean`.
+`Englib/Control/PID.lean`, `Englib/Cert/Control/PID.lean`.
 
 **What it proves**: a controller with three actions keeps a mass stable.
 
@@ -1018,14 +1021,42 @@ Schema: [`schemas/column.schema.json`](../schemas/column.schema.json); definitio
 
 **What it proves**: a distillation column has enough ideal stages.
 
+# Braking certificates
+
+A certificate of kind `braking` gives
+`speed`, `reaction`, `slowing`, `distance`.
+Schema: [`schemas/braking.schema.json`](../schemas/braking.schema.json); definitions:
+`Englib/Automotive/Braking.lean`, `Englib/Cert/Automotive/Braking.lean`.
+
+**What it proves**: a car stops within a free distance.
+
+# Route certificates
+
+A certificate of kind `route` gives
+`links` (`a`, `b`, `length`; one way), `route` (places in order) and `prices` (one per place).
+Places are numbered from 0. On the route, each length is the difference of two prices.
+Schema: [`schemas/route.schema.json`](../schemas/route.schema.json); definitions:
+`Englib/Communications/Routing.lean`, `Englib/Cert/Communications/Routing.lean`.
+
+**What it proves**: no route between two places is shorter.
+
+# Risk certificates
+
+A certificate of kind `risk` gives
+`parts` (largest chance of failure of each), `causes` (sets of parts, numbered from 0) and `limit`.
+Schema: [`schemas/risk.schema.json`](../schemas/risk.schema.json); definitions:
+`Englib/Practice/Risk.lean`, `Englib/Cert/Practice/Risk.lean`.
+
+**What it proves**: the chance of an accident is below a limit.
+
 # Steam generator certificates
 
 A `steam-generator` certificate gives `flow` (heat capacity flow), `conductance`, `hot`,
 `saturation` and `needed` (heat), in consistent units, with `tests` (a list of lists of named
 parameters) and `conditions` (other parameters of the use). Schema:
 [`schemas/steam-generator.schema.json`](../schemas/steam-generator.schema.json); definitions:
-`Englib/Mechanical/Nuclear/SteamGenerator.lean`,
-`Englib/Cert/Mechanical/Nuclear/SteamGenerator.lean`.
+`Englib/Resources/Nuclear/SteamGenerator.lean`,
+`Englib/Cert/Resources/Nuclear/SteamGenerator.lean`.
 
 **Range.** `flow`, `conductance`, `hot` and `saturation` are compared with the tests using the
 values of the calculation; `conditions` may add parameters but not replace these. Every
@@ -1040,8 +1071,8 @@ A `containment` certificate gives, in SI units, `volume`, `airPressure` and `des
 (absolute), `airTemperature` and `temperature` (K), `steamConstant`, `steam` (kg), with `tests`
 and `conditions` as above. Schema:
 [`schemas/containment.schema.json`](../schemas/containment.schema.json); definitions:
-`Englib/Mechanical/Nuclear/Containment.lean`,
-`Englib/Cert/Mechanical/Nuclear/Containment.lean`.
+`Englib/Resources/Nuclear/Containment.lean`,
+`Englib/Cert/Resources/Nuclear/Containment.lean`.
 
 **Range.** `volume` and `steam` are always compared with the tests; the temperature only if the
 tests record it, as a condition.
@@ -1056,8 +1087,8 @@ design one, if evidence shows that in range the model does not underestimate it.
 `reached3Degraded` and `test` (pressures above atmosphere, same unit), `years`, `flaws`
 (load factors). Schemas: [`schemas/nuclear-steel.schema.json`](../schemas/nuclear-steel.schema.json),
 [`schemas/main-circuit.schema.json`](../schemas/main-circuit.schema.json); definitions:
-`Englib/Mechanical/Nuclear/PressureEquipment.lean`,
-`Englib/Cert/Mechanical/Nuclear/PressureEquipment.lean`.
+`Englib/Resources/Nuclear/PressureEquipment.lean`,
+`Englib/Cert/Resources/Nuclear/PressureEquipment.lean`.
 
 Transcribed so far: `FR`, `arrete-2015-12-30-n1-ferritic-v1` and `arrete-1999-11-10-v1`. The scope
 of these rules, the measurements, inspections and other duties remain evidence.
@@ -1068,8 +1099,8 @@ A `worker-dose` certificate gives the monthly doses of a worker and claims
 that they respect a regulation. The country is a parameter; only France is
 transcribed so far (Code du travail, R. 4451-6 to R. 4451-8). Schema:
 [`schemas/worker-dose.schema.json`](../schemas/worker-dose.schema.json);
-authoritative definitions: `Englib/Mechanical/Nuclear/DoseLimits.lean`,
-`Englib/Cert/Mechanical/Nuclear/WorkerDose.lean`.
+authoritative definitions: `Englib/Resources/Nuclear/DoseLimits.lean`,
+`Englib/Cert/Resources/Nuclear/WorkerDose.lean`.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -1100,8 +1131,8 @@ be below 1 mSv`.
 A `cash-flow` certificate states rational cash flows (end of periods
 `0, 1, …`), and optionally a discount rate and an IRR bracket. Schema:
 [`schemas/cash-flow.schema.json`](../schemas/cash-flow.schema.json);
-authoritative definitions: `Englib/Economics/DiscountedCashFlow.lean`,
-`Englib/Cert/Economics/CashFlow.lean`.
+authoritative definitions: `Englib/Finance/DiscountedCashFlow.lean`,
+`Englib/Cert/Finance/CashFlow.lean`.
 
 | Field | Type | Meaning |
 |---|---|---|

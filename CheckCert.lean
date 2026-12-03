@@ -3,11 +3,13 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
+import Englib.Cert.Automotive.Braking
+import Englib.Cert.Biomedical.Dosing
+import Englib.Cert.Building.HeatLoss
 import Englib.Cert.Chemical.Distillation
 import Englib.Cert.Chemical.Equilibrium
 import Englib.Cert.Chemical.Flash
 import Englib.Cert.Civil.Beam.Design
-import Englib.Cert.Civil.Building.HeatLoss
 import Englib.Cert.Civil.Cable.Cable
 import Englib.Cert.Civil.Concrete.Section
 import Englib.Cert.Civil.Frame.Equilibrium
@@ -16,39 +18,40 @@ import Englib.Cert.Civil.Hydraulic.PipeNetwork
 import Englib.Cert.Civil.Seismic.Storeys
 import Englib.Cert.Civil.Truss.Design
 import Englib.Cert.Civil.Truss.Stability
+import Englib.Cert.Communications.Routing
+import Englib.Cert.Control.Drift
+import Englib.Cert.Control.PID
 import Englib.Cert.Core.Dynamics.Lyapunov
 import Englib.Cert.Core.Uncertainty
-import Englib.Cert.Economics.CashFlow
 import Englib.Cert.Electrical.Circuits.Network
-import Englib.Cert.Electrical.Control.Drift
-import Englib.Cert.Electrical.Control.PID
-import Englib.Cert.Electrical.Electronics.Amplifier
-import Englib.Cert.Electrical.Electronics.Logic
 import Englib.Cert.Electrical.Power.ACGrid
 import Englib.Cert.Electrical.Power.DCPowerFlow
 import Englib.Cert.Electrical.Power.Storage
+import Englib.Cert.Electronics.Amplifier
+import Englib.Cert.Electronics.Logic
+import Englib.Cert.Finance.CashFlow
+import Englib.Cert.FluidThermal.Fluid.Pump
+import Englib.Cert.FluidThermal.Fluid.Turbulent
+import Englib.Cert.FluidThermal.Heat.HeatExchanger
+import Englib.Cert.Manufacturing.Quality
+import Englib.Cert.Manufacturing.Queue
+import Englib.Cert.Manufacturing.Schedule
+import Englib.Cert.Maritime.Floating
 import Englib.Cert.Materials.Fatigue
-import Englib.Cert.Mechanical.Fluid.Pump
-import Englib.Cert.Mechanical.Fluid.Turbulent
 import Englib.Cert.Mechanical.Machine.Group
 import Englib.Cert.Mechanical.Machine.Spring
-import Englib.Cert.Mechanical.Marine.Floating
-import Englib.Cert.Mechanical.Nuclear.Containment
-import Englib.Cert.Mechanical.Nuclear.CoreCooling
-import Englib.Cert.Mechanical.Nuclear.KEff
-import Englib.Cert.Mechanical.Nuclear.PressureEquipment
-import Englib.Cert.Mechanical.Nuclear.SteamGenerator
-import Englib.Cert.Mechanical.Nuclear.Validation
-import Englib.Cert.Mechanical.Nuclear.WorkerDose
 import Englib.Cert.Mechanical.Statics.Equilibrium
-import Englib.Cert.Mechanical.Thermal.HeatExchanger
 import Englib.Cert.Mechanical.Vibration.Decay
 import Englib.Cert.Mechanical.Vibration.Forced
 import Englib.Cert.Mechanical.Vibration.Frequency
-import Englib.Cert.Medical.Dosing
-import Englib.Cert.Other.Industrial.Quality
-import Englib.Cert.Other.Industrial.Queue
-import Englib.Cert.Other.Industrial.Schedule
+import Englib.Cert.Practice.Risk
+import Englib.Cert.Resources.Nuclear.Containment
+import Englib.Cert.Resources.Nuclear.CoreCooling
+import Englib.Cert.Resources.Nuclear.KEff
+import Englib.Cert.Resources.Nuclear.PressureEquipment
+import Englib.Cert.Resources.Nuclear.SteamGenerator
+import Englib.Cert.Resources.Nuclear.Validation
+import Englib.Cert.Resources.Nuclear.WorkerDose
 
 /-!
 # `englib-check`: command-line certificate checker
@@ -73,11 +76,11 @@ Twenty certificate kinds are recognised by the `kind` field:
 `drift`, `footing`, `heat-loss`, `flash`, `storage`, `tolerance`,
 `concrete-section`, `schedule`, `floating`, `cable`, `storeys`, `logic`, `amplifier`, `queue`,
 `sampling`, `dosing`, `ac-grid`, `spring`, `joint-group`, `pid`,
-`chemical-equilibrium`, `column`,
+`chemical-equilibrium`, `column`, `braking`, `route`, `risk`,
 `heat-exchanger` and `worker-dose` (see `Englib/Cert/Mechanical/`),
 `fatigue` (see `Englib/Cert/Materials/`), `circuit` (see `Englib/Cert/Electrical/`),
 `beam` and `frame` (see `Englib/Cert/Civil/`), and `cash-flow` (see
-`Englib/Cert/Economics/CashFlow.lean`).
+`Englib/Cert/Finance/CashFlow.lean`).
 
 Exit status: `0` all certificates verified, `1` at least one rejected,
 `2` usage or I/O error.
@@ -584,6 +587,38 @@ def main (args : List String) : IO UInt32 := do
         report true [("kind", kind), ("verdict", "enough-stages"),
           ("evidenceNeeded", toJson evidence)]
           (s!"  ({V.data.stages} ideal stages; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "braking" then
+      match verifyBrakingJson contents with
+      | .ok V =>
+        let evidence := ["grip, reaction time and speed"]
+        report true [("kind", kind), ("verdict", "stops"), ("evidenceNeeded", toJson evidence)]
+          (s!"  (stops within {V.data.distance}; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "route" then
+      match verifyRouteJson contents with
+      | .ok V =>
+        let evidence := ["the links and their lengths"]
+        report true [("kind", kind), ("verdict", "shortest-route"),
+            ("evidenceNeeded", toJson evidence)]
+          (s!"  (length {Englib.Routing.Network.length V.route}; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "risk" then
+      match verifyRiskJson contents with
+      | .ok V =>
+        let evidence := ["chances of the parts", "all causes, independent parts"]
+        report true [("kind", kind), ("verdict", "below-limit"),
+            ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.n} parts, chance at most {V.data.limit}; " ++
             s!"evidence still needed: {evidence})")
       | .error e =>
         failed := true

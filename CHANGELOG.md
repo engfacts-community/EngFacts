@@ -25,6 +25,24 @@ All notable changes to Englib are documented here. The format follows
 - `Civil.Geotech.Consolidation`; `Mechanical.Machine.Spring`, `Group` and `Bearing`;
   `Electrical.Power.ACGrid`; `Electrical.Machines.Transformer`; `Electrical.Control.PID` and
   `Kalman`; `Chemical.Equilibrium` and `Distillation`.
+- **Finer classification**: ANZSRC 2020 (division, group, field) instead of OECD FORD. Folders are
+  groups, and every model has a six-digit field (`docs/classification.json`, with a generated page).
+  **Import paths change**; names of theorems and kinds of certificates do not:
+  `Mechanical/Nuclear` is now `Resources/Nuclear`; `Mechanical/Fluid` is `FluidThermal/Fluid`;
+  `Mechanical/Thermal/{HeatExchanger, Conduction}` are in `FluidThermal/Heat`;
+  `Mechanical/Thermal/HeatCycle` is `Core/HeatCycle`; `Mechanical/Robotics` is `Control/Robotics`;
+  `Mechanical/Aerospace`, `Mechanical/Marine`, `Electrical/Control`, `Electrical/Electronics` and
+  `Civil/Building` are `Aerospace`, `Maritime`, `Control`, `Electronics` and `Building`;
+  `Electrical/Signal` is `Communications/Signal`; `Medical` is `Biomedical`;
+  `Environmental/Treatment` is `Chemical/WaterTreatment`; `Other/Food` is `Chemical/Food`;
+  `Other/Industrial` is `Manufacturing`; `Economics` is `Finance`.
+- First models in the empty groups, and 18 new models in total: `Automotive.Braking`,
+  `Communications.Radio` and `Routing`, `Geomatic.Position`, `Practice.Risk`,
+  `Resources.Mining.Balance`, `Aerospace.Transfer`, `Maritime.Waves`, `Electronics.Converter` and
+  `Sensor`, `Materials.Semiconductor` and `Ceramics`, `Mechanical.Machine.Belt`,
+  `FluidThermal.Fluid.Settling`, `Manufacturing.Machining`, `Environmental.LifeCycle`,
+  `Biomedical.Biomechanics`, `OtherEngineering.Silo`.
+- Certificate kinds `braking`, `route` and `risk`.
 - Certificate kinds `ac-grid`, `spring`, `joint-group`, `pid`, `chemical-equilibrium` and
   `column`.
 - Workflow `fresh-install.yml`: installs Englib on a new machine and uses it from another project.

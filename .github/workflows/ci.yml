@@ -36,6 +36,7 @@ jobs:
         run: |
           python3 scripts/mk_all.py --check
           python3 scripts/check_layers.py
+          python3 scripts/classification.py --check
           python3 scripts/check_guide.py
           lake build --wfail Englib
           for f in CheckCert.lean scripts/CheckAxioms.lean; do

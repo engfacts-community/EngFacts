@@ -11,14 +11,11 @@ The library has two layers and a set of domains.
 
 * **`Core`: foundations.** Mathematics and physics that engineering
   disciplines share: units, graphs and flows, quadratic forms, potentials,
-  dynamical systems and Lyapunov theory. In the OECD classification below
-  these belong to the natural sciences (1.1 Mathematics, 1.3 Physical
-  sciences), not to an engineering field.
-* **Domains: one folder per field of the OECD *Fields of Research and
-  Development* (FORD)** classification of the Frascati Manual, the
-  classification used by research funders, statistics offices and
-  bibliographic databases. An engineer who knows which field their problem
-  belongs to knows which folder to open.
+  dynamical systems and Lyapunov theory. In the classification below
+  these belong to mathematics and physics, not to an engineering group.
+* **Domains: one folder per group of the *Fields of Research* (ANZSRC 2020)**, the research
+  classification of Australia and New Zealand. Its groups are divided into fields, and every model
+  has one. See [classification.md](classification.md) for the full list, with the empty fields.
 * **`Cert`: certificate checkers**, in a folder tree that mirrors the
   modules they check.
 
@@ -28,40 +25,31 @@ changes its import path, never the names of its declarations.
 
 ### Domains
 
-| Folder | FORD field | Contents | Since |
-|---|---|---|---|
-| `Englib/Civil/` | 2.1 Civil engineering | `Truss/`: pin-jointed trusses (meshes, supports, equilibrium, statics matrix and virtual work, stability and determinacy, assembly sequences, member strength and Euler buckling); `Beam/`: bending, sections, column buckling, design check; `Frame/`: plane frames (equilibrium and strength); `Geotech/`: earth pressure, slopes, retaining walls, water in soil, footings, slow sinking of clay; `Concrete/`: sections in bending; `Cable/`: cables and arches; `Plate/`: round plates; `Seismic/`: buildings shaken sideways; `Hydrology/`: reservoirs; `Traffic/`: road traffic; `Building/`: insulation and heat loss (`HeatLoss`); `Hydraulic/OpenChannel`: critical depth, hydraulic jump; `Steel/`: Eurocode 3 clauses (`EN1993Compression`); `Hydraulic/`: water distribution networks (`PipeNetwork`: continuity, head loss, mass and power balance) | v0.2 |
-| `Englib/Electrical/` | 2.2 Electrical, electronic and information engineering | `Circuits/`: linear circuits in direct and alternating current, values in time, switching (`Network`, `Waveform`, `Transient`); `Power/`: transmission grids, DC power flow, line limits, N−1 security for line and generator outages (`DCPowerFlow`), grids in alternating current (`ACGrid`), solar power and batteries (`Storage`); `Control/`: automation and control systems, i.e. interconnections (`Feedback`), limits of drift (`Drift`), controllers (`PID`), filters of measurements (`Kalman`), motors (`Machines/`), diodes, amplifiers, filters and logic (`Electronics/`), digital signals (`Signal/`) and sampled-data loops with a computation delay (`Delay`) | v0.2 |
-| `Englib/Mechanical/` | 2.3 Mechanical engineering | `Statics/`: rigid-body statics, wrench systems (`Wrench`); `Strength/`: plane stress, torsion; `Wind/`: Betz limit; `Machine/`: gears, bolts, welds, springs, bearings; `Aerospace/`: rockets, orbits, flight; `Marine/`: floating boxes; `Robotics/`: two-link arm; `Fluid/`: pipes, pumps and fast gas (`Pipe`, `Turbulent`, `Pump`, `Gas`); `Thermal/` also holds heat exchangers (`HeatExchanger`), engines (`Engine`) and fins (`Conduction`); `Nuclear/`: reactor physics (`Multiplication`, `KEff`, `PointKinetics`, `Xenon`, `FuelUse`), heat (`FuelRod`, `DecayHeat`), `Shielding`, `Validation` against experiments (`PublishedBenchmarks`, `ThermalBenchmarks`, `LatticeBenchmarks`, `RodBenchmarks`, `ContainmentTests`), the rest of the plant (`Plant`, `SteamGenerator`, `Containment`, `PressureEquipment`), regulations by country (`CoreDesign`, `CriticalitySafety`, `CoreCooling`, `DoseLimits`); `Thermal/`: heat cycles (`HeatCycle`); `Pressure/`: thin vessels (`ThinVessel`); `Vibration/`: linear vibrations, natural frequencies (`Linear`), harmonic response (`Forced`), decay rates (`Decay`) | v0.3 |
-| `Englib/Chemical/` | 2.4 Chemical engineering | reaction stoichiometry: element balance, conservation of mass, extent of reaction (`Stoichiometry`); tanks and tubes (`Reactor`), reactors that heat up (`HotReactor`), separation (`Flash`, `Distillation`), equilibrium (`Equilibrium`) | v0.4 |
-| `Englib/Materials/` | 2.5 Materials engineering | composites: Voigt and Reuss bounds, rule of mixtures (`Composites`); fatigue (`Fatigue`) and cracks (`Fracture`) | v0.4 |
-| `Englib/Medical/` | 2.6 Medical engineering | pharmacokinetics of repeated dosing, accumulation bound (`Pharmacokinetics`), dose check (`Dosing`), blood flow (`BloodFlow`), imaging (`Imaging`) | v0.4 |
-| `Englib/Environmental/` | 2.7 Environmental engineering | treatment trains: removal in series, log removal values (`Treatment`); oxygen and noise (`River`) | v0.4 |
-| `Englib/EnvironmentalBiotech/` | 2.8 Environmental biotechnology | chemostat with Monod kinetics: steady state and washout (`Chemostat`) | v0.4 |
-| `Englib/IndustrialBiotech/` | 2.9 Industrial biotechnology | enzyme kinetics: Michaelis–Menten, Lineweaver–Burk, competitive inhibition (`EnzymeKinetics`); growth of cells (`Growth`) | v0.4 |
-| `Englib/Nanotechnology/` | 2.10 Nano-technology | size effects: quantum confinement, surface-to-volume ratio (`SizeEffects`) | v0.4 |
-| `Englib/Other/` | 2.11 Other engineering and technologies | `Food/`: thermal processing, D, z and F values (`ThermalProcessing`); `Industrial/`: project planning (`Schedule`), waiting lines (`Queue`), quality control (`Quality`), breakdowns (`Maintenance`) | v0.4 |
-| `Englib/Economics/` | 5.2 Economics and business | engineering economics: discounted cash flow, NPV, IRR (`DiscountedCashFlow`) | v0.3 |
+[classification.md](classification.md) lists every group, folder, field and model. It is made from
+`classification.json`, the only file to change. A folder is created with its first module; no empty
+placeholder files. Subfolders name topics (`Truss`, `Power`, `Vibration`).
 
-Every second-level field of FORD 2 (Engineering and technology), 2.1 to
-2.11, has a folder with at least one real module; the folder names are
-registered in `scripts/check_layers.py`. A field outside FORD 2 (such as
-5.2) gets a folder only when its first module lands; no empty placeholder
-folders or files are created. Folder names shorten the FORD names
-(`EnvironmentalBiotech` for 2.8, `Other` for 2.11), and 2.11 is split by
-topic (`Other/Food/`).
+Why this classification? We compared the ones below.
 
-Inside a domain, subfolders name engineering topics (`Truss`, `Power`,
-`Vibration`). FORD fixes only the fields (Table 2.2 of the Frascati Manual),
-not the topics inside them, so placing a topic that could fit several fields
-is an Englib decision, recorded here:
-
-| Topic | Field | Why |
+| Classification | Levels | Why (not) |
 |---|---|---|
-| control systems (`Electrical/Control`) | 2.2 | control and automation are traditionally part of electrical and information engineering |
-| water distribution networks (`Civil/Hydraulic`) | 2.1 | municipal and hydraulic engineering |
-| nuclear engineering (`Mechanical/Nuclear`) | 2.3 | reactor kinetics and thermal hydraulics of plants; nuclear physics itself is 1.3 |
-| fuels and energy resources (planned) | 2.7 | environmental engineering |
+| **ANZSRC 2020, Fields of Research** | 3 | **Chosen**: made for research, covers all of engineering, fine enough, open licence (CC BY 4.0), official link to FORD |
+| OECD FORD (used until 0.5.0) | 2 | too coarse: pumps, ships, robots and reactors shared one folder |
+| International Patent Classification | 5 | sorts inventions, not knowledge; tens of thousands of entries |
+| IEEE Taxonomy | 4 | mostly electrical; its licence forbids changed versions |
+| ERC panels | 2 | sorts research proposals; few engineering entries |
+
+Choices by Englib, where several fields are possible:
+
+| Topic | Folder | Why |
+|---|---|---|
+| nuclear engineering | `Resources/Nuclear` | field 401906 of the classification, also when a reactor makes electricity |
+| control and robots | `Control` | group 4007 |
+| heat engines and wind turbines | `Mechanical` | field 401703 |
+| flow and heat exchange | `FluidThermal` | group 4012 |
+| food processing, water treatment | `Chemical` | fields 400405 and 400411 |
+| planning, waiting lines, quality | `Manufacturing` | fields 401404 and 401409 |
+| economics of projects | `Finance` | group 3502 |
 
 ### Core
 
@@ -74,7 +62,7 @@ is an Englib decision, recorded here:
 | `Core.Graph`, `Core.FlowNetwork` | finite graphs and connectivity; flows, continuity, Tellegen's theorem, walks as unit flows |
 | `Core.QuadForm`, `Core.QuadForm.Deriv` | quadratic forms, exact positive-semidefiniteness certificates, derivatives along trajectories |
 | `Core.Potential` | potential, ranking and Lyapunov functions on any step map |
-| `Core.Saturation` | saturation (hyperbolic) kinetics `a s / (K + s)`, shared by enzyme (2.9) and microbial (2.8) kinetics |
+| `Core.Saturation` | saturation (hyperbolic) kinetics `a s / (K + s)`, shared by enzyme and microbial kinetics |
 | `Core.Dynamics.*` | state-space systems (`StateSpace`), invariance and Lyapunov arguments (`Stability`), exact Lyapunov certificates in discrete and continuous time and under bounded disturbances (`Lyapunov/`) |
 
 ### Where does a new module go?
@@ -85,22 +73,21 @@ is an Englib decision, recorded here:
    is civil (municipal) engineering.
 2. If a second domain needs it, it moves to `Core` (or the shared part
    does). This is how state-space systems and Lyapunov theory came to be in
-   `Core/Dynamics/`: control (2.2) and vibrations (2.3) both use them.
+   `Core/Dynamics/`: control and vibrations both use them.
 3. If it is mathematics or physics with no engineering content, it belongs
    upstream, in [Mathlib](https://github.com/leanprover-community/mathlib4) or
    [Physlib](https://github.com/leanprover-community/physlib), not here.
-4. If the field is unclear, use the field of the journals where the model is
-   usually published (FORD is the classification those journals are
-   indexed under), and say so in the pull request.
+4. If the field is unclear, use the closest field of
+   [classification.md](classification.md), and say so in the pull request.
 
 ### Themes across fields
 
-Some subjects span several FORD fields. They are indexes, not folders:
+Some subjects span several fields. They are indexes, not folders:
 
 | Theme | Where it lives |
 |---|---|
-| **Energy** | `Electrical/Power` (grids; later solar PV and AC power flow), `Civil/Hydraulic` (water networks; later hydropower), `Mechanical` (later wind turbines, thermal machines and nuclear engineering), `Environmental` (later fuels and energy resources) |
-| **Dynamics and stability** | `Core/Dynamics`, `Electrical/Control`, `Mechanical/Vibration` |
+| **Energy** | `Electrical/Power` (grids; later solar PV and AC power flow), `Civil/Hydraulic` (water networks; later hydropower), `Mechanical` (heat engines, wind turbines), `Resources/Nuclear` (reactors) |
+| **Dynamics and stability** | `Core/Dynamics`, `Control`, `Mechanical/Vibration` |
 | **Networks** | `Core/FlowNetwork`, `Civil/Hydraulic`, `Electrical/Power` |
 
 ### Planned content
@@ -113,9 +100,9 @@ Some subjects span several FORD fields. They are indexes, not folders:
 | `Electrical/Circuits/` | transformers, diodes and transistors, circuits without resistance |
 | `Mechanical/Strength/` | strain, stress in three dimensions, contact |
 | `Mechanical/Wind/` | power curves, rotor loads |
-| `Mechanical/Nuclear/` | decay chains, burnup of many nuclides, transport; benchmarks of power reactor fuel with published parameters; more countries |
-| `Mechanical/Thermo/` | cycles and heat exchangers |
-| `Chemical/` (2.4) | reactor mass and energy balances, chemical equilibrium |
+| `Resources/Nuclear/` | decay chains, burnup of many nuclides, transport; benchmarks of power reactor fuel with published parameters; more countries |
+| `FluidThermal/Heat/` | cycles and heat exchangers |
+| `Chemical/` | heat exchange networks, packed columns |
 
 `Core.Units` takes its dimensions from Physlib: the seven base quantities of
 the International System, including current, temperature and amount.
@@ -130,8 +117,8 @@ Checked in CI by `scripts/check_layers.py`:
 * `Cert/<path>/` checks the modules under `<path>/`; it imports `Cert.Basic`,
   checkers of the same domain, `Core` and the domains it checks. Nothing
   outside `Cert` imports `Cert`.
-* Every top-level folder is `Core`, `Cert`, or a domain registered with its
-  FORD code.
+* Every top-level folder is `Core`, `Cert`, or the folder of a group in
+  `classification.json`; every model has a field of its group there.
 
 Import the specific Mathlib files you need, never `import Mathlib`.
 `Englib.lean` imports every module. It is generated: run
@@ -140,15 +127,10 @@ Import the specific Mathlib files you need, never `import Mathlib`.
 
 ### Reference
 
-OECD (2015), *Frascati Manual 2015: Guidelines for Collecting and Reporting
-Data on Research and Experimental Development*, Table 2.2, "Fields of R&D
-classification" (known as FORD), page 59,
-<https://doi.org/10.1787/9789264239012-en>. The field codes and names used
-here (1.1 Mathematics, 1.3 Physical sciences, 2.1 Civil engineering,
-2.2 Electrical engineering, electronic engineering, information engineering,
-2.3 Mechanical engineering, 2.4 Chemical engineering, 2.5 Materials
-engineering, 2.6 Medical engineering, 2.7 Environmental engineering,
-5.2 Economics and business) were checked against that table.
+Australian Bureau of Statistics and Stats NZ (2020), *Australian and New Zealand Standard Research
+Classification (ANZSRC)*, Fields of Research, release of 24 October 2025, licence CC BY 4.0,
+<https://www.abs.gov.au/statistics/classifications/australian-and-new-zealand-standard-research-classification-anzsrc>.
+An official table links its codes to FORD (OECD, *Frascati Manual 2015*).
 
 ## Writing a module
 

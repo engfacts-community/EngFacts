@@ -149,10 +149,10 @@ A draft is welcome: you can ask for help before everything passes.
 ## Step 5. Go further
 
 - **Only valid in a tested range?** Use `Core.Validity`: outside the tests, it refuses. Example:
-  `Englib/Mechanical/Fluid/Pump.lean`.
+  `Englib/FluidThermal/Fluid/Pump.lean`.
 - **A law or a standard?** Give the issuer, edition, clause and country. Never write a rule from
   memory, and do not copy the text of a standard. Example:
-  `Englib/Mechanical/Nuclear/CoreCooling.lean`.
+  `Englib/Resources/Nuclear/CoreCooling.lean`.
 - **Check results of other programs?** Add a certificate. Example:
   `Englib/Cert/Civil/Beam/Design.lean`.
 

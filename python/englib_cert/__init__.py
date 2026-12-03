@@ -31,6 +31,9 @@ kind                      producer
 ``pid``                   ``pid_certificate``
 ``chemical-equilibrium``  ``chemical_equilibrium_certificate``
 ``column``                ``column_certificate``
+``braking``               ``braking_certificate``
+``route``                 ``route_certificate``
+``risk``                  ``risk_certificate``
 ``cable``                 ``cable_certificate``
 ``storeys``               ``storeys_certificate``
 ``logic``                 ``logic_certificate``
@@ -1599,6 +1602,39 @@ def column_certificate(*, volatility, reflux, feed, top, share, above: int, stag
     data = {"volatility": volatility, "reflux": reflux, "feed": feed, "top": top, "share": share}
     return {"kind": "column", **{k: _rat(Fraction(x)) for k, x in data.items()}, "above": above,
             "stages": stages}
+
+
+def braking_certificate(*, speed, reaction, slowing, distance) -> dict:
+    """A ``braking`` certificate, in consistent units (for example m and s)."""
+    data = {"speed": speed, "reaction": reaction, "slowing": slowing, "distance": distance}
+    return {"kind": "braking", **{k: _rat(Fraction(x)) for k, x in data.items()}}
+
+
+def route_certificate(links, start: int, finish: int, *, route=None) -> dict:
+    """A ``route`` certificate. ``links`` is a list of one-way ``(from, to, length)``, lengths not
+    negative. The shortest route is found unless it is given; prices are distances from ``start``."""
+    links = [(a, b, Fraction(w)) for a, b, w in links]
+    n = 1 + max(max(a, b) for a, b, _ in links)
+    far = sum(w for _, _, w in links) + 1
+    price, last = [far] * n, [None] * n
+    price[start] = Fraction(0)
+    for _ in range(n):
+        for a, b, w in links:
+            if price[a] + w < price[b]:
+                price[b], last[b] = price[a] + w, a
+    if route is None:
+        route = [finish]
+        while last[route[0]] is not None:
+            route.insert(0, last[route[0]])
+    return {"kind": "route", "links": [{"a": a, "b": b, "length": _rat(w)} for a, b, w in links],
+            "route": list(route), "prices": [_rat(x) for x in price]}
+
+
+def risk_certificate(parts, causes, *, limit) -> dict:
+    """A ``risk`` certificate: ``parts`` are chances of failure, ``causes`` sets of parts that must
+    all fail for the accident."""
+    return {"kind": "risk", "parts": [_rat(Fraction(x)) for x in parts],
+            "causes": [list(c) for c in causes], "limit": _rat(Fraction(limit))}
 
 
 def cable_certificate(*, span, load, pull, strength, sag) -> dict:

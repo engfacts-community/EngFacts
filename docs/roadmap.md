@@ -49,7 +49,7 @@
   with certificates linear in the truss size (method of joints in reverse).
 
 ## v0.3 (released 2026-12-01)
-- Layout: `Core` plus one folder per OECD FORD field (`Civil` 2.1,
+- Layout until 0.5.0: `Core` plus one folder per OECD FORD field (`Civil` 2.1,
   `Electrical` 2.2, `Mechanical` 2.3, `Economics` 5.2), layering checked in
   CI (`scripts/check_layers.py`); see [organization.md](organization.md).
 - Civil: **member strength and Euler buckling checks** (done:
@@ -61,7 +61,7 @@
 - Mechanics: rigid-body statics with tolerances (done:
   `Mechanical.Statics.Wrench`, kind `static-equilibrium`) and two-sided period
   bounds (done).
-- Economics: NPV/IRR certificates (done: `Economics.DiscountedCashFlow`,
+- Economics: NPV/IRR certificates (done: `Finance.DiscountedCashFlow`,
   kind `cash-flow`).
 - Packaging: `englib-cert` Python package and a reusable GitHub Action
   (done).
@@ -93,7 +93,8 @@ See [state-of-the-art.md](state-of-the-art.md) §9. In short:
    (as in vorc) in the Python helper.
 
 ## v0.4 (in progress)
-- Every FORD 2 field (2.1–2.11) has a first module (done); next: JSON
+- Every engineering group has a first module (done); next: the empty fields of
+  [classification.md](classification.md), and JSON
   certificate kinds for the new fields where a producer would emit data
   (stoichiometry, treatment trains, chemostat design), and deeper content
   in 2.4 (reactor balances) and 2.7 (mass balances of water bodies).

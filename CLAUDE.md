@@ -9,7 +9,8 @@ Goal: a complete, general and useful community library. Public repository:
 
 ## Where things are
 
-- `Englib/Core/`: shared foundations. `Englib/<Field>/`: one folder per OECD FORD field.
+- `Englib/Core/`: shared foundations. `Englib/<Field>/`: one folder per group of ANZSRC 2020
+  (`docs/classification.json` gives each model its 6-digit field; `docs/classification.md` is generated).
   `Englib/Cert/`: JSON checkers, same tree as the models they check.
 - `CheckCert.lean`: the command-line checker, run through `scripts/englib-check`.
 - `Tests/`: checked when built. `examples/certificates/`: `valid_*` must pass, `invalid_*` must fail.
@@ -47,7 +48,8 @@ Goal: a complete, general and useful community library. Public repository:
 lake exe cache get                   # first time; never build Mathlib
 nice -n 19 lake build --wfail && nice -n 19 lake test
 python3 scripts/mk_all.py            # after adding a file: regenerates Englib.lean
-python3 scripts/check_layers.py      # import rules
+python3 scripts/check_layers.py      # import rules, fields
+python3 scripts/classification.py    # after a new module: add its field to the JSON first
 lake env lean scripts/Lint.lean
 lake env lean --run scripts/CheckAxioms.lean
 scripts/englib-check examples/certificates/valid_*.json
@@ -58,7 +60,7 @@ Actions for full runs.
 
 ## When changing things
 
-- New module: run `mk_all.py`, add a test, update the README table, `docs/organization.md`,
+- New module: run `mk_all.py`, add its field to `docs/classification.json`, add a test, update the README table, `docs/organization.md`,
   `docs/architecture.md` and `CHANGELOG.md`.
 - New certificate kind: also the dispatch in `CheckCert.lean`, schema, `docs/certificate-format.md`,
   Python producer, valid and invalid examples.

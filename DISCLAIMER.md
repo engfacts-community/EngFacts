@@ -67,7 +67,7 @@ It does **not** establish that:
   implementation are not covered. With a `disturbance` field, the bound
   covers additive disturbances within the stated bounds, and only if the
   actual rounding or quantisation error of the implementation is within
-  them; the one-sample-delay model (`Electrical.Control.Delay`) holds only if
+  them; the one-sample-delay model (`Control.Delay`) holds only if
   the control task always completes within one sampling period, a timing
   guarantee that Englib assumes and does not check;
 * the **medical** (pharmacokinetics) module is a textbook model, **not

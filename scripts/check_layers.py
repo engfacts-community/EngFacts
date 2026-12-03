@@ -2,9 +2,8 @@
 """Check the layout and layering of Englib (see docs/organization.md).
 
 Layout: every top-level folder of ``Englib/`` is either a layer (``Core``,
-``Cert``) or a domain registered below with its OECD Fields of Research and
-Development (FORD) code. A new domain must be added here, and to the table
-in docs/organization.md, before its first module lands.
+``Cert``) or the folder of a group of docs/classification.json. Every module of
+a domain has one field in that file, and the field belongs to its group.
 
 Layering (on the ``import Englib.*`` lines of every module):
 
@@ -23,6 +22,7 @@ Usage: python3 scripts/check_layers.py   (exit status 1 on a violation)
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -30,21 +30,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LIB = ROOT / "Englib"
 
-#: Domains: folder -> (FORD code, FORD field). OECD, Frascati Manual 2015, Table 2.2.
-DOMAINS = {
-    "Civil": ("2.1", "Civil engineering"),
-    "Electrical": ("2.2", "Electrical engineering, electronic engineering, information engineering"),
-    "Mechanical": ("2.3", "Mechanical engineering"),
-    "Chemical": ("2.4", "Chemical engineering"),
-    "Materials": ("2.5", "Materials engineering"),
-    "Medical": ("2.6", "Medical engineering"),
-    "Environmental": ("2.7", "Environmental engineering"),
-    "EnvironmentalBiotech": ("2.8", "Environmental biotechnology"),
-    "IndustrialBiotech": ("2.9", "Industrial biotechnology"),
-    "Nanotechnology": ("2.10", "Nano-technology"),
-    "Other": ("2.11", "Other engineering and technologies"),
-    "Economics": ("5.2", "Economics and business"),
-}
+#: Field and modules of each group: docs/classification.json.
+CLASSES = json.loads((ROOT / "docs" / "classification.json").read_text(encoding="utf-8"))
+
+#: Domains: folder -> (code, name) of the group.
+DOMAINS = {g["folder"]: (code, g["name"]) for code, g in CLASSES["groups"].items()}
 LAYERS = {"Core", "Cert"}
 
 IMPORT = re.compile(r"^import\s+Englib\.([\w.]+)", re.M)
@@ -54,8 +44,8 @@ def main() -> int:
     errors: list[str] = []
     for d in sorted(p.name for p in LIB.iterdir() if p.is_dir()):
         if d not in DOMAINS and d not in LAYERS:
-            errors.append(f"Englib/{d}/: unknown top-level folder; register it with its FORD code "
-                          "in scripts/check_layers.py and docs/organization.md")
+            errors.append(f"Englib/{d}/: unknown top-level folder; register its group in "
+                          "docs/classification.json")
     for f in sorted(LIB.rglob("*.lean")):
         rel = f.relative_to(LIB).with_suffix("").parts
         mod = "Englib." + ".".join(rel)
@@ -75,6 +65,17 @@ def main() -> int:
             if not mirror.is_dir():
                 errors.append(f"{mod}: Cert/ must mirror the source tree, but "
                               f"Englib/{'/'.join(rel[1:-1])}/ does not exist")
+    modules = {".".join(f.relative_to(LIB).with_suffix("").parts) for f in LIB.rglob("*.lean")}
+    for m in sorted(modules):
+        if m.split(".")[0] in DOMAINS:
+            code = CLASSES["modules"].get(m)
+            if code is None:
+                errors.append(f"Englib.{m} has no field in docs/classification.json")
+            elif (code not in CLASSES["groups"][code[:4]]["fields"]
+                  or CLASSES["groups"][code[:4]]["folder"] != m.split(".")[0]):
+                errors.append(f"Englib.{m}: field {code} does not belong to its folder")
+    for m in sorted(set(CLASSES["modules"]) - modules):
+        errors.append(f"docs/classification.json: there is no module Englib.{m}")
     for e in errors:
         print(e)
     if not errors:

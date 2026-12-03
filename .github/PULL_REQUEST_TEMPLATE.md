@@ -11,7 +11,7 @@
 
 - [ ] `lake build --wfail` and `lake test` pass (Mathlib style linters run on every build)
 - [ ] `lake env lean scripts/Lint.lean` is clean; `python3 scripts/mk_all.py` run if files were added
-- [ ] the module is in the right folder (`Core` or its FORD field, see [docs/organization.md](../docs/organization.md)); `python3 scripts/check_layers.py` passes
+- [ ] the module is in the right folder (`Core` or its group, with its field in `docs/classification.json`, see [docs/organization.md](../docs/organization.md)); `python3 scripts/check_layers.py` passes
 - [ ] no `sorry` / `admit` / `native_decide`
 - [ ] module docstring follows [docs/organization.md](../docs/organization.md) (main definitions, main statements, implementation notes, references, tags)
 - [ ] every definition and theorem has a docstring stating meaning, assumptions and limitations

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/braking.schema.json",
+  "title": "Englib braking certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "speed",
+    "reaction",
+    "slowing",
+    "distance"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "braking"
+    },
+    "speed": {
+      "$ref": "#/$defs/rat"
+    },
+    "reaction": {
+      "$ref": "#/$defs/rat"
+    },
+    "slowing": {
+      "$ref": "#/$defs/rat"
+    },
+    "distance": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

@@ -68,9 +68,9 @@ Then follow the **[tutorial](docs/tutorial.md)**. To add your own work, read the
 
 ## What is in Englib
 
-The library has two layers and one folder per field of the OECD *Fields
-of Research and Development* (FORD) classification, so you know where to
-look: `Core` holds the mathematics and physics that several fields share,
+The library has two layers and one folder per group of the research
+classification ANZSRC 2020, so you know where to look ([full list, with the empty
+fields](docs/classification.md)): `Core` holds the mathematics and physics that several fields share,
 each engineering field has its own folder, and `Cert` holds the certificate
 checkers. Domains never import each other (checked in CI); see
 [docs/organization.md](docs/organization.md) for the map and the rules.
@@ -91,6 +91,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Core.Reliability` | systems of parts that fail independently | weakest link; spare parts; **voting helps only if each part works more often than not** |
 | `Core.Uncertainty` | tolerances, measurement errors | worst case of sums (**it can happen**) and products |
 | `Core.Calculus` | functions with the same derivative | same derivative and start, so equal |
+| `Core.HeatCycle` | heat cycle of any power plant | **no cycle beats Carnot**; waste heat and cooling water |
 | `Core.Potential` | potential, ranking and Lyapunov functions on any step map | **amortised cost bound**, **ranking (iteration) bound**, geometric contraction |
 | `Core.Saturation` | saturation kinetics `a s / (K + s)` | bounds, monotonicity, half-saturation, inverse, double-reciprocal form |
 | `Core.QuadForm`, `Core.QuadForm.Deriv` | quadratic forms, exact positive-semidefiniteness certificates (`LDLᵀ`), derivatives along trajectories | transfer from `ℚ` to `ℝ` |
@@ -100,7 +101,43 @@ checkers. Domains never import each other (checked in CI); see
 | `Core.Dynamics.Lyapunov.Continuous` | exact Lyapunov certificates for `ẋ = A x` (`P`, `ε`, `α`, two `LDLᵀ` factorisations) | **exponential decay** `V(x(t)) ≤ e^{−2αt} V(x(0))` for every real solution, transient bound per state, **convergence to 0** |
 | `Core.Dynamics.Lyapunov.Disturbance` | `x[k+1] = A x[k] + w[k]` with bounded `w` (rounding, quantisation) | **input-to-state stability with an explicit ultimate bound** |
 
-### Civil engineering (FORD 2.1)
+### Aerospace engineering (4001)
+
+| Module | Contents | Key proved results |
+|---|---|---|
+| `Aerospace.Flight` | rockets, orbits, level flight | **rocket equation**; orbit speed; least drag |
+| `Aerospace.Transfer` | changing orbit | speeds on the way |
+
+### Automotive engineering (4002)
+
+| Module | Contents | Key proved results |
+|---|---|---|
+| `Automotive.Braking` | stopping a car | **stops in time** |
+
+### Biomedical engineering (4003)
+
+| Module | Contents | Key proved results |
+|---|---|---|
+| `Biomedical.Dosing` | check of repeated doses | peaks and troughs within limits |
+| `Biomedical.BloodFlow` | blood flow | **best radius of a vessel**; pressure between beats |
+| `Biomedical.Imaging` | X-rays, ultrasound, tracers | best matching layer; two energies separate two materials |
+| `Biomedical.Pharmacokinetics` | repeated intravenous dosing, first-order elimination (not medical advice) | peaks increase and stay below the **steady-state peak** `d / (1 − r)` |
+| `Biomedical.Biomechanics` | forces in the body | muscle and joint |
+
+### Chemical engineering (4004)
+
+| Module | Contents | Key proved results |
+|---|---|---|
+| `Chemical.HotReactor` | reactors that heat up | one steady temperature when cooling grows faster; **runaway** when it does not |
+| `Chemical.Equilibrium` | where a reaction stops | **bracket of every equilibrium** |
+| `Chemical.Distillation` | distillation columns | **enough stages** |
+| `Chemical.Flash` | separating a mixture | **exactly one split**, in a checked bracket; Fenske |
+| `Chemical.Reactor` | tanks and tubes, first order reaction | **a tube converts at least as much as tanks in a row** |
+| `Chemical.Stoichiometry` | reactions: composition matrix, stoichiometric coefficients | **element balance** (decidable) ⇒ **conservation of mass** for any atomic masses; element amounts invariant along the extent of reaction |
+| `Chemical.WaterTreatment` | treatment stages in series | overall removal between the best stage and the sum of stages; **log removal values add** |
+| `Chemical.Food.ThermalProcessing` | D, z and F values of thermal processing (not a process approval) | decimal reductions add up to `F / D_ref`; an `n`-D process leaves at most `N₀ 10⁻ⁿ` |
+
+### Civil engineering (4005)
 
 | Module | Contents | Key proved results |
 |---|---|---|
@@ -111,48 +148,6 @@ checkers. Domains never import each other (checked in CI); see
 | `Civil.Truss.Determinacy` | stability, determinacy, mechanisms | right inverse ⇒ carries every load; mechanism ⇒ some load cannot be carried; over a field **exactly one exists** (Fredholm alternative); determinate ⇔ carries every load ∧ `m + r = d n` |
 | `Civil.Truss.Strength` | member strength; buckling under a named, versioned law (Euler, Johnson) | `\|N\| ≤ A σ_allow` and `\|N\| ≤` capacity of the chosen law, over `ℝ`, from exact rational checks |
 | `Civil.Truss.Assembly` | assembly sequences (Henneberg type I, from the ground or relative to the rigid motions) | a valid sequence leaves **no mechanism**, hence carries every load; certificates linear in the truss size |
-| `Mechanical.Nuclear.Multiplication` | neutron generations with factor `k` and a source | a margin below 1 **bounds the population for ever**; at `k ≥ 1` it grows without bound |
-| `Mechanical.Nuclear.KEff` | discrete criticality problem `F φ = k M φ` | an importance vector **brackets `k`**, whatever program found it |
-| `Mechanical.Nuclear.PointKinetics` | point kinetics with delayed neutrons, power feedback | inhour solutions solve the equations; power grows **exactly** when reactivity is positive; a negative coefficient self-corrects |
-| `Mechanical.Nuclear.FuelRod` | pellet temperature, coolant heating, boiling margin (DNBR) | heat balance; hottest at the centre; margin survives a bounded correlation error |
-| `Mechanical.Nuclear.DecayHeat` | decay heat after shutdown | never rises: cooling that suffices once **suffices ever after** |
-| `Mechanical.Nuclear.Validation` | code against benchmark experiments | bias bound; validated subcriticality, **only with a proof of being in range** |
-| `Mechanical.Nuclear.CoreCooling` | emergency core cooling criteria, country as data; United States: 10 CFR 50.46(b) | exact checks leave only the criteria that need evidence |
-| `Mechanical.Nuclear.PublishedBenchmarks` | three published critical experiments and a calculation of each | the worst bias, exactly |
-| `Mechanical.Nuclear.CoreDesign` | feedback coefficients and shutdown, country as data; France: ASN guide 22 (a recommendation) | checks leave only evidence; negative coefficients make reactivity **fall** with power |
-| `Mechanical.Nuclear.Xenon` | iodine and xenon | equilibrium and saturation; xenon rises after a shutdown **exactly** when `γ_X λ_X < γ_I s` |
-| `Mechanical.Nuclear.FuelUse` | fissile stock at constant power | cycle length; breeding |
-| `Mechanical.Nuclear.ThermalBenchmarks` | 140 published experiments with low-enriched uranium in water | the worst bias; refused for applications, since no range was published |
-| `Mechanical.Nuclear.LatticeBenchmarks` | 34 published experiments, with their range | worst bias; **anything outside the range is refused** |
-| `Mechanical.Nuclear.RodBenchmarks` | 25 published experiments with light water reactor rods | worst bias; **refused outside the range** |
-| `Mechanical.Nuclear.ContainmentTests` | three steam tests of a real containment | the model never gives less than measured; other sizes refused |
-| `Mechanical.Nuclear.SteamGenerator` | hot water boils water through tubes | heat bounds; **fewer tubes never transfer more heat** |
-| `Mechanical.Nuclear.Containment` | pressure after a steam release; leaks | within the design pressure; bound of the loss |
-| `Mechanical.Nuclear.PressureEquipment` | pressure equipment rules by country (France: orders of 1999 and 2015) | compliance, with the evidence left visible |
-| `Mechanical.Nuclear.Plant` | fuel pool, supplies, safety trains, net power; France: ASN guide 22 (a recommendation) | time to boil; a store lasts; checks leave only the failure assumptions |
-| `Mechanical.Fluid.Pipe` | smooth, slow (laminar) flow in a round pipe; pipes in series and in parallel | **Hagen-Poiseuille flow**; friction factor `64 / Re` |
-| `Mechanical.Fluid.Turbulent` | fast flow in pipes, measured friction | bound of the head loss; **refused outside the tests** |
-| `Mechanical.Fluid.Pump` | a pump joined to its pipes: flow, suction, motor | **the flow lies in a checked bracket**, errors included; refused outside the tests |
-| `Mechanical.Thermal.HeatExchanger` | two streams, parallel or counterflow | logarithmic mean difference; **exact lower bound of the heat**; refused outside the tests |
-| `Mechanical.Strength.PlaneStress` | stresses at a point | **Mohr's circle**, principal stress, von Mises independent of the axes |
-| `Mechanical.Strength.Shaft` | torsion of round shafts | stresses balance the torque; largest at the surface |
-| `Mechanical.Machine.Parts` | gears and bolts | **a joint stays closed exactly when** the preload suffices |
-| `Mechanical.Thermal.Refrigeration` | refrigerators, heat pumps | **none beats Carnot** |
-| `Mechanical.Aerospace.Flight` | rockets, orbits, level flight | **rocket equation**; orbit speed; least drag |
-| `Mechanical.Marine.Floating` | floating boxes | **a checked barge comes back** after a tilt |
-| `Mechanical.Robotics.Arm` | robot arm with two links | reach; lost directions |
-| `Mechanical.Fluid.Gas` | fast gas flow, shock waves | **choked at the speed of sound**; shocks slow the gas down |
-| `Mechanical.Thermal.Engine` | petrol engines, gas turbines | efficiency; **compression that gives the most work** |
-| `Mechanical.Thermal.Conduction` | fins, insulation, radiation shields | **insulation can lose more heat on thin pipes** |
-| `Mechanical.Machine.Spring` | coil springs | **stress allowed and coils apart** |
-| `Mechanical.Machine.Group` | groups of bolts and welds | **stresses balance the load** |
-| `Mechanical.Machine.Bearing` | rolling bearings | life; one load that damages as much as many |
-| `Mechanical.Wind.Betz` | ideal wind turbine | **at most 16/27 of the wind power** |
-| `Mechanical.Thermal.HeatCycle` | heat cycle of any power plant | **no cycle beats Carnot**; waste heat and cooling water |
-| `Mechanical.Pressure.ThinVessel` | thin cylinder under pressure | force balance; **thick vessels are refused** |
-| `Mechanical.Nuclear.Shielding` | attenuation through layers, build-up factor | a thickness test that meets a target |
-| `Mechanical.Nuclear.CriticalitySafety` | criticality regulations, country as data; France: ASN decision 2014-DC-0462, articles 2-3, 2-4, 3-2.2 | exact checks plus explicit evidence give compliance; **compliance implies subcriticality** if the uncertainties are right |
-| `Mechanical.Nuclear.DoseLimits` | dose limits of workers, country as data; France: Code du travail R. 4451-6 to R. 4451-8 | monthly totals bound **every** period of consecutive months; compliance for a named reading of the law |
 | `Civil.Beam.Bending` | elastic beams on two supports, or held at one end | largest bending moment and deflection **proved as upper bounds along the beam** |
 | `Civil.Beam.Section` | cross-sections and bending stress | the stresses balance the bending moment; parallel axis theorem |
 | `Civil.Beam.Buckling` | columns pinned at both ends | **below the Euler load `π² EI / L²` the only shape is straight** |
@@ -161,7 +156,6 @@ checkers. Domains never import each other (checked in CI); see
 | `Civil.Geotech.EarthPressure` | soil: friction, slopes, retaining walls | thrust `ka γ H² / 2` at a third of the height; **no sliding, no overturning** from an exact check |
 | `Civil.Geotech.Footing` | what the ground can carry, how far it sinks | two-zone balance of clay and sand; pressure under off-centre loads; bound of the settlement |
 | `Civil.Geotech.Seepage` | water in soil | **water passes along layers at least as easily as across them**; stress on the grains; critical gradient |
-| `Civil.Building.HeatLoss` | insulation and heating of buildings | **the heating suffices** whenever it is no colder than planned; warm surfaces |
 | `Civil.Concrete.Section` | reinforced concrete in bending | **steel yields first**; moment carried |
 | `Civil.Hydrology.Reservoir` | reservoirs and floods | **never raises the peak of a flood** |
 | `Civil.Traffic.Flow` | road traffic | largest flow; speed of a front |
@@ -173,52 +167,100 @@ checkers. Domains never import each other (checked in CI); see
 | `Civil.Steel.EN1993Compression` | Eurocode 3 (EN 1993-1-1:2005): class 1–3 members in axial compression, national factors as parameters | reduction factor well defined, `0 < χ ≤ 1`; exact checks plus explicit evidence give **compliance with the transcribed clauses** |
 | `Civil.Hydraulic.PipeNetwork` | water distribution networks: reservoirs, demands, head loss `r Q \|Q\|` | **mass balance**, **power balance**, dissipation bound, certified flow direction, for states with an explicit energy tolerance |
 
-### Electrical, electronic and information engineering (FORD 2.2)
+### Communications engineering (4006)
 
 | Module | Contents | Key proved results |
 |---|---|---|
-| `Electrical.Control.Feedback` | series, parallel, output feedback | realisations agree with block-diagram semantics |
-| `Electrical.Control.Drift` | how far a controlled machine can drift | **a state that starts in the box stays in it**, tolerances and disturbances included; integral action |
-| `Electrical.Control.Delay` | sampled-data loop with a one-sample computation delay | augmented-state model, stability of the delayed loop |
+| `Communications.Signal.Digital` | rounding and error correction | **few errors are corrected** |
+| `Communications.Radio` | radio links | range; twice as far, a quarter of the power |
+| `Communications.Routing` | shortest routes | **no route is shorter** |
+
+### Control engineering, mechatronics and robotics (4007)
+
+| Module | Contents | Key proved results |
+|---|---|---|
+| `Control.Robotics.Arm` | robot arm with two links | reach; lost directions |
+| `Control.Feedback` | series, parallel, output feedback | realisations agree with block-diagram semantics |
+| `Control.Drift` | how far a controlled machine can drift | **a state that starts in the box stays in it**, tolerances and disturbances included; integral action |
+| `Control.Delay` | sampled-data loop with a one-sample computation delay | augmented-state model, stability of the delayed loop |
+| `Control.PID` | controllers with three actions | **stable for every plant within limits** |
+| `Control.Kalman` | mixing prediction and measurement | **no mix is better** |
+
+### Electrical engineering (4008)
+
+| Module | Contents | Key proved results |
+|---|---|---|
 | `Electrical.Circuits.Network` | linear circuits in direct and alternating current | **only one answer** when resistances are positive; power balance; limits hold in every real answer |
 | `Electrical.Circuits.Waveform` | from phasors to values in time | Kirchhoff's and Ohm's laws **at every moment**; coils and capacitors |
 | `Electrical.Circuits.Transient` | switching on and off: capacitor, coil, RLC loop | exponential approach, settling time, **stored energy never grows** |
 | `Electrical.Power.Line` | lines and ideal transformers | exact voltage and losses; **a higher voltage, less loss** |
 | `Electrical.Power.Storage` | solar power and batteries | **demand met, battery within its limits** at every step; round trip |
 | `Electrical.Machines.DCMotor` | direct current motors | energy; largest power |
-| `Electrical.Signal.Digital` | rounding and error correction | **few errors are corrected** |
-| `Electrical.Electronics.Diode` | diodes | **exactly one operating point** |
-| `Electrical.Electronics.Amplifier` | amplifiers with feedback | **gain within limits** despite tolerances |
-| `Electrical.Electronics.Filter` | filters and resonance | peak of a resonance; sharper with a higher order |
-| `Electrical.Electronics.Logic` | logic circuits | **two circuits do the same**; the adder adds |
 | `Electrical.Power.ACGrid` | grids in alternating current | **powers add up to the losses**; limits |
 | `Electrical.Machines.Transformer` | transformers, induction motors | **best load**; largest torque |
-| `Electrical.Control.PID` | controllers with three actions | **stable for every plant within limits** |
-| `Electrical.Control.Kalman` | mixing prediction and measurement | **no mix is better** |
 | `Electrical.Power.ThreePhase` | balanced three-phase power | the phases sum to zero; **constant power** |
 | `Electrical.Power.DCPowerFlow` | transmission grids in the DC approximation: susceptances, line limits, slack bus, line and generator outages, redispatch | **slack balance**, `Σ θ P = Σ f²/b ≥ 0`; exact checking of flows and line limits; **N−1 security** for line and generator outages |
 
-### Mechanical engineering (FORD 2.3)
+### Electronics, sensors and digital hardware (4009)
 
 | Module | Contents | Key proved results |
 |---|---|---|
-| `Mechanical.Statics.Wrench` | 3D wrench systems (force and moment at a point) | moment balance about **any** point from balance about the origin, with tolerance propagation |
-| `Mechanical.Vibration.Linear` | `M ẍ + C ẋ + K x = 0` | **energy never increases** (dissipative damping), conserved without damping; **natural-frequency certificates** `ω² ≥ λ`, Rayleigh upper bounds (two-sided period bounds) |
-| `Mechanical.Vibration.Decay` | first-order form `ż = A z` of a damped system | **exponential decay** of every free vibration at a certified rate `α` |
-| `Mechanical.Vibration.Forced` | harmonic load `F cos Ωt` | exact **steady-state response** solves the equation of motion; **amplitude bounds** `\|xᵢ(t)\| ≤ Aᵢ` for all `t` |
+| `Electronics.Diode` | diodes | **exactly one operating point** |
+| `Electronics.Amplifier` | amplifiers with feedback | **gain within limits** despite tolerances |
+| `Electronics.Filter` | filters and resonance | peak of a resonance; sharper with a higher order |
+| `Electronics.Logic` | logic circuits | **two circuits do the same**; the adder adds |
+| `Electronics.Converter` | power converters | output voltage; ripple |
+| `Electronics.Sensor` | measuring bridges | when they read zero |
 
-### Chemical engineering (FORD 2.4)
+### Engineering practice and education (4010)
 
 | Module | Contents | Key proved results |
 |---|---|---|
-| `Chemical.HotReactor` | reactors that heat up | one steady temperature when cooling grows faster; **runaway** when it does not |
-| `Chemical.Equilibrium` | where a reaction stops | **bracket of every equilibrium** |
-| `Chemical.Distillation` | distillation columns | **enough stages** |
-| `Chemical.Flash` | separating a mixture | **exactly one split**, in a checked bracket; Fenske |
-| `Chemical.Reactor` | tanks and tubes, first order reaction | **a tube converts at least as much as tanks in a row** |
-| `Chemical.Stoichiometry` | reactions: composition matrix, stoichiometric coefficients | **element balance** (decidable) ⇒ **conservation of mass** for any atomic masses; element amounts invariant along the extent of reaction |
+| `Practice.Risk` | accidents with several causes | **bound of the chance** |
 
-### Materials engineering (FORD 2.5)
+### Environmental engineering (4011)
+
+| Module | Contents | Key proved results |
+|---|---|---|
+| `Environmental.River` | oxygen in rivers, noise | Streeter-Phelps; decibels add |
+| `Environmental.LifeCycle` | life cycle, recycling | bound of all that is made |
+
+### Fluid mechanics and thermal engineering (4012)
+
+| Module | Contents | Key proved results |
+|---|---|---|
+| `FluidThermal.Fluid.Pipe` | smooth, slow (laminar) flow in a round pipe; pipes in series and in parallel | **Hagen-Poiseuille flow**; friction factor `64 / Re` |
+| `FluidThermal.Fluid.Turbulent` | fast flow in pipes, measured friction | bound of the head loss; **refused outside the tests** |
+| `FluidThermal.Fluid.Pump` | a pump joined to its pipes: flow, suction, motor | **the flow lies in a checked bracket**, errors included; refused outside the tests |
+| `FluidThermal.Heat.HeatExchanger` | two streams, parallel or counterflow | logarithmic mean difference; **exact lower bound of the heat**; refused outside the tests |
+| `FluidThermal.Fluid.Gas` | fast gas flow, shock waves | **choked at the speed of sound**; shocks slow the gas down |
+| `FluidThermal.Heat.Conduction` | fins, insulation, radiation shields | **insulation can lose more heat on thin pipes** |
+| `FluidThermal.Fluid.Settling` | particles that sink | sinking speed; what a tank catches |
+
+### Geomatic engineering (4013)
+
+| Module | Contents | Key proved results |
+|---|---|---|
+| `Geomatic.Position` | position from distances | **three points fix it** |
+
+### Manufacturing engineering (4014)
+
+| Module | Contents | Key proved results |
+|---|---|---|
+| `Manufacturing.Schedule` | project planning, orders | **a checked plan is the shortest** |
+| `Manufacturing.Queue` | waiting lines | mean length; **share of customers lost** |
+| `Manufacturing.Quality` | quality control | **both risks of a sampling plan**; Chebyshev |
+| `Manufacturing.Maintenance` | machines that break down | share of time working; best time between stops |
+| `Manufacturing.Machining` | cutting metal | **best speed** |
+
+### Maritime engineering (4015)
+
+| Module | Contents | Key proved results |
+|---|---|---|
+| `Maritime.Floating` | floating boxes | **a checked barge comes back** after a tilt |
+| `Maritime.Waves` | sea waves | energy at half the speed of the crests |
+
+### Materials engineering (4016)
 
 | Module | Contents | Key proved results |
 |---|---|---|
@@ -226,58 +268,94 @@ checkers. Domains never import each other (checked in CI); see
 | `Materials.Fracture` | cracks | exact check bounds the stress intensity |
 | `Materials.Elasticity` | elastic solids | energy never negative; heated bars |
 | `Materials.Composites` | Voigt (rule of mixtures) and Reuss estimates | `min Eᵢ ≤ E_Reuss ≤ E_Voigt ≤ max Eᵢ` |
+| `Materials.Semiconductor` | semiconductors | number of carriers |
+| `Materials.Ceramics` | brittle materials | larger parts are weaker |
 
-### Medical engineering (FORD 2.6)
-
-| Module | Contents | Key proved results |
-|---|---|---|
-| `Medical.Dosing` | check of repeated doses | peaks and troughs within limits |
-| `Medical.BloodFlow` | blood flow | **best radius of a vessel**; pressure between beats |
-| `Medical.Imaging` | X-rays, ultrasound, tracers | best matching layer; two energies separate two materials |
-| `Medical.Pharmacokinetics` | repeated intravenous dosing, first-order elimination (not medical advice) | peaks increase and stay below the **steady-state peak** `d / (1 − r)` |
-
-### Environmental engineering (FORD 2.7)
+### Mechanical engineering (4017)
 
 | Module | Contents | Key proved results |
 |---|---|---|
-| `Environmental.River` | oxygen in rivers, noise | Streeter-Phelps; decibels add |
-| `Environmental.Treatment` | treatment stages in series | overall removal between the best stage and the sum of stages; **log removal values add** |
+| `Mechanical.Strength.PlaneStress` | stresses at a point | **Mohr's circle**, principal stress, von Mises independent of the axes |
+| `Mechanical.Strength.Shaft` | torsion of round shafts | stresses balance the torque; largest at the surface |
+| `Mechanical.Machine.Parts` | gears and bolts | **a joint stays closed exactly when** the preload suffices |
+| `Mechanical.Thermal.Refrigeration` | refrigerators, heat pumps | **none beats Carnot** |
+| `Mechanical.Thermal.Engine` | petrol engines, gas turbines | efficiency; **compression that gives the most work** |
+| `Mechanical.Machine.Spring` | coil springs | **stress allowed and coils apart** |
+| `Mechanical.Machine.Group` | groups of bolts and welds | **stresses balance the load** |
+| `Mechanical.Machine.Bearing` | rolling bearings | life; one load that damages as much as many |
+| `Mechanical.Wind.Betz` | ideal wind turbine | **at most 16/27 of the wind power** |
+| `Mechanical.Pressure.ThinVessel` | thin cylinder under pressure | force balance; **thick vessels are refused** |
+| `Mechanical.Statics.Wrench` | 3D wrench systems (force and moment at a point) | moment balance about **any** point from balance about the origin, with tolerance propagation |
+| `Mechanical.Vibration.Linear` | `M ẍ + C ẋ + K x = 0` | **energy never increases** (dissipative damping), conserved without damping; **natural-frequency certificates** `ω² ≥ λ`, Rayleigh upper bounds (two-sided period bounds) |
+| `Mechanical.Vibration.Decay` | first-order form `ż = A z` of a damped system | **exponential decay** of every free vibration at a certified rate `α` |
+| `Mechanical.Vibration.Forced` | harmonic load `F cos Ωt` | exact **steady-state response** solves the equation of motion; **amplitude bounds** `\|xᵢ(t)\| ≤ Aᵢ` for all `t` |
+| `Mechanical.Machine.Belt` | belts around a drum | **pull grows exponentially** |
 
-### Environmental biotechnology (FORD 2.8)
+### Nanotechnology (4018)
 
 | Module | Contents | Key proved results |
 |---|---|---|
-| `EnvironmentalBiotech.Chemostat` | chemostat with Monod kinetics | steady states; biomass survives **iff** `D < μ(S_in)` (**washout** criterion) |
+| `Nanotechnology.SizeEffects` | particle in a box, nanoparticle surface | levels scale as `1/L²` (**quantum confinement**), gap `3h²/(8mL²)`, sphere `S/V = 3/r` |
 
-### Industrial biotechnology (FORD 2.9)
+### Resources engineering and extractive metallurgy (4019)
+
+| Module | Contents | Key proved results |
+|---|---|---|
+| `Resources.Nuclear.Multiplication` | neutron generations with factor `k` and a source | a margin below 1 **bounds the population for ever**; at `k ≥ 1` it grows without bound |
+| `Resources.Nuclear.KEff` | discrete criticality problem `F φ = k M φ` | an importance vector **brackets `k`**, whatever program found it |
+| `Resources.Nuclear.PointKinetics` | point kinetics with delayed neutrons, power feedback | inhour solutions solve the equations; power grows **exactly** when reactivity is positive; a negative coefficient self-corrects |
+| `Resources.Nuclear.FuelRod` | pellet temperature, coolant heating, boiling margin (DNBR) | heat balance; hottest at the centre; margin survives a bounded correlation error |
+| `Resources.Nuclear.DecayHeat` | decay heat after shutdown | never rises: cooling that suffices once **suffices ever after** |
+| `Resources.Nuclear.Validation` | code against benchmark experiments | bias bound; validated subcriticality, **only with a proof of being in range** |
+| `Resources.Nuclear.CoreCooling` | emergency core cooling criteria, country as data; United States: 10 CFR 50.46(b) | exact checks leave only the criteria that need evidence |
+| `Resources.Nuclear.PublishedBenchmarks` | three published critical experiments and a calculation of each | the worst bias, exactly |
+| `Resources.Nuclear.CoreDesign` | feedback coefficients and shutdown, country as data; France: ASN guide 22 (a recommendation) | checks leave only evidence; negative coefficients make reactivity **fall** with power |
+| `Resources.Nuclear.Xenon` | iodine and xenon | equilibrium and saturation; xenon rises after a shutdown **exactly** when `γ_X λ_X < γ_I s` |
+| `Resources.Nuclear.FuelUse` | fissile stock at constant power | cycle length; breeding |
+| `Resources.Nuclear.ThermalBenchmarks` | 140 published experiments with low-enriched uranium in water | the worst bias; refused for applications, since no range was published |
+| `Resources.Nuclear.LatticeBenchmarks` | 34 published experiments, with their range | worst bias; **anything outside the range is refused** |
+| `Resources.Nuclear.RodBenchmarks` | 25 published experiments with light water reactor rods | worst bias; **refused outside the range** |
+| `Resources.Nuclear.ContainmentTests` | three steam tests of a real containment | the model never gives less than measured; other sizes refused |
+| `Resources.Nuclear.SteamGenerator` | hot water boils water through tubes | heat bounds; **fewer tubes never transfer more heat** |
+| `Resources.Nuclear.Containment` | pressure after a steam release; leaks | within the design pressure; bound of the loss |
+| `Resources.Nuclear.PressureEquipment` | pressure equipment rules by country (France: orders of 1999 and 2015) | compliance, with the evidence left visible |
+| `Resources.Nuclear.Plant` | fuel pool, supplies, safety trains, net power; France: ASN guide 22 (a recommendation) | time to boil; a store lasts; checks leave only the failure assumptions |
+| `Resources.Nuclear.Shielding` | attenuation through layers, build-up factor | a thickness test that meets a target |
+| `Resources.Nuclear.CriticalitySafety` | criticality regulations, country as data; France: ASN decision 2014-DC-0462, articles 2-3, 2-4, 3-2.2 | exact checks plus explicit evidence give compliance; **compliance implies subcriticality** if the uncertainties are right |
+| `Resources.Nuclear.DoseLimits` | dose limits of workers, country as data; France: Code du travail R. 4451-6 to R. 4451-8 | monthly totals bound **every** period of consecutive months; compliance for a named reading of the law |
+| `Resources.Mining.Balance` | separating ore | share and recovery from samples |
+
+### Other engineering (4099)
+
+| Module | Contents | Key proved results |
+|---|---|---|
+| `OtherEngineering.Silo` | grain in a silo | **pressure has a limit** |
+
+### Industrial biotechnology (3106)
 
 | Module | Contents | Key proved results |
 |---|---|---|
 | `IndustrialBiotech.Growth` | growth of cells | logistic curve; **largest harvest** |
 | `IndustrialBiotech.EnzymeKinetics` | Michaelis–Menten kinetics, competitive inhibition | `v < V_max`, `v(K_m) = V_max / 2`, substrate for a given fraction, **Lineweaver–Burk**, inhibition never increases the rate |
 
-### Nano-technology (FORD 2.10)
+### Building (3302)
 
 | Module | Contents | Key proved results |
 |---|---|---|
-| `Nanotechnology.SizeEffects` | particle in a box, nanoparticle surface | levels scale as `1/L²` (**quantum confinement**), gap `3h²/(8mL²)`, sphere `S/V = 3/r` |
+| `Building.HeatLoss` | insulation and heating of buildings | **the heating suffices** whenever it is no colder than planned; warm surfaces |
 
-### Other engineering and technologies (FORD 2.11)
-
-| Module | Contents | Key proved results |
-|---|---|---|
-| `Other.Industrial.Schedule` | project planning, orders | **a checked plan is the shortest** |
-| `Other.Industrial.Queue` | waiting lines | mean length; **share of customers lost** |
-| `Other.Industrial.Quality` | quality control | **both risks of a sampling plan**; Chebyshev |
-| `Other.Industrial.Maintenance` | machines that break down | share of time working; best time between stops |
-| `Other.Food.ThermalProcessing` | D, z and F values of thermal processing (not a process approval) | decimal reductions add up to `F / D_ref`; an `n`-D process leaves at most `N₀ 10⁻ⁿ` |
-
-### Economics and business (FORD 5.2)
+### Banking, finance and investment (3502)
 
 | Module | Contents | Key proved results |
 |---|---|---|
-| `Economics.Loan` | loans, levelised cost | **the payment repays exactly the loan** |
-| `Economics.DiscountedCashFlow` | NPV, IRR, conventional cash flows | IRR in a certified bracket (intermediate value theorem), **unique** and decisive for conventional cash flows |
+| `Finance.Loan` | loans, levelised cost | **the payment repays exactly the loan** |
+| `Finance.DiscountedCashFlow` | NPV, IRR, conventional cash flows | IRR in a certified bracket (intermediate value theorem), **unique** and decisive for conventional cash flows |
+
+### Environmental biotechnology (4103)
+
+| Module | Contents | Key proved results |
+|---|---|---|
+| `EnvironmentalBiotech.Chemostat` | chemostat with Monod kinetics | steady states; biomass survives **iff** `D < μ(S_in)` (**washout** criterion) |
 
 ### Certificate checkers (mirroring the modules above)
 
@@ -290,34 +368,37 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Civil.Truss.Stability` | JSON stability / mechanism / assembly certificates | soundness by construction |
 | `Cert.Core.Dynamics.Lyapunov` | JSON Lyapunov certificates (discrete and continuous time) | soundness by construction |
 | `Cert.Civil.Hydraulic.PipeNetwork`, `Cert.Electrical.Power.DCPowerFlow` | JSON pipe network and DC power flow certificates | soundness by construction |
-| `Cert.Mechanical.Nuclear.KEff`, `Cert.Mechanical.Nuclear.Validation`, `Cert.Mechanical.Nuclear.CoreCooling`, `Cert.Mechanical.Nuclear.SteamGenerator`, `Cert.Mechanical.Nuclear.Containment`, `Cert.Mechanical.Nuclear.PressureEquipment`, `Cert.Mechanical.Nuclear.WorkerDose` | JSON multiplication factor, validation, core cooling, steam generator, containment, pressure equipment and worker dose certificates | soundness by construction |
-| `Cert.Mechanical.Fluid.Pump`, `Cert.Mechanical.Fluid.Turbulent`, `Cert.Mechanical.Thermal.HeatExchanger` | JSON pump, pipe loss and heat exchanger certificates | soundness by construction |
+| `Cert.Resources.Nuclear.KEff`, `Cert.Resources.Nuclear.Validation`, `Cert.Resources.Nuclear.CoreCooling`, `Cert.Resources.Nuclear.SteamGenerator`, `Cert.Resources.Nuclear.Containment`, `Cert.Resources.Nuclear.PressureEquipment`, `Cert.Resources.Nuclear.WorkerDose` | JSON multiplication factor, validation, core cooling, steam generator, containment, pressure equipment and worker dose certificates | soundness by construction |
+| `Cert.FluidThermal.Fluid.Pump`, `Cert.FluidThermal.Fluid.Turbulent`, `Cert.FluidThermal.Heat.HeatExchanger` | JSON pump, pipe loss and heat exchanger certificates | soundness by construction |
 | `Cert.Electrical.Circuits.Network` | JSON circuit certificates | soundness by construction |
-| `Cert.Electrical.Control.Drift`, `Cert.Electrical.Power.Storage` | JSON drift and storage certificates | soundness by construction |
-| `Cert.Civil.Geotech.Footing`, `Cert.Civil.Building.HeatLoss` | JSON footing and heat loss certificates | soundness by construction |
+| `Cert.Control.Drift`, `Cert.Electrical.Power.Storage` | JSON drift and storage certificates | soundness by construction |
+| `Cert.Civil.Geotech.Footing`, `Cert.Building.HeatLoss` | JSON footing and heat loss certificates | soundness by construction |
 | `Cert.Chemical.Flash` | JSON flash certificates | soundness by construction |
 | `Cert.Core.Uncertainty` | JSON tolerance certificates | soundness by construction |
 | `Cert.Civil.Concrete.Section` | JSON concrete section certificates | soundness by construction |
-| `Cert.Other.Industrial.Schedule` | JSON schedule certificates | soundness by construction |
-| `Cert.Mechanical.Marine.Floating` | JSON floating certificates | soundness by construction |
+| `Cert.Manufacturing.Schedule` | JSON schedule certificates | soundness by construction |
+| `Cert.Maritime.Floating` | JSON floating certificates | soundness by construction |
 | `Cert.Civil.Cable.Cable` | JSON cable certificates | soundness by construction |
 | `Cert.Civil.Seismic.Storeys` | JSON storeys certificates | soundness by construction |
-| `Cert.Electrical.Electronics.Logic` | JSON logic certificates | soundness by construction |
-| `Cert.Electrical.Electronics.Amplifier` | JSON amplifier certificates | soundness by construction |
-| `Cert.Other.Industrial.Queue` | JSON queue certificates | soundness by construction |
-| `Cert.Other.Industrial.Quality` | JSON sampling certificates | soundness by construction |
-| `Cert.Medical.Dosing` | JSON dosing certificates | soundness by construction |
+| `Cert.Electronics.Logic` | JSON logic certificates | soundness by construction |
+| `Cert.Electronics.Amplifier` | JSON amplifier certificates | soundness by construction |
+| `Cert.Manufacturing.Queue` | JSON queue certificates | soundness by construction |
+| `Cert.Manufacturing.Quality` | JSON sampling certificates | soundness by construction |
+| `Cert.Biomedical.Dosing` | JSON dosing certificates | soundness by construction |
 | `Cert.Electrical.Power.ACGrid` | JSON ac-grid certificates | soundness by construction |
 | `Cert.Mechanical.Machine.Spring` | JSON spring certificates | soundness by construction |
 | `Cert.Mechanical.Machine.Group` | JSON joint-group certificates | soundness by construction |
-| `Cert.Electrical.Control.PID` | JSON pid certificates | soundness by construction |
+| `Cert.Control.PID` | JSON pid certificates | soundness by construction |
 | `Cert.Chemical.Equilibrium` | JSON chemical-equilibrium certificates | soundness by construction |
 | `Cert.Chemical.Distillation` | JSON column certificates | soundness by construction |
+| `Cert.Automotive.Braking` | JSON braking certificates | soundness by construction |
+| `Cert.Communications.Routing` | JSON route certificates | soundness by construction |
+| `Cert.Practice.Risk` | JSON risk certificates | soundness by construction |
 | `Cert.Materials.Fatigue` | JSON fatigue certificates | soundness by construction |
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
-| `Cert.Economics.CashFlow` | JSON cash-flow certificates | soundness by construction |
+| `Cert.Finance.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-850 theorems in about 27,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+901 theorems in about 29,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -331,7 +412,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-Forty-nine certificate kinds:
+Fifty-two certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -377,6 +458,9 @@ Forty-nine certificate kinds:
 | `pid` | a controller with three actions keeps a mass stable | [`pid.py`](examples/python/pid.py) |
 | `chemical-equilibrium` | a chemical reaction stops inside a bracket | [`chemical_equilibrium.py`](examples/python/chemical_equilibrium.py) |
 | `column` | a distillation column has enough ideal stages | [`column.py`](examples/python/column.py) |
+| `braking` | a car stops within a free distance | [`braking.py`](examples/python/braking.py) |
+| `route` | no route between two places is shorter | [`route.py`](examples/python/route.py) |
+| `risk` | the chance of an accident is below a limit | [`risk.py`](examples/python/risk.py) |
 | `steam-generator` | enough heat is transferred; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `containment` | pressure within the design one; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `nuclear-steel` | a steel respects the rule of a country (France so far) | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
@@ -410,6 +494,9 @@ Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [pid](schemas/pid.schema.json),
 [chemical equilibrium](schemas/chemical-equilibrium.schema.json),
 [column](schemas/column.schema.json),
+[braking](schemas/braking.schema.json),
+[route](schemas/route.schema.json),
+[risk](schemas/risk.schema.json),
 [cable](schemas/cable.schema.json), [storeys](schemas/storeys.schema.json),
 [logic](schemas/logic.schema.json), [amplifier](schemas/amplifier.schema.json),
 [queue](schemas/queue.schema.json), [sampling](schemas/sampling.schema.json),
