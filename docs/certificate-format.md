@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads thirty-two kinds of certificates, distinguished by the `kind` field:
+Englib reads thirty-six kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -29,6 +29,10 @@ Englib reads thirty-two kinds of certificates, distinguished by the `kind` field
 | `"heat-loss"` | the heating of a building is strong enough | [Heat loss certificates](#heat-loss-certificates) |
 | `"flash"` | the share of vapour of a mixture lies in a bracket | [Flash certificates](#flash-certificates) |
 | `"storage"` | solar panels and a battery meet a demand | [Storage certificates](#storage-certificates) |
+| `"tolerance"` | a weighted sum of parts with tolerances stays within limits | [Tolerance certificates](#tolerance-certificates) |
+| `"concrete-section"` | a reinforced concrete section carries a moment and its steel yields first (no standard is checked) | [Concrete section certificates](#concrete-section-certificates) |
+| `"schedule"` | a plan is possible and no plan is shorter | [Schedule certificates](#schedule-certificates) |
+| `"floating"` | a box-shaped barge comes back after a tilt | [Floating certificates](#floating-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
@@ -845,6 +849,42 @@ definitions: `Englib/Electrical/Power/Storage.lean`, `Englib/Cert/Electrical/Pow
 
 **What it proves**: the demand is met at every step if the forecasts are cautious; the battery stays
 between reserve and capacity, and ends at least as full as it started.
+
+# Tolerance certificates
+
+A `tolerance` certificate gives
+`parts` (`weight`, `nominal`, `tolerance`), `low` and `high`.
+Schema: [`schemas/tolerance.schema.json`](../schemas/tolerance.schema.json); definitions: `Englib/Core/Uncertainty.lean`,
+`Englib/Cert/Core/Uncertainty.lean`.
+
+**What it proves**: a weighted sum of parts with tolerances stays within limits.
+
+# Concrete section certificates
+
+A `concrete-section` certificate gives
+`width`, `depth`, `steel`, `yield`, `modulus`, `stress`, `ratio`, `strain`, `moment`.
+Schema: [`schemas/concrete-section.schema.json`](../schemas/concrete-section.schema.json); definitions: `Englib/Civil/Concrete/Section.lean`,
+`Englib/Cert/Civil/Concrete/Section.lean`.
+
+**What it proves**: a reinforced concrete section carries a moment and its steel yields first (no standard is checked).
+
+# Schedule certificates
+
+A `schedule` certificate gives
+`duration`, `before` (pairs of tasks, numbered from 0), `start`, `finish` and a `critical` chain.
+Schema: [`schemas/schedule.schema.json`](../schemas/schedule.schema.json); definitions: `Englib/Other/Industrial/Schedule.lean`,
+`Englib/Cert/Other/Industrial/Schedule.lean`.
+
+**What it proves**: a plan is possible and no plan is shorter.
+
+# Floating certificates
+
+A `floating` certificate gives
+`length`, `breadth`, `deck`, `mass`, `centre`, `water`, `tilt`, `margin`.
+Schema: [`schemas/floating.schema.json`](../schemas/floating.schema.json); definitions: `Englib/Mechanical/Marine/Floating.lean`,
+`Englib/Cert/Mechanical/Marine/Floating.lean`.
+
+**What it proves**: a box-shaped barge comes back after a tilt.
 
 # Steam generator certificates
 

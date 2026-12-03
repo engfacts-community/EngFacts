@@ -266,6 +266,11 @@ are invented. Files: `valid_pipe_loss.json`, `invalid_pipe_loss_*.json`.
 and wrong variants, refused. All data are invented. Files: `valid_*.json`, `invalid_*.json` with the
 same names.
 
+## Tolerances, concrete, planning, barges
+
+`python/tolerance.py`, `concrete_section.py`, `schedule.py` and `floating.py`: one accepted file
+each, and wrong variants, refused. All data are invented.
+
 ## Steam generator, containment and pressure equipment (nuclear)
 
 `python/nuclear_plant.py`: invented designs, accepted in the range of the tests and refused

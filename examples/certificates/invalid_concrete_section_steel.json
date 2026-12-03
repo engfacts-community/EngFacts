@@ -1,0 +1,39 @@
+{
+ "kind": "concrete-section",
+ "width": {
+  "num": 300,
+  "den": 1
+ },
+ "depth": {
+  "num": 500,
+  "den": 1
+ },
+ "steel": {
+  "num": 600,
+  "den": 1
+ },
+ "yield": {
+  "num": 435,
+  "den": 1
+ },
+ "modulus": {
+  "num": 200000,
+  "den": 1
+ },
+ "stress": {
+  "num": 20,
+  "den": 1
+ },
+ "ratio": {
+  "num": 4,
+  "den": 5
+ },
+ "strain": {
+  "num": 7,
+  "den": 2000
+ },
+ "moment": {
+  "num": 200000000,
+  "den": 1
+ }
+}

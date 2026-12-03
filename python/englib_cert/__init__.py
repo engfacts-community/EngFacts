@@ -25,6 +25,10 @@ kind                      producer
 ``containment``           ``containment_certificate``
 ``pump``                  ``pump_certificate``
 ``heat-exchanger``        ``heat_exchanger_certificate``
+``tolerance``             ``tolerance_certificate``
+``concrete-section``      ``concrete_section_certificate``
+``schedule``              ``schedule_certificate``
+``floating``              ``floating_certificate``
 ``drift``                 ``drift_certificate``
 ``footing``               ``footing_certificate``
 ``heat-loss``             ``heat_loss_certificate``
@@ -1514,6 +1518,51 @@ def pipe_loss_certificate(*, friction, length, diameter, roughness, speed, visco
             "speed": speed, "viscosity": viscosity, "gravity": gravity, "allowed": allowed}
     return {"kind": "pipe-loss", **{k: _rat(Fraction(x)) for k, x in data.items()},
             "tests": [_parameters(t) for t in tests], "conditions": _parameters(conditions or {})}
+
+
+def tolerance_certificate(parts, *, low, high) -> dict:
+    """A ``tolerance`` certificate. ``parts`` is a list of ``(weight, nominal, tolerance)``."""
+    q = lambda x: _rat(Fraction(x))
+    return {"kind": "tolerance", "parts": [{"weight": q(w), "nominal": q(m), "tolerance": q(t)}
+                                           for w, m, t in parts], "low": q(low), "high": q(high)}
+
+
+def concrete_section_certificate(*, width, depth, steel, yield_stress, modulus, stress, ratio,
+                                 strain, moment) -> dict:
+    """A ``concrete-section`` certificate, in consistent units. No standard is checked."""
+    data = {"width": width, "depth": depth, "steel": steel, "yield": yield_stress,
+            "modulus": modulus, "stress": stress, "ratio": ratio, "strain": strain,
+            "moment": moment}
+    return {"kind": "concrete-section", **{k: _rat(Fraction(x)) for k, x in data.items()}}
+
+
+def schedule_certificate(duration, before, *, start=None, finish=None, critical=None) -> dict:
+    """A ``schedule`` certificate. ``before`` holds pairs ``(i, j)``: task ``i`` ends before ``j``
+    starts. The earliest plan and its critical chain are computed unless given."""
+    d = [Fraction(x) for x in duration]
+    s, last = [Fraction(0)] * len(d), [None] * len(d)
+    for _ in d:  # enough passes when there is no loop of dependencies
+        for i, j in before:
+            if s[i] + d[i] > s[j]:
+                s[j], last[j] = s[i] + d[i], i
+    end = max(range(len(d)), key=lambda i: s[i] + d[i])
+    chain, i = [], end
+    while i is not None and len(chain) <= len(d):
+        chain.insert(0, i)
+        i = last[i]
+    s = s if start is None else [Fraction(x) for x in start]
+    finish = s[end] + d[end] if finish is None else Fraction(finish)
+    return {"kind": "schedule", "duration": [_rat(x) for x in d],
+            "before": [list(e) for e in before], "start": [_rat(x) for x in s],
+            "finish": _rat(finish), "critical": chain if critical is None else list(critical)}
+
+
+def floating_certificate(*, length, breadth, deck, mass, centre, water, tilt, margin) -> dict:
+    """A ``floating`` certificate for a box-shaped barge, in consistent units; ``tilt`` is the
+    tangent of the largest tilt."""
+    data = {"length": length, "breadth": breadth, "deck": deck, "mass": mass, "centre": centre,
+            "water": water, "tilt": tilt, "margin": margin}
+    return {"kind": "floating", **{k: _rat(Fraction(x)) for k, x in data.items()}}
 
 
 def drift_certificate(A, *, disturbance, start, box, limit, spread=None) -> dict:

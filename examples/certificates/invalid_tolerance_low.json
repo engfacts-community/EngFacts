@@ -1,0 +1,55 @@
+{
+ "kind": "tolerance",
+ "parts": [
+  {
+   "weight": {
+    "num": 1,
+    "den": 1
+   },
+   "nominal": {
+    "num": 50,
+    "den": 1
+   },
+   "tolerance": {
+    "num": 1,
+    "den": 20
+   }
+  },
+  {
+   "weight": {
+    "num": -1,
+    "den": 1
+   },
+   "nominal": {
+    "num": 20,
+    "den": 1
+   },
+   "tolerance": {
+    "num": 1,
+    "den": 20
+   }
+  },
+  {
+   "weight": {
+    "num": -1,
+    "den": 1
+   },
+   "nominal": {
+    "num": 297,
+    "den": 10
+   },
+   "tolerance": {
+    "num": 1,
+    "den": 20
+   }
+  }
+ ],
+ "low": {
+  "num": 1,
+  "den": 5
+ },
+ "high": {
+  "num": 1,
+  "den": 2
+ }
+}

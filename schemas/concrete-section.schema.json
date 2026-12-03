@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/concrete-section.schema.json",
+  "title": "Englib concrete section certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "width",
+    "depth",
+    "steel",
+    "yield",
+    "modulus",
+    "stress",
+    "ratio",
+    "strain",
+    "moment"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "concrete-section"
+    },
+    "width": {
+      "$ref": "#/$defs/rat"
+    },
+    "depth": {
+      "$ref": "#/$defs/rat"
+    },
+    "steel": {
+      "$ref": "#/$defs/rat"
+    },
+    "yield": {
+      "$ref": "#/$defs/rat"
+    },
+    "modulus": {
+      "$ref": "#/$defs/rat"
+    },
+    "stress": {
+      "$ref": "#/$defs/rat"
+    },
+    "ratio": {
+      "$ref": "#/$defs/rat"
+    },
+    "strain": {
+      "$ref": "#/$defs/rat"
+    },
+    "moment": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

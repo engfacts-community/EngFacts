@@ -14,6 +14,11 @@ All notable changes to Englib are documented here. The format follows
 - `Mechanical.Fluid.Turbulent`; `Civil.Geotech.Seepage`; `Electrical.Power.Line`.
 - `Electrical.Control.Drift`; `Civil.Geotech.Footing`; `Civil.Building.HeatLoss`;
   `Chemical.HotReactor` and `Chemical.Flash`; `Electrical.Power.Storage`.
+- `Core.Uncertainty`; `Materials.Elasticity`; `Civil.Concrete`, `Civil.Hydrology`, `Civil.Traffic`;
+  `Mechanical.Machine`, `Mechanical.Aerospace`, `Mechanical.Marine`, `Mechanical.Robotics`,
+  `Mechanical.Thermal.Refrigeration`; `Electrical.Machines`, `Electrical.Signal`;
+  `Environmental.River`; `Other.Industrial`.
+- Certificate kinds `tolerance`, `concrete-section`, `schedule` and `floating`.
 - Certificate kinds `fatigue` and `pipe-loss`, refused outside the tests.
 - Certificate kinds `drift`, `footing`, `heat-loss`, `flash` and `storage`.
 

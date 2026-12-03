@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/floating.schema.json",
+  "title": "Englib floating certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "length",
+    "breadth",
+    "deck",
+    "mass",
+    "centre",
+    "water",
+    "tilt",
+    "margin"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "floating"
+    },
+    "length": {
+      "$ref": "#/$defs/rat"
+    },
+    "breadth": {
+      "$ref": "#/$defs/rat"
+    },
+    "deck": {
+      "$ref": "#/$defs/rat"
+    },
+    "mass": {
+      "$ref": "#/$defs/rat"
+    },
+    "centre": {
+      "$ref": "#/$defs/rat"
+    },
+    "water": {
+      "$ref": "#/$defs/rat"
+    },
+    "tilt": {
+      "$ref": "#/$defs/rat"
+    },
+    "margin": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

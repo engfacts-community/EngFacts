@@ -14,17 +14,19 @@ Core (foundations, FORD 1.1 / 1.3)
 Domains (FORD fields; each imports Core and its own modules only)
   Civil (2.1)        Truss.{Mesh, Boundary, Equilibrium, Statics, Determinacy, Assembly,
                      Strength};  Beam.{Bending, Section, Buckling, Design};
-                     Frame.Equilibrium;  Geotech.{EarthPressure, Seepage, Footing};  Building.HeatLoss;
+                     Frame.Equilibrium;  Geotech.{EarthPressure, Seepage, Footing};  Building.HeatLoss;  Concrete.Section;
+                     Hydrology.Reservoir;  Traffic.Flow;
                      Steel.EN1993Compression;  Hydraulic.{PipeNetwork, OpenChannel}
-  Electrical (2.2)   Power.{DCPowerFlow, ThreePhase, Line, Storage};  Control.{Feedback, Delay};
+  Electrical (2.2)   Power.{DCPowerFlow, ThreePhase, Line, Storage};  Machines.DCMotor;  Signal.Digital;  Control.{Feedback, Delay};
                      Circuits.{Network, Waveform, Transient}
   Mechanical (2.3)   Statics.Wrench;  Nuclear.{KEff, Validation, Plant, SteamGenerator, ...};  Fluid.{Pipe, Turbulent, Pump};  Strength.{PlaneStress, Shaft};  Wind.Betz;
-                     Thermal.{HeatCycle, HeatExchanger};  Pressure.ThinVessel;
+                     Thermal.{HeatCycle, HeatExchanger, Refrigeration};  Machine.Parts;
+                     Aerospace.Flight;  Marine.Floating;  Robotics.Arm;  Pressure.ThinVessel;
                      Vibration.{Linear, Forced, Decay}
-  Chemical (2.4) {Stoichiometry, Reactor, HotReactor, Flash}   Materials (2.5) {Composites, Fatigue, Fracture}   Medical (2.6) Pharmacokinetics
-  Environmental (2.7) Treatment   EnvironmentalBiotech (2.8) Chemostat ◄── Core.Saturation
+  Chemical (2.4) {Stoichiometry, Reactor, HotReactor, Flash}   Materials (2.5) {Composites, Elasticity, Fatigue, Fracture}   Medical (2.6) Pharmacokinetics
+  Environmental (2.7) {Treatment, River}   EnvironmentalBiotech (2.8) Chemostat ◄── Core.Saturation
   IndustrialBiotech (2.9) EnzymeKinetics ◄── Core.Saturation   Nanotechnology (2.10) SizeEffects
-  Other (2.11)       Food.ThermalProcessing
+  Other (2.11)       Food.ThermalProcessing;  Industrial.Schedule
   Economics (5.2)    {DiscountedCashFlow, Loan}
 
 Cert (mirrors the tree above)

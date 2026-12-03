@@ -7,6 +7,7 @@ import Englib.Cert.Basic
 import Englib.Cert.Chemical.Flash
 import Englib.Cert.Civil.Beam.Design
 import Englib.Cert.Civil.Building.HeatLoss
+import Englib.Cert.Civil.Concrete.Section
 import Englib.Cert.Civil.Frame.Equilibrium
 import Englib.Cert.Civil.Geotech.Footing
 import Englib.Cert.Civil.Hydraulic.PipeNetwork
@@ -14,6 +15,7 @@ import Englib.Cert.Civil.Truss.Design
 import Englib.Cert.Civil.Truss.Equilibrium
 import Englib.Cert.Civil.Truss.Stability
 import Englib.Cert.Core.Dynamics.Lyapunov
+import Englib.Cert.Core.Uncertainty
 import Englib.Cert.Economics.CashFlow
 import Englib.Cert.Electrical.Circuits.Network
 import Englib.Cert.Electrical.Control.Drift
@@ -22,6 +24,7 @@ import Englib.Cert.Electrical.Power.Storage
 import Englib.Cert.Materials.Fatigue
 import Englib.Cert.Mechanical.Fluid.Pump
 import Englib.Cert.Mechanical.Fluid.Turbulent
+import Englib.Cert.Mechanical.Marine.Floating
 import Englib.Cert.Mechanical.Nuclear.Containment
 import Englib.Cert.Mechanical.Nuclear.CoreCooling
 import Englib.Cert.Mechanical.Nuclear.KEff
@@ -34,6 +37,7 @@ import Englib.Cert.Mechanical.Thermal.HeatExchanger
 import Englib.Cert.Mechanical.Vibration.Decay
 import Englib.Cert.Mechanical.Vibration.Forced
 import Englib.Cert.Mechanical.Vibration.Frequency
+import Englib.Cert.Other.Industrial.Schedule
 import Englib.Chemical.Flash
 import Englib.Chemical.HotReactor
 import Englib.Chemical.Reactor
@@ -43,13 +47,16 @@ import Englib.Civil.Beam.Buckling
 import Englib.Civil.Beam.Design
 import Englib.Civil.Beam.Section
 import Englib.Civil.Building.HeatLoss
+import Englib.Civil.Concrete.Section
 import Englib.Civil.Frame.Equilibrium
 import Englib.Civil.Geotech.EarthPressure
 import Englib.Civil.Geotech.Footing
 import Englib.Civil.Geotech.Seepage
 import Englib.Civil.Hydraulic.OpenChannel
 import Englib.Civil.Hydraulic.PipeNetwork
+import Englib.Civil.Hydrology.Reservoir
 import Englib.Civil.Steel.EN1993Compression
+import Englib.Civil.Traffic.Flow
 import Englib.Civil.Truss.Assembly
 import Englib.Civil.Truss.Boundary
 import Englib.Civil.Truss.Determinacy
@@ -73,6 +80,7 @@ import Englib.Core.QuadForm.Deriv
 import Englib.Core.Redundancy
 import Englib.Core.Reliability
 import Englib.Core.Saturation
+import Englib.Core.Uncertainty
 import Englib.Core.Units
 import Englib.Core.Validity
 import Englib.Economics.DiscountedCashFlow
@@ -83,19 +91,26 @@ import Englib.Electrical.Circuits.Waveform
 import Englib.Electrical.Control.Delay
 import Englib.Electrical.Control.Drift
 import Englib.Electrical.Control.Feedback
+import Englib.Electrical.Machines.DCMotor
 import Englib.Electrical.Power.DCPowerFlow
 import Englib.Electrical.Power.Line
 import Englib.Electrical.Power.Storage
 import Englib.Electrical.Power.ThreePhase
+import Englib.Electrical.Signal.Digital
+import Englib.Environmental.River
 import Englib.Environmental.Treatment
 import Englib.EnvironmentalBiotech.Chemostat
 import Englib.IndustrialBiotech.EnzymeKinetics
 import Englib.Materials.Composites
+import Englib.Materials.Elasticity
 import Englib.Materials.Fatigue
 import Englib.Materials.Fracture
+import Englib.Mechanical.Aerospace.Flight
 import Englib.Mechanical.Fluid.Pipe
 import Englib.Mechanical.Fluid.Pump
 import Englib.Mechanical.Fluid.Turbulent
+import Englib.Mechanical.Machine.Parts
+import Englib.Mechanical.Marine.Floating
 import Englib.Mechanical.Nuclear.Containment
 import Englib.Mechanical.Nuclear.ContainmentTests
 import Englib.Mechanical.Nuclear.CoreCooling
@@ -119,11 +134,13 @@ import Englib.Mechanical.Nuclear.ThermalBenchmarks
 import Englib.Mechanical.Nuclear.Validation
 import Englib.Mechanical.Nuclear.Xenon
 import Englib.Mechanical.Pressure.ThinVessel
+import Englib.Mechanical.Robotics.Arm
 import Englib.Mechanical.Statics.Wrench
 import Englib.Mechanical.Strength.PlaneStress
 import Englib.Mechanical.Strength.Shaft
 import Englib.Mechanical.Thermal.HeatCycle
 import Englib.Mechanical.Thermal.HeatExchanger
+import Englib.Mechanical.Thermal.Refrigeration
 import Englib.Mechanical.Vibration.Decay
 import Englib.Mechanical.Vibration.Forced
 import Englib.Mechanical.Vibration.Linear
@@ -131,6 +148,7 @@ import Englib.Mechanical.Wind.Betz
 import Englib.Medical.Pharmacokinetics
 import Englib.Nanotechnology.SizeEffects
 import Englib.Other.Food.ThermalProcessing
+import Englib.Other.Industrial.Schedule
 
 /-!
 # Englib
