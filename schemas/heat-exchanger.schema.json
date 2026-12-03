@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/heat-exchanger.schema.json",
+  "title": "Englib heat exchanger certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "arrangement",
+    "hotFlow",
+    "coldFlow",
+    "conductance",
+    "hot",
+    "cold",
+    "needed",
+    "tests",
+    "conditions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "heat-exchanger"
+    },
+    "arrangement": {
+      "enum": [
+        "parallel",
+        "counter"
+      ]
+    },
+    "hotFlow": {
+      "$ref": "#/$defs/rat"
+    },
+    "coldFlow": {
+      "$ref": "#/$defs/rat"
+    },
+    "conductance": {
+      "$ref": "#/$defs/rat"
+    },
+    "hot": {
+      "$ref": "#/$defs/rat"
+    },
+    "cold": {
+      "$ref": "#/$defs/rat"
+    },
+    "needed": {
+      "$ref": "#/$defs/rat"
+    },
+    "tests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/parameter"
+        }
+      }
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/parameter"
+      }
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "parameter": {
+      "type": "object",
+      "required": [
+        "name",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    }
+  }
+}

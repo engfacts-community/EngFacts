@@ -1,0 +1,106 @@
+{
+ "kind": "pump",
+ "shutoff": {
+  "num": 40,
+  "den": 1
+ },
+ "fall": {
+  "num": 5000,
+  "den": 1
+ },
+ "curveError": {
+  "num": 1,
+  "den": 2
+ },
+ "static": {
+  "num": 20,
+  "den": 1
+ },
+ "loss": {
+  "num": 8000,
+  "den": 1
+ },
+ "pipeError": {
+  "num": 1,
+  "den": 2
+ },
+ "suction": {
+  "num": 9,
+  "den": 1
+ },
+ "suctionLoss": {
+  "num": 500,
+  "den": 1
+ },
+ "required": {
+  "num": 3,
+  "den": 1
+ },
+ "margin": {
+  "num": 1,
+  "den": 1
+ },
+ "weight": {
+  "num": 9810,
+  "den": 1
+ },
+ "efficiency": {
+  "num": 7,
+  "den": 10
+ },
+ "motor": {
+  "num": 20000,
+  "den": 1
+ },
+ "lo": {
+  "num": 1,
+  "den": 100
+ },
+ "hi": {
+  "num": 3,
+  "den": 100
+ },
+ "tests": [
+  [
+   {
+    "name": "flow",
+    "value": {
+     "num": 1,
+     "den": 100
+    }
+   },
+   {
+    "name": "speed",
+    "value": {
+     "num": 1450,
+     "den": 1
+    }
+   }
+  ],
+  [
+   {
+    "name": "flow",
+    "value": {
+     "num": 1,
+     "den": 20
+    }
+   },
+   {
+    "name": "speed",
+    "value": {
+     "num": 1450,
+     "den": 1
+    }
+   }
+  ]
+ ],
+ "conditions": [
+  {
+   "name": "speed",
+   "value": {
+    "num": 1450,
+    "den": 1
+   }
+  }
+ ]
+}

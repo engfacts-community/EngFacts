@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads twenty-two kinds of certificates, distinguished by the `kind` field:
+Englib reads twenty-four kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -19,6 +19,8 @@ Englib reads twenty-two kinds of certificates, distinguished by the `kind` field
 | `"core-cooling"` | accident results respect the criteria of a country | [Core cooling certificates](#core-cooling-certificates) |
 | `"beam"` | bending stress and deflection stay within limits | [Beam certificates](#beam-certificates) |
 | `"frame"` | a plane frame is in equilibrium and its members are strong enough | [Frame certificates](#frame-certificates) |
+| `"pump"` | flow, suction and motor of a pump, inside the range of the tests | [Pump certificates](#pump-certificates) |
+| `"heat-exchanger"` | enough heat passes between two streams, inside the range of the tests | [Heat exchanger certificates](#heat-exchanger-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
@@ -716,6 +718,38 @@ everywhere in every member `|N| / axial + |M| / bending ≤ 1` and `|V| ≤ shea
 that the state is the elastic one, buckling, deflections, joints, second-order effects. For
 ductile frames, the static theorem of plasticity is the evidence that links an equilibrium
 within the strength to the real frame.
+
+# Pump certificates
+
+A `pump` certificate gives, in consistent units, the pump curve `shutoff - fall Q²`, the head
+asked by the pipes `static + loss Q²`, their largest errors `curveError` and `pipeError`, the
+suction side (`suction`, `suctionLoss`, `required`, `margin`), `weight` (of the fluid, per unit
+volume), `efficiency`, `motor` (power), the bracket `lo`, `hi` of the flow, and `tests` and
+`conditions` (lists of named parameters). Schema:
+[`schemas/pump.schema.json`](../schemas/pump.schema.json); definitions:
+`Englib/Mechanical/Fluid/Pump.lean`, `Englib/Cert/Mechanical/Fluid/Pump.lean`.
+
+**Range.** `lo` and `hi` are compared with the parameter `flow` of the tests. Every other
+parameter of the tests (such as the speed) must be given as a condition.
+
+**What it proves** (`VerifiedPump.flow_mem`, `power_le`, `Pump.suction_ok`): the flow lies between
+`lo` and `hi`, the suction head is enough there, and the motor is strong enough. Evidence: the
+head falls with the flow, the pipes ask for more with more flow, and the errors at the two ends.
+
+# Heat exchanger certificates
+
+A `heat-exchanger` certificate gives `arrangement` (`"parallel"` or `"counter"`), `hotFlow` and
+`coldFlow` (mass flow times heat capacity), `conductance` (dirt included), `hot` and `cold` (inlet
+temperatures), `needed` (heat), `tests` and `conditions`. Schema:
+[`schemas/heat-exchanger.schema.json`](../schemas/heat-exchanger.schema.json); definitions:
+`Englib/Mechanical/Thermal/HeatExchanger.lean`,
+`Englib/Cert/Mechanical/Thermal/HeatExchanger.lean`.
+
+**Range.** Flows and inlet temperatures are always compared with the tests.
+
+**What it proves** (`VerifiedHeatExchanger.needed_le_heat`): at least `needed` heat passes, for
+every conductance at least the stated one. The bound uses the geometric mean of the temperature
+differences, so a need very close to the exact heat can be refused.
 
 # Steam generator certificates
 

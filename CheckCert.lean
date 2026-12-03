@@ -11,6 +11,7 @@ import Englib.Cert.Core.Dynamics.Lyapunov
 import Englib.Cert.Economics.CashFlow
 import Englib.Cert.Electrical.Power.DCPowerFlow
 import Englib.Cert.Civil.Hydraulic.PipeNetwork
+import Englib.Cert.Mechanical.Fluid.Pump
 import Englib.Cert.Mechanical.Nuclear.Containment
 import Englib.Cert.Mechanical.Nuclear.CoreCooling
 import Englib.Cert.Mechanical.Nuclear.KEff
@@ -18,6 +19,7 @@ import Englib.Cert.Mechanical.Nuclear.PressureEquipment
 import Englib.Cert.Mechanical.Nuclear.SteamGenerator
 import Englib.Cert.Mechanical.Nuclear.Validation
 import Englib.Cert.Mechanical.Nuclear.WorkerDose
+import Englib.Cert.Mechanical.Thermal.HeatExchanger
 import Englib.Cert.Mechanical.Vibration.Decay
 import Englib.Cert.Mechanical.Statics.Equilibrium
 import Englib.Cert.Mechanical.Vibration.Forced
@@ -42,7 +44,8 @@ Twenty certificate kinds are recognised by the `kind` field:
 `Englib/Cert/Electrical/Power/`), `vibration-frequency`, `forced-vibration`,
 `vibration-decay`, `static-equilibrium`, `k-eff-bounds`,
 `k-eff-validation`, `core-cooling`, `steam-generator`, `containment`,
-`nuclear-steel`, `main-circuit` and `worker-dose` (see `Englib/Cert/Mechanical/`),
+`nuclear-steel`, `main-circuit`, `pump`,
+`heat-exchanger` and `worker-dose` (see `Englib/Cert/Mechanical/`),
 `beam` and `frame` (see `Englib/Cert/Civil/`), and `cash-flow` (see
 `Englib/Cert/Economics/CashFlow.lean`).
 
@@ -264,6 +267,31 @@ def main (args : List String) : IO UInt32 := do
         report true [("kind", kind), ("verdict", "enough-heat"), ("tests", V.tests.length),
           ("evidenceNeeded", toJson evidence)]
           (s!"  (enough heat, in the range of {V.tests.length} tests; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "pump" then
+      match verifyPumpJson contents with
+      | .ok V =>
+        let evidence := ["the head falls with the flow, and the pipes ask for more",
+          "the errors of the two curves at the ends of the bracket",
+          "the suction head required and the efficiency are bounds in the bracket"]
+        report true [("kind", kind), ("verdict", "operating-point-ok"),
+          ("tests", V.tests.length), ("evidenceNeeded", toJson evidence)]
+          (s!"  (flow between {V.pump.lo} and {V.pump.hi}, in the range of " ++
+            s!"{V.tests.length} tests; evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "heat-exchanger" then
+      match verifyHeatExchangerJson contents with
+      | .ok V =>
+        let evidence := ["the conductance is at least the stated one, dirt included",
+          "steady state, constant properties, no loss, no boiling"]
+        report true [("kind", kind), ("verdict", "enough-heat"),
+          ("tests", V.tests.length), ("evidenceNeeded", toJson evidence)]
+          (s!"  (at least {V.needed} of heat, in the range of {V.tests.length} tests; " ++
             s!"evidence still needed: {evidence})")
       | .error e =>
         failed := true

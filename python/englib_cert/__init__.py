@@ -23,6 +23,8 @@ kind                      producer
 ``core-cooling``          ``core_cooling_certificate``
 ``steam-generator``       ``steam_generator_certificate``
 ``containment``           ``containment_certificate``
+``pump``                  ``pump_certificate``
+``heat-exchanger``        ``heat_exchanger_certificate``
 ``beam``                  ``beam_certificate``
 ``frame``                 ``frame_certificate`` (``FrameMember``)
 ``nuclear-steel``         ``nuclear_steel_certificate``
@@ -1391,6 +1393,54 @@ def main_circuit_certificate(*, country: str, law: str, design, allowed, reached
             "allowed": q(allowed), "reached2": q(reached2), "reached3": q(reached3),
             "reached3Degraded": q(reached3_degraded), "test": q(test), "years": q(years),
             "flaws": {n: q(v) for n, v in flaws.items()}}
+
+
+# ---------------------------------------------------------------------------
+# Pumps and heat exchangers
+# ---------------------------------------------------------------------------
+
+def pump_bracket(*, shutoff, fall, static, loss, curve_error=0, pipe_error=0, digits: int = 6
+                 ) -> tuple[Fraction, Fraction]:
+    """A bracket of the flow where the pump curve ``shutoff - fall Q²`` meets the pipes
+    ``static + loss Q²``, errors included, rounded outwards."""
+    shutoff, fall, static, loss = (Fraction(x) for x in (shutoff, fall, static, loss))
+    err = Fraction(curve_error) + Fraction(pipe_error)
+    if fall + loss <= 0:
+        raise ValueError("fall and loss must not both be zero")
+    low = (shutoff - static - err) / (fall + loss)
+    if low <= 0:
+        raise ValueError("the pump may give no flow")
+    s = 10 ** digits
+    lo = Fraction(math.isqrt(low.numerator * s * s // low.denominator), s)
+    return lo, _root_up((shutoff - static + err) / (fall + loss), digits)
+
+
+def pump_certificate(*, shutoff, fall, curve_error, static, loss, pipe_error, suction,
+                     suction_loss, required, margin, weight, efficiency, motor, tests,
+                     bracket=None, conditions=None) -> dict:
+    """A ``pump`` certificate, in consistent units (heads in length of fluid). ``tests`` is a
+    list of dictionaries of parameters; each gives at least ``flow``. The checker refuses a
+    flow outside the tests. ``bracket`` is computed when not given."""
+    lo, hi = bracket or pump_bracket(shutoff=shutoff, fall=fall, static=static, loss=loss,
+                                     curve_error=curve_error, pipe_error=pipe_error)
+    data = {"shutoff": shutoff, "fall": fall, "curveError": curve_error, "static": static,
+            "loss": loss, "pipeError": pipe_error, "suction": suction,
+            "suctionLoss": suction_loss, "required": required, "margin": margin,
+            "weight": weight, "efficiency": efficiency, "motor": motor, "lo": lo, "hi": hi}
+    return {"kind": "pump", **{k: _rat(Fraction(x)) for k, x in data.items()},
+            "tests": [_parameters(t) for t in tests], "conditions": _parameters(conditions or {})}
+
+
+def heat_exchanger_certificate(arrangement, *, hot_flow, cold_flow, conductance, hot, cold,
+                               needed, tests, conditions=None) -> dict:
+    """A ``heat-exchanger`` certificate. ``arrangement`` is ``"parallel"`` or ``"counter"``;
+    flows are heat capacity flows; each test gives at least ``hotFlow``, ``coldFlow``, ``hot``
+    and ``cold``. The checker refuses a use outside the tests."""
+    data = {"hotFlow": hot_flow, "coldFlow": cold_flow, "conductance": conductance, "hot": hot,
+            "cold": cold, "needed": needed}
+    return {"kind": "heat-exchanger", "arrangement": arrangement,
+            **{k: _rat(Fraction(x)) for k, x in data.items()},
+            "tests": [_parameters(t) for t in tests], "conditions": _parameters(conditions or {})}
 
 
 # ---------------------------------------------------------------------------

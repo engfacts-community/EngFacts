@@ -126,6 +126,9 @@ checkers. Domains never import each other (checked in CI); see
 | `Mechanical.Nuclear.Containment` | pressure after a steam release; leaks | within the design pressure; bound of the loss |
 | `Mechanical.Nuclear.PressureEquipment` | pressure equipment rules by country (France: orders of 1999 and 2015) | compliance, with the evidence left visible |
 | `Mechanical.Nuclear.Plant` | fuel pool, supplies, safety trains, net power; France: ASN guide 22 (a recommendation) | time to boil; a store lasts; checks leave only the failure assumptions |
+| `Mechanical.Fluid.Pipe` | smooth, slow (laminar) flow in a round pipe; pipes in series and in parallel | **Hagen-Poiseuille flow**; friction factor `64 / Re` |
+| `Mechanical.Fluid.Pump` | a pump joined to its pipes: flow, suction, motor | **the flow lies in a checked bracket**, errors included; refused outside the tests |
+| `Mechanical.Thermal.HeatExchanger` | two streams, parallel or counterflow | logarithmic mean difference; **exact lower bound of the heat**; refused outside the tests |
 | `Mechanical.Thermal.HeatCycle` | heat cycle of any power plant | **no cycle beats Carnot**; waste heat and cooling water |
 | `Mechanical.Pressure.ThinVessel` | thin cylinder under pressure | force balance; **thick vessels are refused** |
 | `Mechanical.Nuclear.Shielding` | attenuation through layers, build-up factor | a thickness test that meets a target |
@@ -222,10 +225,11 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Core.Dynamics.Lyapunov` | JSON Lyapunov certificates (discrete and continuous time) | soundness by construction |
 | `Cert.Civil.Hydraulic.PipeNetwork`, `Cert.Electrical.Power.DCPowerFlow` | JSON pipe network and DC power flow certificates | soundness by construction |
 | `Cert.Mechanical.Nuclear.KEff`, `Cert.Mechanical.Nuclear.Validation`, `Cert.Mechanical.Nuclear.CoreCooling`, `Cert.Mechanical.Nuclear.SteamGenerator`, `Cert.Mechanical.Nuclear.Containment`, `Cert.Mechanical.Nuclear.PressureEquipment`, `Cert.Mechanical.Nuclear.WorkerDose` | JSON multiplication factor, validation, core cooling, steam generator, containment, pressure equipment and worker dose certificates | soundness by construction |
+| `Cert.Mechanical.Fluid.Pump`, `Cert.Mechanical.Thermal.HeatExchanger` | JSON pump and heat exchanger certificates | soundness by construction |
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Economics.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-469 theorems in about 15,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+497 theorems in about 16,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -239,7 +243,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-Twenty-two certificate kinds:
+Twenty-four certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -258,6 +262,8 @@ Twenty-two certificate kinds:
 | `core-cooling` | accident results respect the criteria of a country (United States; France, from a guide) | [`nuclear_validation.py`](examples/python/nuclear_validation.py) |
 | `beam` | bending stress and deflection within limits | [`beam_frame.py`](examples/python/beam_frame.py) |
 | `frame` | a plane frame is in equilibrium and every member is strong enough | [`beam_frame.py`](examples/python/beam_frame.py) |
+| `pump` | flow, suction and motor of a pump; **refused outside the tests** | [`pump_exchanger.py`](examples/python/pump_exchanger.py) |
+| `heat-exchanger` | enough heat passes between two streams; **refused outside the tests** | [`pump_exchanger.py`](examples/python/pump_exchanger.py) |
 | `steam-generator` | enough heat is transferred; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `containment` | pressure within the design one; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `nuclear-steel` | a steel respects the rule of a country (France so far) | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
@@ -283,6 +289,8 @@ Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [core cooling](schemas/core-cooling.schema.json),
 [beam](schemas/beam.schema.json),
 [plane frame](schemas/frame.schema.json),
+[pump](schemas/pump.schema.json),
+[heat exchanger](schemas/heat-exchanger.schema.json),
 [steam generator](schemas/steam-generator.schema.json),
 [containment](schemas/containment.schema.json),
 [nuclear steel](schemas/nuclear-steel.schema.json),

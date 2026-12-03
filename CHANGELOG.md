@@ -10,7 +10,12 @@ All notable changes to Englib are documented here. The format follows
 - `Civil.Beam`: bending of beams on two supports or held at one end, bending stress, buckling of
   pinned columns (Euler load), exact check of stress and deflection.
 - `Civil.Frame`: plane frames, global balance, strength everywhere in every member.
-- Certificate kinds `beam` and `frame`.
+- `Mechanical.Fluid`: laminar flow in pipes (Hagen-Poiseuille), pipes in series and in parallel,
+  pumps (flow, suction, motor).
+- `Mechanical.Thermal.HeatExchanger`: parallel and counterflow, logarithmic mean difference, exact
+  lower bound of the heat.
+- Certificate kinds `beam`, `frame`, `pump` and `heat-exchanger`; the last two are refused outside
+  the tests.
 
 ## [0.4.0] - 2026-12-03
 

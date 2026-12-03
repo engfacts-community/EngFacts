@@ -239,6 +239,12 @@ country. Files: `*_validation_*.json`, `*_cooling_*.json`.
 `python/beam_frame.py`: a timber beam and two frames, accepted, and wrong variants, refused.
 All designs are invented. Files: `*_beam_*.json`, `valid_frame_*.json`, `invalid_frame_*.json`.
 
+## Pump and heat exchanger (mechanics)
+
+`python/pump_exchanger.py`: a pump with its pipes and two heat exchangers, accepted, and wrong
+variants, refused. All designs and tests are invented. Files: `*_pump*.json`,
+`*_heat_exchanger*.json`.
+
 ## Steam generator, containment and pressure equipment (nuclear)
 
 `python/nuclear_plant.py`: invented designs, accepted in the range of the tests and refused

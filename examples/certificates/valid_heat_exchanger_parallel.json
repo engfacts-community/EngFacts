@@ -1,0 +1,91 @@
+{
+ "kind": "heat-exchanger",
+ "arrangement": "parallel",
+ "hotFlow": {
+  "num": 10,
+  "den": 1
+ },
+ "coldFlow": {
+  "num": 8,
+  "den": 1
+ },
+ "conductance": {
+  "num": 15,
+  "den": 1
+ },
+ "hot": {
+  "num": 90,
+  "den": 1
+ },
+ "cold": {
+  "num": 20,
+  "den": 1
+ },
+ "needed": {
+  "num": 250,
+  "den": 1
+ },
+ "tests": [
+  [
+   {
+    "name": "hotFlow",
+    "value": {
+     "num": 5,
+     "den": 1
+    }
+   },
+   {
+    "name": "coldFlow",
+    "value": {
+     "num": 5,
+     "den": 1
+    }
+   },
+   {
+    "name": "hot",
+    "value": {
+     "num": 60,
+     "den": 1
+    }
+   },
+   {
+    "name": "cold",
+    "value": {
+     "num": 10,
+     "den": 1
+    }
+   }
+  ],
+  [
+   {
+    "name": "hotFlow",
+    "value": {
+     "num": 20,
+     "den": 1
+    }
+   },
+   {
+    "name": "coldFlow",
+    "value": {
+     "num": 20,
+     "den": 1
+    }
+   },
+   {
+    "name": "hot",
+    "value": {
+     "num": 100,
+     "den": 1
+    }
+   },
+   {
+    "name": "cold",
+    "value": {
+     "num": 30,
+     "den": 1
+    }
+   }
+  ]
+ ],
+ "conditions": []
+}

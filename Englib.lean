@@ -13,6 +13,7 @@ import Englib.Cert.Civil.Truss.Stability
 import Englib.Cert.Core.Dynamics.Lyapunov
 import Englib.Cert.Economics.CashFlow
 import Englib.Cert.Electrical.Power.DCPowerFlow
+import Englib.Cert.Mechanical.Fluid.Pump
 import Englib.Cert.Mechanical.Nuclear.Containment
 import Englib.Cert.Mechanical.Nuclear.CoreCooling
 import Englib.Cert.Mechanical.Nuclear.KEff
@@ -21,6 +22,7 @@ import Englib.Cert.Mechanical.Nuclear.SteamGenerator
 import Englib.Cert.Mechanical.Nuclear.Validation
 import Englib.Cert.Mechanical.Nuclear.WorkerDose
 import Englib.Cert.Mechanical.Statics.Equilibrium
+import Englib.Cert.Mechanical.Thermal.HeatExchanger
 import Englib.Cert.Mechanical.Vibration.Decay
 import Englib.Cert.Mechanical.Vibration.Forced
 import Englib.Cert.Mechanical.Vibration.Frequency
@@ -64,6 +66,8 @@ import Englib.Environmental.Treatment
 import Englib.EnvironmentalBiotech.Chemostat
 import Englib.IndustrialBiotech.EnzymeKinetics
 import Englib.Materials.Composites
+import Englib.Mechanical.Fluid.Pipe
+import Englib.Mechanical.Fluid.Pump
 import Englib.Mechanical.Nuclear.Containment
 import Englib.Mechanical.Nuclear.ContainmentTests
 import Englib.Mechanical.Nuclear.CoreCooling
@@ -89,6 +93,7 @@ import Englib.Mechanical.Nuclear.Xenon
 import Englib.Mechanical.Pressure.ThinVessel
 import Englib.Mechanical.Statics.Wrench
 import Englib.Mechanical.Thermal.HeatCycle
+import Englib.Mechanical.Thermal.HeatExchanger
 import Englib.Mechanical.Vibration.Decay
 import Englib.Mechanical.Vibration.Forced
 import Englib.Mechanical.Vibration.Linear

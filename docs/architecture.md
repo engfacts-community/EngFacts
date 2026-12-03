@@ -16,7 +16,8 @@ Domains (FORD fields; each imports Core and its own modules only)
                      Strength};  Beam.{Bending, Section, Buckling, Design};
                      Frame.Equilibrium;  Steel.EN1993Compression;  Hydraulic.PipeNetwork
   Electrical (2.2)   Power.DCPowerFlow;  Control.{Feedback, Delay}
-  Mechanical (2.3)   Statics.Wrench;  Nuclear.{KEff, Validation, Plant, SteamGenerator, ...};  Thermal.HeatCycle;  Pressure.ThinVessel;
+  Mechanical (2.3)   Statics.Wrench;  Nuclear.{KEff, Validation, Plant, SteamGenerator, ...};  Fluid.{Pipe, Pump};
+                     Thermal.{HeatCycle, HeatExchanger};  Pressure.ThinVessel;
                      Vibration.{Linear, Forced, Decay}
   Chemical (2.4) Stoichiometry   Materials (2.5) Composites   Medical (2.6) Pharmacokinetics
   Environmental (2.7) Treatment   EnvironmentalBiotech (2.8) Chemostat ◄── Core.Saturation
@@ -29,6 +30,7 @@ Cert (mirrors the tree above)
            Civil.Beam.Design, Civil.Frame.Equilibrium,
            Civil.Hydraulic.PipeNetwork, Electrical.Power.DCPowerFlow,
            Mechanical.Statics.Equilibrium, Mechanical.Vibration.{Frequency, Forced, Decay},
+           Mechanical.Fluid.Pump, Mechanical.Thermal.HeatExchanger,
            Economics.CashFlow
 
 CheckCert.lean (run by scripts/englib-check) imports all Cert.* checkers.
