@@ -1,0 +1,288 @@
+{
+ "kind": "circuit",
+ "ground": 0,
+ "branches": [
+  {
+   "u": 0,
+   "v": 1,
+   "r": {
+    "num": 1,
+    "den": 1
+   },
+   "x": {
+    "num": 0,
+    "den": 1
+   },
+   "eRe": {
+    "num": 12,
+    "den": 1
+   },
+   "eIm": {
+    "num": 0,
+    "den": 1
+   },
+   "iRe": {
+    "num": 852,
+    "den": 1771
+   },
+   "iIm": {
+    "num": 0,
+    "den": 1
+   },
+   "limit": {
+    "num": 2,
+    "den": 1
+   }
+  },
+  {
+   "u": 1,
+   "v": 2,
+   "r": {
+    "num": 10,
+    "den": 1
+   },
+   "x": {
+    "num": 0,
+    "den": 1
+   },
+   "eRe": {
+    "num": 0,
+    "den": 1
+   },
+   "eIm": {
+    "num": 0,
+    "den": 1
+   },
+   "iRe": {
+    "num": 48,
+    "den": 161
+   },
+   "iIm": {
+    "num": 0,
+    "den": 1
+   },
+   "limit": {
+    "num": 2,
+    "den": 1
+   }
+  },
+  {
+   "u": 1,
+   "v": 3,
+   "r": {
+    "num": 20,
+    "den": 1
+   },
+   "x": {
+    "num": 0,
+    "den": 1
+   },
+   "eRe": {
+    "num": 0,
+    "den": 1
+   },
+   "eIm": {
+    "num": 0,
+    "den": 1
+   },
+   "iRe": {
+    "num": 324,
+    "den": 1771
+   },
+   "iIm": {
+    "num": 0,
+    "den": 1
+   },
+   "limit": {
+    "num": 2,
+    "den": 1
+   }
+  },
+  {
+   "u": 2,
+   "v": 0,
+   "r": {
+    "num": 30,
+    "den": 1
+   },
+   "x": {
+    "num": 0,
+    "den": 1
+   },
+   "eRe": {
+    "num": 0,
+    "den": 1
+   },
+   "eIm": {
+    "num": 0,
+    "den": 1
+   },
+   "iRe": {
+    "num": 72,
+    "den": 253
+   },
+   "iIm": {
+    "num": 0,
+    "den": 1
+   },
+   "limit": {
+    "num": 2,
+    "den": 1
+   }
+  },
+  {
+   "u": 3,
+   "v": 0,
+   "r": {
+    "num": 40,
+    "den": 1
+   },
+   "x": {
+    "num": 0,
+    "den": 1
+   },
+   "eRe": {
+    "num": 0,
+    "den": 1
+   },
+   "eIm": {
+    "num": 0,
+    "den": 1
+   },
+   "iRe": {
+    "num": 348,
+    "den": 1771
+   },
+   "iIm": {
+    "num": 0,
+    "den": 1
+   },
+   "limit": {
+    "num": 2,
+    "den": 1
+   }
+  },
+  {
+   "u": 2,
+   "v": 3,
+   "r": {
+    "num": 50,
+    "den": 1
+   },
+   "x": {
+    "num": 0,
+    "den": 1
+   },
+   "eRe": {
+    "num": 0,
+    "den": 1
+   },
+   "eIm": {
+    "num": 0,
+    "den": 1
+   },
+   "iRe": {
+    "num": 24,
+    "den": 1771
+   },
+   "iIm": {
+    "num": 0,
+    "den": 1
+   },
+   "limit": {
+    "num": 2,
+    "den": 1
+   }
+  }
+ ],
+ "nodes": [
+  {
+   "jRe": {
+    "num": 0,
+    "den": 1
+   },
+   "jIm": {
+    "num": 0,
+    "den": 1
+   },
+   "vRe": {
+    "num": 0,
+    "den": 1
+   },
+   "vIm": {
+    "num": 0,
+    "den": 1
+   },
+   "limit": {
+    "num": 0,
+    "den": 1
+   }
+  },
+  {
+   "jRe": {
+    "num": 0,
+    "den": 1
+   },
+   "jIm": {
+    "num": 0,
+    "den": 1
+   },
+   "vRe": {
+    "num": 20400,
+    "den": 1771
+   },
+   "vIm": {
+    "num": 0,
+    "den": 1
+   },
+   "limit": {
+    "num": 12,
+    "den": 1
+   }
+  },
+  {
+   "jRe": {
+    "num": 0,
+    "den": 1
+   },
+   "jIm": {
+    "num": 0,
+    "den": 1
+   },
+   "vRe": {
+    "num": 2160,
+    "den": 253
+   },
+   "vIm": {
+    "num": 0,
+    "den": 1
+   },
+   "limit": {
+    "num": 12,
+    "den": 1
+   }
+  },
+  {
+   "jRe": {
+    "num": 0,
+    "den": 1
+   },
+   "jIm": {
+    "num": 0,
+    "den": 1
+   },
+   "vRe": {
+    "num": 13920,
+    "den": 1771
+   },
+   "vIm": {
+    "num": 0,
+    "den": 1
+   },
+   "limit": {
+    "num": 12,
+    "den": 1
+   }
+  }
+ ]
+}

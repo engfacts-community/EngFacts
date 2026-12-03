@@ -12,6 +12,7 @@ import Englib.Cert.Civil.Truss.Equilibrium
 import Englib.Cert.Civil.Truss.Stability
 import Englib.Cert.Core.Dynamics.Lyapunov
 import Englib.Cert.Economics.CashFlow
+import Englib.Cert.Electrical.Circuits.Network
 import Englib.Cert.Electrical.Power.DCPowerFlow
 import Englib.Cert.Mechanical.Fluid.Pump
 import Englib.Cert.Mechanical.Nuclear.Containment
@@ -59,6 +60,9 @@ import Englib.Core.Saturation
 import Englib.Core.Units
 import Englib.Core.Validity
 import Englib.Economics.DiscountedCashFlow
+import Englib.Electrical.Circuits.Network
+import Englib.Electrical.Circuits.Transient
+import Englib.Electrical.Circuits.Waveform
 import Englib.Electrical.Control.Delay
 import Englib.Electrical.Control.Feedback
 import Englib.Electrical.Power.DCPowerFlow

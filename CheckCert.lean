@@ -9,6 +9,7 @@ import Englib.Cert.Civil.Truss.Design
 import Englib.Cert.Civil.Truss.Stability
 import Englib.Cert.Core.Dynamics.Lyapunov
 import Englib.Cert.Economics.CashFlow
+import Englib.Cert.Electrical.Circuits.Network
 import Englib.Cert.Electrical.Power.DCPowerFlow
 import Englib.Cert.Civil.Hydraulic.PipeNetwork
 import Englib.Cert.Mechanical.Fluid.Pump
@@ -46,6 +47,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `k-eff-validation`, `core-cooling`, `steam-generator`, `containment`,
 `nuclear-steel`, `main-circuit`, `pump`,
 `heat-exchanger` and `worker-dose` (see `Englib/Cert/Mechanical/`),
+`circuit` (see `Englib/Cert/Electrical/`),
 `beam` and `frame` (see `Englib/Cert/Civil/`), and `cash-flow` (see
 `Englib/Cert/Economics/CashFlow.lean`).
 
@@ -292,6 +294,19 @@ def main (args : List String) : IO UInt32 := do
         report true [("kind", kind), ("verdict", "enough-heat"),
           ("tests", V.tests.length), ("evidenceNeeded", toJson evidence)]
           (s!"  (at least {V.needed} of heat, in the range of {V.tests.length} tests; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "circuit" then
+      match verifyElectricCircuitJson contents with
+      | .ok V =>
+        let evidence := ["linear parts in steady state, at one frequency",
+          "resistances, reactances and sources are the right ones",
+          "the limits (peak values) are the right ones"]
+        report true [("kind", kind), ("verdict", "within-limits"), ("nodes", V.n),
+          ("branches", V.circuit.graph.numEdges), ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.circuit.graph.numEdges} currents and {V.n} voltages within the limits; " ++
             s!"evidence still needed: {evidence})")
       | .error e =>
         failed := true

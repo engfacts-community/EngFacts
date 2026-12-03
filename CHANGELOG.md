@@ -14,7 +14,9 @@ All notable changes to Englib are documented here. The format follows
   pumps (flow, suction, motor).
 - `Mechanical.Thermal.HeatExchanger`: parallel and counterflow, logarithmic mean difference, exact
   lower bound of the heat.
-- Certificate kinds `beam`, `frame`, `pump` and `heat-exchanger`; the last two are refused outside
+- `Electrical.Circuits`: linear circuits in direct and alternating current (one answer only, power
+  balance), values in time, switching on and off.
+- Certificate kinds `beam`, `frame`, `circuit`, `pump` and `heat-exchanger`; the last two are refused outside
   the tests.
 
 ## [0.4.0] - 2026-12-03

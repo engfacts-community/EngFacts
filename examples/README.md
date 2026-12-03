@@ -245,6 +245,11 @@ All designs are invented. Files: `*_beam_*.json`, `valid_frame_*.json`, `invalid
 variants, refused. All designs and tests are invented. Files: `*_pump*.json`,
 `*_heat_exchanger*.json`.
 
+## Circuits (electricity)
+
+`python/circuit.py`: a bridge fed by a battery and a small mains circuit, accepted, and wrong
+variants, refused. All circuits are invented. Files: `*_circuit_*.json` (not `main_circuit`).
+
 ## Steam generator, containment and pressure equipment (nuclear)
 
 `python/nuclear_plant.py`: invented designs, accepted in the range of the tests and refused

@@ -25,6 +25,7 @@ kind                      producer
 ``containment``           ``containment_certificate``
 ``pump``                  ``pump_certificate``
 ``heat-exchanger``        ``heat_exchanger_certificate``
+``circuit``               ``circuit_certificate`` (``Branch``)
 ``beam``                  ``beam_certificate``
 ``frame``                 ``frame_certificate`` (``FrameMember``)
 ``nuclear-steel``         ``nuclear_steel_certificate``
@@ -1251,6 +1252,72 @@ def core_cooling_certificate(cladding, oxidation, hydrogen, *, country: str, law
     q = lambda x: _rat(Fraction(x))
     return {"kind": "core-cooling", "country": country, "law": law, "cladding": q(cladding),
             "oxidation": q(oxidation), "hydrogen": q(hydrogen)}
+
+
+# ---------------------------------------------------------------------------
+# Electric circuits (kind = "circuit")
+# ---------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Branch:
+    """A branch from node ``u`` to node ``v``: resistance ``r > 0``, reactance ``x``, voltage
+    source ``(real, imaginary)`` pushing current from ``u`` to ``v``, limit of the current."""
+
+    u: int
+    v: int
+    r: Fraction
+    limit: Fraction
+    x: Fraction = Fraction(0)
+    source: tuple = (0, 0)
+
+
+def circuit_certificate(branches: Sequence[Branch], voltage_limits: Sequence, ground: int = 0,
+                        injections: dict | None = None) -> dict:
+    """A ``circuit`` certificate, solved exactly. ``voltage_limits`` has one entry per node;
+    ``injections`` maps a node to ``(real, imaginary)`` current fed in, which leaves at the
+    ground. Values are peak values. In direct current leave reactances and imaginary parts out."""
+    n = len(voltage_limits)
+    J = [[Fraction(0), Fraction(0)] for _ in range(n)]
+    for i, (a, b) in (injections or {}).items():
+        for k, val in enumerate((Fraction(a), Fraction(b))):
+            J[i][k] += val
+            J[ground][k] -= val
+    # Real and imaginary parts of the node equations: unknowns v_re[i], v_im[i].
+    A = [[Fraction(0)] * (2 * n) for _ in range(2 * n)]
+    rhs = [J[i // 2][i % 2] for i in range(2 * n)]
+    adm = []
+    for b in branches:
+        r, x = Fraction(b.r), Fraction(b.x)
+        if r <= 0:
+            raise ValueError(f"branch {b.u}-{b.v}: the resistance must be positive")
+        z = r * r + x * x
+        g, s = r / z, -x / z
+        er, ei = Fraction(b.source[0]), Fraction(b.source[1])
+        adm.append((g, s, er, ei))
+        for node, sign in ((b.u, 1), (b.v, -1)):
+            for other, t in ((b.u, sign), (b.v, -sign)):
+                A[2 * node][2 * other] += t * g
+                A[2 * node][2 * other + 1] -= t * s
+                A[2 * node + 1][2 * other] += t * s
+                A[2 * node + 1][2 * other + 1] += t * g
+            rhs[2 * node] -= sign * (g * er - s * ei)
+            rhs[2 * node + 1] -= sign * (s * er + g * ei)
+    free = [d for d in range(2 * n) if d // 2 != ground]
+    sol = gauss_solve([[A[r][c] for c in free] for r in free], [rhs[r] for r in free])
+    V = [Fraction(0)] * (2 * n)
+    for d, val in zip(free, sol):
+        V[d] = val
+    q = lambda val: _rat(Fraction(val))
+    out = []
+    for b, (g, s, er, ei) in zip(branches, adm):
+        dr = V[2 * b.u] - V[2 * b.v] + er
+        di = V[2 * b.u + 1] - V[2 * b.v + 1] + ei
+        out.append({"u": b.u, "v": b.v, "r": q(b.r), "x": q(b.x), "eRe": q(er), "eIm": q(ei),
+                    "iRe": q(g * dr - s * di), "iIm": q(s * dr + g * di), "limit": q(b.limit)})
+    return {"kind": "circuit", "ground": ground, "branches": out,
+            "nodes": [{"jRe": q(J[i][0]), "jIm": q(J[i][1]), "vRe": q(V[2 * i]),
+                       "vIm": q(V[2 * i + 1]), "limit": q(voltage_limits[i])}
+                      for i in range(n)]}
 
 
 # ---------------------------------------------------------------------------

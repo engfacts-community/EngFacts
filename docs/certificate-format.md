@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads twenty-four kinds of certificates, distinguished by the `kind` field:
+Englib reads twenty-five kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -21,6 +21,7 @@ Englib reads twenty-four kinds of certificates, distinguished by the `kind` fiel
 | `"frame"` | a plane frame is in equilibrium and its members are strong enough | [Frame certificates](#frame-certificates) |
 | `"pump"` | flow, suction and motor of a pump, inside the range of the tests | [Pump certificates](#pump-certificates) |
 | `"heat-exchanger"` | enough heat passes between two streams, inside the range of the tests | [Heat exchanger certificates](#heat-exchanger-certificates) |
+| `"circuit"` | currents and voltages of a linear circuit stay within limits | [Circuit certificates](#circuit-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
@@ -750,6 +751,21 @@ temperatures), `needed` (heat), `tests` and `conditions`. Schema:
 **What it proves** (`VerifiedHeatExchanger.needed_le_heat`): at least `needed` heat passes, for
 every conductance at least the stated one. The bound uses the geometric mean of the temperature
 differences, so a need very close to the exact heat can be refused.
+
+# Circuit certificates
+
+A `circuit` certificate gives `ground` (the node with voltage zero), `branches` and `nodes`. A
+branch goes from `u` to `v` with resistance `r > 0`, reactance `x` (positive for a coil, negative
+for a capacitor), a voltage source `eRe`, `eIm` pushing current from `u` to `v`, the current `iRe`,
+`iIm` and its `limit`. A node has the current fed in from outside `jRe`, `jIm`, the voltage `vRe`,
+`vIm` and its `limit`. Pairs are real and imaginary parts; all values are peak values. In direct
+current, reactances and imaginary parts are zero. Schema:
+[`schemas/circuit.schema.json`](../schemas/circuit.schema.json); definitions:
+`Englib/Electrical/Circuits/Network.lean`, `Englib/Cert/Electrical/Circuits/Network.lean`.
+
+**What it proves** (`VerifiedElectricCircuit.abs_current_le`, `voltage_le`): in every real solution
+of Kirchhoff's and Ohm's laws, currents (at every moment) and voltages are within their limits.
+Not checked: that the parts are linear and have the stated values, switching on, other frequencies.
 
 # Steam generator certificates
 

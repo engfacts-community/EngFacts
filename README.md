@@ -148,6 +148,9 @@ checkers. Domains never import each other (checked in CI); see
 |---|---|---|
 | `Electrical.Control.Feedback` | series, parallel, output feedback | realisations agree with block-diagram semantics |
 | `Electrical.Control.Delay` | sampled-data loop with a one-sample computation delay | augmented-state model, stability of the delayed loop |
+| `Electrical.Circuits.Network` | linear circuits in direct and alternating current | **only one answer** when resistances are positive; power balance; limits hold in every real answer |
+| `Electrical.Circuits.Waveform` | from phasors to values in time | Kirchhoff's and Ohm's laws **at every moment**; coils and capacitors |
+| `Electrical.Circuits.Transient` | switching on and off: capacitor, coil, RLC loop | exponential approach, settling time, **stored energy never grows** |
 | `Electrical.Power.DCPowerFlow` | transmission grids in the DC approximation: susceptances, line limits, slack bus, line and generator outages, redispatch | **slack balance**, `Σ θ P = Σ f²/b ≥ 0`; exact checking of flows and line limits; **N−1 security** for line and generator outages |
 
 ### Mechanical engineering (FORD 2.3)
@@ -226,10 +229,11 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Civil.Hydraulic.PipeNetwork`, `Cert.Electrical.Power.DCPowerFlow` | JSON pipe network and DC power flow certificates | soundness by construction |
 | `Cert.Mechanical.Nuclear.KEff`, `Cert.Mechanical.Nuclear.Validation`, `Cert.Mechanical.Nuclear.CoreCooling`, `Cert.Mechanical.Nuclear.SteamGenerator`, `Cert.Mechanical.Nuclear.Containment`, `Cert.Mechanical.Nuclear.PressureEquipment`, `Cert.Mechanical.Nuclear.WorkerDose` | JSON multiplication factor, validation, core cooling, steam generator, containment, pressure equipment and worker dose certificates | soundness by construction |
 | `Cert.Mechanical.Fluid.Pump`, `Cert.Mechanical.Thermal.HeatExchanger` | JSON pump and heat exchanger certificates | soundness by construction |
+| `Cert.Electrical.Circuits.Network` | JSON circuit certificates | soundness by construction |
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Economics.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-497 theorems in about 16,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+522 theorems in about 17,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -243,7 +247,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-Twenty-four certificate kinds:
+Twenty-five certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -264,6 +268,7 @@ Twenty-four certificate kinds:
 | `frame` | a plane frame is in equilibrium and every member is strong enough | [`beam_frame.py`](examples/python/beam_frame.py) |
 | `pump` | flow, suction and motor of a pump; **refused outside the tests** | [`pump_exchanger.py`](examples/python/pump_exchanger.py) |
 | `heat-exchanger` | enough heat passes between two streams; **refused outside the tests** | [`pump_exchanger.py`](examples/python/pump_exchanger.py) |
+| `circuit` | currents and voltages of a circuit (direct or alternating current) within limits | [`circuit.py`](examples/python/circuit.py) |
 | `steam-generator` | enough heat is transferred; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `containment` | pressure within the design one; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `nuclear-steel` | a steel respects the rule of a country (France so far) | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
@@ -289,6 +294,7 @@ Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [core cooling](schemas/core-cooling.schema.json),
 [beam](schemas/beam.schema.json),
 [plane frame](schemas/frame.schema.json),
+[circuit](schemas/circuit.schema.json),
 [pump](schemas/pump.schema.json),
 [heat exchanger](schemas/heat-exchanger.schema.json),
 [steam generator](schemas/steam-generator.schema.json),
