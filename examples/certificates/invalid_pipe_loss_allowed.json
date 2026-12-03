@@ -1,0 +1,70 @@
+{
+ "kind": "pipe-loss",
+ "friction": {
+  "num": 1,
+  "den": 25
+ },
+ "length": {
+  "num": 100,
+  "den": 1
+ },
+ "diameter": {
+  "num": 1,
+  "den": 5
+ },
+ "roughness": {
+  "num": 1,
+  "den": 5000
+ },
+ "speed": {
+  "num": 2,
+  "den": 1
+ },
+ "viscosity": {
+  "num": 1,
+  "den": 1000000
+ },
+ "gravity": {
+  "num": 981,
+  "den": 100
+ },
+ "allowed": {
+  "num": 4,
+  "den": 1
+ },
+ "tests": [
+  [
+   {
+    "name": "reynolds",
+    "value": {
+     "num": 100000,
+     "den": 1
+    }
+   },
+   {
+    "name": "roughness",
+    "value": {
+     "num": 1,
+     "den": 10000
+    }
+   }
+  ],
+  [
+   {
+    "name": "reynolds",
+    "value": {
+     "num": 1000000,
+     "den": 1
+    }
+   },
+   {
+    "name": "roughness",
+    "value": {
+     "num": 1,
+     "den": 100
+    }
+   }
+  ]
+ ],
+ "conditions": []
+}

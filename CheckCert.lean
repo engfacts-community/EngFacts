@@ -14,6 +14,7 @@ import Englib.Cert.Electrical.Power.DCPowerFlow
 import Englib.Cert.Civil.Hydraulic.PipeNetwork
 import Englib.Cert.Materials.Fatigue
 import Englib.Cert.Mechanical.Fluid.Pump
+import Englib.Cert.Mechanical.Fluid.Turbulent
 import Englib.Cert.Mechanical.Nuclear.Containment
 import Englib.Cert.Mechanical.Nuclear.CoreCooling
 import Englib.Cert.Mechanical.Nuclear.KEff
@@ -46,7 +47,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `Englib/Cert/Electrical/Power/`), `vibration-frequency`, `forced-vibration`,
 `vibration-decay`, `static-equilibrium`, `k-eff-bounds`,
 `k-eff-validation`, `core-cooling`, `steam-generator`, `containment`,
-`nuclear-steel`, `main-circuit`, `pump`,
+`nuclear-steel`, `main-circuit`, `pump`, `pipe-loss`,
 `heat-exchanger` and `worker-dose` (see `Englib/Cert/Mechanical/`),
 `fatigue` (see `Englib/Cert/Materials/`), `circuit` (see `Englib/Cert/Electrical/`),
 `beam` and `frame` (see `Englib/Cert/Civil/`), and `cash-flow` (see
@@ -307,6 +308,18 @@ def main (args : List String) : IO UInt32 := do
         report true [("kind", kind), ("verdict", "damage-within-limit"),
           ("tests", V.tests.length), ("evidenceNeeded", toJson evidence)]
           (s!"  (damage within {V.limit}, in the range of {V.tests.length} tests; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "pipe-loss" then
+      match verifyPipeLossJson contents with
+      | .ok V =>
+        let evidence := ["in range, the friction factor is at most the stated one",
+          "steady flow in a full round pipe; bends and valves are counted elsewhere"]
+        report true [("kind", kind), ("verdict", "loss-allowed"),
+          ("tests", V.tests.length), ("evidenceNeeded", toJson evidence)]
+          (s!"  (head loss at most {V.pipe.allowed}, in the range of {V.tests.length} tests; " ++
             s!"evidence still needed: {evidence})")
       | .error e =>
         failed := true

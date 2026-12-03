@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads twenty-six kinds of certificates, distinguished by the `kind` field:
+Englib reads twenty-seven kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -23,6 +23,7 @@ Englib reads twenty-six kinds of certificates, distinguished by the `kind` field
 | `"heat-exchanger"` | enough heat passes between two streams, inside the range of the tests | [Heat exchanger certificates](#heat-exchanger-certificates) |
 | `"circuit"` | currents and voltages of a linear circuit stay within limits | [Circuit certificates](#circuit-certificates) |
 | `"fatigue"` | the damage of repeated loads is within a limit, inside the range of the tests | [Fatigue certificates](#fatigue-certificates) |
+| `"pipe-loss"` | the head loss of a pipe is within a limit, inside the range of the tests | [Pipe loss certificates](#pipe-loss-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
@@ -779,6 +780,20 @@ A `fatigue` certificate gives the curve (life `constant / S ^ slope` at the stre
 
 **What it proves** (`VerifiedFatigue.damage_le`): the sum of cycles over lives is within the limit.
 That this rule and this curve are right for the part is evidence.
+
+# Pipe loss certificates
+
+A `pipe-loss` certificate gives, in consistent units, `friction` (upper bound of the Darcy friction
+factor), `length`, `diameter`, `roughness` (size of the bumps), `speed`, `viscosity` (kinematic),
+`gravity`, `allowed` (head loss), `tests` and `conditions`. Schema:
+[`schemas/pipe-loss.schema.json`](../schemas/pipe-loss.schema.json); definitions:
+`Englib/Mechanical/Fluid/Turbulent.lean`, `Englib/Cert/Mechanical/Fluid/Turbulent.lean`.
+
+**Range.** The parameters `reynolds` and `roughness` (relative to the diameter) of the tests are
+always compared with the values computed from the data.
+
+**What it proves** (`VerifiedPipeLoss.loss_le`): the head loss is at most `allowed`, if evidence
+shows that in range the friction factor is at most `friction`.
 
 # Steam generator certificates
 

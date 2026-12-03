@@ -255,6 +255,11 @@ variants, refused. All circuits are invented. Files: `*_circuit_*.json` (not `ma
 `python/fatigue.py`: repeated loads on a metal part, accepted, and wrong variants, refused. All
 data are invented. Files: `valid_fatigue.json`, `invalid_fatigue_*.json`.
 
+## Head loss of a pipe (mechanics)
+
+`python/pipe_loss.py`: a pipe with turbulent flow, accepted, and wrong variants, refused. All data
+are invented. Files: `valid_pipe_loss.json`, `invalid_pipe_loss_*.json`.
+
 ## Steam generator, containment and pressure equipment (nuclear)
 
 `python/nuclear_plant.py`: invented designs, accepted in the range of the tests and refused

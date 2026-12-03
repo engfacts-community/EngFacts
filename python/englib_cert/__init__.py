@@ -25,6 +25,7 @@ kind                      producer
 ``containment``           ``containment_certificate``
 ``pump``                  ``pump_certificate``
 ``heat-exchanger``        ``heat_exchanger_certificate``
+``pipe-loss``             ``pipe_loss_certificate``
 ``fatigue``               ``fatigue_certificate``
 ``circuit``               ``circuit_certificate`` (``Branch``)
 ``beam``                  ``beam_certificate``
@@ -1496,6 +1497,17 @@ def pump_certificate(*, shutoff, fall, curve_error, static, loss, pipe_error, su
             "suctionLoss": suction_loss, "required": required, "margin": margin,
             "weight": weight, "efficiency": efficiency, "motor": motor, "lo": lo, "hi": hi}
     return {"kind": "pump", **{k: _rat(Fraction(x)) for k, x in data.items()},
+            "tests": [_parameters(t) for t in tests], "conditions": _parameters(conditions or {})}
+
+
+def pipe_loss_certificate(*, friction, length, diameter, roughness, speed, viscosity, gravity,
+                          allowed, tests, conditions=None) -> dict:
+    """A ``pipe-loss`` certificate, in consistent units. ``friction`` is an upper bound of the
+    Darcy friction factor, found by the tests; each test gives at least ``reynolds`` and
+    ``roughness`` (relative). The checker refuses a pipe outside the tests."""
+    data = {"friction": friction, "length": length, "diameter": diameter, "roughness": roughness,
+            "speed": speed, "viscosity": viscosity, "gravity": gravity, "allowed": allowed}
+    return {"kind": "pipe-loss", **{k: _rat(Fraction(x)) for k, x in data.items()},
             "tests": [_parameters(t) for t in tests], "conditions": _parameters(conditions or {})}
 
 

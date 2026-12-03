@@ -1160,3 +1160,22 @@ example : Loan.payment (100 : ℚ) (1 / 10) 2 = 1210 / 21 ∧
 example : ∃ w : Wind.Turbine ℚ, w.power = 16 / 27 * (w.density * w.area * w.before ^ 3 / 2) :=
   ⟨⟨1, 1, 3, 2, 1, 8, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num,
     by norm_num⟩, by norm_num⟩
+
+/-! ## Turbulent pipes, water in soil, lines -/
+
+/-- Invented pipe: accepted in the tested range, refused outside it and for too much loss. -/
+example :
+    let p (speed allowed : ℚ) : Fluid.TurbulentPipe :=
+      ⟨1 / 50, 100, 1, 1 / 1000, speed, 1 / 1000, 10, allowed⟩
+    let tests : List Validity.Point :=
+      [[("reynolds", 500), ("roughness", 1 / 1000)], [("reynolds", 3000), ("roughness", 1 / 100)]]
+    (p 2 1).Check tests [] ∧ ¬ (p 4 10).Check tests [] ∧ ¬ (p 2 (1 / 10)).Check tests [] := by
+  decide +kernel
+
+/-- Two equal layers with permeabilities 1 and 3: 3/2 across and 2 along. -/
+example : Geotech.acrossLayers ![(1 : ℚ), 3] ![1, 1] = 3 / 2 ∧
+    Geotech.alongLayers ![(1 : ℚ), 3] ![1, 1] = 2 := by
+  decide +kernel
+
+/-- A line of resistance 1 and reactance 2, with 10 at the far end and the current 1. -/
+example : PowerLine.IsFlow (1 : ℚ) 2 10 1 0 11 2 := ⟨by norm_num, by norm_num⟩

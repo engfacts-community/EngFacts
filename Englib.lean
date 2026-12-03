@@ -16,6 +16,7 @@ import Englib.Cert.Electrical.Circuits.Network
 import Englib.Cert.Electrical.Power.DCPowerFlow
 import Englib.Cert.Materials.Fatigue
 import Englib.Cert.Mechanical.Fluid.Pump
+import Englib.Cert.Mechanical.Fluid.Turbulent
 import Englib.Cert.Mechanical.Nuclear.Containment
 import Englib.Cert.Mechanical.Nuclear.CoreCooling
 import Englib.Cert.Mechanical.Nuclear.KEff
@@ -36,6 +37,7 @@ import Englib.Civil.Beam.Design
 import Englib.Civil.Beam.Section
 import Englib.Civil.Frame.Equilibrium
 import Englib.Civil.Geotech.EarthPressure
+import Englib.Civil.Geotech.Seepage
 import Englib.Civil.Hydraulic.OpenChannel
 import Englib.Civil.Hydraulic.PipeNetwork
 import Englib.Civil.Steel.EN1993Compression
@@ -72,6 +74,7 @@ import Englib.Electrical.Circuits.Waveform
 import Englib.Electrical.Control.Delay
 import Englib.Electrical.Control.Feedback
 import Englib.Electrical.Power.DCPowerFlow
+import Englib.Electrical.Power.Line
 import Englib.Electrical.Power.ThreePhase
 import Englib.Environmental.Treatment
 import Englib.EnvironmentalBiotech.Chemostat
@@ -81,6 +84,7 @@ import Englib.Materials.Fatigue
 import Englib.Materials.Fracture
 import Englib.Mechanical.Fluid.Pipe
 import Englib.Mechanical.Fluid.Pump
+import Englib.Mechanical.Fluid.Turbulent
 import Englib.Mechanical.Nuclear.Containment
 import Englib.Mechanical.Nuclear.ContainmentTests
 import Englib.Mechanical.Nuclear.CoreCooling

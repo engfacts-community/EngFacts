@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/pipe-loss.schema.json",
+  "title": "Englib pipe loss certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "friction",
+    "length",
+    "diameter",
+    "roughness",
+    "speed",
+    "viscosity",
+    "gravity",
+    "allowed",
+    "tests",
+    "conditions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "pipe-loss"
+    },
+    "friction": {
+      "$ref": "#/$defs/rat"
+    },
+    "length": {
+      "$ref": "#/$defs/rat"
+    },
+    "diameter": {
+      "$ref": "#/$defs/rat"
+    },
+    "roughness": {
+      "$ref": "#/$defs/rat"
+    },
+    "speed": {
+      "$ref": "#/$defs/rat"
+    },
+    "viscosity": {
+      "$ref": "#/$defs/rat"
+    },
+    "gravity": {
+      "$ref": "#/$defs/rat"
+    },
+    "allowed": {
+      "$ref": "#/$defs/rat"
+    },
+    "tests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/parameter"
+        }
+      }
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/parameter"
+      }
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "parameter": {
+      "type": "object",
+      "required": [
+        "name",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    }
+  }
+}

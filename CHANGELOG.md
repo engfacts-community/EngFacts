@@ -11,7 +11,8 @@ All notable changes to Englib are documented here. The format follows
   `Electrical.Power.ThreePhase`; `Mechanical.Strength` (plane stress, torsion);
   `Mechanical.Wind.Betz`; `Chemical.Reactor`; `Materials.Fatigue` and `Materials.Fracture`;
   `Economics.Loan`.
-- Certificate kind `fatigue`, refused outside the tests.
+- `Mechanical.Fluid.Turbulent`; `Civil.Geotech.Seepage`; `Electrical.Power.Line`.
+- Certificate kinds `fatigue` and `pipe-loss`, refused outside the tests.
 
 ## [0.5.0] - 2026-12-03
 
