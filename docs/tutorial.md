@@ -106,6 +106,7 @@ example (x y : Fin 2 → ℤ) (u v : ℕ → Fin 1 → ℤ) (k : ℕ) :
 
 * Read the statements in `Englib/Civil/Truss/Equilibrium.lean`: the docstrings
   explain the model and its limits.
+* Want to add something? Read the [beginner's guide](beginners-guide.md).
 * [architecture.md](architecture.md) for the design and
   [roadmap.md](roadmap.md) for open problems.
 * Before relying on anything: [DISCLAIMER.md](../DISCLAIMER.md).

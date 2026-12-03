@@ -5,6 +5,8 @@ engineers and formalizers meet: engineers bring models, invariants and real
 workflows; formalizers bring proofs and infrastructure. Both are equally
 welcome, and so are documentation, examples, and bug reports.
 
+New here? Start with the [beginner's guide](docs/beginners-guide.md).
+
 ## Ground rules
 
 1. **No `sorry`, `admit` or `native_decide`** in `Englib/` or `Tests/`.

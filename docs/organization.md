@@ -212,6 +212,7 @@ Rules, all checked or reviewed:
 | Document | For |
 |---|---|
 | [README](../README.md) | overview, module table, quick start |
+| [beginner's guide](beginners-guide.md) | add your own work, from zero |
 | [tutorial](tutorial.md) | first steps with the library |
 | [certificate format](certificate-format.md) | writing a certificate producer in any language |
 | [architecture](architecture.md) | dependency graph and design principles |

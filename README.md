@@ -63,7 +63,8 @@ scripts/englib-check examples/certificates/*.json
 examples/run_all.sh
 ```
 
-Then follow the **[tutorial](docs/tutorial.md)**.
+Then follow the **[tutorial](docs/tutorial.md)**. To add your own work, read the
+**[beginner's guide](docs/beginners-guide.md)**.
 
 ## What is in Englib
 
@@ -373,6 +374,7 @@ Details: [docs/architecture.md](docs/architecture.md), [DISCLAIMER.md](DISCLAIME
 
 ## Documentation
 
+* [Beginner's guide](docs/beginners-guide.md): your first contribution, from zero
 * [Tutorial](docs/tutorial.md): first certificate, first theorem
 * [Certificate format](docs/certificate-format.md)
 * [Architecture](docs/architecture.md) · [Roadmap](docs/roadmap.md)

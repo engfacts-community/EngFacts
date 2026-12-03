@@ -31,5 +31,8 @@ docbuild/
 python/build/
 *.egg-info/
 
+# Scratch file of the guides
+/Scratch.lean
+
 # Other sources
 references/
