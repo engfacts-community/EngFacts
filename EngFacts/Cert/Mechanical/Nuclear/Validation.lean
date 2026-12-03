@@ -41,14 +41,6 @@ namespace EngFacts.Cert
 
 open Nuclear
 
-/-- A named parameter. -/
-structure ParameterLit where
-  /-- Name. -/
-  name : String
-  /-- Value. -/
-  value : RatLit
-  deriving FromJson, ToJson, Repr
-
 /-- A benchmark (raw). -/
 structure BenchmarkLit where
   /-- Measured `k_eff`. -/
@@ -108,13 +100,6 @@ theorem VerifiedValidation.keffTrue_lt_one (V : VerifiedValidation) (p : Prop) (
   Application.keffTrue_lt_one (V.ok p k) hrep
 
 section Parse
-
-private def parseParameters (name : String) (a : Array ParameterLit) :
-    Except String Validity.Point := do
-  let names := a.toList.map (·.name)
-  unless names.eraseDups.length = names.length do throw s!"{name}: a parameter is given twice"
-  if a.any (·.value.den == 0) then throw s!"{name}: zero denominator"
-  pure (a.toList.map fun p => (p.name, p.value.toRat))
 
 /-- Validate a raw validation certificate. -/
 def verifyValidation (c : ValidationLit) : Except String VerifiedValidation := do

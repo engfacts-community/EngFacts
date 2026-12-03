@@ -9,8 +9,11 @@ import EngFacts.Cert.Core.Dynamics.Lyapunov
 import EngFacts.Cert.Economics.CashFlow
 import EngFacts.Cert.Electrical.Power.DCPowerFlow
 import EngFacts.Cert.Civil.Hydraulic.PipeNetwork
+import EngFacts.Cert.Mechanical.Nuclear.Containment
 import EngFacts.Cert.Mechanical.Nuclear.CoreCooling
 import EngFacts.Cert.Mechanical.Nuclear.KEff
+import EngFacts.Cert.Mechanical.Nuclear.PressureEquipment
+import EngFacts.Cert.Mechanical.Nuclear.SteamGenerator
 import EngFacts.Cert.Mechanical.Nuclear.Validation
 import EngFacts.Cert.Mechanical.Nuclear.WorkerDose
 import EngFacts.Cert.Mechanical.Vibration.Decay
@@ -27,7 +30,7 @@ Run through the wrapper (no native build of Mathlib required):
 scripts/engfacts-check [--json] CERT.json [CERT.json ...]
 ```
 
-Sixteen certificate kinds are recognised by the `kind` field:
+Twenty certificate kinds are recognised by the `kind` field:
 `truss-equilibrium` (the default when `kind` is absent), `truss-design`
 (equilibrium plus member strength and buckling, see
 `EngFacts/Cert/Civil/Truss/Design.lean`), `truss-stability`
@@ -36,7 +39,8 @@ Sixteen certificate kinds are recognised by the `kind` field:
 `pipe-network` (see `EngFacts/Cert/Civil/Hydraulic/`), `dc-power-flow` (see
 `EngFacts/Cert/Electrical/Power/`), `vibration-frequency`, `forced-vibration`,
 `vibration-decay`, `static-equilibrium`, `k-eff-bounds`,
-`k-eff-validation`, `core-cooling` and `worker-dose` (see `EngFacts/Cert/Mechanical/`),
+`k-eff-validation`, `core-cooling`, `steam-generator`, `containment`,
+`nuclear-steel`, `main-circuit` and `worker-dose` (see `EngFacts/Cert/Mechanical/`),
 and `cash-flow` (see
 `EngFacts/Cert/Economics/CashFlow.lean`).
 
@@ -243,6 +247,54 @@ def main (args : List String) : IO UInt32 := do
       match verifyCoolingJson contents with
       | .ok V =>
         let evidence := V.regulation.evidence.map fun r => s!"{r.identifier} {r.clause}"
+        report true [("kind", kind), ("verdict", "within-limits"),
+          ("country", V.regulation.country.code), ("law", V.regulation.name),
+          ("evidenceNeeded", toJson evidence)]
+          (s!"  (within the limits of {V.regulation.country.code} {V.regulation.name}; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "steam-generator" then
+      match verifySteamGeneratorJson contents with
+      | .ok V =>
+        let evidence := ["in range, the model and its conductance are right"]
+        report true [("kind", kind), ("verdict", "enough-heat"), ("tests", V.tests.length),
+          ("evidenceNeeded", toJson evidence)]
+          (s!"  (enough heat, in the range of {V.tests.length} tests; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "containment" then
+      match verifyContainmentJson contents with
+      | .ok V =>
+        let evidence := ["in range, the model does not underestimate the pressure",
+          "steam mass and temperature are the largest possible"]
+        report true [("kind", kind), ("verdict", "within-design-pressure"),
+          ("tests", V.tests.length), ("evidenceNeeded", toJson evidence)]
+          (s!"  (within the design pressure, in the range of {V.tests.length} tests; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "nuclear-steel" then
+      match verifySteelJson contents with
+      | .ok V =>
+        let evidence := ["the steel is in the scope of the rule", "the measured properties"]
+        report true [("kind", kind), ("verdict", "complies"),
+          ("country", V.regulation.country.code), ("law", V.regulation.name),
+          ("evidenceNeeded", toJson evidence)]
+          (s!"  (complies with {V.regulation.country.code} {V.regulation.name}; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "main-circuit" then
+      match verifyCircuitJson contents with
+      | .ok V =>
+        let evidence :=
+          [s!"{V.regulation.remainingRef.identifier} {V.regulation.remainingRef.clause}"]
         report true [("kind", kind), ("verdict", "within-limits"),
           ("country", V.regulation.country.code), ("law", V.regulation.name),
           ("evidenceNeeded", toJson evidence)]

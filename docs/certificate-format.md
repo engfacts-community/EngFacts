@@ -1,6 +1,6 @@
 # Certificate formats
 
-EngFacts reads sixteen kinds of certificates, distinguished by the `kind` field:
+EngFacts reads twenty kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -17,6 +17,10 @@ EngFacts reads sixteen kinds of certificates, distinguished by the `kind` field:
 | `"k-eff-bounds"` | the multiplication factor of a discrete reactor model lies in a bracket | [Multiplication factor certificates](#multiplication-factor-certificates) |
 | `"k-eff-validation"` | a calculation is subcritical, inside the range of its benchmarks | [Validation certificates](#validation-certificates) |
 | `"core-cooling"` | accident results respect the criteria of a country | [Core cooling certificates](#core-cooling-certificates) |
+| `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
+| `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
+| `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
+| `"main-circuit"` | a main circuit in service respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
 | `"worker-dose"` | monthly doses respect the limits for workers of a chosen country | [Worker dose certificates](#worker-dose-certificates) |
 | `"cash-flow"` | exact NPV; an IRR lies in a bracket (unique for conventional cash flows) | [Cash-flow certificates](#cash-flow-certificates) |
 | `"pipe-network"` | a water network state satisfies continuity exactly and energy within a tolerance | [Pipe network certificates](#pipe-network-certificates) |
@@ -681,6 +685,50 @@ A `core-cooling` certificate gives `cladding` (°C), `oxidation` and `hydrogen`
 `10-cfr-50.46-v1` (a regulation), and `FR`, `technical-guidelines-2000-surge-line-v1` (a
 guide, for one accident, whose limits are strict: 1200 °C is refused). Coolable geometry and long-term cooling remain evidence; the calculation
 itself is not checked.
+
+# Steam generator certificates
+
+A `steam-generator` certificate gives `flow` (heat capacity flow), `conductance`, `hot`,
+`saturation` and `needed` (heat), in consistent units, with `tests` (a list of lists of named
+parameters) and `conditions` (other parameters of the use). Schema:
+[`schemas/steam-generator.schema.json`](../schemas/steam-generator.schema.json); definitions:
+`EngFacts/Mechanical/Nuclear/SteamGenerator.lean`,
+`EngFacts/Cert/Mechanical/Nuclear/SteamGenerator.lean`.
+
+**Range.** `flow`, `conductance`, `hot` and `saturation` are compared with the tests using the
+values of the calculation; `conditions` may add parameters but not replace these. Every
+test must therefore record them. Outside the tests: refused.
+
+**What it proves** (`VerifiedSteamGenerator.le_heat`): the heat of the model is at least
+`needed`. That the model is right in the tested range is evidence.
+
+# Containment certificates
+
+A `containment` certificate gives, in SI units, `volume`, `airPressure` and `design`
+(absolute), `airTemperature` and `temperature` (K), `steamConstant`, `steam` (kg), with `tests`
+and `conditions` as above. Schema:
+[`schemas/containment.schema.json`](../schemas/containment.schema.json); definitions:
+`EngFacts/Mechanical/Nuclear/Containment.lean`,
+`EngFacts/Cert/Mechanical/Nuclear/Containment.lean`.
+
+**Range.** `volume` and `steam` are always compared with the tests; the temperature only if the
+tests record it, as a condition.
+
+**What it proves** (`VerifiedContainment.real_le_design`): the real pressure is within the
+design one, if evidence shows that in range the model does not underestimate it.
+
+# Pressure equipment certificates
+
+`nuclear-steel`: `country`, `law`, `elongation` (fraction), `impact` (J), `strength` (MPa).
+`main-circuit`: `country`, `law`, `design`, `allowed`, `reached2`, `reached3`,
+`reached3Degraded` and `test` (pressures above atmosphere, same unit), `years`, `flaws`
+(load factors). Schemas: [`schemas/nuclear-steel.schema.json`](../schemas/nuclear-steel.schema.json),
+[`schemas/main-circuit.schema.json`](../schemas/main-circuit.schema.json); definitions:
+`EngFacts/Mechanical/Nuclear/PressureEquipment.lean`,
+`EngFacts/Cert/Mechanical/Nuclear/PressureEquipment.lean`.
+
+Transcribed so far: `FR`, `arrete-2015-12-30-n1-ferritic-v1` and `arrete-1999-11-10-v1`. The scope
+of these rules, the measurements, inspections and other duties remain evidence.
 
 # Worker dose certificates
 

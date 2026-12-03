@@ -99,6 +99,10 @@ def materialRegulations : List MaterialRegulation := [
     strength := 800
     ref := espnRef "annex I, 4.2" }]
 
+/-- The rule of a country with this name. -/
+def MaterialRegulation.find? (country name : String) : Option MaterialRegulation :=
+  materialRegulations.find? fun R => R.country.code == country && R.name == name
+
 /-- Impact energy asked of a steel. -/
 def MaterialRegulation.impactFor (R : MaterialRegulation) (s : FerriticSteel) : ℚ :=
   if R.highStrength ≤ s.strength then R.impactHigh else R.impact
@@ -218,6 +222,10 @@ def circuitRegulations : List CircuitRegulation := [
     intervalRef := circuitRef "15-I"
     testRef := circuitRef "15-III, test pressure"
     remainingRef := circuitRef "4, 13 and 15, other requirements" }]
+
+/-- The rule of a country with this name. -/
+def CircuitRegulation.find? (country name : String) : Option CircuitRegulation :=
+  circuitRegulations.find? fun R => R.country.code == country && R.name == name
 
 /-- Limits on the pressure reached. -/
 def CircuitRegulation.PressureOK (R : CircuitRegulation) (c : CircuitInService) : Prop :=

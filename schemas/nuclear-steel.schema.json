@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/engfacts-community/EngFacts/schemas/nuclear-steel.schema.json",
+  "title": "EngFacts nuclear steel certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "country",
+    "law",
+    "elongation",
+    "impact",
+    "strength"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "nuclear-steel"
+    },
+    "country": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$"
+    },
+    "law": {
+      "type": "string"
+    },
+    "elongation": {
+      "$ref": "#/$defs/rat"
+    },
+    "impact": {
+      "$ref": "#/$defs/rat"
+    },
+    "strength": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

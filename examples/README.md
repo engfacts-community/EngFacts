@@ -234,6 +234,12 @@ data): a thin slab is proved subcritical, a thick one supercritical. Files:
 benchmarks and refused outside (invented data), and core cooling criteria by
 country. Files: `*_validation_*.json`, `*_cooling_*.json`.
 
+## Steam generator, containment and pressure equipment (nuclear)
+
+`python/nuclear_plant.py`: invented designs, accepted in the range of the tests and refused
+outside; French rules on steel and main circuits. Files: `*_steam_generator*.json`,
+`*_containment_*.json`, `*_nuclear_steel_*.json`, `*_main_circuit_*.json`.
+
 ## Worker doses (nuclear)
 
 `python/worker_dose.py` certifies monthly doses against the regulation of a

@@ -211,11 +211,11 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Civil.Truss.Stability` | JSON stability / mechanism / assembly certificates | soundness by construction |
 | `Cert.Core.Dynamics.Lyapunov` | JSON Lyapunov certificates (discrete and continuous time) | soundness by construction |
 | `Cert.Civil.Hydraulic.PipeNetwork`, `Cert.Electrical.Power.DCPowerFlow` | JSON pipe network and DC power flow certificates | soundness by construction |
-| `Cert.Mechanical.Nuclear.KEff`, `Cert.Mechanical.Nuclear.Validation`, `Cert.Mechanical.Nuclear.CoreCooling`, `Cert.Mechanical.Nuclear.WorkerDose` | JSON multiplication factor, validation, core cooling and worker dose certificates | soundness by construction |
+| `Cert.Mechanical.Nuclear.KEff`, `Cert.Mechanical.Nuclear.Validation`, `Cert.Mechanical.Nuclear.CoreCooling`, `Cert.Mechanical.Nuclear.SteamGenerator`, `Cert.Mechanical.Nuclear.Containment`, `Cert.Mechanical.Nuclear.PressureEquipment`, `Cert.Mechanical.Nuclear.WorkerDose` | JSON multiplication factor, validation, core cooling, steam generator, containment, pressure equipment and worker dose certificates | soundness by construction |
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Economics.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-430 theorems in about 13,500 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,400
+434 theorems in about 14,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -229,7 +229,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-Sixteen certificate kinds:
+Twenty certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -246,6 +246,10 @@ Sixteen certificate kinds:
 | `k-eff-bounds` | the multiplication factor `k` of a reactor model lies in a bracket | [`k_eff.py`](examples/python/k_eff.py) |
 | `k-eff-validation` | a calculation is subcritical; **refused outside the range of its benchmarks** | [`nuclear_validation.py`](examples/python/nuclear_validation.py) |
 | `core-cooling` | accident results respect the criteria of a country (United States; France, from a guide) | [`nuclear_validation.py`](examples/python/nuclear_validation.py) |
+| `steam-generator` | enough heat is transferred; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
+| `containment` | pressure within the design one; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
+| `nuclear-steel` | a steel respects the rule of a country (France so far) | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
+| `main-circuit` | a main circuit in service respects the rule of a country (France so far) | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `worker-dose` | monthly doses respect the dose limits for workers of a chosen country (France so far) | [`worker_dose.py`](examples/python/worker_dose.py) |
 | `cash-flow` | exact NPV; IRR in a bracket (unique for conventional cash flows) | [`cash_flow.py`](examples/python/cash_flow.py) |
 | `pipe-network` | a water network state: continuity exact, energy within a tolerance | [`pipe_network.py`](examples/python/pipe_network.py) |
@@ -265,6 +269,10 @@ Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [multiplication factor](schemas/k-eff-bounds.schema.json),
 [validation](schemas/k-eff-validation.schema.json),
 [core cooling](schemas/core-cooling.schema.json),
+[steam generator](schemas/steam-generator.schema.json),
+[containment](schemas/containment.schema.json),
+[nuclear steel](schemas/nuclear-steel.schema.json),
+[main circuit](schemas/main-circuit.schema.json),
 [worker dose](schemas/worker-dose.schema.json),
 [cash flow](schemas/cash-flow.schema.json)), run
 `scripts/engfacts-check [--json] FILE...`, read the exit status

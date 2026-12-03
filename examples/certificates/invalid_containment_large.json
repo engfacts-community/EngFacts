@@ -1,0 +1,82 @@
+{
+ "kind": "containment",
+ "volume": {
+  "num": 627505744986,
+  "den": 9765625
+ },
+ "airPressure": {
+  "num": 101325,
+  "den": 1
+ },
+ "airTemperature": {
+  "num": 300,
+  "den": 1
+ },
+ "steamConstant": {
+  "num": 923,
+  "den": 2
+ },
+ "steam": {
+  "num": 7600,
+  "den": 1
+ },
+ "temperature": {
+  "num": 400,
+  "den": 1
+ },
+ "design": {
+  "num": 400000,
+  "den": 1
+ },
+ "tests": [
+  [
+   {
+    "name": "volume",
+    "value": {
+     "num": 313752872493,
+     "den": 48828125
+    }
+   },
+   {
+    "name": "steam",
+    "value": {
+     "num": 29982455657,
+     "den": 4000000
+    }
+   }
+  ],
+  [
+   {
+    "name": "volume",
+    "value": {
+     "num": 313752872493,
+     "den": 48828125
+    }
+   },
+   {
+    "name": "steam",
+    "value": {
+     "num": 786574528817,
+     "den": 100000000
+    }
+   }
+  ],
+  [
+   {
+    "name": "volume",
+    "value": {
+     "num": 313752872493,
+     "den": 48828125
+    }
+   },
+   {
+    "name": "steam",
+    "value": {
+     "num": 92850358139,
+     "den": 12500000
+    }
+   }
+  ]
+ ],
+ "conditions": []
+}

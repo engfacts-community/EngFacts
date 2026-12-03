@@ -1,0 +1,86 @@
+{
+ "kind": "steam-generator",
+ "flow": {
+  "num": 10,
+  "den": 1
+ },
+ "conductance": {
+  "num": 30,
+  "den": 1
+ },
+ "hot": {
+  "num": 320,
+  "den": 1
+ },
+ "saturation": {
+  "num": 280,
+  "den": 1
+ },
+ "needed": {
+  "num": 301,
+  "den": 1
+ },
+ "tests": [
+  [
+   {
+    "name": "flow",
+    "value": {
+     "num": 5,
+     "den": 1
+    }
+   },
+   {
+    "name": "conductance",
+    "value": {
+     "num": 10,
+     "den": 1
+    }
+   },
+   {
+    "name": "hot",
+    "value": {
+     "num": 300,
+     "den": 1
+    }
+   },
+   {
+    "name": "saturation",
+    "value": {
+     "num": 260,
+     "den": 1
+    }
+   }
+  ],
+  [
+   {
+    "name": "flow",
+    "value": {
+     "num": 20,
+     "den": 1
+    }
+   },
+   {
+    "name": "conductance",
+    "value": {
+     "num": 50,
+     "den": 1
+    }
+   },
+   {
+    "name": "hot",
+    "value": {
+     "num": 330,
+     "den": 1
+    }
+   },
+   {
+    "name": "saturation",
+    "value": {
+     "num": 290,
+     "den": 1
+    }
+   }
+  ]
+ ],
+ "conditions": []
+}

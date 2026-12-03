@@ -11,8 +11,11 @@ import EngFacts.Cert.Civil.Truss.Stability
 import EngFacts.Cert.Core.Dynamics.Lyapunov
 import EngFacts.Cert.Economics.CashFlow
 import EngFacts.Cert.Electrical.Power.DCPowerFlow
+import EngFacts.Cert.Mechanical.Nuclear.Containment
 import EngFacts.Cert.Mechanical.Nuclear.CoreCooling
 import EngFacts.Cert.Mechanical.Nuclear.KEff
+import EngFacts.Cert.Mechanical.Nuclear.PressureEquipment
+import EngFacts.Cert.Mechanical.Nuclear.SteamGenerator
 import EngFacts.Cert.Mechanical.Nuclear.Validation
 import EngFacts.Cert.Mechanical.Nuclear.WorkerDose
 import EngFacts.Cert.Mechanical.Statics.Equilibrium

@@ -49,6 +49,7 @@ if ! skip python && command -v python3 >/dev/null; then
   (cd "$HERE/python" && python3 cash_flow.py >/dev/null) && record python-cash_flow PASS || record python-cash_flow FAIL
   (cd "$HERE/python" && python3 k_eff.py >/dev/null) && record python-k-eff PASS || record python-k-eff FAIL
   (cd "$HERE/python" && python3 nuclear_validation.py >/dev/null) && record python-nuclear-validation PASS || record python-nuclear-validation FAIL
+  (cd "$HERE/python" && python3 nuclear_plant.py >/dev/null) && record python-nuclear-plant PASS || record python-nuclear-plant FAIL
   (cd "$HERE/python" && python3 worker_dose.py >/dev/null) && record python-worker-dose PASS || record python-worker-dose FAIL
   (cd "$HERE/python" && python3 equilibrium.py >/dev/null) && record python-equilibrium PASS || record python-equilibrium FAIL
   (cd "$HERE/python" && python3 digital_controller.py >/dev/null) && record python-digital_controller PASS || record python-digital_controller FAIL

@@ -21,6 +21,10 @@ kind                      producer
 ``k-eff-bounds``          ``k_eff_certificate``
 ``k-eff-validation``      ``k_eff_validation_certificate``
 ``core-cooling``          ``core_cooling_certificate``
+``steam-generator``       ``steam_generator_certificate``
+``containment``           ``containment_certificate``
+``nuclear-steel``         ``nuclear_steel_certificate``
+``main-circuit``          ``main_circuit_certificate``
 ``worker-dose``           ``worker_dose_certificate``
 ``cash-flow``             ``cash_flow_certificate``
 ========================  ==========================================================
@@ -1243,6 +1247,55 @@ def core_cooling_certificate(cladding, oxidation, hydrogen, *, country: str, law
     q = lambda x: _rat(Fraction(x))
     return {"kind": "core-cooling", "country": country, "law": law, "cladding": q(cladding),
             "oxidation": q(oxidation), "hydrogen": q(hydrogen)}
+
+
+# ---------------------------------------------------------------------------
+# Steam generator, containment, nuclear pressure equipment
+# ---------------------------------------------------------------------------
+
+def _parameters(d) -> list:
+    return [{"name": n, "value": _rat(Fraction(v))} for n, v in d.items()]
+
+
+def steam_generator_certificate(*, flow, conductance, hot, saturation, needed, tests,
+                                conditions=None) -> dict:
+    """A ``steam-generator`` certificate. ``tests`` is a list of dictionaries of
+    parameters; each gives at least ``flow``, ``conductance``, ``hot`` and
+    ``saturation``. The checker refuses a use outside the tests."""
+    q = lambda x: _rat(Fraction(x))
+    return {"kind": "steam-generator", "flow": q(flow), "conductance": q(conductance),
+            "hot": q(hot), "saturation": q(saturation), "needed": q(needed),
+            "tests": [_parameters(t) for t in tests], "conditions": _parameters(conditions or {})}
+
+
+def containment_certificate(*, volume, air_pressure, air_temperature, steam_constant, steam,
+                            temperature, design, tests, conditions=None) -> dict:
+    """A ``containment`` certificate, in SI units. ``tests`` is a list of dictionaries
+    of parameters; each gives at least ``volume`` and ``steam``."""
+    q = lambda x: _rat(Fraction(x))
+    return {"kind": "containment", "volume": q(volume), "airPressure": q(air_pressure),
+            "airTemperature": q(air_temperature), "steamConstant": q(steam_constant),
+            "steam": q(steam), "temperature": q(temperature), "design": q(design),
+            "tests": [_parameters(t) for t in tests], "conditions": _parameters(conditions or {})}
+
+
+def nuclear_steel_certificate(elongation, impact, strength, *, country: str, law: str) -> dict:
+    """A ``nuclear-steel`` certificate: elongation (fraction), impact energy (J) and
+    tensile strength (MPa) against a rule of a country."""
+    q = lambda x: _rat(Fraction(x))
+    return {"kind": "nuclear-steel", "country": country, "law": law,
+            "elongation": q(elongation), "impact": q(impact), "strength": q(strength)}
+
+
+def main_circuit_certificate(*, country: str, law: str, design, allowed, reached2, reached3,
+                             reached3_degraded, test, years, flaws) -> dict:
+    """A ``main-circuit`` certificate. ``flaws`` maps ``tearing2``, ``tearing3``,
+    ``unstable2``, ``unstable3`` and ``unstable4`` to load factors."""
+    q = lambda x: _rat(Fraction(x))
+    return {"kind": "main-circuit", "country": country, "law": law, "design": q(design),
+            "allowed": q(allowed), "reached2": q(reached2), "reached3": q(reached3),
+            "reached3Degraded": q(reached3_degraded), "test": q(test), "years": q(years),
+            "flaws": {n: q(v) for n, v in flaws.items()}}
 
 
 # ---------------------------------------------------------------------------

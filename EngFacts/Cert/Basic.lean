@@ -65,6 +65,36 @@ def checkVector (name : String) (a : Array RatLit) (len : Nat) : Except String U
 /-- Fetch an entry of a vector-shaped array (length is validated separately). -/
 def vecEntry (a : Array RatLit) (i : Nat) : ℚ := (a.getD i default).toRat
 
+/-- A named parameter. -/
+structure ParameterLit where
+  /-- Name. -/
+  name : String
+  /-- Value. -/
+  value : RatLit
+  deriving FromJson, ToJson, Repr
+
+/-- Named parameters, each name once. -/
+def parseParameters (name : String) (a : Array ParameterLit) :
+    Except String (List (String × ℚ)) := do
+  let names := a.toList.map (·.name)
+  unless names.eraseDups.length = names.length do throw s!"{name}: a parameter is given twice"
+  if a.any (·.value.den == 0) then throw s!"{name}: zero denominator"
+  pure (a.toList.map fun p => (p.name, p.value.toRat))
+
+/-- The parameters of each test. -/
+def parseTests (a : Array (Array ParameterLit)) : Except String (List (List (String × ℚ))) :=
+  (a.toList.zip (List.range a.size)).mapM fun (t, i) => parseParameters s!"tests[{i}]" t
+
+/-- Conditions of use: those computed from the data, and the ones the file adds. The file
+may not replace a computed one. -/
+def parseConditions (computed : List (String × ℚ)) (a : Array ParameterLit) :
+    Except String (List (String × ℚ)) := do
+  let extra ← parseParameters "conditions" a
+  for x in extra do
+    if computed.any (·.1 == x.1) then
+      throw s!"conditions: {x.1} is computed from the data and may not be given"
+  pure (computed ++ extra)
+
 /-- Gauss–Jordan inverse of a square rational matrix (`none` if singular).
 Untrusted: its result is only used after `inv * row = 1` is checked. -/
 def invertQ? (a : Array (Array ℚ)) : Option (Array (Array ℚ)) := Id.run do

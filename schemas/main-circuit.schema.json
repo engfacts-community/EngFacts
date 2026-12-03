@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/engfacts-community/EngFacts/schemas/main-circuit.schema.json",
+  "title": "EngFacts main circuit certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "country",
+    "law",
+    "design",
+    "allowed",
+    "reached2",
+    "reached3",
+    "reached3Degraded",
+    "test",
+    "years",
+    "flaws"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "main-circuit"
+    },
+    "country": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$"
+    },
+    "law": {
+      "type": "string"
+    },
+    "design": {
+      "$ref": "#/$defs/rat"
+    },
+    "allowed": {
+      "$ref": "#/$defs/rat"
+    },
+    "reached2": {
+      "$ref": "#/$defs/rat"
+    },
+    "reached3": {
+      "$ref": "#/$defs/rat"
+    },
+    "reached3Degraded": {
+      "$ref": "#/$defs/rat"
+    },
+    "test": {
+      "$ref": "#/$defs/rat"
+    },
+    "years": {
+      "$ref": "#/$defs/rat"
+    },
+    "flaws": {
+      "type": "object",
+      "required": [
+        "tearing2",
+        "tearing3",
+        "unstable2",
+        "unstable3",
+        "unstable4"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "tearing2": {
+          "$ref": "#/$defs/rat"
+        },
+        "tearing3": {
+          "$ref": "#/$defs/rat"
+        },
+        "unstable2": {
+          "$ref": "#/$defs/rat"
+        },
+        "unstable3": {
+          "$ref": "#/$defs/rat"
+        },
+        "unstable4": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

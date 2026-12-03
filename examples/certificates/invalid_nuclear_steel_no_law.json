@@ -1,0 +1,17 @@
+{
+ "kind": "nuclear-steel",
+ "country": "IT",
+ "law": "arrete-2015-12-30-n1-ferritic-v1",
+ "elongation": {
+  "num": 11,
+  "den": 50
+ },
+ "impact": {
+  "num": 50,
+  "den": 1
+ },
+ "strength": {
+  "num": 590,
+  "den": 1
+ }
+}

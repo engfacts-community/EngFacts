@@ -1,0 +1,55 @@
+{
+ "kind": "main-circuit",
+ "country": "FR",
+ "law": "arrete-1999-11-10-v1",
+ "design": {
+  "num": 100,
+  "den": 1
+ },
+ "allowed": {
+  "num": 100,
+  "den": 1
+ },
+ "reached2": {
+  "num": 100,
+  "den": 1
+ },
+ "reached3": {
+  "num": 105,
+  "den": 1
+ },
+ "reached3Degraded": {
+  "num": 115,
+  "den": 1
+ },
+ "test": {
+  "num": 120,
+  "den": 1
+ },
+ "years": {
+  "num": 10,
+  "den": 1
+ },
+ "flaws": {
+  "tearing2": {
+   "num": 2,
+   "den": 1
+  },
+  "tearing3": {
+   "num": 2,
+   "den": 1
+  },
+  "unstable2": {
+   "num": 2,
+   "den": 1
+  },
+  "unstable3": {
+   "num": 2,
+   "den": 1
+  },
+  "unstable4": {
+   "num": 2,
+   "den": 1
+  }
+ }
+}
