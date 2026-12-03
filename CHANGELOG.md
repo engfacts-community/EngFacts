@@ -12,7 +12,10 @@ All notable changes to Englib are documented here. The format follows
   `Mechanical.Wind.Betz`; `Chemical.Reactor`; `Materials.Fatigue` and `Materials.Fracture`;
   `Economics.Loan`.
 - `Mechanical.Fluid.Turbulent`; `Civil.Geotech.Seepage`; `Electrical.Power.Line`.
+- `Electrical.Control.Drift`; `Civil.Geotech.Footing`; `Civil.Building.HeatLoss`;
+  `Chemical.HotReactor` and `Chemical.Flash`; `Electrical.Power.Storage`.
 - Certificate kinds `fatigue` and `pipe-loss`, refused outside the tests.
+- Certificate kinds `drift`, `footing`, `heat-loss`, `flash` and `storage`.
 
 ## [0.5.0] - 2026-12-03
 

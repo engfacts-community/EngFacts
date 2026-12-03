@@ -1,0 +1,49 @@
+{
+ "kind": "footing",
+ "width": {
+  "num": 2,
+  "den": 1
+ },
+ "length": {
+  "num": 2,
+  "den": 1
+ },
+ "load": {
+  "num": 900,
+  "den": 1
+ },
+ "moment": {
+  "num": 100,
+  "den": 1
+ },
+ "pressure": {
+  "num": 250,
+  "den": 1
+ },
+ "layers": [
+  {
+   "thickness": {
+    "num": 2,
+    "den": 1
+   },
+   "stiffness": {
+    "num": 20000,
+    "den": 1
+   }
+  },
+  {
+   "thickness": {
+    "num": 3,
+    "den": 1
+   },
+   "stiffness": {
+    "num": 40000,
+    "den": 1
+   }
+  }
+ ],
+ "settlement": {
+  "num": 1,
+  "den": 20
+ }
+}

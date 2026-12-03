@@ -25,6 +25,11 @@ kind                      producer
 ``containment``           ``containment_certificate``
 ``pump``                  ``pump_certificate``
 ``heat-exchanger``        ``heat_exchanger_certificate``
+``drift``                 ``drift_certificate``
+``footing``               ``footing_certificate``
+``heat-loss``             ``heat_loss_certificate``
+``flash``                 ``flash_certificate``
+``storage``               ``storage_certificate``
 ``pipe-loss``             ``pipe_loss_certificate``
 ``fatigue``               ``fatigue_certificate``
 ``circuit``               ``circuit_certificate`` (``Branch``)
@@ -1509,6 +1514,63 @@ def pipe_loss_certificate(*, friction, length, diameter, roughness, speed, visco
             "speed": speed, "viscosity": viscosity, "gravity": gravity, "allowed": allowed}
     return {"kind": "pipe-loss", **{k: _rat(Fraction(x)) for k, x in data.items()},
             "tests": [_parameters(t) for t in tests], "conditions": _parameters(conditions or {})}
+
+
+def drift_certificate(A, *, disturbance, start, box, limit, spread=None) -> dict:
+    """A ``drift`` certificate for ``x[k+1] = A x[k] + w[k]``: no step goes beyond ``limit``.
+    ``spread`` is the tolerance of each entry of ``A`` (none by default)."""
+    vec = lambda v: [_rat(Fraction(x)) for x in v]
+    spread = spread or [[0] * len(row) for row in A]
+    return {"kind": "drift", "A": [vec(r) for r in A], "spread": [vec(r) for r in spread],
+            "disturbance": vec(disturbance), "start": vec(start), "box": vec(box),
+            "limit": vec(limit)}
+
+
+def footing_certificate(layers, *, width, length, load, moment, pressure, settlement) -> dict:
+    """A ``footing`` certificate. ``layers`` is a list of ``(thickness, stiffness)``."""
+    q = lambda x: _rat(Fraction(x))
+    return {"kind": "footing", "width": q(width), "length": q(length), "load": q(load),
+            "moment": q(moment), "pressure": q(pressure),
+            "layers": [{"thickness": q(t), "stiffness": q(e)} for t, e in layers],
+            "settlement": q(settlement)}
+
+
+def heat_loss_certificate(walls, *, room, cold, extra, heating, dew) -> dict:
+    """A ``heat-loss`` certificate. ``walls`` is a list of ``(area, inside, outside, layers)``,
+    ``layers`` a list of ``(thickness, conductivity)``."""
+    q = lambda x: _rat(Fraction(x))
+    return {"kind": "heat-loss", "room": q(room), "cold": q(cold), "extra": q(extra),
+            "heating": q(heating), "dew": q(dew),
+            "walls": [{"area": q(a), "inside": q(i), "outside": q(o),
+                       "layers": [{"thickness": q(t), "conductivity": q(c)} for t, c in ls]}
+                      for a, i, o, ls in walls]}
+
+
+def flash_certificate(z, k, *, bits: int = 20, bracket=None) -> dict:
+    """A ``flash`` certificate: the share of vapour of a feed ``z`` with equilibrium numbers ``k``
+    lies in a bracket, found by halving ``bits`` times unless ``bracket`` is given."""
+    z, k = [Fraction(x) for x in z], [Fraction(x) for x in k]
+    lo, hi = (Fraction(0), Fraction(1)) if bracket is None else map(Fraction, bracket)
+    for _ in range(bits if bracket is None else 0):
+        mid = (lo + hi) / 2
+        if sum(a * (b - 1) / (1 + mid * (b - 1)) for a, b in zip(z, k)) >= 0:
+            lo = mid
+        else:
+            hi = mid
+    return {"kind": "flash", "z": [_rat(x) for x in z], "k": [_rat(x) for x in k],
+            "lo": _rat(lo), "hi": _rat(hi)}
+
+
+def storage_certificate(hours, *, into, out, start, reserve, capacity, max_charge, max_discharge,
+                        max_bought) -> dict:
+    """A ``storage`` certificate. ``hours`` is a list of
+    ``(solar, demand, bought, charge, discharge)``, energies per step."""
+    q = lambda x: _rat(Fraction(x))
+    names = ("solar", "demand", "bought", "charge", "discharge")
+    return {"kind": "storage", "into": q(into), "out": q(out), "start": q(start),
+            "reserve": q(reserve), "capacity": q(capacity), "maxCharge": q(max_charge),
+            "maxDischarge": q(max_discharge), "maxBought": q(max_bought),
+            "hours": [{n: q(x) for n, x in zip(names, h, strict=True)} for h in hours]}
 
 
 def heat_exchanger_certificate(arrangement, *, hot_flow, cold_flow, conductance, hot, cold,

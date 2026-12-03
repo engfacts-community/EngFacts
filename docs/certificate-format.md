@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads twenty-seven kinds of certificates, distinguished by the `kind` field:
+Englib reads thirty-two kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -24,6 +24,11 @@ Englib reads twenty-seven kinds of certificates, distinguished by the `kind` fie
 | `"circuit"` | currents and voltages of a linear circuit stay within limits | [Circuit certificates](#circuit-certificates) |
 | `"fatigue"` | the damage of repeated loads is within a limit, inside the range of the tests | [Fatigue certificates](#fatigue-certificates) |
 | `"pipe-loss"` | the head loss of a pipe is within a limit, inside the range of the tests | [Pipe loss certificates](#pipe-loss-certificates) |
+| `"drift"` | a controlled machine never goes beyond its limits | [Drift certificates](#drift-certificates) |
+| `"footing"` | pressure and settlement of a footing within limits | [Footing certificates](#footing-certificates) |
+| `"heat-loss"` | the heating of a building is strong enough | [Heat loss certificates](#heat-loss-certificates) |
+| `"flash"` | the share of vapour of a mixture lies in a bracket | [Flash certificates](#flash-certificates) |
+| `"storage"` | solar panels and a battery meet a demand | [Storage certificates](#storage-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
@@ -794,6 +799,52 @@ always compared with the values computed from the data.
 
 **What it proves** (`VerifiedPipeLoss.loss_le`): the head loss is at most `allowed`, if evidence
 shows that in range the friction factor is at most `friction`.
+
+# Drift certificates
+
+A `drift` certificate gives the matrix `A` of `x[k+1] = A x[k] + w[k]`, the tolerance
+`spread` of each entry, the largest `disturbance` and `start`, a claimed `box` and the `limit`. Schema: [`schemas/drift.schema.json`](../schemas/drift.schema.json);
+definitions: `Englib/Electrical/Control/Drift.lean`, `Englib/Cert/Electrical/Control/Drift.lean`.
+
+**What it proves**: no state ever goes beyond `limit`, for every matrix within the tolerance (it
+may change at every step) and every disturbance within its bound. Nothing is claimed between steps.
+
+# Footing certificates
+
+A `footing` certificate gives `width` (direction of the moment), `length`, `load`, `moment`, the
+allowed `pressure`, `layers` (`thickness`, `stiffness`: lower bound) and the allowed `settlement`. Schema: [`schemas/footing.schema.json`](../schemas/footing.schema.json);
+definitions: `Englib/Civil/Geotech/Footing.lean`, `Englib/Cert/Civil/Geotech/Footing.lean`.
+
+**What it proves**: the pressure is nowhere negative nor above `pressure`; the settlement is at most
+`settlement` if no layer gets more than the largest pressure of the footing.
+
+# Heat loss certificates
+
+A `heat-loss` certificate gives `room` and `cold` temperatures, the loss per degree `extra` of
+joints and air changes, `heating`, the lowest surface temperature `dew`, and `walls` (`area`,
+resistances `inside` and `outside` of the air, `layers`). Schema: [`schemas/heat-loss.schema.json`](../schemas/heat-loss.schema.json);
+definitions: `Englib/Civil/Building/HeatLoss.lean`, `Englib/Cert/Civil/Building/HeatLoss.lean`.
+
+**What it proves**: whenever it is no colder outside than `cold`, the loss is at most `heating` and
+every inside surface is at least at `dew`.
+
+# Flash certificates
+
+A `flash` certificate gives the fractions `z` of a feed, the equilibrium numbers `k`, and a bracket
+`lo`, `hi` of the share of vapour. Schema: [`schemas/flash.schema.json`](../schemas/flash.schema.json);
+definitions: `Englib/Chemical/Flash.lean`, `Englib/Cert/Chemical/Flash.lean`.
+
+**What it proves**: a split into vapour and liquid exists, and every split lies in the bracket.
+
+# Storage certificates
+
+A `storage` certificate gives the efficiencies `into` and `out` of a battery, its energies `start`,
+`reserve` and `capacity`, the limits `maxCharge`, `maxDischarge`, `maxBought` per step, and `hours`
+(`solar`, `demand`, `bought`, `charge`, `discharge`). Schema: [`schemas/storage.schema.json`](../schemas/storage.schema.json);
+definitions: `Englib/Electrical/Power/Storage.lean`, `Englib/Cert/Electrical/Power/Storage.lean`.
+
+**What it proves**: the demand is met at every step if the forecasts are cautious; the battery stays
+between reserve and capacity, and ends at least as full as it started.
 
 # Steam generator certificates
 

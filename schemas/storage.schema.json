@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/storage.schema.json",
+  "title": "Englib storage certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "into",
+    "out",
+    "start",
+    "reserve",
+    "capacity",
+    "maxCharge",
+    "maxDischarge",
+    "maxBought",
+    "hours"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "storage"
+    },
+    "into": {
+      "$ref": "#/$defs/rat"
+    },
+    "out": {
+      "$ref": "#/$defs/rat"
+    },
+    "start": {
+      "$ref": "#/$defs/rat"
+    },
+    "reserve": {
+      "$ref": "#/$defs/rat"
+    },
+    "capacity": {
+      "$ref": "#/$defs/rat"
+    },
+    "maxCharge": {
+      "$ref": "#/$defs/rat"
+    },
+    "maxDischarge": {
+      "$ref": "#/$defs/rat"
+    },
+    "maxBought": {
+      "$ref": "#/$defs/rat"
+    },
+    "hours": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "solar",
+          "demand",
+          "bought",
+          "charge",
+          "discharge"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "solar": {
+            "$ref": "#/$defs/rat"
+          },
+          "demand": {
+            "$ref": "#/$defs/rat"
+          },
+          "bought": {
+            "$ref": "#/$defs/rat"
+          },
+          "charge": {
+            "$ref": "#/$defs/rat"
+          },
+          "discharge": {
+            "$ref": "#/$defs/rat"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

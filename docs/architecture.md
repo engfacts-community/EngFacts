@@ -14,14 +14,14 @@ Core (foundations, FORD 1.1 / 1.3)
 Domains (FORD fields; each imports Core and its own modules only)
   Civil (2.1)        Truss.{Mesh, Boundary, Equilibrium, Statics, Determinacy, Assembly,
                      Strength};  Beam.{Bending, Section, Buckling, Design};
-                     Frame.Equilibrium;  Geotech.{EarthPressure, Seepage};
+                     Frame.Equilibrium;  Geotech.{EarthPressure, Seepage, Footing};  Building.HeatLoss;
                      Steel.EN1993Compression;  Hydraulic.{PipeNetwork, OpenChannel}
-  Electrical (2.2)   Power.{DCPowerFlow, ThreePhase, Line};  Control.{Feedback, Delay};
+  Electrical (2.2)   Power.{DCPowerFlow, ThreePhase, Line, Storage};  Control.{Feedback, Delay};
                      Circuits.{Network, Waveform, Transient}
   Mechanical (2.3)   Statics.Wrench;  Nuclear.{KEff, Validation, Plant, SteamGenerator, ...};  Fluid.{Pipe, Turbulent, Pump};  Strength.{PlaneStress, Shaft};  Wind.Betz;
                      Thermal.{HeatCycle, HeatExchanger};  Pressure.ThinVessel;
                      Vibration.{Linear, Forced, Decay}
-  Chemical (2.4) {Stoichiometry, Reactor}   Materials (2.5) {Composites, Fatigue, Fracture}   Medical (2.6) Pharmacokinetics
+  Chemical (2.4) {Stoichiometry, Reactor, HotReactor, Flash}   Materials (2.5) {Composites, Fatigue, Fracture}   Medical (2.6) Pharmacokinetics
   Environmental (2.7) Treatment   EnvironmentalBiotech (2.8) Chemostat ◄── Core.Saturation
   IndustrialBiotech (2.9) EnzymeKinetics ◄── Core.Saturation   Nanotechnology (2.10) SizeEffects
   Other (2.11)       Food.ThermalProcessing
@@ -33,7 +33,8 @@ Cert (mirrors the tree above)
            Civil.Hydraulic.PipeNetwork, Electrical.Power.DCPowerFlow,
            Electrical.Circuits.Network,
            Mechanical.Statics.Equilibrium, Mechanical.Vibration.{Frequency, Forced, Decay},
-           Mechanical.Fluid.{Pump, Turbulent}, Mechanical.Thermal.HeatExchanger,
+           Mechanical.Fluid.{Pump, Turbulent}, Chemical.Flash, Civil.Building.HeatLoss,
+           Civil.Geotech.Footing, Electrical.Control.Drift, Electrical.Power.Storage, Mechanical.Thermal.HeatExchanger,
            Economics.CashFlow
 
 CheckCert.lean (run by scripts/englib-check) imports all Cert.* checkers.

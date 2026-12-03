@@ -30,10 +30,10 @@ changes its import path, never the names of its declarations.
 
 | Folder | FORD field | Contents | Since |
 |---|---|---|---|
-| `Englib/Civil/` | 2.1 Civil engineering | `Truss/`: pin-jointed trusses (meshes, supports, equilibrium, statics matrix and virtual work, stability and determinacy, assembly sequences, member strength and Euler buckling); `Beam/`: bending, sections, column buckling, design check; `Frame/`: plane frames (equilibrium and strength); `Geotech/`: earth pressure, slopes, retaining walls, water in soil; `Hydraulic/OpenChannel`: critical depth, hydraulic jump; `Steel/`: Eurocode 3 clauses (`EN1993Compression`); `Hydraulic/`: water distribution networks (`PipeNetwork`: continuity, head loss, mass and power balance) | v0.2 |
-| `Englib/Electrical/` | 2.2 Electrical, electronic and information engineering | `Circuits/`: linear circuits in direct and alternating current, values in time, switching (`Network`, `Waveform`, `Transient`); `Power/`: transmission grids, DC power flow, line limits, N−1 security for line and generator outages (`DCPowerFlow`); `Control/`: automation and control systems, i.e. interconnections (`Feedback`) and sampled-data loops with a computation delay (`Delay`) | v0.2 |
+| `Englib/Civil/` | 2.1 Civil engineering | `Truss/`: pin-jointed trusses (meshes, supports, equilibrium, statics matrix and virtual work, stability and determinacy, assembly sequences, member strength and Euler buckling); `Beam/`: bending, sections, column buckling, design check; `Frame/`: plane frames (equilibrium and strength); `Geotech/`: earth pressure, slopes, retaining walls, water in soil, footings; `Building/`: insulation and heat loss (`HeatLoss`); `Hydraulic/OpenChannel`: critical depth, hydraulic jump; `Steel/`: Eurocode 3 clauses (`EN1993Compression`); `Hydraulic/`: water distribution networks (`PipeNetwork`: continuity, head loss, mass and power balance) | v0.2 |
+| `Englib/Electrical/` | 2.2 Electrical, electronic and information engineering | `Circuits/`: linear circuits in direct and alternating current, values in time, switching (`Network`, `Waveform`, `Transient`); `Power/`: transmission grids, DC power flow, line limits, N−1 security for line and generator outages (`DCPowerFlow`), solar power and batteries (`Storage`); `Control/`: automation and control systems, i.e. interconnections (`Feedback`), limits of drift (`Drift`) and sampled-data loops with a computation delay (`Delay`) | v0.2 |
 | `Englib/Mechanical/` | 2.3 Mechanical engineering | `Statics/`: rigid-body statics, wrench systems (`Wrench`); `Strength/`: plane stress, torsion; `Wind/`: Betz limit; `Fluid/`: pipes and pumps (`Pipe`, `Turbulent`, `Pump`); `Thermal/` also holds heat exchangers (`HeatExchanger`); `Nuclear/`: reactor physics (`Multiplication`, `KEff`, `PointKinetics`, `Xenon`, `FuelUse`), heat (`FuelRod`, `DecayHeat`), `Shielding`, `Validation` against experiments (`PublishedBenchmarks`, `ThermalBenchmarks`, `LatticeBenchmarks`, `RodBenchmarks`, `ContainmentTests`), the rest of the plant (`Plant`, `SteamGenerator`, `Containment`, `PressureEquipment`), regulations by country (`CoreDesign`, `CriticalitySafety`, `CoreCooling`, `DoseLimits`); `Thermal/`: heat cycles (`HeatCycle`); `Pressure/`: thin vessels (`ThinVessel`); `Vibration/`: linear vibrations, natural frequencies (`Linear`), harmonic response (`Forced`), decay rates (`Decay`) | v0.3 |
-| `Englib/Chemical/` | 2.4 Chemical engineering | reaction stoichiometry: element balance, conservation of mass, extent of reaction (`Stoichiometry`); tanks and tubes (`Reactor`) | v0.4 |
+| `Englib/Chemical/` | 2.4 Chemical engineering | reaction stoichiometry: element balance, conservation of mass, extent of reaction (`Stoichiometry`); tanks and tubes (`Reactor`), reactors that heat up (`HotReactor`), separation (`Flash`) | v0.4 |
 | `Englib/Materials/` | 2.5 Materials engineering | composites: Voigt and Reuss bounds, rule of mixtures (`Composites`); fatigue (`Fatigue`) and cracks (`Fracture`) | v0.4 |
 | `Englib/Medical/` | 2.6 Medical engineering | pharmacokinetics of repeated dosing, accumulation bound (`Pharmacokinetics`) | v0.4 |
 | `Englib/Environmental/` | 2.7 Environmental engineering | treatment trains: removal in series, log removal values (`Treatment`) | v0.4 |
@@ -107,9 +107,9 @@ Some subjects span several FORD fields. They are indexes, not folders:
 
 | Folder (planned) | Examples of first content |
 |---|---|
-| `Civil/Geotech/` | bearing capacity, settlement |
+| `Civil/Geotech/` | exact bearing capacity, consolidation in time |
 | `Civil/Hydraulic/` | pumps and valves, pressure requirements, hydropower |
-| `Electrical/Power/` | AC power flow, N−2, ramping limits, PV energy balance |
+| `Electrical/Power/` | AC power flow, N−2, ramping limits |
 | `Electrical/Circuits/` | transformers, diodes and transistors, circuits without resistance |
 | `Mechanical/Strength/` | strain, stress in three dimensions, contact |
 | `Mechanical/Wind/` | power curves, rotor loads |

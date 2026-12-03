@@ -3,15 +3,20 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
+import Englib.Cert.Chemical.Flash
 import Englib.Cert.Civil.Beam.Design
+import Englib.Cert.Civil.Building.HeatLoss
 import Englib.Cert.Civil.Frame.Equilibrium
+import Englib.Cert.Civil.Geotech.Footing
+import Englib.Cert.Civil.Hydraulic.PipeNetwork
 import Englib.Cert.Civil.Truss.Design
 import Englib.Cert.Civil.Truss.Stability
 import Englib.Cert.Core.Dynamics.Lyapunov
 import Englib.Cert.Economics.CashFlow
 import Englib.Cert.Electrical.Circuits.Network
+import Englib.Cert.Electrical.Control.Drift
 import Englib.Cert.Electrical.Power.DCPowerFlow
-import Englib.Cert.Civil.Hydraulic.PipeNetwork
+import Englib.Cert.Electrical.Power.Storage
 import Englib.Cert.Materials.Fatigue
 import Englib.Cert.Mechanical.Fluid.Pump
 import Englib.Cert.Mechanical.Fluid.Turbulent
@@ -22,9 +27,9 @@ import Englib.Cert.Mechanical.Nuclear.PressureEquipment
 import Englib.Cert.Mechanical.Nuclear.SteamGenerator
 import Englib.Cert.Mechanical.Nuclear.Validation
 import Englib.Cert.Mechanical.Nuclear.WorkerDose
+import Englib.Cert.Mechanical.Statics.Equilibrium
 import Englib.Cert.Mechanical.Thermal.HeatExchanger
 import Englib.Cert.Mechanical.Vibration.Decay
-import Englib.Cert.Mechanical.Statics.Equilibrium
 import Englib.Cert.Mechanical.Vibration.Forced
 import Englib.Cert.Mechanical.Vibration.Frequency
 
@@ -48,6 +53,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `vibration-decay`, `static-equilibrium`, `k-eff-bounds`,
 `k-eff-validation`, `core-cooling`, `steam-generator`, `containment`,
 `nuclear-steel`, `main-circuit`, `pump`, `pipe-loss`,
+`drift`, `footing`, `heat-loss`, `flash`, `storage`,
 `heat-exchanger` and `worker-dose` (see `Englib/Cert/Mechanical/`),
 `fatigue` (see `Englib/Cert/Materials/`), `circuit` (see `Englib/Cert/Electrical/`),
 `beam` and `frame` (see `Englib/Cert/Civil/`), and `cash-flow` (see
@@ -308,6 +314,63 @@ def main (args : List String) : IO UInt32 := do
         report true [("kind", kind), ("verdict", "damage-within-limit"),
           ("tests", V.tests.length), ("evidenceNeeded", toJson evidence)]
           (s!"  (damage within {V.limit}, in the range of {V.tests.length} tests; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "drift" then
+      match verifyDriftJson contents with
+      | .ok V =>
+        let evidence :=
+          ["the real machine follows the model, matrix tolerance and disturbances included",
+          "nothing is claimed between two steps"]
+        report true [("kind", kind), ("verdict", "drift-bounded"),
+          ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.n} states never go beyond their limits; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "footing" then
+      match verifyFootingJson contents with
+      | .ok V =>
+        let evidence := ["the allowed pressure comes from a soil study (it is an input here)",
+          "stiffness of the layers, and loads"]
+        report true [("kind", kind), ("verdict", "footing-ok"), ("evidenceNeeded", toJson evidence)]
+          (s!"  (pressure and settlement within limits, {V.n} layers; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "heat-loss" then
+      match verifyHeatLossJson contents with
+      | .ok V =>
+        let evidence := ["conductivities, joints and air changes",
+          "coldest outside temperature"]
+        report true [("kind", kind), ("verdict", "heating-ok"), ("evidenceNeeded", toJson evidence)]
+          (s!"  (loss within {V.house.heating}, {V.house.walls.length} parts; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "flash" then
+      match verifyFlashJson contents with
+      | .ok V =>
+        let evidence := ["equilibrium numbers at this temperature and pressure"]
+        report true [("kind", kind), ("verdict", "share-in-bracket"),
+          ("evidenceNeeded", toJson evidence)]
+          (s!"  (share of vapour in [{V.feed.lo}, {V.feed.hi}]; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "storage" then
+      match verifyStorageJson contents with
+      | .ok V =>
+        let evidence := ["there is at least as much sun and at most as much demand as forecast",
+          "efficiencies of the battery"]
+        report true [("kind", kind), ("verdict", "demand-met"), ("evidenceNeeded", toJson evidence)]
+          (s!"  (demand met in {V.plant.hours.length} steps; " ++
             s!"evidence still needed: {evidence})")
       | .error e =>
         failed := true

@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/heat-loss.schema.json",
+  "title": "Englib heat loss certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "room",
+    "cold",
+    "extra",
+    "heating",
+    "dew",
+    "walls"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "heat-loss"
+    },
+    "room": {
+      "$ref": "#/$defs/rat"
+    },
+    "cold": {
+      "$ref": "#/$defs/rat"
+    },
+    "extra": {
+      "$ref": "#/$defs/rat"
+    },
+    "heating": {
+      "$ref": "#/$defs/rat"
+    },
+    "dew": {
+      "$ref": "#/$defs/rat"
+    },
+    "walls": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "area",
+          "inside",
+          "outside",
+          "layers"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "area": {
+            "$ref": "#/$defs/rat"
+          },
+          "inside": {
+            "$ref": "#/$defs/rat"
+          },
+          "outside": {
+            "$ref": "#/$defs/rat"
+          },
+          "layers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "thickness",
+                "conductivity"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "thickness": {
+                  "$ref": "#/$defs/rat"
+                },
+                "conductivity": {
+                  "$ref": "#/$defs/rat"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

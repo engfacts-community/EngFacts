@@ -260,6 +260,12 @@ data are invented. Files: `valid_fatigue.json`, `invalid_fatigue_*.json`.
 `python/pipe_loss.py`: a pipe with turbulent flow, accepted, and wrong variants, refused. All data
 are invented. Files: `valid_pipe_loss.json`, `invalid_pipe_loss_*.json`.
 
+## Drift, footings, heating, separation, solar power
+
+`python/drift.py`, `footing.py`, `heat_loss.py`, `flash.py` and `storage.py`: one accepted file each,
+and wrong variants, refused. All data are invented. Files: `valid_*.json`, `invalid_*.json` with the
+same names.
+
 ## Steam generator, containment and pressure equipment (nuclear)
 
 `python/nuclear_plant.py`: invented designs, accepted in the range of the tests and refused

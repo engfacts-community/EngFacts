@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/footing.schema.json",
+  "title": "Englib footing certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "width",
+    "length",
+    "load",
+    "moment",
+    "pressure",
+    "layers",
+    "settlement"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "footing"
+    },
+    "width": {
+      "$ref": "#/$defs/rat"
+    },
+    "length": {
+      "$ref": "#/$defs/rat"
+    },
+    "load": {
+      "$ref": "#/$defs/rat"
+    },
+    "moment": {
+      "$ref": "#/$defs/rat"
+    },
+    "pressure": {
+      "$ref": "#/$defs/rat"
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "thickness",
+          "stiffness"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "thickness": {
+            "$ref": "#/$defs/rat"
+          },
+          "stiffness": {
+            "$ref": "#/$defs/rat"
+          }
+        }
+      }
+    },
+    "settlement": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}
