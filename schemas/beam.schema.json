@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/beam.schema.json",
+  "title": "Englib beam certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "support",
+    "span",
+    "uniform",
+    "point",
+    "modulus",
+    "inertia",
+    "fibre",
+    "stress",
+    "deflection"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "beam"
+    },
+    "support": {
+      "enum": [
+        "simple",
+        "cantilever"
+      ]
+    },
+    "span": {
+      "$ref": "#/$defs/rat"
+    },
+    "uniform": {
+      "$ref": "#/$defs/rat"
+    },
+    "point": {
+      "$ref": "#/$defs/rat"
+    },
+    "modulus": {
+      "$ref": "#/$defs/rat"
+    },
+    "inertia": {
+      "$ref": "#/$defs/rat"
+    },
+    "fibre": {
+      "$ref": "#/$defs/rat"
+    },
+    "stress": {
+      "$ref": "#/$defs/rat"
+    },
+    "deflection": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

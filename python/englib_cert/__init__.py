@@ -23,6 +23,8 @@ kind                      producer
 ``core-cooling``          ``core_cooling_certificate``
 ``steam-generator``       ``steam_generator_certificate``
 ``containment``           ``containment_certificate``
+``beam``                  ``beam_certificate``
+``frame``                 ``frame_certificate`` (``FrameMember``)
 ``nuclear-steel``         ``nuclear_steel_certificate``
 ``main-circuit``          ``main_circuit_certificate``
 ``worker-dose``           ``worker_dose_certificate``
@@ -1247,6 +1249,99 @@ def core_cooling_certificate(cladding, oxidation, hydrogen, *, country: str, law
     q = lambda x: _rat(Fraction(x))
     return {"kind": "core-cooling", "country": country, "law": law, "cladding": q(cladding),
             "oxidation": q(oxidation), "hydrogen": q(hydrogen)}
+
+
+# ---------------------------------------------------------------------------
+# Beams and plane frames (kinds "beam" and "frame")
+# ---------------------------------------------------------------------------
+
+def beam_certificate(support, *, span, modulus, inertia, fibre, stress, deflection,
+                     uniform=0, point=0) -> dict:
+    """A ``beam`` certificate, in consistent units. ``support`` is ``"simple"`` (two
+    supports, ``point`` at mid span) or ``"cantilever"`` (``point`` at the free end).
+    ``fibre`` is the distance from the axis to the farthest fibre; ``stress`` and
+    ``deflection`` are limits."""
+    data = {"span": span, "uniform": uniform, "point": point, "modulus": modulus,
+            "inertia": inertia, "fibre": fibre, "stress": stress, "deflection": deflection}
+    return {"kind": "beam", "support": support,
+            **{k: _rat(Fraction(x)) for k, x in data.items()}}
+
+
+@dataclass(frozen=True)
+class FrameMember:
+    """A straight member from node ``u`` to node ``v``: stiffnesses ``ea`` and ``ei``, and
+    strengths in axial force, shear and bending."""
+
+    u: int
+    v: int
+    ea: Fraction
+    ei: Fraction
+    axial: Fraction
+    shear: Fraction
+    bending: Fraction
+
+
+def _root_up(x: Fraction, digits: int = 9) -> Fraction:
+    """A fraction at least the square root of ``x >= 0``, and close to it."""
+    s = 10 ** digits
+    n = x.numerator * x.denominator * s * s
+    r = math.isqrt(n)
+    return Fraction(r if r * r == n else r + 1, x.denominator * s)
+
+
+def frame_certificate(coords, members: Sequence[FrameMember], loads: dict, supports: dict) -> dict:
+    """A ``frame`` certificate. ``loads`` maps a node to ``(horizontal, vertical,
+    anticlockwise moment)`` and ``supports`` maps a node to three flags (horizontal,
+    vertical, rotation). The elastic state is computed with lengths rounded to fractions;
+    equilibrium is exact whatever the rounding. Strength is checked by Lean, not here."""
+    xy = [(Fraction(x), Fraction(y)) for x, y in coords]
+    ndof = 3 * len(xy)
+    P = [Fraction(0)] * ndof
+    for i, row in loads.items():
+        for k, x in enumerate(row):
+            P[3 * i + k] = Fraction(x)
+    fixed = {3 * i + k for i, flags in supports.items() for k in range(3) if flags[k]}
+    free = [d for d in range(ndof) if d not in fixed]
+    K = [[Fraction(0)] * ndof for _ in range(ndof)]
+    parts = []
+    for mb in members:
+        dx, dy = xy[mb.v][0] - xy[mb.u][0], xy[mb.v][1] - xy[mb.u][1]
+        l2 = dx * dx + dy * dy
+        if l2 == 0:
+            raise ValueError(f"member {mb.u}-{mb.v} has no length")
+        ln = _root_up(l2)
+        # Forces at the two ends, from a = fx dx + fy dy and the two end moments.
+        fx, fy = [dx / l2, -dy / l2, -dy / l2], [dy / l2, dx / l2, dx / l2]
+        B = [fx, fy, [0, 1, 0], [-t for t in fx], [-t for t in fy], [0, 0, 1]]
+        ea, ei = Fraction(mb.ea), Fraction(mb.ei)
+        k = [[ea * ln, 0, 0], [0, 4 * ei / ln, 2 * ei / ln], [0, 2 * ei / ln, 4 * ei / ln]]
+        kb = [[sum(k[a][c] * B[r][c] for c in range(3)) for r in range(6)] for a in range(3)]
+        dofs = [3 * mb.u, 3 * mb.u + 1, 3 * mb.u + 2, 3 * mb.v, 3 * mb.v + 1, 3 * mb.v + 2]
+        for r in range(6):
+            for c in range(6):
+                K[dofs[r]][dofs[c]] += sum(B[r][a] * kb[a][c] for a in range(3))
+        parts.append((B, kb, dofs, l2))
+    sol = gauss_solve([[K[r][c] for c in free] for r in free], [P[r] for r in free])
+    U = [Fraction(0)] * ndof
+    for d, x in zip(free, sol):
+        U[d] = x
+    total = [Fraction(0)] * ndof
+    out = []
+    for mb, (B, kb, dofs, l2) in zip(members, parts):
+        q = [sum(kb[a][c] * U[dofs[c]] for c in range(6)) for a in range(3)]
+        end = [sum(B[r][a] * q[a] for a in range(3)) for r in range(6)]
+        for d, x in zip(dofs, end):
+            total[d] += x
+        data = {"fx": end[0], "fy": end[1], "ms": end[2], "me": end[5], "axial": mb.axial,
+                "shear": mb.shear, "bending": mb.bending, "bound": _root_up(q[0] ** 2 / l2)}
+        out.append({"u": mb.u, "v": mb.v, **{n: _rat(Fraction(x)) for n, x in data.items()}})
+    rows = lambda v: [[_rat(v[3 * i + k]) for k in range(3)] for i in range(len(xy))]
+    react = [total[d] - P[d] if d in fixed else Fraction(0) for d in range(ndof)]
+    return {"kind": "frame", "coords": [[_rat(x), _rat(y)] for x, y in xy], "loads": rows(P),
+            "reactions": rows(react),
+            "supports": [{"node": i, "restrained": [bool(f) for f in flags]}
+                         for i, flags in supports.items()],
+            "members": out}
 
 
 # ---------------------------------------------------------------------------

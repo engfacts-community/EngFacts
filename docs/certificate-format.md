@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads twenty kinds of certificates, distinguished by the `kind` field:
+Englib reads twenty-two kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -17,6 +17,8 @@ Englib reads twenty kinds of certificates, distinguished by the `kind` field:
 | `"k-eff-bounds"` | the multiplication factor of a discrete reactor model lies in a bracket | [Multiplication factor certificates](#multiplication-factor-certificates) |
 | `"k-eff-validation"` | a calculation is subcritical, inside the range of its benchmarks | [Validation certificates](#validation-certificates) |
 | `"core-cooling"` | accident results respect the criteria of a country | [Core cooling certificates](#core-cooling-certificates) |
+| `"beam"` | bending stress and deflection stay within limits | [Beam certificates](#beam-certificates) |
+| `"frame"` | a plane frame is in equilibrium and its members are strong enough | [Frame certificates](#frame-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
@@ -685,6 +687,35 @@ A `core-cooling` certificate gives `cladding` (°C), `oxidation` and `hydrogen`
 `10-cfr-50.46-v1` (a regulation), and `FR`, `technical-guidelines-2000-surge-line-v1` (a
 guide, for one accident, whose limits are strict: 1200 °C is refused). Coolable geometry and long-term cooling remain evidence; the calculation
 itself is not checked.
+
+# Beam certificates
+
+A `beam` certificate gives, in consistent units, `support` (`"simple"`: two supports, point load
+at mid span; `"cantilever"`: held at one end, point load at the other), `span`, `uniform` (load
+per unit length), `point`, `modulus` (Young), `inertia`, `fibre` (distance from the axis to the
+farthest fibre), and the limits `stress` and `deflection`. The checker computes the bounds
+itself. Schema: [`schemas/beam.schema.json`](../schemas/beam.schema.json); definitions:
+`Englib/Civil/Beam/Design.lean`, `Englib/Cert/Civil/Beam/Design.lean`.
+
+**What it proves** (`VerifiedBeam.simple`, `VerifiedBeam.cantilever`): in Euler-Bernoulli theory,
+stress and deflection are within the limits along the beam (on half of it for `"simple"`, the
+other half being symmetric). Not checked: shear, sideways and local buckling, supports.
+
+# Frame certificates
+
+A `frame` certificate gives `coords` (two per node), `loads` and `reactions` (per node:
+horizontal force, vertical force, anticlockwise moment), `supports` (`node` and three flags
+`restrained`) and `members`. A member goes from node `u` to node `v`; `fx`, `fy` and `ms` are the
+forces and moment acting on it at `u`, and `me` the moment at `v`. Its strengths are `axial`,
+`shear` and `bending`; `bound` is a bound of its axial force, which is checked. Schema:
+[`schemas/frame.schema.json`](../schemas/frame.schema.json); definitions:
+`Englib/Civil/Frame/Equilibrium.lean`, `Englib/Cert/Civil/Frame/Equilibrium.lean`.
+
+**What it proves** (`VerifiedFrame.strength`): members and nodes are in exact equilibrium, and
+everywhere in every member `|N| / axial + |M| / bending ≤ 1` and `|V| ≤ shear`. Not checked:
+that the state is the elastic one, buckling, deflections, joints, second-order effects. For
+ductile frames, the static theorem of plasticity is the evidence that links an equilibrium
+within the strength to the real frame.
 
 # Steam generator certificates
 

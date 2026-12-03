@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
 import Englib.Cert.Basic
+import Englib.Cert.Civil.Beam.Design
+import Englib.Cert.Civil.Frame.Equilibrium
 import Englib.Cert.Civil.Hydraulic.PipeNetwork
 import Englib.Cert.Civil.Truss.Design
 import Englib.Cert.Civil.Truss.Equilibrium
@@ -23,6 +25,11 @@ import Englib.Cert.Mechanical.Vibration.Decay
 import Englib.Cert.Mechanical.Vibration.Forced
 import Englib.Cert.Mechanical.Vibration.Frequency
 import Englib.Chemical.Stoichiometry
+import Englib.Civil.Beam.Bending
+import Englib.Civil.Beam.Buckling
+import Englib.Civil.Beam.Design
+import Englib.Civil.Beam.Section
+import Englib.Civil.Frame.Equilibrium
 import Englib.Civil.Hydraulic.PipeNetwork
 import Englib.Civil.Steel.EN1993Compression
 import Englib.Civil.Truss.Assembly

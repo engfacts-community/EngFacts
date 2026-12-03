@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/frame.schema.json",
+  "title": "Englib plane frame certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "coords",
+    "loads",
+    "reactions",
+    "supports",
+    "members"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "frame"
+    },
+    "coords": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    },
+    "loads": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    },
+    "reactions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    },
+    "supports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "node",
+          "restrained"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "node": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "restrained": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "members": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "u",
+          "v",
+          "fx",
+          "fy",
+          "ms",
+          "me",
+          "axial",
+          "shear",
+          "bending",
+          "bound"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "u": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "v": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "fx": {
+            "$ref": "#/$defs/rat"
+          },
+          "fy": {
+            "$ref": "#/$defs/rat"
+          },
+          "ms": {
+            "$ref": "#/$defs/rat"
+          },
+          "me": {
+            "$ref": "#/$defs/rat"
+          },
+          "axial": {
+            "$ref": "#/$defs/rat"
+          },
+          "shear": {
+            "$ref": "#/$defs/rat"
+          },
+          "bending": {
+            "$ref": "#/$defs/rat"
+          },
+          "bound": {
+            "$ref": "#/$defs/rat"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

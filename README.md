@@ -131,6 +131,11 @@ checkers. Domains never import each other (checked in CI); see
 | `Mechanical.Nuclear.Shielding` | attenuation through layers, build-up factor | a thickness test that meets a target |
 | `Mechanical.Nuclear.CriticalitySafety` | criticality regulations, country as data; France: ASN decision 2014-DC-0462, articles 2-3, 2-4, 3-2.2 | exact checks plus explicit evidence give compliance; **compliance implies subcriticality** if the uncertainties are right |
 | `Mechanical.Nuclear.DoseLimits` | dose limits of workers, country as data; France: Code du travail R. 4451-6 to R. 4451-8 | monthly totals bound **every** period of consecutive months; compliance for a named reading of the law |
+| `Civil.Beam.Bending` | elastic beams on two supports, or held at one end | largest bending moment and deflection **proved as upper bounds along the beam** |
+| `Civil.Beam.Section` | cross-sections and bending stress | the stresses balance the bending moment; parallel axis theorem |
+| `Civil.Beam.Buckling` | columns pinned at both ends | **below the Euler load `π² EI / L²` the only shape is straight** |
+| `Civil.Beam.Design` | exact check of stress and deflection | the check holds at every point of the beam |
+| `Civil.Frame.Equilibrium` | plane frames with rigid joints | global balance; **strength everywhere in every member** from checks at its ends |
 | `Civil.Steel.EN1993Compression` | Eurocode 3 (EN 1993-1-1:2005): class 1–3 members in axial compression, national factors as parameters | reduction factor well defined, `0 < χ ≤ 1`; exact checks plus explicit evidence give **compliance with the transcribed clauses** |
 | `Civil.Hydraulic.PipeNetwork` | water distribution networks: reservoirs, demands, head loss `r Q \|Q\|` | **mass balance**, **power balance**, dissipation bound, certified flow direction, for states with an explicit energy tolerance |
 
@@ -211,6 +216,7 @@ checkers. Domains never import each other (checked in CI); see
 |---|---|---|
 | `Cert.Basic` | shared JSON helpers (exact rationals, shape checks, untrusted small inverses) | — |
 | `Cert.Civil.Truss.Equilibrium` | JSON equilibrium certificates, `VerifiedTruss` | soundness by construction |
+| `Cert.Civil.Beam.Design`, `Cert.Civil.Frame.Equilibrium` | JSON beam and plane frame certificates | soundness by construction |
 | `Cert.Civil.Truss.Design` | JSON design certificates (equilibrium + member checks) | soundness by construction |
 | `Cert.Civil.Truss.Stability` | JSON stability / mechanism / assembly certificates | soundness by construction |
 | `Cert.Core.Dynamics.Lyapunov` | JSON Lyapunov certificates (discrete and continuous time) | soundness by construction |
@@ -219,7 +225,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Economics.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-434 theorems in about 14,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+469 theorems in about 15,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -233,7 +239,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-Twenty certificate kinds:
+Twenty-two certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -250,6 +256,8 @@ Twenty certificate kinds:
 | `k-eff-bounds` | the multiplication factor `k` of a reactor model lies in a bracket | [`k_eff.py`](examples/python/k_eff.py) |
 | `k-eff-validation` | a calculation is subcritical; **refused outside the range of its benchmarks** | [`nuclear_validation.py`](examples/python/nuclear_validation.py) |
 | `core-cooling` | accident results respect the criteria of a country (United States; France, from a guide) | [`nuclear_validation.py`](examples/python/nuclear_validation.py) |
+| `beam` | bending stress and deflection within limits | [`beam_frame.py`](examples/python/beam_frame.py) |
+| `frame` | a plane frame is in equilibrium and every member is strong enough | [`beam_frame.py`](examples/python/beam_frame.py) |
 | `steam-generator` | enough heat is transferred; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `containment` | pressure within the design one; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `nuclear-steel` | a steel respects the rule of a country (France so far) | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
@@ -273,6 +281,8 @@ Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [multiplication factor](schemas/k-eff-bounds.schema.json),
 [validation](schemas/k-eff-validation.schema.json),
 [core cooling](schemas/core-cooling.schema.json),
+[beam](schemas/beam.schema.json),
+[plane frame](schemas/frame.schema.json),
 [steam generator](schemas/steam-generator.schema.json),
 [containment](schemas/containment.schema.json),
 [nuclear steel](schemas/nuclear-steel.schema.json),

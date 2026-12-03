@@ -234,6 +234,11 @@ data): a thin slab is proved subcritical, a thick one supercritical. Files:
 benchmarks and refused outside (invented data), and core cooling criteria by
 country. Files: `*_validation_*.json`, `*_cooling_*.json`.
 
+## Beams and plane frames (civil)
+
+`python/beam_frame.py`: a timber beam and two frames, accepted, and wrong variants, refused.
+All designs are invented. Files: `*_beam_*.json`, `valid_frame_*.json`, `invalid_frame_*.json`.
+
 ## Steam generator, containment and pressure equipment (nuclear)
 
 `python/nuclear_plant.py`: invented designs, accepted in the range of the tests and refused

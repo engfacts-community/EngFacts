@@ -6,6 +6,12 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `Civil.Beam`: bending of beams on two supports or held at one end, bending stress, buckling of
+  pinned columns (Euler load), exact check of stress and deflection.
+- `Civil.Frame`: plane frames, global balance, strength everywhere in every member.
+- Certificate kinds `beam` and `frame`.
+
 ## [0.4.0] - 2026-12-03
 
 Nuclear engineering, compliance with laws and standards by country, proofs that are refused

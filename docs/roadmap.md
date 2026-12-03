@@ -113,7 +113,8 @@ See [state-of-the-art.md](state-of-the-art.md) §9. In short:
     characterisation (type-I sequences are done, `Civil.Truss.Assembly`);
   - member forces from force densities given lengths (over `ℝ`, `√`);
   - stress / buckling checks via `Core.Bounds` and `Core.Units`;
-  - frames (rotational DOFs, moments at nodes), 3D moment balance.
+  - beams and plane frames (done: `Civil.Beam`, `Civil.Frame`); next: proof of the static
+    theorem, other loads and supports, elastic state of frames, space frames, 3D moment balance.
 - **Control**:
   - tighter ultimate bounds per component (`xᵢ² ≤ (P⁻¹)ᵢᵢ V(x)`), and
     delays longer than one sample or with jitter (one-sample delay and

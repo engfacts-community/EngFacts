@@ -13,7 +13,8 @@ Core (foundations, FORD 1.1 / 1.3)
                 │                │                              │
 Domains (FORD fields; each imports Core and its own modules only)
   Civil (2.1)        Truss.{Mesh, Boundary, Equilibrium, Statics, Determinacy, Assembly,
-                     Strength};  Steel.EN1993Compression;  Hydraulic.PipeNetwork
+                     Strength};  Beam.{Bending, Section, Buckling, Design};
+                     Frame.Equilibrium;  Steel.EN1993Compression;  Hydraulic.PipeNetwork
   Electrical (2.2)   Power.DCPowerFlow;  Control.{Feedback, Delay}
   Mechanical (2.3)   Statics.Wrench;  Nuclear.{KEff, Validation, Plant, SteamGenerator, ...};  Thermal.HeatCycle;  Pressure.ThinVessel;
                      Vibration.{Linear, Forced, Decay}
@@ -25,6 +26,7 @@ Domains (FORD fields; each imports Core and its own modules only)
 
 Cert (mirrors the tree above)
   Basic ── Core.Dynamics.Lyapunov, Civil.Truss.{Equilibrium, Design, Stability},
+           Civil.Beam.Design, Civil.Frame.Equilibrium,
            Civil.Hydraulic.PipeNetwork, Electrical.Power.DCPowerFlow,
            Mechanical.Statics.Equilibrium, Mechanical.Vibration.{Frequency, Forced, Decay},
            Economics.CashFlow

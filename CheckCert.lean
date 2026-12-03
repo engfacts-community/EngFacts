@@ -3,6 +3,8 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
+import Englib.Cert.Civil.Beam.Design
+import Englib.Cert.Civil.Frame.Equilibrium
 import Englib.Cert.Civil.Truss.Design
 import Englib.Cert.Civil.Truss.Stability
 import Englib.Cert.Core.Dynamics.Lyapunov
@@ -41,7 +43,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `vibration-decay`, `static-equilibrium`, `k-eff-bounds`,
 `k-eff-validation`, `core-cooling`, `steam-generator`, `containment`,
 `nuclear-steel`, `main-circuit` and `worker-dose` (see `Englib/Cert/Mechanical/`),
-and `cash-flow` (see
+`beam` and `frame` (see `Englib/Cert/Civil/`), and `cash-flow` (see
 `Englib/Cert/Economics/CashFlow.lean`).
 
 Exit status: `0` all certificates verified, `1` at least one rejected,
@@ -262,6 +264,32 @@ def main (args : List String) : IO UInt32 := do
         report true [("kind", kind), ("verdict", "enough-heat"), ("tests", V.tests.length),
           ("evidenceNeeded", toJson evidence)]
           (s!"  (enough heat, in the range of {V.tests.length} tests; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "beam" then
+      match verifyBeamJson contents with
+      | .ok V =>
+        let evidence := ["small elastic deflections, straight beam of constant section",
+          "the loads and limits are the right ones",
+          "shear, sideways and local buckling, and supports are checked elsewhere"]
+        report true [("kind", kind), ("verdict", "within-limits"),
+          ("evidenceNeeded", toJson evidence)]
+          (s!"  (stress and deflection within the limits {V.design.stress} and " ++
+            s!"{V.design.deflection}; evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "frame" then
+      match verifyFrameJson contents with
+      | .ok V =>
+        let evidence := ["ductile members and joints (static theorem), or an elastic state",
+          "the loads and strengths are the right ones",
+          "buckling, deflections and second-order effects are checked elsewhere"]
+        report true [("kind", kind), ("verdict", "balanced-and-strong"),
+          ("nodes", V.n), ("members", V.m), ("evidenceNeeded", toJson evidence)]
+          (s!"  (equilibrium and strength of {V.m} members; " ++
             s!"evidence still needed: {evidence})")
       | .error e =>
         failed := true

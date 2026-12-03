@@ -1,0 +1,36 @@
+{
+ "kind": "beam",
+ "support": "fixed",
+ "span": {
+  "num": 4000,
+  "den": 1
+ },
+ "uniform": {
+  "num": 2,
+  "den": 1
+ },
+ "point": {
+  "num": 1000,
+  "den": 1
+ },
+ "modulus": {
+  "num": 11000,
+  "den": 1
+ },
+ "inertia": {
+  "num": 200000000,
+  "den": 3
+ },
+ "fibre": {
+  "num": 100,
+  "den": 1
+ },
+ "stress": {
+  "num": 10,
+  "den": 1
+ },
+ "deflection": {
+  "num": 16,
+  "den": 1
+ }
+}
