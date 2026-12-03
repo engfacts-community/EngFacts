@@ -1,19 +1,19 @@
 # Disclaimer and responsible use
 
-**Read this before using EngFacts for anything that affects a real structure,
+**Read this before using Englib for anything that affects a real structure,
 machine, control system or person.**
 
 ## 1. No warranty, no liability
 
-EngFacts is distributed under the Apache License 2.0. As stated in sections 7
+Englib is distributed under the Apache License 2.0. As stated in sections 7
 and 8 of that license, it is provided **"AS IS", WITHOUT WARRANTIES OR
 CONDITIONS OF ANY KIND**, and in no event shall the authors or contributors be
 liable for any damages arising from its use. This document does not modify the
 license; it explains what that means in engineering practice.
 
-## 2. EngFacts is not an engineer
+## 2. Englib is not an engineer
 
-EngFacts does **not** design, approve, certify or sign off on anything. It is
+Englib does **not** design, approve, certify or sign off on anything. It is
 not a substitute for:
 
 * the judgement of a qualified, and where required licensed or chartered,
@@ -24,12 +24,12 @@ not a substitute for:
 * independent design checks, peer review, testing, inspection and approval by
   the competent authority.
 
-Nothing in EngFacts, its documentation, examples or paper is professional
+Nothing in Englib, its documentation, examples or paper is professional
 engineering advice.
 
 ## 3. What a proof or a verified certificate actually means
 
-A Lean proof, or a certificate accepted by `engfacts-check`, establishes a
+A Lean proof, or a certificate accepted by `englib-check`, establishes a
 **mathematical** statement about a **mathematical model**: for example, "for
 the node coordinates, elements, loads, supports and force densities in this
 file, every node is in exact static equilibrium in the pin-jointed
@@ -69,7 +69,7 @@ It does **not** establish that:
   actual rounding or quantisation error of the implementation is within
   them; the one-sample-delay model (`Electrical.Control.Delay`) holds only if
   the control task always completes within one sampling period, a timing
-  guarantee that EngFacts assumes and does not check;
+  guarantee that Englib assumes and does not check;
 * the **medical** (pharmacokinetics) module is a textbook model, **not
   medical advice**: it must never be used to choose doses for patients;
   real dosing depends on absorption, nonlinear elimination, interactions and
@@ -120,21 +120,21 @@ When you rely on a result, you rely on:
 
 * the Lean 4 kernel and the axioms `propext`, `Quot.sound`,
   `Classical.choice` (the library contains no `sorry` and no `native_decide`);
-* the **statements** of the definitions and theorems in `EngFacts/` meaning
+* the **statements** of the definitions and theorems in `Englib/` meaning
   what you think they mean. Read them: a correct proof of the wrong statement
   is worthless;
-* for `engfacts-check`: the JSON parser and the mapping from JSON fields to
-  typed Lean objects in `EngFacts/Cert/Civil/Truss/Equilibrium.lean`, the Lean compiler and
+* for `englib-check`: the JSON parser and the mapping from JSON fields to
+  typed Lean objects in `Englib/Cert/Civil/Truss/Equilibrium.lean`, the Lean compiler and
   interpreter, and your operating system;
 * for the cross-language examples: nothing in the example solvers. They are
   deliberately untrusted, which is the point.
 
 ## 5. Your responsibilities
 
-If you use EngFacts in an engineering workflow, you are responsible for:
+If you use Englib in an engineering workflow, you are responsible for:
 
 1. validating that the formal model is appropriate for your application;
-2. reviewing the Lean statements you rely on, and pinning the exact EngFacts,
+2. reviewing the Lean statements you rely on, and pinning the exact Englib,
    Lean and Mathlib versions;
 3. keeping certificates, inputs and results traceable and under configuration
    control;
@@ -143,7 +143,7 @@ If you use EngFacts in an engineering workflow, you are responsible for:
 
 ## 6. Reporting problems
 
-If you find a statement in EngFacts that is wrong, misleading, or easy to
+If you find a statement in Englib that is wrong, misleading, or easy to
 misread in a way that could cause harm, please open an issue labelled
 **`soundness`** (see `CONTRIBUTING.md`). Such reports are treated as the
 highest priority.

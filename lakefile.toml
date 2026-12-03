@@ -1,16 +1,16 @@
-name = "engfacts"
+name = "englib"
 version = "0.4.0"
 # Read by Reservoir (https://reservoir.lean-lang.org).
 description = "Machine-checked engineering models and proof-carrying certificate checkers"
 keywords = ["engineering", "formal-verification", "certificates", "control-theory",
   "structural-engineering", "mechanics", "power-systems", "units"]
-homepage = "https://engfacts-community.github.io/EngFacts/"
+homepage = "https://englib-community.github.io/Englib/"
 license = "Apache-2.0"
 licenseFiles = ["LICENSE"]
 readmeFile = "README.md"
-defaultTargets = ["EngFacts"]
+defaultTargets = ["Englib"]
 testDriver = "Tests"
-# Mathlib uses the Lean module system; EngFacts files are deliberately not
+# Mathlib uses the Lean module system; Englib files are deliberately not
 # modules yet (keeps definitions transparent to `decide`). See docs/roadmap.md.
 allowNonModules = true
 
@@ -32,7 +32,7 @@ git = "https://github.com/leanprover-community/physlib"
 rev = "v4.36.0"
 
 [[lean_lib]]
-name = "EngFacts"
+name = "Englib"
 # Mathlib's style linters (header, line length, ...); CI fails on any warning.
 leanOptions = { weak.linter.mathlibStandardSet = true }
 

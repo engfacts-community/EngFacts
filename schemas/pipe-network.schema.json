@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/engfacts-community/EngFacts/schemas/pipe-network.schema.json",
-  "title": "EngFacts pipe network (water distribution) certificate",
-  "description": "Structural shape only. Sizes, continuity and the energy tolerance are checked by engfacts-check; see docs/certificate-format.md.",
+  "$id": "https://github.com/englib-community/Englib/schemas/pipe-network.schema.json",
+  "title": "Englib pipe network (water distribution) certificate",
+  "description": "Structural shape only. Sizes, continuity and the energy tolerance are checked by englib-check; see docs/certificate-format.md.",
   "type": "object",
   "required": [
     "kind",

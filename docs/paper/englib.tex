@@ -1,0 +1,958 @@
+\documentclass[11pt,a4paper]{article}
+
+% Compile with LuaLaTeX (latexmk -lualatex): listings needs one token per Unicode character.
+\usepackage{fontspec}
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+% --- Lean listings (Unicode rendered directly by the DejaVu Sans Mono font) --
+\lstdefinelanguage{lean}{
+  morekeywords={def,theorem,structure,where,inductive,namespace,end,variable,
+    instance,abbrev,by,fun,let,if,then,else,match,with,import,open,example,
+    deriving,do,pure,throw,unless,Prop,Type},
+  sensitive=true, morecomment=[l]{--}, morecomment=[s]{/-}{-/},
+  morestring=[b]"}
+\lstset{language=lean, basicstyle=\ttfamily\small, keywordstyle=\color{blue!60!black}\bfseries,
+  commentstyle=\color{green!40!black}\itshape, columns=fullflexible, keepspaces=true,
+  frame=single, framerule=0.3pt, rulecolor=\color{black!30}, xleftmargin=4pt, xrightmargin=4pt,
+  aboveskip=6pt, belowskip=6pt, upquote=true
+}
+
+\newcommand{\EF}{\textsc{Englib}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{\EF: Machine-Checked Engineering Facts\\ and Certificate Checking in Lean~4}
+\author{Luca Dall'Olio\\ \small Alter Ego Engineering\\ \small\url{https://github.com/englib-community/Englib}}
+\date{Preprint, version 0.1 --- November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Engineering software is mostly imperative, numerical and unverified, yet its
+outputs end up in bridges, buildings and control loops. We present \EF, an
+open-source Lean~4 library that takes a pragmatic route to raising the
+assurance of such software \emph{without rewriting it}. \EF{} formalizes
+engineering models (dimensional quantities, finite graphs, linear
+state-space systems, Lyapunov and ranking-function arguments,
+interconnections, pin-jointed trusses, supports and static equilibrium) as
+dependent types with machine-checked theorems, and turns them into
+\emph{proof-carrying certificate checkers}: an external solver in any
+language emits a small JSON certificate with exact rationals, and Lean either
+returns a value that contains a proof of the claimed property or a precise
+diagnostic. The current version comprises about 2{,}380 lines of Lean with 121 theorems,
+no \code{sorry} and no \code{native\_decide}, depends only on Lean's standard
+axioms, and ships integrations for Python (including a Jupyter notebook that
+certifies a floating-point solve), C++, Java and Rust. We describe the design,
+the trust model, and, at length, what a verified certificate does \emph{not}
+mean.
+\end{abstract}
+
+\section{Introduction}
+
+Numerical errors in engineering analysis have caused real failures: the
+concrete gravity base of the Sleipner~A platform sank in 1991 after an
+inaccurate finite element analysis underestimated shear
+stresses~\cite{jakobsen1994sleipner}. Engineering practice counters such risks
+with codes, safety factors, independent checks and professional
+responsibility. Formal methods can contribute a complementary safeguard, but
+re-implementing industrial solvers in a proof assistant is unrealistic.
+
+\EF{} adopts the \emph{certifying algorithms}
+viewpoint~\cite{mcconnell2011certifying}: instead of verifying a solver, verify
+each \emph{answer}. A solver that outputs a structural equilibrium state can
+also output a certificate (the state itself, in exact arithmetic) whose
+validity is cheap to check. If the checker is formally verified, a successful
+check is trustworthy regardless of how the answer was found. This is the same
+idea that underlies proof-carrying code~\cite{necula1997pcc} and verified
+proof checkers for SAT solvers~\cite{tan2021cakelpr}.
+
+Lean~4~\cite{demoura2021lean4} is well suited to this: it is simultaneously a
+dependently typed proof assistant and an efficient functional programming
+language, and its library Mathlib~\cite{mathlib2020} supplies linear algebra,
+ordered fields and finite sums. \EF{} builds on both.
+
+\paragraph{Contributions.}
+\begin{itemize}
+\item To our knowledge, the first Lean library for machine-checked structural
+  statics, and a small, documented Lean~4 library of engineering models in which
+  structural invariants (index ranges, distinct element endpoints, non-empty
+  attached supports, matching signal dimensions, physical dimensions) are
+  enforced by types (Sections~\ref{sec:core}--\ref{sec:civil}).
+\item Exact certificates for structural stability (a right inverse of the
+  statics matrix) and for mechanisms (a virtual displacement), proved
+  mutually exclusive and, over a field, complete; Maxwell's rule proved
+  necessary; and assembly-sequence certificates (Henneberg type~I), linear
+  in the size of the truss (Section~\ref{sec:civil}).
+\item Flow networks with Tellegen's theorem and two energy models: water
+  distribution networks (exact continuity, explicit energy tolerance) and
+  DC power flow with line limits (Section~\ref{sec:networks}); a first
+  mechanics model with natural-frequency certificates
+  (Section~\ref{sec:mechanics}).
+\item Exact Lyapunov certificates for discrete- and continuous-time linear
+  systems, with
+  proved exponential decay, explicit transient bounds and convergence
+  (Section~\ref{sec:control}).
+\item A proof-carrying certificate checker with a language-neutral JSON
+  format and a command-line interface (Section~\ref{sec:cert}).
+\item Reference integrations in Python, C++, Java and Rust, and a notebook
+  that certifies a floating-point solution (Section~\ref{sec:integration}).
+\item An explicit trust model and responsible-use guidance
+  (Section~\ref{sec:trust}).
+\end{itemize}
+
+\section{Design principles}\label{sec:design}
+
+\paragraph{Types carry invariants.} Node indices are \code{Fin n}; an edge
+stores a proof $u \neq v$; a mesh stores a proof that no element has zero
+length; a boundary stores proofs that it is non-empty and attached. Ill-formed
+objects cannot be constructed. Because the proof fields are propositions, they
+are erased by the compiler and cost nothing at runtime.
+
+\paragraph{Specification as \code{Prop}, checking as \code{Bool}, linked by
+soundness.} Every computable checker comes with a theorem stating that a
+\code{true} result implies the specification. For finite decidable properties
+the checker \emph{is} the \code{Decidable} instance, and soundness is
+immediate.
+
+\paragraph{Exact first.} Formulations are polynomial in the data wherever
+possible, so they hold over any commutative ring and can be decided exactly
+over $\mathbb{Z}$ or $\mathbb{Q}$. Floating point appears only on the
+untrusted side of a certificate.
+
+\paragraph{An external map of the domains.} The library is organised in two
+layers and a set of domains. \code{Core} holds mathematics and physics that
+several engineering fields share (units, graphs and flows, quadratic forms,
+potentials, dynamical systems and Lyapunov theory). Each domain is a field of
+the OECD \emph{Fields of Research and Development} (FORD) classification of
+the Frascati Manual~\cite{oecd2015frascati}: \code{Civil} (2.1),
+\code{Electrical} (2.2, where we place control systems),
+\code{Mechanical} (2.3), one folder for each of the remaining engineering
+fields 2.4--2.11 (Section~\ref{sec:fields}), and \code{Economics} (5.2). FORD is the
+classification used by research funders and bibliographic databases, so
+contributors and users find a module where they expect it, and new fields
+are added without reorganising existing ones. Subjects that span fields,
+such as energy, are indexes in the documentation rather than folders.
+Domains import \code{Core} and never each other; material needed by a second
+domain moves to \code{Core}, as state-space systems and Lyapunov theory did
+(used by control and by vibrations). The certificate checkers in
+\code{Cert} mirror this tree. A script checks the layering in continuous
+integration. As in Mathlib, declaration names follow mathematical objects,
+not folders.
+
+\paragraph{Generic carriers and small imports.} Models are stated over
+arbitrary rings and finite index types. Two foundational modules depend only
+on Lean core; others import individual Mathlib files.
+
+\section{Core}\label{sec:core}
+
+\paragraph{Dimensions.} A \code{Dim} records integer exponents of length,
+mass and time; \code{Quantity d}~$\alpha$ tags a value with a dimension.
+Addition is defined only within a dimension, multiplication combines
+dimensions, and dimension identities are decided by the kernel:
+\begin{lstlisting}
+theorem stiffness_mul_length : stiffness * length = force := by decide
+def hooke [Mul α] (k : Stiffness α) (δ : Length α) : Force α :=
+  (k * δ).cast Dim.stiffness_mul_length
+\end{lstlisting}
+Adding a length to a force is a type error, and our test suite checks that
+the elaborator rejects it. This follows the tradition of units-of-measure
+type systems~\cite{kennedy2010units}.
+
+\paragraph{Bounds.} Subtypes \code{Pos}, \code{NonNeg}, \code{InRange} carry
+positivity and range proofs; \code{PosUnit} carries a positive conversion
+factor, with proved round-trip lemmas.
+
+\paragraph{Potentials.} \code{Core.Potential} states, for any step map
+$f$, the three potential arguments used throughout the library and in
+program analysis: if $c(x) + V(f x) \le V(x)$ along a run, the total cost
+of $n$ steps is at most $V(x_0) - V(f^n x_0)$ (amortised
+analysis~\cite{tarjan1985}); a potential that is positive and decreases by
+$\Delta$ while a loop runs bounds the iterations by $(n-1)\Delta < V(x_0)$
+(Floyd's ranking argument~\cite{floyd1967}); and $V(f x) \le \rho V(x)$
+gives $V(f^n x) \le \rho^n V(x)$. On graphs, the edge counts of a directed
+walk from $a$ to $b$ are a flow conserving the injections $[a] - [b]$, so by
+Tellegen's theorem node potentials telescope along it, and edge costs
+bounded by potential drops bound the cost of every walk by
+$\pi_a - \pi_b$: the weak-duality argument behind flow-based worst-case
+execution time bounds (implicit path enumeration).
+
+\paragraph{Finite graphs.} \code{FinGraph n} has edges between distinct
+vertices of \code{Fin n}. Reachability is an inductive proposition; a
+computable fixpoint checker \code{connectedFromB} is proved sound:
+\begin{lstlisting}
+theorem connectedFromB_sound (s : Fin n) (h : g.connectedFromB s = true) :
+    g.ConnectedFrom s
+\end{lstlisting}
+
+\section{Control systems}\label{sec:control}
+
+A linear time-invariant system is a record of four Mathlib matrices whose
+shapes are fixed by finite index types for states~$\sigma$, inputs~$\iota$
+and outputs~$o$:
+\begin{lstlisting}
+structure StateSpace (R) [CommRing R] (σ ι ο : Type) [Fintype σ] [Fintype ι] where
+  A : Matrix σ σ R
+  B : Matrix σ ι R
+  C : Matrix ο σ R
+  D : Matrix ο ι R
+\end{lstlisting}
+We prove superposition of trajectories, the free/forced decomposition, and
+that the zero-input response is $A^k x_0$. For continuous time we define the
+solution predicate $\forall t,\ \dot x(t) = A x(t) + B u(t)$ via Mathlib's
+\code{HasDerivAt} and prove that equilibria are constant solutions.
+
+\paragraph{Stability.} For an arbitrary step map $f$ we prove that sublevel
+sets of a non-increasing Lyapunov function~\cite{lyapunov1992} are forward
+invariant, that the function is bounded along trajectories, and a
+finite-time reachability theorem for ranking functions:
+\begin{lstlisting}
+theorem reaches_of_rank (V : X → ℕ) (T : Set X)
+    (hdec : ∀ x, x ∉ T → V (f x) < V x) : ∀ x, ∃ k ≤ V x, f^[k] x ∈ T
+\end{lstlisting}
+The quadratic Lyapunov test (the matrix inequality $A^\top P A \preceq P$
+familiar from LMI methods~\cite{boyd1994lmi}) is proved to imply that
+$V(x)=x^\top P x$ is non-increasing along $x \mapsto Ax$.
+
+\paragraph{Exact Lyapunov certificates.} Numerical LMI solvers return
+floating-point matrices that only approximately satisfy the inequalities.
+We instead check a certificate with exact rationals: a matrix $P$, scalars
+$\varepsilon > 0$ and $0 \le \rho < 1$, and two factorisations
+$P - \varepsilon I = L_1 D_1 L_1^\top$ and
+$\rho P - A^\top P A = L_2 D_2 L_2^\top$ with nonnegative diagonal $D_i$.
+Each factorisation is a sum-of-squares proof of semidefiniteness
+($x^\top L D L^\top x = \sum_i D_i (L^\top x)_i^2$), so the check is two
+matrix identities and $2n$ sign tests. Neither symmetry of $P$ nor
+triangularity of $L_i$ is needed for soundness. We prove, over any ordered
+field,
+\begin{lstlisting}
+theorem Valid.decay (h : c.Valid A) (x) (k : ℕ) :
+    quadForm c.P ((A ^ k).mulVec x) ≤ c.rho ^ k * quadForm c.P x
+theorem Valid.sq_le (h : c.Valid A) (x) (k) (i) :
+    ((A ^ k).mulVec x) i ^ 2 ≤ c.rho ^ k * quadForm c.P x / c.eps
+theorem Valid.tendsto_zero (h : c.Valid A) (x) (i) :   -- e.g. over ℚ
+    Tendsto (fun k => ((A ^ k).mulVec x) i) atTop (nhds 0)
+\end{lstlisting}
+that is, exponential decay of $V$ with certified rate $\rho$, an explicit
+bound on every state component, and convergence to the origin, which also
+apply to the zero-input trajectories of the state-space systems above. The untrusted producer solves
+$A^\top P A - P = -I$ exactly and factorises; a $2\times 2$ closed loop is
+checked by \code{decide +kernel} in the test suite.
+
+\paragraph{Implementation effects: disturbances and delay.} A controller as
+implemented does not realise $x_{k+1} = A x_k$ exactly. Fixed-point rounding
+and quantisation add a disturbance, $x_{k+1} = A x_k + w_k$. If
+$V(w_k) \le \gamma$ and $\rho' = (1+\eta)\rho < 1$ for some $\eta > 0$,
+the unchanged certificate of $A$ gives, by a Young-type inequality
+$V(a+b) \le (1+\eta) V(a) + (1 + 1/\eta) V(b)$,
+\[
+  V(x_k) \le \rho'^k V(x_0) + \frac{(1 + 1/\eta)\gamma}{1 - \rho'},
+\]
+an explicit ultimate bound in the sense of input-to-state
+stability~\cite{sontag2008iss}. For componentwise bounds
+$|w_{k,i}| \le \delta_i$ the checker takes
+$\gamma = \sum_{ij} |P_{ij}| \delta_i \delta_j$ and reports the bound on
+every $x_{k,i}^2$. A control task that completes within one sampling period
+applies $u_k = K x_{k-1}$; with $z_k = (x_k, x_{k-1})$ the loop is
+$z_{k+1} = \left[\begin{smallmatrix} A & BK \\ I & 0 \end{smallmatrix}\right] z_k$,
+and a certificate for this matrix bounds the delayed loop
+(\code{Electrical.Control.Delay}). The assumption that the task always meets
+the period is a timing property of the controller's code, established by
+worst-case execution and response-time analysis outside \EF{}. In our example a
+gain that is stable without the delay (spectral radius $0.50$) is unstable
+with it ($1.23$); a moderate gain is certified with the quantisation error
+of the actuator, the proved bound being conservative by about two orders of
+magnitude compared with simulation.
+
+\paragraph{Continuous time.} For $\dot x = A x$ the certificate replaces
+$\rho$ by a decay rate $\alpha > 0$ and the second factorisation by
+$-(A^\top P + P A) - 2\alpha P = L_2 D_2 L_2^\top$, so that
+$\dot V \le -2\alpha V$ along solutions. The certificate is checked over
+$\mathbb{Q}$ and transported to $\mathbb{R}$ by casting every entry
+(\code{Valid.map\_rat}). For every real solution, the derivative of
+$t \mapsto e^{2\alpha t} V(x(t))$ is nonpositive, so by the mean value
+theorem
+\begin{lstlisting}
+theorem Valid.decay (h : c.Valid A)
+    (hx : ∀ t, HasDerivAt x (A.mulVec (x t)) t) (hst : s ≤ t) :
+    quadForm c.P (x t) ≤
+      Real.exp (-(2 * c.alpha) * (t - s)) * quadForm c.P (x s)
+\end{lstlisting}
+with the corresponding per-component bound and convergence to zero. No
+matrix exponential is needed: the theorems hold for any solution. The
+producer solves $A^\top P + P A = -I$ exactly and takes
+$\varepsilon = 1/(2 \operatorname{tr} P^{-1})$ and
+$\alpha = 1/(4 \operatorname{tr} P)$, which always work for a Hurwitz $A$.
+
+\paragraph{Interconnections.} Series, parallel and static output-feedback
+connections are defined by block matrices, and each realisation is proved to
+agree with the block-diagram semantics, e.g.
+\begin{lstlisting}
+theorem series_step : (series G1 G2).step (Sum.elim x1 x2) u =
+    Sum.elim (G1.step x1 u) (G2.step x2 (G1.output x1 u))
+\end{lstlisting}
+Because the input type of $G_2$ \emph{is} the output type of $G_1$,
+dimension mismatches are compile-time errors.
+
+\section{Structural engineering}\label{sec:civil}
+
+A \code{Mesh n d R} pairs node coordinates in $R^d$ with a \code{FinGraph n}
+and a non-degeneracy proof; over an ordered field every element has positive
+squared length. Supports restrain non-empty sets of translational degrees of
+freedom; a \code{Boundary} is a non-empty list of supports on attached nodes.
+Maxwell's counting rule~\cite{maxwell1864frames,calladine1978maxwell} is
+provided as a decidable predicate, and proved necessary below.
+
+\paragraph{Force-density equilibrium.} Following the force density
+method~\cite{schek1974fdm}, element $e=(u,v)$ carries $q_e = N_e/L_e$
+(positive in tension) and exerts $q_e(x_v-x_u)$ on $u$ and $q_e(x_u-x_v)$ on
+$v$. Nodal equilibrium reads
+\[
+  \sum_{e} \mathrm{contrib}_e(i) + P_i + r_i = 0 \qquad \text{for every node } i,
+\]
+which is \emph{polynomial} in all data: no lengths, no square roots, exactly
+checkable over $\mathbb{Q}$. We prove Newton's third law per element and the
+global consequences:
+\begin{lstlisting}
+theorem Equilibrium.force_balance (h : M.Equilibrium q P r) :
+    ∑ i, (P i + r i) = 0
+theorem Equilibrium.moment_balance (h : M.Equilibrium q P r) :   -- d = 2
+    ∑ i, cross2 (M.coords i) (P i + r i) = 0
+\end{lstlisting}
+Reaction admissibility (reactions only on restrained DOFs) completes the
+validity predicate \code{TrussSolution.Valid}, which is decidable.
+
+\paragraph{Equilibrium matrix, virtual work and Maxwell's rule.}
+Member forces are linear in the force densities, so they are $A q$ for an
+\emph{equilibrium matrix} $A$ with one row per degree of freedom and one
+column per element; appending the unit columns $E$ of the restrained DOFs
+gives the statics matrix $[A \mid E]$, and every valid solution satisfies
+$[A \mid E]\,(q, r) = -P$. We prove the principle of virtual work: for every
+virtual displacement field $u$,
+\[
+  \sum_{i} \langle P_i + r_i, u_i\rangle
+  = \sum_{e=(u,v)} q_e \,\langle x_v - x_u,\; u_v - u_u\rangle,
+\]
+that is, $A$ is minus the transpose of the (force-density weighted)
+compatibility matrix. Over a field, if a truss can equilibrate \emph{every}
+load pattern then $[A \mid E]$ is surjective onto $K^{dn}$, and comparing
+dimensions yields Maxwell's rule:
+\begin{lstlisting}
+def LoadCarrying : Prop :=
+  ∀ P, ∃ q r, M.Equilibrium q P r ∧ B.Admissible r
+theorem maxwellCount_of_loadCarrying (h : B.LoadCarrying) :
+    B.MaxwellCount                                  -- d·n ≤ m + r
+theorem exists_unbalanced_load (h : ¬ B.MaxwellCount) :
+    ∃ P, ∀ q r, ¬ (M.Equilibrium q P r ∧ B.Admissible r)
+\end{lstlisting}
+Because \code{MaxwellCount} is decidable, the second theorem turns a Boolean
+count into a proved statement that the structure is a mechanism; the test
+suite does this for a four-bar square. The count is not sufficient for
+stability.
+
+\paragraph{Stability and mechanism certificates.} The exact criterion is
+that $S = [A \mid E]$ has full row rank, and both answers have short
+certificates. A \emph{right inverse} $G$ with $S G = I$ shows that every
+load is carried, by $(q, r) = G(-P)$; if also $G S = I$, equilibrium states
+are unique (static determinacy) and, over a field, $m + r = dn$. A
+\emph{mechanism} is a nonzero $u$ that vanishes at the supports and
+lengthens no member to first order; by virtual work, a load doing work on
+$u$ cannot be equilibrated, over any commutative ring:
+\begin{lstlisting}
+theorem loadCarrying_of_mul_eq_one (hG : B.staticsMatrix * G = 1) :
+    B.LoadCarrying
+theorem determinate_of_inverse (h1 : S * G = 1) (h2 : G * S = 1) :
+    B.Determinate
+theorem not_loadCarrying_of_mechanism (hu : B.IsMechanism u)
+    (hne : u ≠ 0) : ¬ B.LoadCarrying
+\end{lstlisting}
+The two certificates exclude each other, and over a field exactly one
+exists: mechanisms are precisely the vectors of the left kernel of $S$, and
+if $S$ is not surjective a nonzero linear functional vanishing on its range
+yields one (\code{loadCarrying\_iff\_no\_mechanism}). Over a field the truss
+is moreover statically determinate iff it carries every load and
+$m + r = dn$ (\code{determinate\_iff}), so determinacy costs no second
+matrix product. This mirrors Farkas-style
+certificates in linear programming: whichever answer is true, a small
+witness exists (for exact data, $G = S^\top (S S^\top)^{-1}$ or a vector of
+the left kernel of $S$), it is found by an untrusted program, and checking
+it needs only matrix products. The test suite proves, with
+\code{decide +kernel}, that a square pinned at both bottom nodes is a
+mechanism although it satisfies Maxwell's count with equality.
+
+\paragraph{Assembly sequences.} A right inverse has $(m + r) \cdot dn$
+entries, quadratic in the size of the truss. Many practical trusses have a
+much smaller witness: the nodes can be placed one after another, each held
+by $d$ independent constraints, members to nodes placed earlier or fixed
+directions of the node. This is Henneberg's type-I
+construction~\cite{henneberg1911graphische}, the classical route to
+Laman's theorem~\cite{laman1970graphs}; read backwards, it is the method of
+joints. An \code{Assembly} records, for each node, a rank, its $d$
+constraints and a left inverse of the $d \times d$ matrix of constraint
+directions. By induction on the rank, a displacement that stretches no
+member and vanishes on the fixed directions is zero:
+\begin{lstlisting}
+theorem Assembly.Valid.eq_zero (hA : A.Valid fixed)
+    (hel : ∀ j, M.elongation u (M.elem j) = 0)
+    (hfix : ∀ i k, fixed i k → u i k = 0) : u = 0
+\end{lstlisting}
+With the supports as fixed directions, no mechanism exists, so the truss
+carries every load. A simply supported Warren truss has no such sequence:
+its supports hold it only as a whole, and engineers first compute the
+reactions from global equilibrium. The kinematic counterpart is a
+\code{RigidBase}: $D$ displacement fields that stretch no member (the
+$d(d+1)/2$ rigid motions) and $D$ base directions on which they are
+independent. If the free truss is assembled relative to the base, every
+displacement that stretches no member is a combination of the rigid
+motions; if a left inverse shows that the supports stop every such
+combination, no mechanism exists
+(\code{Boundary.eq\_zero\_of\_rigidBase}). Both are sufficient conditions,
+not characterisations: trusses that need Henneberg's type-II step still
+require a right inverse.
+
+\paragraph{Member checks.} Equilibrium and stability do not say that the
+members can carry their forces. \code{Civil.Truss.Strength} adds the two
+checks a designer makes for pin-jointed members: strength,
+$|N| \le A \sigma_{\mathrm{allow}}$, and Euler buckling of members in
+compression, $|N| \le \pi^2 E I / (\gamma L^2)$ with a safety factor
+$\gamma$. The axial force is $N = q L$ with $L = \sqrt{\ell^2}$, so neither
+check is rational. The checker decides squared forms instead,
+$q^2 \ell^2 \le (A\sigma_{\mathrm{allow}})^2$ and
+$\gamma^2 q^2 \ell^6 \le (c E I)^2$ for a rational $c$ given in the
+certificate and checked to be at most $\pi^2$ (Mathlib's 20-digit bound), here
+for Euler's law with effective length factor 1. The buckling law is named, with
+a version; Johnson's parabola is also available. Then Lean proves the real statements with
+$\sqrt{\cdot}$ and $\pi$:
+\begin{lstlisting}
+theorem DesignOK.buckling (h : S.DesignOK law props b)
+    (hpi : (b.piSq : ℝ) ≤ Real.pi ^ 2) (j) (hq : S.q j < 0) :
+    |(S.q j : ℝ) * Real.sqrt (M.sqLength (M.elem j))| ≤
+      law.capacity (props j) b (M.sqLength (M.elem j))
+\end{lstlisting}
+The theorem compares a force with the formula of the chosen law. Whether the
+formula suits a real member, and design-code factors, are outside its scope.
+
+\section{Networks and energy}\label{sec:networks}
+
+Many engineering systems are networks carrying a conserved quantity: water
+in pipes, current in circuits and grids, heat in thermal networks. The
+module \code{Core.FlowNetwork} states continuity on a graph
+(\code{Conserves q s}: the net outflow at every vertex equals its injection)
+and proves, over any commutative ring, global balance and Tellegen's
+theorem~\cite{tellegen1952}:
+\begin{lstlisting}
+theorem Conserves.tellegen (h : g.Conserves q s) (p : Fin n → R) :
+    ∑ j, q j * (p (g.edge j).u - p (g.edge j).v) = ∑ i, p i * s i
+\end{lstlisting}
+for any potentials $p$ (heads, voltages, temperatures). No constitutive law
+is involved, so the result holds for approximate states too.
+
+The first energy model, \code{Civil.Hydraulic.PipeNetwork}, describes
+water distribution networks: reservoirs with fixed heads, junctions with
+demands, and pipes with head loss $r Q |Q|$. Looped networks generally have
+irrational solutions, so exact rational certificates rarely exist. A state is
+instead checked \emph{exactly for continuity} and \emph{within an explicit
+tolerance} for energy, $|H_u - H_v - r Q |Q|| \le \tau$ on every pipe. For
+every such state we prove mass balance (the reservoirs supply exactly the
+total demand), power balance (by Tellegen), a lower bound
+$\sum_e (r_e |Q_e|^3 - \tau |Q_e|)$ on the dissipated power, and certified
+flow directions wherever $r_e Q_e^2 > \tau$. The untrusted producer solves
+the network in floating point, then recomputes the flows on a spanning forest
+of the reservoirs exactly from continuity and propagates heads exactly along
+it, so that only loop-closing pipes keep a residual: branched networks are
+certified with $\tau = 0$, and the looped examples with
+$\tau = 10^{-12}$\,m. The certificate concerns the given state; it does not
+bound the distance to the exact solution, which would need a stability
+estimate of the network equations.
+
+The second energy model, \code{Electrical.Power.DCPowerFlow}, is the DC
+approximation of transmission grids used in planning and security analysis:
+line flows $f_e = b_e(\theta_u - \theta_v)$ and Kirchhoff's current law at
+every bus but the slack. The model is linear, so solutions are rational and
+certificates are exact; the checker also verifies every thermal limit
+$|f_e| \le F_e$. By Tellegen, $\sum_i \theta_i P_i = \sum_e f_e^2 / b_e \ge 0$,
+and the slack generator balances the other injections. A 5-bus example is
+certified in its base case, and the same grid under 30\,\% more load is
+rejected because a line is overloaded. For \emph{N$-$1 security} the
+certificate adds, for every line $k$, the exact angles after the outage of
+$k$; the checker verifies Kirchhoff's law with line $k$ carrying nothing and
+every other line within its emergency limit, and the result is a proof of
+\code{N1Secure}. The 5-bus grid as built is not N$-$1 secure (the producer
+names the failing outage); with two additional circuits it is certified.
+Generator outages are handled the same way: when generator $k$ trips, the
+others pick up its output in proportion to participation factors, a rule
+defined in Lean (\code{redispatch}, which provably replaces the lost output
+exactly), and the certificate gives the redispatched power flow, checked
+against the emergency line limits and the remaining generator capacities.
+
+\section{Mechanics: linear vibrations}\label{sec:mechanics}
+
+The first mechanics module treats $M\ddot x + C\dot x + K x = 0$. Along every
+real solution the energy $E = \tfrac12 \dot x^\top M \dot x + \tfrac12 x^\top K x$
+satisfies $\dot E = -\dot x^\top C \dot x$ (for symmetric $M$, $K$), so it never
+increases with dissipative damping and is conserved without it. For design,
+the useful statement is a bound on the natural frequencies: an exact
+factorisation $K - \lambda M = L D L^\top$ with $D \ge 0$ proves
+$\lambda\, x^\top M x \le x^\top K x$ for all $x$ (a Rayleigh bound), hence
+$\omega^2 \ge \lambda$ for every mode:
+\begin{lstlisting}
+theorem FreqCert.Valid.le_of_mode (h : c.Valid S) (hφ : φ ≠ 0)
+    (hmode : S.K.mulVec φ = μ • S.M.mulVec φ) : c.lam ≤ μ
+\end{lstlisting}
+This is the form of serviceability requirements such as ``the first
+frequency of the floor exceeds 3\,Hz''. A trial mode shape $\varphi$ adds the
+other side: its Rayleigh quotient $R(\varphi)$ is at least every Rayleigh
+lower bound (proved), so the greatest one, $\omega_1^2$ by the Rayleigh--Ritz
+theorem (classical, not formalised here), lies in $[\lambda, R(\varphi)]$. For
+the three-storey frame of the examples, exact inverse iteration gives a trial
+vector that encloses $T_1$ within $0.01\,\%$, the precision that
+response-spectrum analysis needs. The producer needs no eigenvalue
+solver: $K - \lambda M$ is positive definite exactly when its $LDL^\top$
+pivots are positive (Sylvester's law of inertia), so the largest certifiable
+$\lambda$ is found by bisection with exact factorisations. The quadratic
+forms and positive-semidefiniteness certificates are shared with the
+Lyapunov modules through \code{Core.QuadForm}.
+
+For a harmonic load $F\cos\Omega t$ the steady-state response
+$x(t) = a\cos\Omega t + b\sin\Omega t$ is determined by two \emph{linear}
+equations, $(K - \Omega^2 M)a + \Omega C b = F$ and
+$(K - \Omega^2 M)b - \Omega C a = 0$, so for rational data it is rational and
+a certificate can state it exactly. Lean proves that $x$ solves the equation
+of motion at every real time (using the derivatives of $\sin$ and $\cos$ in
+Mathlib) and that $|x_i(t)| \le A_i$ whenever $a_i^2 + b_i^2 \le A_i^2$; any
+other solution differs from $x$ by a free vibration, whose energy never
+increases. The example certifies that a machine on an elastic foundation
+vibrates by at most 0.1\,mm at 1500\,rpm, and produces no certificate at
+300\,rpm, close to resonance, where the amplitude reaches 13\,mm.
+
+How fast do free vibrations die out? Writing the system as $\dot z = A z$
+with $z = (x, \dot x)$ and $A = \begin{psmallmatrix} 0 & I \\ -M^{-1}K &
+-M^{-1}C\end{psmallmatrix}$ ($M^{-1}$ is part of the certificate and checked),
+Lean proves that every mechanical solution solves $\dot z = A z$, so a
+continuous-time Lyapunov certificate (Section~\ref{sec:control}) gives
+$x_i(t)^2 \le e^{-2\alpha t} V(z(0))/\varepsilon$ for every free vibration.
+Producing a \emph{sharp} rate matters in practice: with the Lyapunov equation
+weighted by $Q = I$, the certified rate for the machine foundation is
+$1.6 \times 10^{-4}\,\mathrm{s}^{-1}$, three orders of magnitude below the true
+$0.318\,\mathrm{s}^{-1}$; weighting by the mechanical energy,
+$Q = \mathrm{diag}(K, M)$, and maximising $\alpha$ by exact bisection gives
+$0.315\,\mathrm{s}^{-1}$. The untrusted producer is free to be clever; the
+checker stays the same.
+
+\paragraph{Global equilibrium.} Every frame analysis should satisfy
+$\sum F = 0$ and $\sum (p \times F + M) = 0$ over its applied loads and
+reactions, which are \emph{wrenches} (a force and a moment at a point). Solver
+results are floating-point, so \code{Mechanical.Statics.Wrench} states
+equilibrium within tolerances $\tau_F$, $\tau_M$ about the origin and proves
+the fact an engineer uses next, balance about \emph{any} point $A$, with the
+tolerance it inherits: $|M_A| \le \tau_M + (|A_0| + |A_1| + |A_2|)\,\tau_F$ per
+axis (via $M_A = M_O - A \times \sum F$).
+
+\section{The other engineering fields}\label{sec:fields}
+
+Every second-level field of FORD~2 has a first module, a classical model
+with proved properties, chosen to be useful on its own and to seed the
+field. \emph{Chemical engineering} (2.4): a reaction is balanced when its
+composition matrix annihilates the stoichiometric vector, a decidable check
+over $\mathbb{Z}$; a balanced reaction conserves mass for any atomic masses
+and leaves element amounts invariant along the extent of reaction.
+\emph{Materials} (2.5): the Reuss and Voigt estimates of a composite satisfy
+$\min_i E_i \le E_R \le E_V \le \max_i E_i$, from Sedrakyan's form of the
+Cauchy--Schwarz inequality~\cite{hill1952}. \emph{Medical engineering}
+(2.6): under repeated dosing with retained fraction $r < 1$, peaks increase
+and stay below $d/(1-r)$~\cite{rowland2011}. \emph{Environmental
+engineering} (2.7): a treatment train removes at least as much as its best
+stage and at most the sum of its stages (Weierstrass' product inequality),
+and log removal values add. \emph{Environmental and industrial
+biotechnology} (2.8, 2.9) share the saturation function
+$a s/(K+s)$ of \code{Core.Saturation}: a chemostat keeps its biomass exactly
+when $D < \mu(S_{\mathrm{in}})$~\cite{monod1949,smith1995}, and an enzyme
+reaches the fraction $p$ of $V_{\max}$ at $S = K_m p/(1-p)$, with the
+Lineweaver--Burk form and the effect of a competitive
+inhibitor~\cite{michaelis1913,lineweaver1934}. \emph{Nano-technology}
+(2.10): particle-in-a-box levels scale as $1/L^2$~\cite{brus1984}.
+\emph{Other engineering} (2.11), food: the decimal reductions of a thermal
+process add up to $F/D_{\mathrm{ref}}$, so a process with $F \ge 12
+D_{\mathrm{ref}}$ leaves at most $N_0 10^{-12}$ survivors~\cite{fellows2017}.
+These modules carry the same disclaimers as the rest of the library, and
+explicit ones for dosing and food safety.
+
+\section{Economics: discounted cash flow}\label{sec:economics}
+
+Engineering decisions are also financial: a retrofit pays off if its net
+present value $\mathrm{NPV}(r) = \sum_t c_t/(1+r)^t$ is positive at the
+discount rate $r$. Computing the internal rate of return is iterative, but
+checking claims about it is exact: for rational cash flows and rates the NPV
+is rational. Over $\mathbb{R}$ we prove that a sign change
+$\mathrm{NPV}(lo) > 0 > \mathrm{NPV}(hi)$ brackets an IRR (intermediate value
+theorem), and that for conventional cash flows (an outlay, then non-negative
+returns) the NPV is strictly decreasing, so the IRR is unique and the project
+is profitable exactly at rates below it. A heat-pump retrofit is certified with
+an IRR in $[4.2166\,\%, 4.2167\,\%]$; with several sign changes only existence
+is claimed.
+
+\section{Certificates}\label{sec:cert}
+
+The raw certificate (Fig.~\ref{fig:flow}) is untrusted JSON with rationals
+encoded as integer pairs. The function \code{verify} checks shapes and index
+ranges, constructs the typed mesh, boundary and solution through smart
+constructors that discharge the proof obligations by decision procedures, and
+decides validity. Its result type is the key design decision:
+\begin{lstlisting}
+structure VerifiedTruss where
+  n d  : ℕ
+  mesh : Mesh n d ℚ
+  bc   : Boundary mesh
+  sol  : TrussSolution bc
+  valid : sol.Valid        -- a proof, erased at runtime
+\end{lstlisting}
+A \code{VerifiedTruss} cannot exist without a proof of \code{valid}, so
+soundness holds by construction, and every library theorem applies to it,
+e.g.\ \code{VerifiedTruss.force\_balance}. Failures return one of nine
+specific diagnostics (shape, zero denominator, index out of range, self-loop,
+zero-length element, bad support, empty or detached boundary, inadmissible
+reaction, equilibrium).
+
+A second certificate kind, \code{truss-stability}, carries a right
+inverse, a mechanism mode, or an assembly sequence (with an optional rigid
+base). For an assembly, the certificate names only the $d$ constraints of
+each node; the checker computes the small inverses itself (an untrusted
+Gauss--Jordan elimination) and then checks them, as well as the rigid
+motions and the left inverse for the supports. Its verifier returns a \code{VerifiedStable}
+(holding a proof that every load is carried and, when $m + r = dn$, of
+determinacy) or a \code{VerifiedMechanism}. For speed, $S$ is evaluated once
+into arrays, the copy is checked against $S$ entry by entry, and the product
+is formed with columns indexed by $\mathrm{Fin}\,m \oplus \mathrm{Fin}\,r$; a
+reindexing lemma transfers the result. Further kinds carry the Lyapunov
+certificates of Section~\ref{sec:control} (\code{dlti-lyapunov},
+\code{ctlti-lyapunov}) and the pipe network states of
+Sections~\ref{sec:networks}--\ref{sec:economics} (\code{pipe-network},
+\code{dc-power-flow}, \code{vibration-frequency}, \code{forced-vibration},
+\code{vibration-decay}, \code{static-equilibrium}, \code{cash-flow}). The
+command-line tool reports \emph{determinate},
+\emph{stable} or \emph{mechanism}, and on failure the first mismatching
+entry of $S G$ or the member that the claimed mode stretches.
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[node distance=6mm and 9mm, every node/.style={font=\small},
+  box/.style={draw, rounded corners, align=center, minimum height=9mm, inner sep=4pt},
+  >={Stealth}]
+\node[box, fill=red!8] (solver) {untrusted solver\\ \scriptsize Python / C++ / Java / Rust\\ \scriptsize float or exact};
+\node[box, right=of solver] (json) {certificate\\ \scriptsize JSON, exact $\mathbb{Q}$};
+\node[box, fill=green!8, right=of json] (verify) {\code{Cert.verify}\\ \scriptsize Lean};
+\node[box, fill=green!8, above right=2mm and 9mm of verify] (ok) {\code{VerifiedTruss}\\ \scriptsize data + proof};
+\node[box, below right=2mm and 9mm of verify] (err) {diagnostic\\ \scriptsize \code{Except String}};
+\node[box, fill=green!8, right=of ok] (thm) {theorems apply\\ \scriptsize force/moment balance};
+\draw[->] (solver) -- (json); \draw[->] (json) -- (verify);
+\draw[->] (verify) -- (ok); \draw[->] (verify) -- (err); \draw[->] (ok) -- (thm);
+\end{tikzpicture}}
+\caption{Certificate flow. Only the green components are trusted.}\label{fig:flow}
+\end{figure}
+
+\paragraph{Two levels of assurance.} (i)~For fixed designs, the claim can be
+stated as a theorem and proved by \code{decide +kernel}, so the Lean kernel
+itself evaluates the checker; our tests do this for a 3-bar truss and for
+trajectories of a discretised double integrator. (ii)~For certificates
+arriving at run time, \code{scripts/englib-check} runs \code{verify} in
+Lean's interpreter. Here the guarantee is that the verified \code{verify}
+function produced a proof-carrying value, under the additional assumption
+that the Lean runtime executes it faithfully. We deliberately never use
+\code{native\_decide}, which would add the compiler to the kernel-level trusted
+base.
+
+\section{Cross-language integration}\label{sec:integration}
+
+The integration surface is deliberately minimal: write JSON, run
+\code{englib-check [--json] files...}, read the exit status (0 verified,
+1 rejected, 2 usage error) or one JSON result per line. We provide one
+reference program per language that solves the same parametric Warren truss
+by exact rational Gauss--Jordan elimination: Python
+(\code{fractions}), C++ (64-bit rationals with \code{\_\_int128} overflow
+detection), Java (\code{BigInteger}), and Rust (checked \code{i128}). Each one
+emits an equilibrium certificate, two stability certificates (the exact
+inverse of the square statics matrix of the determinate truss, and an
+assembly sequence found by the same greedy search in all four languages) and
+a Lyapunov
+certificate for a closed-loop double integrator (exact solution of
+$A^\top P A - P = -I$ and exact $LDL^\top$ factorisations), has them
+verified, then tampers with one force density and confirms the rejection.
+
+For other software the producers are packaged (\code{englib-cert}, Python
+standard library only, installable with \code{pip}), and the repository is a
+reusable GitHub Action: a workflow step
+\code{uses: englib-community/Englib@v0.4.0} with a list of certificate
+files checks them on a hosted runner with the prebuilt Mathlib cache, so an
+engineering code base can certify its outputs in continuous integration
+without installing Lean. The first intended user is an open engineering suite
+whose frame analyses, modal analyses and retrofit appraisals map onto the
+\code{static-equilibrium}, \code{vibration-frequency} and \code{cash-flow}
+kinds.
+
+The four programs produce byte-identical equilibrium certificates, and their
+stability and Lyapunov certificates have the same content as those of the
+Python producer. During development,
+the Rust version did not: a sign bug in its \code{gcd} left some fractions
+unreduced (e.g.\ $60/6$). The Lean checker correctly \emph{accepted} that
+certificate, because $60/6 = 10$ and the checked property is semantic, not
+syntactic. The bug was found by the byte comparison, a useful reminder of what
+the checker guarantees (the claimed state is an equilibrium) and what it does
+not (that the producing program is correct).
+
+\paragraph{Certifying floating-point results.} The notebook
+\code{Englib\_truss\_certificates.ipynb} solves a 6-panel Warren truss of
+height $7/10$ with \code{numpy} in double precision. Converting each double to
+its exact rational value yields a certificate that is \emph{rejected}: the
+floating-point state is not an exact equilibrium of the exactly specified
+structure. Rounding to nearby fractions with small denominators yields a
+certificate that is accepted and coincides with the exact solution. The
+rationalisation heuristic is itself untrusted; the checker arbitrates.
+
+\section{Evaluation}\label{sec:eval}
+
+Table~\ref{tab:modules} summarises the library. All timings below were
+measured on GitHub-hosted runners (4 cores) by the project's continuous
+integration and benchmark workflows. On top of the prebuilt Mathlib cache,
+every module compiles in under 3\,s; the whole Lean job (fetching the
+Mathlib cache, building, running the tests) takes about 2 minutes, and
+auditing the axioms of all 2{,}500 Englib declarations about 30\,s.
+Checking one small certificate through the interpreter takes 1.6\,s on the
+runner of Table~\ref{tab:bench} (AMD EPYC~7763), almost all of it loading
+the Lean environment; eight Warren trusses (3 to 17 nodes) in a single call
+also take 1.6\,s, so certificates should be batched.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{rrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{Right inverse} & \multicolumn{2}{c}{Assembly} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Panels & DOFs & time & size & time & size \\
+\midrule
+10 & 42 & 1.6 & 42 & 1.6 & 3 \\
+20 & 82 & 1.7 & 160 & 1.6 & 6 \\
+40 & 162 & 2.3 & 627 & 1.6 & 13 \\
+160 & 642 & -- & -- & 1.6 & 51 \\
+640 & 2{,}562 & -- & -- & 1.9 & 208 \\
+1{,}280 & 5{,}122 & -- & -- & 2.3 & 423 \\
+\bottomrule
+\end{tabular}
+\caption{Stability certificates for simply supported Warren trusses: checking
+time in seconds (one certificate per call, including about 1.6\,s of
+start-up) and JSON size in kB, on a GitHub-hosted runner (AMD EPYC~7763).
+Right inverses were not produced beyond 40 panels.}\label{tab:bench}
+\end{table}
+
+A right-inverse certificate needs one product $S G$ in the interpreter. Each
+row of $S$ has nonzeros only for the members at one node and its reaction,
+so the checker verifies that all other entries vanish and sums over the
+rest, justified by a one-line lemma. On an earlier run (AMD EPYC~9V74
+runner) this cut the time for 162 degrees of freedom from 14.1\,s to
+2.1\,s. The certificate itself still grows quadratically
+(Table~\ref{tab:bench}): 627\,kB at 162 degrees of freedom. Assembly
+certificates (with a rigid base, since the Warren truss is simply supported)
+grow linearly, and checking them is cheap: a truss with 5{,}122 degrees of
+freedom is certified in 2.3\,s, about 0.7\,s beyond start-up. Lyapunov
+certificates for random stable systems with 2 to 8 states are checked in
+1.6--1.8\,s. Continuous integration builds the library, runs the tests,
+audits the axioms, runs every language example and the notebook, and builds
+this paper; a weekly workflow records the checking times above.
+Avoiding a native executable was a deliberate choice: linking one requires
+compiling all imported Mathlib modules to object code (about 8{,}700 C files
+in our configuration), which is too costly for a shared machine and
+unnecessary for checking. All 227 library theorems depend only on
+\code{propext}, \code{Quot.sound} and \code{Classical.choice}.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrl}
+\toprule
+Module & Lines & Theorems & Highlights \\
+\midrule
+Core.Units (Lean core only) & 217 & 18 & dimension algebra, Hooke's law, Euler load \\
+Core.Bounds & 114 & 6 & positivity closure, unit round trip \\
+Core.Graph (Lean core only) & 175 & 8 & sound connectivity checker \\
+Core.FlowNetwork & 217 & 9 & Tellegen's theorem, walks as unit flows \\
+Core.Potential & 134 & 4 & amortised, ranking and contraction bounds \\
+Core.Saturation & 122 & 8 & saturation kinetics \\
+Core.QuadForm & 110 & 7 & quadratic forms, exact PSD certificates \\
+Core.QuadForm.Deriv & 54 & 2 & derivatives along trajectories \\
+Core.Dynamics.StateSpace & 156 & 11 & superposition, $A^k x_0$, CT equilibria \\
+Core.Dynamics.Stability & 113 & 6 & invariance, ranking functions, quadratic test \\
+Core.Dynamics.Lyapunov.Discrete & 176 & 7 & discrete-time Lyapunov certificates \\
+Core.Dynamics.Lyapunov.Continuous & 253 & 10 & continuous-time Lyapunov certificates \\
+Core.Dynamics.Lyapunov.Disturbance & 160 & 4 & bounded disturbances, ultimate bound \\
+\midrule
+Civil.Truss.Mesh & 99 & 1 & positive element length \\
+Civil.Truss.Boundary & 119 & 2 & restraint counting \\
+Civil.Truss.Equilibrium & 175 & 8 & force and moment balance \\
+Civil.Truss.Statics & 231 & 12 & virtual work, Maxwell's rule necessary \\
+Civil.Truss.Determinacy & 421 & 25 & stability alternative, determinacy \\
+Civil.Truss.Assembly & 299 & 8 & assembly sequences, rigid base \\
+Civil.Truss.Strength & 206 & 5 & member strength, Euler buckling \\
+Civil.Hydraulic.PipeNetwork & 198 & 8 & mass and power balance, flow direction \\
+\midrule
+Electrical.Control.Feedback & 136 & 7 & series/parallel/feedback realisations \\
+Electrical.Control.Delay & 93 & 2 & one-sample computation delay \\
+Electrical.Power.DCPowerFlow & 334 & 10 & slack balance, N$-$1 (lines, generators) \\
+\midrule
+Mechanical.Statics.Wrench & 162 & 5 & wrench equilibrium, moment transfer \\
+Mechanical.Vibration.Linear & 246 & 11 & energy decay, two-sided frequency bounds \\
+Mechanical.Vibration.Forced & 210 & 6 & harmonic steady state, amplitude bounds \\
+Mechanical.Vibration.Decay & 124 & 6 & decay rates of free vibrations \\
+\midrule
+Chemical.Stoichiometry & 117 & 3 & element balance, conservation of mass \\
+Materials.Composites & 108 & 4 & Voigt and Reuss bounds \\
+Medical.Pharmacokinetics & 102 & 4 & accumulation under repeated dosing \\
+Environmental.Treatment & 102 & 4 & removal in series, log removal \\
+EnvironmentalBiotech.Chemostat & 123 & 4 & Monod steady state, washout \\
+IndustrialBiotech.EnzymeKinetics & 97 & 5 & Michaelis--Menten, inhibition \\
+Nanotechnology.SizeEffects & 96 & 4 & confinement, surface-to-volume \\
+Other.Food.ThermalProcessing & 104 & 3 & D, z and F values \\
+\midrule
+Economics.DiscountedCashFlow & 135 & 6 & NPV, IRR existence and uniqueness \\
+\midrule
+Cert.Basic & 94 & 0 & shared JSON helpers \\
+Cert.Civil.Truss.Equilibrium & 174 & 2 & equilibrium certificates \\
+Cert.Civil.Truss.Design & 136 & 2 & design certificates \\
+Cert.Civil.Truss.Stability & 400 & 3 & stability certificates \\
+Cert.Core.Dynamics.Lyapunov & 293 & 5 & Lyapunov certificates \\
+Cert.Economics.CashFlow & 158 & 4 & cash-flow certificates \\
+Cert.Civil.Hydraulic.PipeNetwork & 171 & 2 & pipe network certificates \\
+Cert.Electrical.Power.DCPowerFlow & 347 & 5 & DC power flow certificates \\
+Cert.Mechanical.Vibration.Decay & 155 & 1 & vibration-decay certificates \\
+Cert.Mechanical.Statics.Equilibrium & 131 & 1 & static-equilibrium certificates \\
+Cert.Mechanical.Vibration.Forced & 132 & 2 & forced-vibration certificates \\
+Cert.Mechanical.Vibration.Frequency & 159 & 2 & frequency certificates \\
+\midrule
+Total & 8{,}389 & 282 & \\
+\bottomrule
+\end{tabular}
+\caption{\EF{} modules (generated by \code{scripts/module\_stats.py}). Lines include docstrings; theorem counts include \code{@[simp]} lemmas.}\label{tab:modules}
+\end{table}
+
+\section{Trust model and responsible use}\label{sec:trust}
+
+The trusted base of a kernel-level result is the Lean kernel, three standard
+axioms, and, crucially, the \emph{statements} of the definitions and
+theorems: a correct proof of the wrong statement is worthless. For run-time
+checking, the JSON parser, the field-to-object mapping in
+\code{Cert/Civil/Truss/Equilibrium.lean} and the Lean runtime are added. The external solvers
+are never trusted.
+
+We stress the limits, because \emph{engineering can bite}. A verified
+certificate shows that a stated mathematical model is internally consistent.
+It does not show that the model represents the real structure (geometry,
+joints, supports, load paths, units), that the loads and load combinations
+are right, or that the structure is safe: strength, buckling, fatigue,
+deflection, connections, dynamics and code compliance are outside the current
+models. The same applies to control: linear time-invariant models say nothing
+about saturation, delays, quantisation or implementation. \EF{} is
+distributed under the Apache~2.0 license without warranty, and its
+documentation states explicitly that it is not a substitute for qualified
+engineering judgement, design codes or independent checks
+(\code{DISCLAIMER.md}). We regard misleading statements as soundness bugs of
+the highest priority.
+
+\section{Related work}\label{sec:related}
+
+A detailed survey, with links and the level of verification of each entry,
+is maintained in \code{docs/state-of-the-art.md}; we summarise it here.
+
+\paragraph{Science and engineering in Lean.} Mathlib~\cite{mathlib2020}
+provides the mathematical substrate. SciLean (T.~Sk\v{r}ivan) explores
+scientific computing in Lean and is a planned integration target once
+toolchain versions align. Physlib, formerly HepLean~\cite{toobysmith2025heplean},
+digitalises physics results by subject area. Linear elliptic PDE theory,
+the eventual basis of continuum mechanics, has recently been formalised in
+Lean~4~\cite{sotofranco2026elliptic}. None of these projects addresses
+structural statics or engineering certificates.
+
+\paragraph{Units of measure.} Typed units go back at least to
+Kennedy~\cite{kennedy2010units}. Isabelle/HOL has a mature treatment of the
+ISQ and SI~\cite{foster2023units}. In Lean~4, Bobbin et al.\ formalise
+dimensions as an abelian group and prove the Buckingham $\Pi$
+theorem~\cite{bobbin2025dimensional}, and the \code{lean-units} package offers a
+practical, \code{Float}-based unit system. \EF's \code{Dim} is deliberately
+minimal; converging on a shared Lean units library is preferable to growing
+another one.
+
+\paragraph{Control.} Formal control theory is most developed outside Lean:
+HOL~Light formalisations of Laplace transforms and transfer
+functions~\cite{rashid2017linear}, the Coq proof of an inverted-pendulum
+controller~\cite{rouhling2018pendulum}, KeYmaera~X~\cite{fulton2015keymaerax}
+and VeriPhy, which compiles verified hybrid-system models into verified
+controller executables~\cite{bohrer2018veriphy}, and credible autocoding,
+which carries Lyapunov invariants from Simulink models into annotated C
+code~\cite{wang2016credible}. In Lean, Doll and Shames recently laid
+foundations for Lyapunov and input--output stability, including a small-gain
+theorem~\cite{doll2026control}, and \code{lyapunov-odes-lean} proves
+Lyapunov theorems for autonomous ODEs~\cite{cassie2026lyapunov}. \EF{} is
+complementary: it targets finite-dimensional LTI realisations, interconnection
+semantics, and exactly checkable certificates rather than general topological
+stability theory.
+
+\paragraph{Structural mechanics.} An early attempt applied theorem proving
+to truss analysis~\cite{lakmazaheri1990truss}. The mathematical foundations
+of the finite element method are being formalised in
+Coq~\cite{boldo2017laxmilgram}. We found no formalisation of truss
+equilibrium, support conditions, or rigidity results such as Maxwell's
+rule~\cite{maxwell1864frames} or Laman's theorem in any modern proof
+assistant. In engineering practice, credibility of computational solid
+mechanics rests on verification and validation processes~\cite{asme2006vv10},
+which \EF{} complements but does not replace.
+
+\paragraph{Certificate checking.} Certifying
+algorithms~\cite{mcconnell2011certifying}, proof-carrying
+code~\cite{necula1997pcc} and verified checkers such as
+cake\_lpr~\cite{tan2021cakelpr} show that checking answers is often far
+cheaper than verifying solvers; CompCert~\cite{leroy2009compcert} shows that
+end-to-end verified tools are feasible. The closest sibling of \EF{} is
+LeanVIPR, a Lean~4 checker for mixed-integer programming certificates
+proved sound and terminating~\cite{song2026leanvipr}. The vorc tool turns
+floating-point ILP answers into exact rational certificates by cascaded
+continued-fraction rationalisation~\cite{szeider2026vorc}, the same pattern
+as our notebook. Lean also supports SMT proof reconstruction~\cite{mohamed2025leansmt}
+and LP duality theory~\cite{dvorak2024duality}.
+
+\paragraph{Floating point.} Flocq~\cite{boldo2011flocq} and
+LAProof~\cite{kellison2023laproof} give machine-checked rounding-error
+analyses in Coq/Rocq, and Immler's verified ODE solver certified the Lorenz
+attractor computations in Isabelle~\cite{immler2018ode}. Lean floating-point
+libraries are still early, which is why \EF{} keeps floating point out of the
+trusted base.
+
+\section{Limitations and future work}
+
+\EF{} is still a vertical slice. Planned work includes: completeness of the
+connectivity checker; Henneberg's type-II step and Laman's theorem; frames with rotational degrees of freedom; strength and
+buckling checks with typed units; Lyapunov certificates
+for robust and performance properties (e.g.\ $\mathcal{H}_\infty$
+bounds via the bounded-real lemma); controllability and observability; certificates with explicit
+floating-point error budgets; generation of kernel-checked Lean files from
+certificates; migration to Lean's module system; and a SciLean bridge.
+
+\section{Conclusion}
+
+\EF{} shows that a few hundred lines of dependent types and proofs can turn
+ordinary engineering solvers, in any language, into producers of checkable
+evidence, at negligible cost to their authors. We invite engineers and
+formalizers to contribute models, checkers and integrations.
+
+\paragraph{Availability and citation.} \EF{} is open source under the
+Apache~2.0 license. If you use it, please cite this paper and the software
+version (\code{CITATION.cff}).
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

@@ -6,10 +6,10 @@ Authors: Luca Dall'Olio
 import Lean
 
 /-!
-# Axiom audit for EngFacts
+# Axiom audit for Englib
 
-Loads the compiled `EngFacts` library and computes, for **every** declaration
-in an `EngFacts.*` module, the axioms it depends on. Anything outside Lean's
+Loads the compiled `Englib` library and computes, for **every** declaration
+in an `Englib.*` module, the axioms it depends on. Anything outside Lean's
 three standard axioms fails the audit: in particular `sorryAx` (a `sorry`
 anywhere) and `Lean.ofReduceBool` (a `native_decide` anywhere).
 
@@ -26,12 +26,12 @@ def allowed : List Name := [``propext, ``Quot.sound, ``Classical.choice]
 
 def main : IO UInt32 := do
   initSearchPath (← findSysroot)
-  let env ← importModules #[{ module := `EngFacts }] {}
+  let env ← importModules #[{ module := `Englib }] {}
   let modNames := env.header.moduleNames
   let ours : Array Name := env.constants.map₁.fold (init := #[]) fun acc n _ =>
     match env.getModuleIdxFor? n with
     | some idx =>
-      if (`EngFacts).isPrefixOf (modNames[idx.toNat]!) then acc.push n else acc
+      if (`Englib).isPrefixOf (modNames[idx.toNat]!) then acc.push n else acc
     | none => acc
   let check : CoreM (Array (Name × Array Name)) := do
     let mut bad : Array (Name × Array Name) := #[]
@@ -42,7 +42,7 @@ def main : IO UInt32 := do
     return bad
   let (bad, _) ← check.toIO { fileName := "<axiom audit>", fileMap := default } { env }
   if bad.isEmpty then
-    IO.println <| s!"axiom audit: OK ({ours.size} declarations in EngFacts.*; " ++
+    IO.println <| s!"axiom audit: OK ({ours.size} declarations in Englib.*; " ++
       "only propext, Quot.sound, Classical.choice)"
     return 0
   else

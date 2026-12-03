@@ -1,6 +1,6 @@
 # Security and soundness policy
 
-EngFacts is used to check engineering results. The most serious problems are
+Englib is used to check engineering results. The most serious problems are
 those that make the checker **accept something false**:
 
 * a certificate accepted although the claim it makes is wrong (a soundness
@@ -15,7 +15,7 @@ those that make the checker **accept something false**:
 * If the problem could be exploited or could cause harm before it is fixed
   (for example, a way to make the checker accept any certificate), report it
   **privately** through GitHub:
-  [Security → Report a vulnerability](https://github.com/engfacts-community/EngFacts/security/advisories/new).
+  [Security → Report a vulnerability](https://github.com/englib-community/Englib/security/advisories/new).
 * Otherwise, open a public issue with the **Soundness / misleading
   statement** template.
 

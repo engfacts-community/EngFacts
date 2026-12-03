@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/engfacts-community/EngFacts/schemas/core-cooling.schema.json",
-  "title": "EngFacts core cooling certificate",
+  "$id": "https://github.com/englib-community/Englib/schemas/core-cooling.schema.json",
+  "title": "Englib core cooling certificate",
   "description": "Structural shape only; see docs/certificate-format.md.",
   "type": "object",
   "required": [

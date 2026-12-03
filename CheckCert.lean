@@ -3,46 +3,46 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import EngFacts.Cert.Civil.Truss.Design
-import EngFacts.Cert.Civil.Truss.Stability
-import EngFacts.Cert.Core.Dynamics.Lyapunov
-import EngFacts.Cert.Economics.CashFlow
-import EngFacts.Cert.Electrical.Power.DCPowerFlow
-import EngFacts.Cert.Civil.Hydraulic.PipeNetwork
-import EngFacts.Cert.Mechanical.Nuclear.Containment
-import EngFacts.Cert.Mechanical.Nuclear.CoreCooling
-import EngFacts.Cert.Mechanical.Nuclear.KEff
-import EngFacts.Cert.Mechanical.Nuclear.PressureEquipment
-import EngFacts.Cert.Mechanical.Nuclear.SteamGenerator
-import EngFacts.Cert.Mechanical.Nuclear.Validation
-import EngFacts.Cert.Mechanical.Nuclear.WorkerDose
-import EngFacts.Cert.Mechanical.Vibration.Decay
-import EngFacts.Cert.Mechanical.Statics.Equilibrium
-import EngFacts.Cert.Mechanical.Vibration.Forced
-import EngFacts.Cert.Mechanical.Vibration.Frequency
+import Englib.Cert.Civil.Truss.Design
+import Englib.Cert.Civil.Truss.Stability
+import Englib.Cert.Core.Dynamics.Lyapunov
+import Englib.Cert.Economics.CashFlow
+import Englib.Cert.Electrical.Power.DCPowerFlow
+import Englib.Cert.Civil.Hydraulic.PipeNetwork
+import Englib.Cert.Mechanical.Nuclear.Containment
+import Englib.Cert.Mechanical.Nuclear.CoreCooling
+import Englib.Cert.Mechanical.Nuclear.KEff
+import Englib.Cert.Mechanical.Nuclear.PressureEquipment
+import Englib.Cert.Mechanical.Nuclear.SteamGenerator
+import Englib.Cert.Mechanical.Nuclear.Validation
+import Englib.Cert.Mechanical.Nuclear.WorkerDose
+import Englib.Cert.Mechanical.Vibration.Decay
+import Englib.Cert.Mechanical.Statics.Equilibrium
+import Englib.Cert.Mechanical.Vibration.Forced
+import Englib.Cert.Mechanical.Vibration.Frequency
 
 /-!
-# `engfacts-check`: command-line certificate checker
+# `englib-check`: command-line certificate checker
 
 Run through the wrapper (no native build of Mathlib required):
 
 ```
-scripts/engfacts-check [--json] CERT.json [CERT.json ...]
+scripts/englib-check [--json] CERT.json [CERT.json ...]
 ```
 
 Twenty certificate kinds are recognised by the `kind` field:
 `truss-equilibrium` (the default when `kind` is absent), `truss-design`
 (equilibrium plus member strength and buckling, see
-`EngFacts/Cert/Civil/Truss/Design.lean`), `truss-stability`
-(see `EngFacts/Cert/Civil/Truss/Stability.lean`), `dlti-lyapunov` and
-`ctlti-lyapunov` (see `EngFacts/Cert/Core/Dynamics/Lyapunov.lean`), and
-`pipe-network` (see `EngFacts/Cert/Civil/Hydraulic/`), `dc-power-flow` (see
-`EngFacts/Cert/Electrical/Power/`), `vibration-frequency`, `forced-vibration`,
+`Englib/Cert/Civil/Truss/Design.lean`), `truss-stability`
+(see `Englib/Cert/Civil/Truss/Stability.lean`), `dlti-lyapunov` and
+`ctlti-lyapunov` (see `Englib/Cert/Core/Dynamics/Lyapunov.lean`), and
+`pipe-network` (see `Englib/Cert/Civil/Hydraulic/`), `dc-power-flow` (see
+`Englib/Cert/Electrical/Power/`), `vibration-frequency`, `forced-vibration`,
 `vibration-decay`, `static-equilibrium`, `k-eff-bounds`,
 `k-eff-validation`, `core-cooling`, `steam-generator`, `containment`,
-`nuclear-steel`, `main-circuit` and `worker-dose` (see `EngFacts/Cert/Mechanical/`),
+`nuclear-steel`, `main-circuit` and `worker-dose` (see `Englib/Cert/Mechanical/`),
 and `cash-flow` (see
-`EngFacts/Cert/Economics/CashFlow.lean`).
+`Englib/Cert/Economics/CashFlow.lean`).
 
 Exit status: `0` all certificates verified, `1` at least one rejected,
 `2` usage or I/O error.
@@ -78,14 +78,14 @@ data. This statement is about the *mathematical model* in the certificate;
 see `DISCLAIMER.md` for what it does not mean.
 -/
 
-open Lean EngFacts.Cert
+open Lean Englib.Cert
 
 /-- `π` in floating point, used only to print frequencies, never in a check. -/
 def piFloat : Float := 3.141592653589793
 
 def usage : String :=
-  "usage: engfacts-check [--json] CERT.json [CERT.json ...]\n\n" ++
-  "Checks EngFacts truss certificates (exact rationals):\n" ++
+  "usage: englib-check [--json] CERT.json [CERT.json ...]\n\n" ++
+  "Checks Englib truss certificates (exact rationals):\n" ++
   "  kind = truss-equilibrium (default): nodal equilibrium of a claimed solution\n" ++
   "  kind = truss-stability: right inverse of [A | E] (stable / determinate)\n" ++
   "                          or a mechanism mode (cannot carry every load)\n" ++
@@ -108,7 +108,7 @@ def main (args : List String) : IO UInt32 := do
   let mut failed := false
   for path in files do
     let contents ← try IO.FS.readFile path catch e => do
-      IO.eprintln s!"engfacts-check: cannot read {path}: {e}"
+      IO.eprintln s!"englib-check: cannot read {path}: {e}"
       return 2
     let report (ok : Bool) (fields : List (String × Json)) (text : String) : IO Unit := do
       if json then
@@ -202,7 +202,7 @@ def main (args : List String) : IO UInt32 := do
       match verifyCashFlowJson contents with
       | .ok V =>
         let verdict := if V.bracket.isSome then "irr-bracketed" else "npv"
-        let npvS := V.rate.map fun r => toString (EngFacts.npv r V.cf)
+        let npvS := V.rate.map fun r => toString (Englib.npv r V.cf)
         let brS := V.bracket.map fun (lo, hi) => s!"[{lo}, {hi}]"
         report true ([("kind", toJson kind), ("verdict", toJson verdict),
           ("periods", toJson V.n), ("conventional", toJson V.conventional)] ++

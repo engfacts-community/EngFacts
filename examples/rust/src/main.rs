@@ -1,4 +1,4 @@
-//! EngFacts certificates from Rust: exact rational producers, Lean check.
+//! Englib certificates from Rust: exact rational producers, Lean check.
 //!
 //!     cargo run --release -- [PANELS]
 //!
@@ -345,7 +345,7 @@ fn held_by(t: &Truss, v: usize, rigid_base: bool, restrained: &[Vec<bool>], inci
 }
 
 /// Greedy Henneberg-type assembly, same search as `assembly_sequence` in
-/// examples/python/engfacts_cert.py: from the ground (fixed directions =
+/// examples/python/englib_cert.py: from the ground (fixed directions =
 /// supports) or, with `rigid_base`, relative to d(d+1)/2 base directions.
 /// Returns the JSON fragment `,"assembly":[...]` (and `,"base":[...]`).
 fn assembly_json(t: &Truss, rigid_base: bool) -> Option<String> {
@@ -554,7 +554,7 @@ fn double_integrator_closed_loop() -> Mat {
 }
 
 fn check(root: &str, files: &[&str]) -> i32 {
-    Command::new(format!("{root}/scripts/engfacts-check"))
+    Command::new(format!("{root}/scripts/englib-check"))
         .args(files)
         .status()
         .map(|s| s.code().unwrap_or(-1))
@@ -563,7 +563,7 @@ fn check(root: &str, files: &[&str]) -> i32 {
 
 fn main() {
     let panels: usize = std::env::args().nth(1).and_then(|s| s.parse().ok()).unwrap_or(4);
-    let root = std::env::var("ENGFACTS_HOME").unwrap_or_else(|_| "../..".into());
+    let root = std::env::var("ENGLIB_HOME").unwrap_or_else(|_| "../..".into());
     let t = warren(panels, -10);
     let (mut q, r) = solve(&t).unwrap_or_else(|e| {
         eprintln!("solver error: {e}");

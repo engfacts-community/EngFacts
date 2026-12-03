@@ -1,4 +1,4 @@
-! EngFacts certificates from modern Fortran (2018): exact rationals, Lean check.
+! Englib certificates from modern Fortran (2018): exact rationals, Lean check.
 !
 !   make && ./warren_truss [PANELS]
 !
@@ -446,9 +446,9 @@ program main
     call get_command_argument(1, arg)
     read (arg, *) panels
   end if
-  call get_environment_variable('ENGFACTS_HOME', home, status=status)
+  call get_environment_variable('ENGLIB_HOME', home, status=status)
   if (status /= 0) home = '../..'
-  checker = '"' // trim(home) // '/scripts/engfacts-check" '
+  checker = '"' // trim(home) // '/scripts/englib-check" '
   t = warren(panels, load=-10)
   call equilibrium(t, q, r)
   call save_text('warren_fortran.json', equilibrium_json(t, q, r))

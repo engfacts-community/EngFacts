@@ -6,11 +6,11 @@ Plant: a double integrator (position, velocity) sampled with period
 computed by a control task that finishes within one sampling period, so its
 output is applied at the next sample: ``x[k+1] = A x[k] − B K x[k−1]``.
 That the task does finish in time is a timing guarantee (worst-case
-execution and response time of the code), which EngFacts takes as an
+execution and response time of the code), which Englib takes as an
 assumption; see DISCLAIMER.md.
 
 With the augmented state ``z = (x[k], x[k−1])`` the loop is linear,
-``z[k+1] = [[A, −BK], [I, 0]] z[k]`` (``EngFacts.StateSpace.delayedLoop``), and a
+``z[k+1] = [[A, −BK], [I, 0]] z[k]`` (``Englib.StateSpace.delayedLoop``), and a
 ``dlti-lyapunov`` certificate for it proves stability of the delayed loop.
 The actuator command is quantised with step ``q``, an error ``|e| ≤ q/2``
 that enters as the disturbance ``w = B e``; the certificate's ``disturbance``
@@ -34,8 +34,8 @@ import random
 import sys
 from fractions import Fraction as F
 
-import _engfacts_path  # noqa: F401  (repository copy of the library)
-from engfacts_cert import (ENGFACTS_HOME, check, dlyap_exact, lyapunov_certificate,
+import _englib_path  # noqa: F401  (repository copy of the library)
+from englib_cert import (ENGLIB_HOME, check, dlyap_exact, lyapunov_certificate,
                            ultimate_bound)
 
 H = F(1, 10)
@@ -157,7 +157,7 @@ def main() -> int:
               f"proved x_i^2 ≤ {float(F(r.ultimate_bound)):.6f} eventually")
         ok &= r.ok and F(r.ultimate_bound) == ultimate_bound(c)
     if write:
-        out = ENGFACTS_HOME / "examples" / "certificates"
+        out = ENGLIB_HOME / "examples" / "certificates"
         c = certs["moderate"]
         (out / "valid_lyapunov_delayed_quantised.json").write_text(json.dumps(c) + "\n")
         bad = json.loads(json.dumps(c))

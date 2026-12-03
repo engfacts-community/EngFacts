@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/engfacts-community/EngFacts/schemas/static-equilibrium.schema.json",
-  "title": "EngFacts static-equilibrium certificate (3D wrench system)",
-  "description": "Structural shape only. The balance within the tolerances is checked exactly by engfacts-check; see docs/certificate-format.md.",
+  "$id": "https://github.com/englib-community/Englib/schemas/static-equilibrium.schema.json",
+  "title": "Englib static-equilibrium certificate (3D wrench system)",
+  "description": "Structural shape only. The balance within the tolerances is checked exactly by englib-check; see docs/certificate-format.md.",
   "type": "object",
   "required": [
     "kind",

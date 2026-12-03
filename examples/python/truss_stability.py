@@ -32,8 +32,8 @@ import sys
 from fractions import Fraction as F
 from pathlib import Path
 
-import _engfacts_path  # noqa: F401  (repository copy of the library)
-from engfacts_cert import (ENGFACTS_HOME, TrussProblem, assembly_certificate, check,
+import _englib_path  # noqa: F401  (repository copy of the library)
+from englib_cert import (ENGLIB_HOME, TrussProblem, assembly_certificate, check,
                            stability_certificate, warren_truss)
 
 
@@ -131,12 +131,12 @@ def main() -> int:
         print(f"{name:36s} {status}")
         all_as_expected &= res.ok == expected
     if "--write" in sys.argv:
-        out = ENGFACTS_HOME / "examples" / "certificates"
+        out = ENGLIB_HOME / "examples" / "certificates"
         for name, c in certs.items():
             (out / f"valid_stability_{name}.json").write_text(json.dumps(c, indent=1) + "\n")
         for name, c in bad.items():
             (out / f"invalid_stability_{name}.json").write_text(json.dumps(c, indent=1) + "\n")
-        print(f"\nwrote certificates to {out.relative_to(ENGFACTS_HOME)}/")
+        print(f"\nwrote certificates to {out.relative_to(ENGLIB_HOME)}/")
     print("\nall results as expected" if all_as_expected else "\nUNEXPECTED RESULT")
     return 0 if all_as_expected else 1
 

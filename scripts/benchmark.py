@@ -5,7 +5,7 @@ Used by the weekly `Benchmarks` GitHub Actions workflow; runnable locally:
 
     python3 scripts/benchmark.py --max-panels 20 --max-states 6 --max-assembly-panels 160
 
-Each certificate is checked in its own `engfacts-check` call, so every time
+Each certificate is checked in its own `englib-check` call, so every time
 includes the start-up of the Lean environment (about 1.4–1.6 s on a
 GitHub-hosted runner).
 """
@@ -25,7 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-from engfacts_cert import (assembly_certificate, check, lyapunov_certificate,  # noqa: E402
+from englib_cert import (assembly_certificate, check, lyapunov_certificate,  # noqa: E402
                            solve_exact, stability_certificate, to_certificate, warren_truss)
 
 

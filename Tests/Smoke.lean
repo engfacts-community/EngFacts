@@ -3,7 +3,7 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import EngFacts
+import Englib
 import Mathlib.LinearAlgebra.Matrix.Notation
 
 /-!
@@ -14,9 +14,9 @@ Everything here is checked when `Tests` is built (`lake build Tests` or
 the build if its Boolean is `false`.
 -/
 
-open EngFacts
+open Englib
 
-namespace EngFacts.Tests
+namespace Englib.Tests
 
 /-! ## Units -/
 
@@ -821,7 +821,7 @@ example {ι : Type} [Fintype ι] (Dref Tref z N₀ : ℝ) (hD : 0 < Dref) (hN : 
 /-! ## Compliance (an invented rule, for the test only) -/
 
 /-- A reference to the invented rule. -/
-def testRef (clause : String) : RuleRef := ⟨"EngFacts tests", "invented", "1", clause, .none, .standard⟩
+def testRef (clause : String) : RuleRef := ⟨"Englib tests", "invented", "1", clause, .none, .standard⟩
 
 /-- Cases `(height, inspected)`: above 10, the height is limited to 20 and an
 inspection is required. -/
@@ -859,7 +859,7 @@ def heb200 (N : ℚ) (p₁ p₂ p₃ : Prop) : EN1993.Compression where
   inertia := 20030000
   length := 4000
   curve := .c
-  national := ⟨.france, ⟨"EngFacts tests", "invented", "1", "1", .none, .standard⟩, 1, 1⟩
+  national := ⟨.france, ⟨"Englib tests", "invented", "1", "1", .none, .standard⟩, 1, 1⟩
   ClassAtMost3 := p₁
   CurveFromTable62 := p₂
   TorsionNotGoverning := p₃
@@ -1034,4 +1034,4 @@ example : ∀ R ∈ Nuclear.coolingRegulations,
       R.country = .unitedStates := by
   decide +kernel
 
-end EngFacts.Tests
+end Englib.Tests

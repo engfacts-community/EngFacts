@@ -1,13 +1,13 @@
-# Contributing to EngFacts
+# Contributing to Englib
 
-Thank you for helping! EngFacts aims to be a community library where
+Thank you for helping! Englib aims to be a community library where
 engineers and formalizers meet: engineers bring models, invariants and real
 workflows; formalizers bring proofs and infrastructure. Both are equally
 welcome, and so are documentation, examples, and bug reports.
 
 ## Ground rules
 
-1. **No `sorry`, `admit` or `native_decide`** in `EngFacts/` or `Tests/`.
+1. **No `sorry`, `admit` or `native_decide`** in `Englib/` or `Tests/`.
    If a theorem is not proved yet, do not state it as a theorem: state the
    specification as a `def ... : Prop`, prove what you can, and open an
    issue for the rest. Work-in-progress belongs on a branch or in a draft PR.
@@ -49,12 +49,12 @@ welcome, and so are documentation, examples, and bug reports.
 lake exe cache get          # prebuilt Mathlib (never build Mathlib from source)
 lake build                  # library
 lake test                   # Tests/ (all checks run at build time)
-scripts/engfacts-check examples/certificates/*.json
+scripts/englib-check examples/certificates/*.json
 ```
 
 On shared machines, `nice -n 19 lake build` keeps the build polite.
 
-To audit axioms of a theorem: `#print axioms EngFacts.Mesh.Equilibrium.force_balance`
+To audit axioms of a theorem: `#print axioms Englib.Mesh.Equilibrium.force_balance`
 should list only `propext`, `Quot.sound`, `Classical.choice`. To audit the
 whole library (as CI does): `lake env lean --run scripts/CheckAxioms.lean`.
 
@@ -81,7 +81,7 @@ whole library (as CI does): `lake env lean --run scripts/CheckAxioms.lean`.
 
 Follow the Mathlib naming conventions (`lowerCamelCase` defs, `snake_case`
 theorems, `UpperCamelCase` types and `Prop`-valued structures). Keep
-lines ≤ 100 characters. Namespaces: `EngFacts.<Domain>`.
+lines ≤ 100 characters. Namespaces: `Englib.<Domain>`.
 
 ## Code of conduct
 

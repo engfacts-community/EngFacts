@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/engfacts-community/EngFacts/schemas/k-eff-validation.schema.json",
-  "title": "EngFacts validated subcriticality certificate",
+  "$id": "https://github.com/englib-community/Englib/schemas/k-eff-validation.schema.json",
+  "title": "Englib validated subcriticality certificate",
   "description": "Structural shape only; see docs/certificate-format.md.",
   "type": "object",
   "required": [

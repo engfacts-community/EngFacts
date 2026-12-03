@@ -36,24 +36,24 @@ jobs:
         run: |
           python3 scripts/mk_all.py --check
           python3 scripts/check_layers.py
-          lake build --wfail EngFacts
+          lake build --wfail Englib
           for f in CheckCert.lean scripts/CheckAxioms.lean; do
             lake env lean -DwarningAsError=true -Dweak.linter.mathlibStandardSet=true "$f"
           done
           lake env lean scripts/Lint.lean
 
   action:
-    name: Reusable GitHub Action (engfacts-check)
+    name: Reusable GitHub Action (englib-check)
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
-      - id: engfacts
+      - id: englib
         uses: ./
         with:
           certificates: examples/certificates/valid_*.json
       - name: Results file
-        run: wc -l "${{ steps.engfacts.outputs.results }}"
+        run: wc -l "${{ steps.englib.outputs.results }}"
 
   examples:
     name: Certificates from Python, C++, Fortran, Java, Rust
@@ -97,11 +97,11 @@ jobs:
       - run: pip install --quiet nbconvert ipykernel numpy matplotlib
       - name: Run notebook top to bottom
         working-directory: examples/python
-        run: jupyter nbconvert --to notebook --execute --output-dir "$RUNNER_TEMP" EngFacts_truss_certificates.ipynb
+        run: jupyter nbconvert --to notebook --execute --output-dir "$RUNNER_TEMP" Englib_truss_certificates.ipynb
       - uses: actions/upload-artifact@v7
         with:
           name: executed-notebook
-          path: ${{ runner.temp }}/EngFacts_truss_certificates.ipynb
+          path: ${{ runner.temp }}/Englib_truss_certificates.ipynb
 
   paper:
     name: Build the paper
@@ -111,10 +111,10 @@ jobs:
       - uses: actions/checkout@v7
       - uses: xu-cheng/latex-action@v3
         with:
-          root_file: engfacts.tex
+          root_file: englib.tex
           working_directory: docs/paper
           latexmk_use_lualatex: true
       - uses: actions/upload-artifact@v7
         with:
-          name: engfacts-paper
-          path: docs/paper/engfacts.pdf
+          name: englib-paper
+          path: docs/paper/englib.pdf

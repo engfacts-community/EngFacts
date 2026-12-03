@@ -1,5 +1,5 @@
 # Website: homepage (README and docs/*.md) and API reference (doc-gen4),
-# deployed to GitHub Pages at https://engfacts-community.github.io/EngFacts/.
+# deployed to GitHub Pages at https://englib-community.github.io/Englib/.
 # Requires Settings > Pages > Build and deployment > Source: "GitHub Actions".
 name: Docs
 
@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 120
     environment:
       name: github-pages
-      url: https://engfacts-community.github.io/EngFacts/
+      url: https://englib-community.github.io/Englib/
     steps:
       - uses: actions/checkout@v7
         with:

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/engfacts-community/EngFacts/schemas/dc-power-flow.schema.json",
-  "title": "EngFacts DC power flow certificate",
-  "description": "Structural shape only. Kirchhoff's law, the flow law and the line limits are checked exactly by engfacts-check; see docs/certificate-format.md.",
+  "$id": "https://github.com/englib-community/Englib/schemas/dc-power-flow.schema.json",
+  "title": "Englib DC power flow certificate",
+  "description": "Structural shape only. Kirchhoff's law, the flow law and the line limits are checked exactly by englib-check; see docs/certificate-format.md.",
   "type": "object",
   "required": [
     "kind",

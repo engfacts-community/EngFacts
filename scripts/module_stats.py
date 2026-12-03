@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Lines and theorem counts per EngFacts module (for the README and the paper).
+"""Lines and theorem counts per Englib module (for the README and the paper).
 
     python3 scripts/module_stats.py          # Markdown table
-    python3 scripts/module_stats.py --latex  # rows for docs/paper/engfacts.tex
+    python3 scripts/module_stats.py --latex  # rows for docs/paper/englib.tex
 
 Theorems are `theorem`/`lemma` declarations, including those with attributes
 such as `@[simp]`.
@@ -20,9 +20,9 @@ THM = re.compile(r"^\s*(@\[[^\]]*\]\s*)?(protected |private )?(theorem|lemma) ",
 
 def stats() -> list[tuple[str, int, int]]:
     rows = []
-    for p in sorted((ROOT / "EngFacts").rglob("*.lean")):
+    for p in sorted((ROOT / "Englib").rglob("*.lean")):
         text = p.read_text(encoding="utf-8")
-        mod = ".".join(p.relative_to(ROOT / "EngFacts").with_suffix("").parts)
+        mod = ".".join(p.relative_to(ROOT / "Englib").with_suffix("").parts)
         rows.append((mod, text.count("\n"), len(THM.findall(text))))
     return rows
 

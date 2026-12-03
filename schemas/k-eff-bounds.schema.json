@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/engfacts-community/EngFacts/schemas/k-eff-bounds.schema.json",
-  "title": "EngFacts multiplication factor certificate",
-  "description": "Structural shape only; square matrices. The bracket is checked by engfacts-check; see docs/certificate-format.md.",
+  "$id": "https://github.com/englib-community/Englib/schemas/k-eff-bounds.schema.json",
+  "title": "Englib multiplication factor certificate",
+  "description": "Structural shape only; square matrices. The bracket is checked by englib-check; see docs/certificate-format.md.",
   "type": "object",
   "required": [
     "kind",

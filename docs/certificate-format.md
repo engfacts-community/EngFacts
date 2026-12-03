@@ -1,6 +1,6 @@
 # Certificate formats
 
-EngFacts reads twenty kinds of certificates, distinguished by the `kind` field:
+Englib reads twenty kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -30,17 +30,17 @@ Any other `kind` is rejected.
 # Equilibrium certificates
 
 A truss certificate is a JSON object that **claims** a static equilibrium
-state of a pin-jointed truss. `scripts/engfacts-check` accepts it only if the
+state of a pin-jointed truss. `scripts/englib-check` accepts it only if the
 claim holds exactly. The machine-readable schema is
 [`schemas/truss-certificate.schema.json`](../schemas/truss-certificate.schema.json);
-the authoritative definition is `EngFacts/Cert/Civil/Truss/Equilibrium.lean`.
+the authoritative definition is `Englib/Cert/Civil/Truss/Equilibrium.lean`.
 
 ## Numbers
 
 All numbers are exact rationals `{"num": <integer>, "den": <positive integer>}`.
 Integers may be arbitrarily large. Fractions need not be in lowest terms.
 **Floating-point values are not accepted**: convert them explicitly (see
-`examples/python/EngFacts_truss_certificates.ipynb`).
+`examples/python/Englib_truss_certificates.ipynb`).
 
 ## Fields
 
@@ -112,8 +112,8 @@ above, with `"kind": "truss-design"`) plus:
 All are required: a certificate without a named law is rejected.
 
 Schema: [`schemas/truss-design.schema.json`](../schemas/truss-design.schema.json);
-authoritative definitions: `EngFacts/Civil/Truss/Strength.lean`,
-`EngFacts/Cert/Civil/Truss/Design.lean`.
+authoritative definitions: `Englib/Civil/Truss/Strength.lean`,
+`Englib/Cert/Civil/Truss/Design.lean`.
 
 **What is checked**, exactly over `ℚ`, after the equilibrium checks: for
 every member with force density `q` and squared length `ℓ²`,
@@ -157,7 +157,7 @@ A stability certificate says whether a supported truss can carry **every**
 nodal load (first-order statics of the pin-jointed model, exact coordinates).
 Machine-readable schema:
 [`schemas/truss-stability.schema.json`](../schemas/truss-stability.schema.json);
-authoritative definition: `EngFacts/Cert/Civil/Truss/Stability.lean`.
+authoritative definition: `Englib/Cert/Civil/Truss/Stability.lean`.
 
 ### Fields
 
@@ -231,7 +231,7 @@ the solutions of `S (q, r) = −P`.
 The two outcomes exclude each other, and for exact rational data exactly one
 certificate exists (both proved: `Boundary.loadCarrying_iff_no_mechanism`).
 (of `rightInverse` and `mechanism`). Compute it with
-`python/engfacts_cert` (`stability_certificate`), which uses
+`python/englib_cert` (`stability_certificate`), which uses
 `G = Sᵀ(S Sᵀ)⁻¹` or a vector of the left null space of `S`;
 `assembly_certificate` searches greedily for an assembly sequence, first from
 the ground, then with a rigid base.
@@ -267,8 +267,8 @@ Shape, mesh and support errors are as for equilibrium certificates.
 A Lyapunov certificate claims that the discrete-time linear system
 `x[k+1] = A x[k]` is exponentially stable. Schema:
 [`schemas/dlti-lyapunov.schema.json`](../schemas/dlti-lyapunov.schema.json);
-authoritative definitions: `EngFacts/Core/Dynamics/Lyapunov/Discrete.lean`,
-`EngFacts/Cert/Core/Dynamics/Lyapunov.lean`.
+authoritative definitions: `Englib/Core/Dynamics/Lyapunov/Discrete.lean`,
+`Englib/Cert/Core/Dynamics/Lyapunov.lean`.
 
 ### Fields
 
@@ -300,7 +300,7 @@ With a `disturbance`, for every trajectory of `x[k+1] = A x[k] + w[k]` with
 
 * `x[k]ᵢ² ≤ (ρ'ᵏ V(x[0]) + (1 + 1/η) γ / (1 − ρ')) / ε`
   (`Cert.VerifiedLyapunov.disturbed_sq_le`): exponential decay towards the
-  **ultimate bound** `(1 + 1/η) γ / ((1 − ρ') ε)`, which `engfacts-check`
+  **ultimate bound** `(1 + 1/η) γ / ((1 − ρ') ε)`, which `englib-check`
   reports as `ultimateBound` (an exact rational).
 
 The bound is sufficient, not tight: an ellipsoid argument is usually
@@ -338,8 +338,8 @@ assumes the control task always finishes within the sampling period. See [DISCLA
 
 A `ctlti-lyapunov` certificate claims that `ẋ = A x` is exponentially stable.
 Schema: [`schemas/ctlti-lyapunov.schema.json`](../schemas/ctlti-lyapunov.schema.json);
-authoritative definitions: `EngFacts/Core/Dynamics/Lyapunov/Continuous.lean`,
-`EngFacts/Cert/Core/Dynamics/Lyapunov.lean`. The fields are those of
+authoritative definitions: `Englib/Core/Dynamics/Lyapunov/Continuous.lean`,
+`Englib/Cert/Core/Dynamics/Lyapunov.lean`. The fields are those of
 `dlti-lyapunov` with `alpha` instead of `rho`:
 
 | Field | Type | Meaning |
@@ -373,8 +373,8 @@ the controller's implementation and model uncertainty are not covered.
 
 A `pipe-network` certificate claims a steady state of a water distribution
 network. Schema: [`schemas/pipe-network.schema.json`](../schemas/pipe-network.schema.json);
-authoritative definitions: `EngFacts/Civil/Hydraulic/PipeNetwork.lean`,
-`EngFacts/Cert/Civil/Hydraulic/PipeNetwork.lean`.
+authoritative definitions: `Englib/Civil/Hydraulic/PipeNetwork.lean`,
+`Englib/Cert/Civil/Hydraulic/PipeNetwork.lean`.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -424,8 +424,8 @@ forest of the reservoirs, and heads propagated exactly along it.
 A `dc-power-flow` certificate claims a DC power flow solution of a
 transmission grid in which every line is within its thermal limit. Schema:
 [`schemas/dc-power-flow.schema.json`](../schemas/dc-power-flow.schema.json);
-authoritative definitions: `EngFacts/Electrical/Power/DCPowerFlow.lean`,
-`EngFacts/Cert/Electrical/Power/DCPowerFlow.lean`.
+authoritative definitions: `Englib/Electrical/Power/DCPowerFlow.lean`,
+`Englib/Cert/Electrical/Power/DCPowerFlow.lean`.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -497,8 +497,8 @@ A `vibration-frequency` certificate claims that every natural circular
 frequency `ω` of `M ẍ + K x = 0` satisfies `ω² ≥ λ`, i.e. every natural
 frequency `f = ω / 2π ≥ √λ / 2π`. Schema:
 [`schemas/vibration-frequency.schema.json`](../schemas/vibration-frequency.schema.json);
-authoritative definitions: `EngFacts/Mechanical/Vibration/Linear.lean`,
-`EngFacts/Cert/Mechanical/Vibration/Frequency.lean`.
+authoritative definitions: `Englib/Mechanical/Vibration/Linear.lean`,
+`Englib/Cert/Mechanical/Vibration/Frequency.lean`.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -515,7 +515,7 @@ for every real mode `K φ = μ M φ`, `φ ≠ 0`: `λ ≤ μ = ω²`
 **Two-sided bound** (optional `trialVector` `φ`, `φᵀ M φ > 0`): the checker
 computes `μ = R(φ) = φᵀ K φ / φᵀ M φ` exactly, and Lean proves that `λ` and every
 other Rayleigh lower bound are at most `μ` (`VerifiedFrequency.bound_le_upper`).
-By the classical Rayleigh–Ritz theorem (**not formalised** in EngFacts), the
+By the classical Rayleigh–Ritz theorem (**not formalised** in Englib), the
 smallest `ω²` is the greatest Rayleigh lower bound, hence
 `ω₁² ∈ [λ, μ]` and `T₁ ∈ [2π/√μ, 2π/√λ]`. `frequency_certificate(M, K,
 trial_iterations=4)` adds a trial vector from exact inverse iteration.
@@ -537,8 +537,8 @@ covered), and says nothing about response amplitudes or damping.
 A `vibration-decay` certificate claims that every free vibration of
 `M ẍ + C ẋ + K x = 0` decays at least like `e^{−α t}`. Schema:
 [`schemas/vibration-decay.schema.json`](../schemas/vibration-decay.schema.json);
-authoritative definitions: `EngFacts/Mechanical/Vibration/Decay.lean`,
-`EngFacts/Cert/Mechanical/Vibration/Decay.lean`.
+authoritative definitions: `Englib/Mechanical/Vibration/Decay.lean`,
+`Englib/Cert/Mechanical/Vibration/Decay.lean`.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -563,8 +563,8 @@ few percent of the true decay rate of the slowest mode.
 A `forced-vibration` certificate claims the steady-state response of
 `M ẍ + C ẋ + K x = F cos(Ω t)` and a bound on every displacement amplitude.
 Schema: [`schemas/forced-vibration.schema.json`](../schemas/forced-vibration.schema.json);
-authoritative definitions: `EngFacts/Mechanical/Vibration/Forced.lean`,
-`EngFacts/Cert/Mechanical/Vibration/Forced.lean`.
+authoritative definitions: `Englib/Mechanical/Vibration/Forced.lean`,
+`Englib/Cert/Mechanical/Vibration/Forced.lean`.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -603,8 +603,8 @@ A `static-equilibrium` certificate claims that applied loads and support
 reactions balance: the form of the global equilibrium check of a 3D frame
 load combination. Schema:
 [`schemas/static-equilibrium.schema.json`](../schemas/static-equilibrium.schema.json);
-authoritative definitions: `EngFacts/Mechanical/Statics/Wrench.lean`,
-`EngFacts/Cert/Mechanical/Statics/Equilibrium.lean`.
+authoritative definitions: `Englib/Mechanical/Statics/Wrench.lean`,
+`Englib/Cert/Mechanical/Statics/Equilibrium.lean`.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -628,8 +628,8 @@ deformations, or the load model.
 A `k-eff-bounds` certificate brackets `k` in the discrete criticality problem
 `F φ = k M φ`. Schema:
 [`schemas/k-eff-bounds.schema.json`](../schemas/k-eff-bounds.schema.json);
-authoritative definitions: `EngFacts/Mechanical/Nuclear/KEff.lean`,
-`EngFacts/Cert/Mechanical/Nuclear/KEff.lean`.
+authoritative definitions: `Englib/Mechanical/Nuclear/KEff.lean`,
+`Englib/Cert/Mechanical/Nuclear/KEff.lean`.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -652,9 +652,9 @@ bound … not proved`, `upper bound … not proved`.
 A `k-eff-validation` certificate gives a program, its benchmarks with their
 parameters, and a calculation. Schema:
 [`schemas/k-eff-validation.schema.json`](../schemas/k-eff-validation.schema.json);
-authoritative definitions: `EngFacts/Core/Validity.lean`,
-`EngFacts/Mechanical/Nuclear/Validation.lean`,
-`EngFacts/Cert/Mechanical/Nuclear/Validation.lean`.
+authoritative definitions: `Englib/Core/Validity.lean`,
+`Englib/Mechanical/Nuclear/Validation.lean`,
+`Englib/Cert/Mechanical/Nuclear/Validation.lean`.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -680,8 +680,8 @@ bias …`, `k with uncertainty is not below 1 …`.
 A `core-cooling` certificate gives `cladding` (°C), `oxidation` and `hydrogen`
 (fractions), with `country` and `law`. Schema:
 [`schemas/core-cooling.schema.json`](../schemas/core-cooling.schema.json); definitions:
-`EngFacts/Mechanical/Nuclear/CoreCooling.lean`,
-`EngFacts/Cert/Mechanical/Nuclear/CoreCooling.lean`. Transcribed so far: `US`,
+`Englib/Mechanical/Nuclear/CoreCooling.lean`,
+`Englib/Cert/Mechanical/Nuclear/CoreCooling.lean`. Transcribed so far: `US`,
 `10-cfr-50.46-v1` (a regulation), and `FR`, `technical-guidelines-2000-surge-line-v1` (a
 guide, for one accident, whose limits are strict: 1200 °C is refused). Coolable geometry and long-term cooling remain evidence; the calculation
 itself is not checked.
@@ -692,8 +692,8 @@ A `steam-generator` certificate gives `flow` (heat capacity flow), `conductance`
 `saturation` and `needed` (heat), in consistent units, with `tests` (a list of lists of named
 parameters) and `conditions` (other parameters of the use). Schema:
 [`schemas/steam-generator.schema.json`](../schemas/steam-generator.schema.json); definitions:
-`EngFacts/Mechanical/Nuclear/SteamGenerator.lean`,
-`EngFacts/Cert/Mechanical/Nuclear/SteamGenerator.lean`.
+`Englib/Mechanical/Nuclear/SteamGenerator.lean`,
+`Englib/Cert/Mechanical/Nuclear/SteamGenerator.lean`.
 
 **Range.** `flow`, `conductance`, `hot` and `saturation` are compared with the tests using the
 values of the calculation; `conditions` may add parameters but not replace these. Every
@@ -708,8 +708,8 @@ A `containment` certificate gives, in SI units, `volume`, `airPressure` and `des
 (absolute), `airTemperature` and `temperature` (K), `steamConstant`, `steam` (kg), with `tests`
 and `conditions` as above. Schema:
 [`schemas/containment.schema.json`](../schemas/containment.schema.json); definitions:
-`EngFacts/Mechanical/Nuclear/Containment.lean`,
-`EngFacts/Cert/Mechanical/Nuclear/Containment.lean`.
+`Englib/Mechanical/Nuclear/Containment.lean`,
+`Englib/Cert/Mechanical/Nuclear/Containment.lean`.
 
 **Range.** `volume` and `steam` are always compared with the tests; the temperature only if the
 tests record it, as a condition.
@@ -724,8 +724,8 @@ design one, if evidence shows that in range the model does not underestimate it.
 `reached3Degraded` and `test` (pressures above atmosphere, same unit), `years`, `flaws`
 (load factors). Schemas: [`schemas/nuclear-steel.schema.json`](../schemas/nuclear-steel.schema.json),
 [`schemas/main-circuit.schema.json`](../schemas/main-circuit.schema.json); definitions:
-`EngFacts/Mechanical/Nuclear/PressureEquipment.lean`,
-`EngFacts/Cert/Mechanical/Nuclear/PressureEquipment.lean`.
+`Englib/Mechanical/Nuclear/PressureEquipment.lean`,
+`Englib/Cert/Mechanical/Nuclear/PressureEquipment.lean`.
 
 Transcribed so far: `FR`, `arrete-2015-12-30-n1-ferritic-v1` and `arrete-1999-11-10-v1`. The scope
 of these rules, the measurements, inspections and other duties remain evidence.
@@ -736,8 +736,8 @@ A `worker-dose` certificate gives the monthly doses of a worker and claims
 that they respect a regulation. The country is a parameter; only France is
 transcribed so far (Code du travail, R. 4451-6 to R. 4451-8). Schema:
 [`schemas/worker-dose.schema.json`](../schemas/worker-dose.schema.json);
-authoritative definitions: `EngFacts/Mechanical/Nuclear/DoseLimits.lean`,
-`EngFacts/Cert/Mechanical/Nuclear/WorkerDose.lean`.
+authoritative definitions: `Englib/Mechanical/Nuclear/DoseLimits.lean`,
+`Englib/Cert/Mechanical/Nuclear/WorkerDose.lean`.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -768,8 +768,8 @@ be below 1 mSv`.
 A `cash-flow` certificate states rational cash flows (end of periods
 `0, 1, …`), and optionally a discount rate and an IRR bracket. Schema:
 [`schemas/cash-flow.schema.json`](../schemas/cash-flow.schema.json);
-authoritative definitions: `EngFacts/Economics/DiscountedCashFlow.lean`,
-`EngFacts/Cert/Economics/CashFlow.lean`.
+authoritative definitions: `Englib/Economics/DiscountedCashFlow.lean`,
+`Englib/Cert/Economics/CashFlow.lean`.
 
 | Field | Type | Meaning |
 |---|---|---|

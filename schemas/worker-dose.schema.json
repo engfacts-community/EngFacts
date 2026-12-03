@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/engfacts-community/EngFacts/schemas/worker-dose.schema.json",
-  "title": "EngFacts worker dose certificate",
-  "description": "Structural shape only; doses in mSv, oldest month first, four lists of the same length. The limits are checked by engfacts-check; see docs/certificate-format.md.",
+  "$id": "https://github.com/englib-community/Englib/schemas/worker-dose.schema.json",
+  "title": "Englib worker dose certificate",
+  "description": "Structural shape only; doses in mSv, oldest month first, four lists of the same length. The limits are checked by englib-check; see docs/certificate-format.md.",
   "type": "object",
   "required": [
     "kind",

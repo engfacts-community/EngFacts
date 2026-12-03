@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/engfacts-community/EngFacts/schemas/forced-vibration.schema.json",
-  "title": "EngFacts forced-vibration (harmonic steady state) certificate",
-  "description": "Structural shape only. The steady-state equations and amplitude bounds are checked exactly by engfacts-check; see docs/certificate-format.md.",
+  "$id": "https://github.com/englib-community/Englib/schemas/forced-vibration.schema.json",
+  "title": "Englib forced-vibration (harmonic steady state) certificate",
+  "description": "Structural shape only. The steady-state equations and amplitude bounds are checked exactly by englib-check; see docs/certificate-format.md.",
   "type": "object",
   "required": [
     "kind",

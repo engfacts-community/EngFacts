@@ -7,7 +7,7 @@ labels: soundness
 
 <!-- These reports have the highest priority. Thank you. -->
 
-**Declaration(s)** (e.g. `EngFacts.Mesh.Equilibrium.force_balance`):
+**Declaration(s)** (e.g. `Englib.Mesh.Equilibrium.force_balance`):
 
 **What the statement says vs. what an engineer would reasonably read it as:**
 

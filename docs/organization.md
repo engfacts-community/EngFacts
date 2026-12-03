@@ -1,6 +1,6 @@
-# How EngFacts is organised
+# How Englib is organised
 
-EngFacts follows the conventions of [Mathlib](https://leanprover-community.github.io/contribute/index.html):
+Englib follows the conventions of [Mathlib](https://leanprover-community.github.io/contribute/index.html):
 one folder per field, small focused modules, a structured docstring at the
 top of every file, a docstring on every definition, and linters that CI
 enforces. This page is the map of the library and the rules for growing it.
@@ -22,26 +22,26 @@ The library has two layers and a set of domains.
 * **`Cert`: certificate checkers**, in a folder tree that mirrors the
   modules they check.
 
-Namespaces follow the objects (`EngFacts.Mesh`, `EngFacts.StateSpace`,
-`EngFacts.LinearVibration`), not the folders, as in Mathlib: moving a file
+Namespaces follow the objects (`Englib.Mesh`, `Englib.StateSpace`,
+`Englib.LinearVibration`), not the folders, as in Mathlib: moving a file
 changes its import path, never the names of its declarations.
 
 ### Domains
 
 | Folder | FORD field | Contents | Since |
 |---|---|---|---|
-| `EngFacts/Civil/` | 2.1 Civil engineering | `Truss/`: pin-jointed trusses (meshes, supports, equilibrium, statics matrix and virtual work, stability and determinacy, assembly sequences, member strength and Euler buckling); `Steel/`: Eurocode 3 clauses (`EN1993Compression`); `Hydraulic/`: water distribution networks (`PipeNetwork`: continuity, head loss, mass and power balance) | v0.2 |
-| `EngFacts/Electrical/` | 2.2 Electrical, electronic and information engineering | `Power/`: transmission grids, DC power flow, line limits, N−1 security for line and generator outages (`DCPowerFlow`); `Control/`: automation and control systems, i.e. interconnections (`Feedback`) and sampled-data loops with a computation delay (`Delay`) | v0.2 |
-| `EngFacts/Mechanical/` | 2.3 Mechanical engineering | `Statics/`: rigid-body statics, wrench systems (`Wrench`); `Nuclear/`: reactor physics (`Multiplication`, `KEff`, `PointKinetics`, `Xenon`, `FuelUse`), heat (`FuelRod`, `DecayHeat`), `Shielding`, `Validation` against experiments (`PublishedBenchmarks`, `ThermalBenchmarks`, `LatticeBenchmarks`, `RodBenchmarks`, `ContainmentTests`), the rest of the plant (`Plant`, `SteamGenerator`, `Containment`, `PressureEquipment`), regulations by country (`CoreDesign`, `CriticalitySafety`, `CoreCooling`, `DoseLimits`); `Thermal/`: heat cycles (`HeatCycle`); `Pressure/`: thin vessels (`ThinVessel`); `Vibration/`: linear vibrations, natural frequencies (`Linear`), harmonic response (`Forced`), decay rates (`Decay`) | v0.3 |
-| `EngFacts/Chemical/` | 2.4 Chemical engineering | reaction stoichiometry: element balance, conservation of mass, extent of reaction (`Stoichiometry`) | v0.4 |
-| `EngFacts/Materials/` | 2.5 Materials engineering | composites: Voigt and Reuss bounds, rule of mixtures (`Composites`) | v0.4 |
-| `EngFacts/Medical/` | 2.6 Medical engineering | pharmacokinetics of repeated dosing, accumulation bound (`Pharmacokinetics`) | v0.4 |
-| `EngFacts/Environmental/` | 2.7 Environmental engineering | treatment trains: removal in series, log removal values (`Treatment`) | v0.4 |
-| `EngFacts/EnvironmentalBiotech/` | 2.8 Environmental biotechnology | chemostat with Monod kinetics: steady state and washout (`Chemostat`) | v0.4 |
-| `EngFacts/IndustrialBiotech/` | 2.9 Industrial biotechnology | enzyme kinetics: Michaelis–Menten, Lineweaver–Burk, competitive inhibition (`EnzymeKinetics`) | v0.4 |
-| `EngFacts/Nanotechnology/` | 2.10 Nano-technology | size effects: quantum confinement, surface-to-volume ratio (`SizeEffects`) | v0.4 |
-| `EngFacts/Other/` | 2.11 Other engineering and technologies | `Food/`: thermal processing, D, z and F values (`ThermalProcessing`) | v0.4 |
-| `EngFacts/Economics/` | 5.2 Economics and business | engineering economics: discounted cash flow, NPV, IRR (`DiscountedCashFlow`) | v0.3 |
+| `Englib/Civil/` | 2.1 Civil engineering | `Truss/`: pin-jointed trusses (meshes, supports, equilibrium, statics matrix and virtual work, stability and determinacy, assembly sequences, member strength and Euler buckling); `Steel/`: Eurocode 3 clauses (`EN1993Compression`); `Hydraulic/`: water distribution networks (`PipeNetwork`: continuity, head loss, mass and power balance) | v0.2 |
+| `Englib/Electrical/` | 2.2 Electrical, electronic and information engineering | `Power/`: transmission grids, DC power flow, line limits, N−1 security for line and generator outages (`DCPowerFlow`); `Control/`: automation and control systems, i.e. interconnections (`Feedback`) and sampled-data loops with a computation delay (`Delay`) | v0.2 |
+| `Englib/Mechanical/` | 2.3 Mechanical engineering | `Statics/`: rigid-body statics, wrench systems (`Wrench`); `Nuclear/`: reactor physics (`Multiplication`, `KEff`, `PointKinetics`, `Xenon`, `FuelUse`), heat (`FuelRod`, `DecayHeat`), `Shielding`, `Validation` against experiments (`PublishedBenchmarks`, `ThermalBenchmarks`, `LatticeBenchmarks`, `RodBenchmarks`, `ContainmentTests`), the rest of the plant (`Plant`, `SteamGenerator`, `Containment`, `PressureEquipment`), regulations by country (`CoreDesign`, `CriticalitySafety`, `CoreCooling`, `DoseLimits`); `Thermal/`: heat cycles (`HeatCycle`); `Pressure/`: thin vessels (`ThinVessel`); `Vibration/`: linear vibrations, natural frequencies (`Linear`), harmonic response (`Forced`), decay rates (`Decay`) | v0.3 |
+| `Englib/Chemical/` | 2.4 Chemical engineering | reaction stoichiometry: element balance, conservation of mass, extent of reaction (`Stoichiometry`) | v0.4 |
+| `Englib/Materials/` | 2.5 Materials engineering | composites: Voigt and Reuss bounds, rule of mixtures (`Composites`) | v0.4 |
+| `Englib/Medical/` | 2.6 Medical engineering | pharmacokinetics of repeated dosing, accumulation bound (`Pharmacokinetics`) | v0.4 |
+| `Englib/Environmental/` | 2.7 Environmental engineering | treatment trains: removal in series, log removal values (`Treatment`) | v0.4 |
+| `Englib/EnvironmentalBiotech/` | 2.8 Environmental biotechnology | chemostat with Monod kinetics: steady state and washout (`Chemostat`) | v0.4 |
+| `Englib/IndustrialBiotech/` | 2.9 Industrial biotechnology | enzyme kinetics: Michaelis–Menten, Lineweaver–Burk, competitive inhibition (`EnzymeKinetics`) | v0.4 |
+| `Englib/Nanotechnology/` | 2.10 Nano-technology | size effects: quantum confinement, surface-to-volume ratio (`SizeEffects`) | v0.4 |
+| `Englib/Other/` | 2.11 Other engineering and technologies | `Food/`: thermal processing, D, z and F values (`ThermalProcessing`) | v0.4 |
+| `Englib/Economics/` | 5.2 Economics and business | engineering economics: discounted cash flow, NPV, IRR (`DiscountedCashFlow`) | v0.3 |
 
 Every second-level field of FORD 2 (Engineering and technology), 2.1 to
 2.11, has a folder with at least one real module; the folder names are
@@ -54,7 +54,7 @@ topic (`Other/Food/`).
 Inside a domain, subfolders name engineering topics (`Truss`, `Power`,
 `Vibration`). FORD fixes only the fields (Table 2.2 of the Frascati Manual),
 not the topics inside them, so placing a topic that could fit several fields
-is an EngFacts decision, recorded here:
+is an Englib decision, recorded here:
 
 | Topic | Field | Why |
 |---|---|---|
@@ -134,7 +134,7 @@ Checked in CI by `scripts/check_layers.py`:
   FORD code.
 
 Import the specific Mathlib files you need, never `import Mathlib`.
-`EngFacts.lean` imports every module. It is generated: run
+`Englib.lean` imports every module. It is generated: run
 `python3 scripts/mk_all.py` after adding a file (CI checks it with
 `--check`).
 
@@ -162,7 +162,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Your Name
 -/
 import Mathlib.Data.Matrix.Basic
-import EngFacts.Core.Graph
+import Englib.Core.Graph
 
 /-!
 # Title in plain engineering language
@@ -218,8 +218,8 @@ Rules, all checked or reviewed:
 | this page | layout and conventions for contributors |
 | [roadmap](roadmap.md), [state of the art](state-of-the-art.md) | where the project is going and why |
 | [references.bib](references.bib) | bibliography of the library and of the paper |
-| module docstrings | the authoritative description of each module, browsable in the [API reference](https://engfacts-community.github.io/EngFacts/docs/) |
+| module docstrings | the authoritative description of each module, browsable in the [API reference](https://englib-community.github.io/Englib/docs/) |
 
-The website (<https://engfacts-community.github.io/EngFacts/>) is built from these
+The website (<https://englib-community.github.io/Englib/>) is built from these
 files by `scripts/build_site.py` and the `Docs` workflow, which also runs
 doc-gen4 on every push to `main`.

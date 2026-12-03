@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Check the layout and layering of EngFacts (see docs/organization.md).
+"""Check the layout and layering of Englib (see docs/organization.md).
 
-Layout: every top-level folder of ``EngFacts/`` is either a layer (``Core``,
+Layout: every top-level folder of ``Englib/`` is either a layer (``Core``,
 ``Cert``) or a domain registered below with its OECD Fields of Research and
 Development (FORD) code. A new domain must be added here, and to the table
 in docs/organization.md, before its first module lands.
 
-Layering (on the ``import EngFacts.*`` lines of every module):
+Layering (on the ``import Englib.*`` lines of every module):
 
 * ``Core`` imports ``Core`` only;
 * a domain imports ``Core`` and modules of the same domain only (shared
   material moves to ``Core`` when a second domain needs it);
 * ``Cert/<path>`` checks modules under ``<path>``: it imports ``Cert.Basic``,
   checkers of the same domain, ``Core`` and any domain;
-* nothing outside ``Cert`` imports ``Cert``; ``EngFacts.lean`` is exempt.
+* nothing outside ``Cert`` imports ``Cert``; ``Englib.lean`` is exempt.
 
 Also checks that ``Cert/`` mirrors the source tree: each folder under
 ``Cert/`` (other than ``Basic``) exists outside ``Cert/``.
@@ -28,7 +28,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LIB = ROOT / "EngFacts"
+LIB = ROOT / "Englib"
 
 #: Domains: folder -> (FORD code, FORD field). OECD, Frascati Manual 2015, Table 2.2.
 DOMAINS = {
@@ -47,18 +47,18 @@ DOMAINS = {
 }
 LAYERS = {"Core", "Cert"}
 
-IMPORT = re.compile(r"^import\s+EngFacts\.([\w.]+)", re.M)
+IMPORT = re.compile(r"^import\s+Englib\.([\w.]+)", re.M)
 
 
 def main() -> int:
     errors: list[str] = []
     for d in sorted(p.name for p in LIB.iterdir() if p.is_dir()):
         if d not in DOMAINS and d not in LAYERS:
-            errors.append(f"EngFacts/{d}/: unknown top-level folder; register it with its FORD code "
+            errors.append(f"Englib/{d}/: unknown top-level folder; register it with its FORD code "
                           "in scripts/check_layers.py and docs/organization.md")
     for f in sorted(LIB.rglob("*.lean")):
         rel = f.relative_to(LIB).with_suffix("").parts
-        mod = "EngFacts." + ".".join(rel)
+        mod = "Englib." + ".".join(rel)
         top = rel[0]
         for imp in IMPORT.findall(f.read_text(encoding="utf-8")):
             it = imp.split(".")[0]
@@ -69,12 +69,12 @@ def main() -> int:
                                        or imp.split(".")[1] == rel[1]))
             )
             if not ok:
-                errors.append(f"{mod} imports EngFacts.{imp}: not allowed by the layering")
+                errors.append(f"{mod} imports Englib.{imp}: not allowed by the layering")
         if top == "Cert" and len(rel) > 2:
             mirror = LIB.joinpath(*rel[1:-1])
             if not mirror.is_dir():
                 errors.append(f"{mod}: Cert/ must mirror the source tree, but "
-                              f"EngFacts/{'/'.join(rel[1:-1])}/ does not exist")
+                              f"Englib/{'/'.join(rel[1:-1])}/ does not exist")
     for e in errors:
         print(e)
     if not errors:

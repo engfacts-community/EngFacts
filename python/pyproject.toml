@@ -3,13 +3,13 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "engfacts-cert"
+name = "englib-cert"
 version = "0.4.0"
-description = "Produce EngFacts certificates (exact rational JSON) for the Lean checker"
+description = "Produce Englib certificates (exact rational JSON) for the Lean checker"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
-authors = [{ name = "Alter Ego Engineering and the EngFacts contributors" }]
+authors = [{ name = "Alter Ego Engineering and the Englib contributors" }]
 keywords = ["certificate", "formal verification", "Lean", "structural engineering",
             "control", "power systems", "vibration"]
 classifiers = [
@@ -20,8 +20,8 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://engfacts-community.github.io/EngFacts/"
-Source = "https://github.com/engfacts-community/EngFacts"
+Homepage = "https://englib-community.github.io/Englib/"
+Source = "https://github.com/englib-community/Englib"
 
 [tool.setuptools]
-packages = ["engfacts_cert"]
+packages = ["englib_cert"]

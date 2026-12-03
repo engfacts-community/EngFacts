@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/engfacts-community/EngFacts/schemas/dlti-lyapunov.schema.json",
-  "title": "EngFacts Lyapunov certificate for x[k+1] = A x[k]",
-  "description": "Structural shape only. Sizes and the exact identities are checked by engfacts-check; see docs/certificate-format.md.",
+  "$id": "https://github.com/englib-community/Englib/schemas/dlti-lyapunov.schema.json",
+  "title": "Englib Lyapunov certificate for x[k+1] = A x[k]",
+  "description": "Structural shape only. Sizes and the exact identities are checked by englib-check; see docs/certificate-format.md.",
   "type": "object",
   "required": [
     "kind",

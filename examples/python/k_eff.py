@@ -20,8 +20,8 @@ import json
 import sys
 from fractions import Fraction as F
 
-import _engfacts_path  # noqa: F401  (repository copy of the library)
-from engfacts_cert import ENGFACTS_HOME, check, k_eff_certificate
+import _englib_path  # noqa: F401  (repository copy of the library)
+from englib_cert import ENGLIB_HOME, check, k_eff_certificate
 
 # Invented two-group data (cm): diffusion, absorption, scattering, production.
 D = (F(13, 10), F(4, 10))
@@ -70,11 +70,11 @@ def main() -> int:
     verdicts = [r.verdict for r in results[:2]]
     ok_all &= verdicts == ["subcritical", "supercritical"]
     if "--write" in sys.argv:
-        out = ENGFACTS_HOME / "examples" / "certificates"
+        out = ENGLIB_HOME / "examples" / "certificates"
         for prefix, certs in (("valid", good), ("invalid", bad)):
             for name, c in certs.items():
                 (out / f"{prefix}_keff_{name}.json").write_text(json.dumps(c, indent=1) + "\n")
-        print(f"\nwrote certificates to {out.relative_to(ENGFACTS_HOME)}/")
+        print(f"\nwrote certificates to {out.relative_to(ENGLIB_HOME)}/")
     print("\nall results as expected" if ok_all else "\nUNEXPECTED RESULT")
     return 0 if ok_all else 1
 

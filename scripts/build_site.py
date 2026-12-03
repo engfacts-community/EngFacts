@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the static homepage of the EngFacts website into `site/`.
+"""Build the static homepage of the Englib website into `site/`.
 
     pip install markdown
     python3 scripts/build_site.py [--out site]
@@ -23,7 +23,7 @@ from pathlib import Path
 import markdown
 
 ROOT = Path(__file__).resolve().parents[1]
-REPO = "https://github.com/engfacts-community/EngFacts"
+REPO = "https://github.com/englib-community/Englib"
 
 PAGES = {  # source -> (output, navigation title or None)
     "README.md": ("index.html", "Home"),
@@ -76,8 +76,8 @@ def rewrite_link(target: str, source: str) -> str:
     suffix = f"#{anchor}" if anchor else ""
     if rel in PAGES:
         return PAGES[rel][0] + suffix
-    if rel == "docs/paper/engfacts.pdf":
-        return "engfacts.pdf"
+    if rel == "docs/paper/englib.pdf":
+        return "englib.pdf"
     kind = "tree" if resolved.is_dir() else "blob"
     return f"{REPO}/{kind}/main/{rel}{suffix}"
 
@@ -85,7 +85,7 @@ def rewrite_link(target: str, source: str) -> str:
 def render(source: str) -> tuple[str, str]:
     text = (ROOT / source).read_text(encoding="utf-8")
     title_match = re.search(r"^# (.+)$", text, re.M)
-    title = title_match.group(1).strip() if title_match else "EngFacts"
+    title = title_match.group(1).strip() if title_match else "Englib"
     body = markdown.markdown(text, extensions=["tables", "fenced_code", "toc", "sane_lists"])
     body = re.sub(r'(href|src)="([^"]+)"',
                   lambda m: f'{m.group(1)}="{html.escape(rewrite_link(html.unescape(m.group(2)), source))}"',
@@ -95,15 +95,15 @@ def render(source: str) -> tuple[str, str]:
 
 def page(title: str, body: str) -> str:
     nav = "".join(f'<a href="{out}">{name}</a>' for out, name in PAGES.values() if name)
-    nav += '<a href="docs/index.html">API reference</a><a href="engfacts.pdf">Paper (PDF)</a>'
+    nav += '<a href="docs/index.html">API reference</a><a href="englib.pdf">Paper (PDF)</a>'
     nav += f'<a href="{REPO}">GitHub</a>'
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(title if title == "EngFacts" else title + " · EngFacts")}</title><style>{CSS}</style></head>
+<title>{html.escape(title if title == "Englib" else title + " · Englib")}</title><style>{CSS}</style></head>
 <body><nav>{nav}</nav><main>
 {body}
-</main><footer>EngFacts · Apache License 2.0 · created by Luca Dall'Olio, maintained by
+</main><footer>Englib · Apache License 2.0 · created by Luca Dall'Olio, maintained by
 Alter Ego Engineering and the community ·
 <a href="disclaimer.html">read the disclaimer before relying on any result</a></footer>
 </body></html>
@@ -118,9 +118,9 @@ def main() -> int:
     for source, (target, _) in PAGES.items():
         title, body = render(source)
         (out / target).write_text(page(title, body), encoding="utf-8")
-    pdf = ROOT / "docs" / "paper" / "engfacts.pdf"
+    pdf = ROOT / "docs" / "paper" / "englib.pdf"
     if pdf.exists():
-        shutil.copy(pdf, out / "engfacts.pdf")
+        shutil.copy(pdf, out / "englib.pdf")
     (out / ".nojekyll").write_text("")
     print(f"homepage written to {out}/ ({len(PAGES)} pages)")
     return 0

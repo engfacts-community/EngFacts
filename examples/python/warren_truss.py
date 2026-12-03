@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Solve a Warren truss exactly, emit an EngFacts certificate, and check it in Lean.
+"""Solve a Warren truss exactly, emit an Englib certificate, and check it in Lean.
 
 Usage:  python3 warren_truss.py [PANELS]
 
@@ -11,8 +11,8 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
-import _engfacts_path  # noqa: F401  (repository copy of the library)
-from engfacts_cert import check, solve_exact, to_certificate, warren_truss
+import _englib_path  # noqa: F401  (repository copy of the library)
+from englib_cert import check, solve_exact, to_certificate, warren_truss
 
 
 def main() -> int:

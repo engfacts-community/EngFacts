@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/engfacts-community/EngFacts/schemas/main-circuit.schema.json",
-  "title": "EngFacts main circuit certificate",
+  "$id": "https://github.com/englib-community/Englib/schemas/main-circuit.schema.json",
+  "title": "Englib main circuit certificate",
   "description": "Structural shape only; see docs/certificate-format.md.",
   "type": "object",
   "required": [

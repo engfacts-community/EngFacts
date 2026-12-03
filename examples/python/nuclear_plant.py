@@ -15,8 +15,8 @@ import json
 import sys
 from fractions import Fraction as F
 
-import _engfacts_path  # noqa: F401  (repository copy of the library)
-from engfacts_cert import (ENGFACTS_HOME, check, containment_certificate,
+import _englib_path  # noqa: F401  (repository copy of the library)
+from englib_cert import (ENGLIB_HOME, check, containment_certificate,
                            main_circuit_certificate, nuclear_steel_certificate,
                            steam_generator_certificate)
 
@@ -78,11 +78,11 @@ def main() -> int:
         print(f"{name:44s} {res.verdict if res.ok else 'REFUSED: ' + str(res.error)}")
         ok_all &= res.ok != name.startswith("(should fail)")
     if "--write" in sys.argv:
-        out = ENGFACTS_HOME / "examples" / "certificates"
+        out = ENGLIB_HOME / "examples" / "certificates"
         for prefix, certs in (("valid", good), ("invalid", bad)):
             for name, c in certs.items():
                 (out / f"{prefix}_{name}.json").write_text(json.dumps(c, indent=1) + "\n")
-        print(f"\nwrote certificates to {out.relative_to(ENGFACTS_HOME)}/")
+        print(f"\nwrote certificates to {out.relative_to(ENGLIB_HOME)}/")
     print("\nall results as expected" if ok_all else "\nUNEXPECTED RESULT")
     return 0 if ok_all else 1
 

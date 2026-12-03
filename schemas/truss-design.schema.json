@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/engfacts-community/EngFacts/schemas/truss-design.schema.json",
-  "title": "EngFacts truss design certificate (equilibrium, member strength, buckling)",
+  "$id": "https://github.com/englib-community/Englib/schemas/truss-design.schema.json",
+  "title": "Englib truss design certificate (equilibrium, member strength, buckling)",
   "description": "A truss-equilibrium certificate plus member properties and a buckling safety factor. Structural shape only; see docs/certificate-format.md.",
   "type": "object",
   "required": [

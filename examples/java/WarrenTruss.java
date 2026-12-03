@@ -1,4 +1,4 @@
-// EngFacts certificates from Java: exact rational producers, Lean check.
+// Englib certificates from Java: exact rational producers, Lean check.
 //
 //   java WarrenTruss.java [PANELS]        (Java 17+ single-file launch)
 //
@@ -248,7 +248,7 @@ public final class WarrenTruss {
 
   /**
    * Greedy Henneberg-type assembly, same search as assembly_sequence in
-   * examples/python/engfacts_cert.py: from the ground (fixed directions =
+   * examples/python/englib_cert.py: from the ground (fixed directions =
    * supports) or, with rigidBase, relative to d(d+1)/2 base directions.
    * Returns the JSON fragment ,"assembly":[...] (and ,"base":[...]) or null.
    */
@@ -431,7 +431,7 @@ public final class WarrenTruss {
   }
 
   static int check(String root, String... files) throws IOException, InterruptedException {
-    List<String> cmd = new ArrayList<>(List.of(root + "/scripts/engfacts-check"));
+    List<String> cmd = new ArrayList<>(List.of(root + "/scripts/englib-check"));
     cmd.addAll(Arrays.asList(files));
     Process p = new ProcessBuilder(cmd).inheritIO().start();
     return p.waitFor();
@@ -439,7 +439,7 @@ public final class WarrenTruss {
 
   public static void main(String[] args) throws Exception {
     int panels = args.length > 0 ? Integer.parseInt(args[0]) : 4;
-    String root = System.getenv().getOrDefault("ENGFACTS_HOME", "../..");
+    String root = System.getenv().getOrDefault("ENGLIB_HOME", "../..");
     Truss t = warren(panels, -10);
     Object[] sol = solve(t);
     Rat[] q = (Rat[]) sol[0];

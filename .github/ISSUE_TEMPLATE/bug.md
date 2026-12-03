@@ -11,4 +11,4 @@ labels: bug
 
 **How to reproduce** (commands; attach the certificate if relevant):
 
-**Environment:** OS, `lean --version`, EngFacts commit:
+**Environment:** OS, `lean --version`, Englib commit:

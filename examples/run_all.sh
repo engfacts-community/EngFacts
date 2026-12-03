@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run every EngFacts example and check expected outcomes.
+# Run every Englib example and check expected outcomes.
 #
 #   examples/run_all.sh            # all languages that are installed
 #   SKIP="java rust" examples/run_all.sh
@@ -8,8 +8,8 @@
 # Languages whose toolchain is missing are skipped (reported, not failed).
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-export ENGFACTS_HOME="$(cd "$HERE/.." && pwd)"
-CHECK="$ENGFACTS_HOME/scripts/engfacts-check"
+export ENGLIB_HOME="$(cd "$HERE/.." && pwd)"
+CHECK="$ENGLIB_HOME/scripts/englib-check"
 SKIP="${SKIP:-}"
 fail=0; summary=()
 

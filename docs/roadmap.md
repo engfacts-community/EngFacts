@@ -63,7 +63,7 @@
   bounds (done).
 - Economics: NPV/IRR certificates (done: `Economics.DiscountedCashFlow`,
   kind `cash-flow`).
-- Packaging: `engfacts-cert` Python package and a reusable GitHub Action
+- Packaging: `englib-cert` Python package and a reusable GitHub Action
   (done).
 - Mechanics: first module (done: `Mechanical.Vibration.Linear`, energy
   balance and natural-frequency certificates, kind `vibration-frequency`);
@@ -137,6 +137,6 @@ See [state-of-the-art.md](state-of-the-art.md) §9. In short:
 - **Units**: connect `Quantity` to Civil (typed loads and coordinates).
 - **Tooling**: migrate to the Lean module system (`module`, `public import`,
   `@[expose]`), CI (GitHub Actions with `lake exe cache get`), doc-gen4.
-- **SciLean**: add `EngFacts.Bridge.SciLean` once a SciLean release targets
+- **SciLean**: add `Englib.Bridge.SciLean` once a SciLean release targets
   the same Lean toolchain as Mathlib. Requires system BLAS
   (`libopenblas-dev`).

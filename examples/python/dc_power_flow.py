@@ -35,8 +35,8 @@ import json
 import sys
 from fractions import Fraction as F
 
-import _engfacts_path  # noqa: F401  (repository copy of the library)
-from engfacts_cert import ENGFACTS_HOME, DCGrid, check, dc_power_flow, dc_power_flow_certificate, line_flows
+import _englib_path  # noqa: F401  (repository copy of the library)
+from englib_cert import ENGLIB_HOME, DCGrid, check, dc_power_flow, dc_power_flow_certificate, line_flows
 
 # (from, to, reactance x [p.u.], limit [p.u.])
 LINES = [(0, 1, F(281, 10000), F(5)), (0, 3, F(304, 10000), F(4)), (0, 4, F(64, 10000), F(5)),
@@ -104,12 +104,12 @@ def main() -> int:
         print(f"{name:30s} {status}")
         ok_all &= res.ok == expected
     if "--write" in sys.argv:
-        out = ENGFACTS_HOME / "examples" / "certificates"
+        out = ENGLIB_HOME / "examples" / "certificates"
         for name, c in certs.items():
             (out / f"valid_dcflow_{name}.json").write_text(json.dumps(c, indent=1) + "\n")
         for name, c in bad.items():
             (out / f"invalid_dcflow_{name}.json").write_text(json.dumps(c, indent=1) + "\n")
-        print(f"\nwrote certificates to {out.relative_to(ENGFACTS_HOME)}/")
+        print(f"\nwrote certificates to {out.relative_to(ENGLIB_HOME)}/")
     print("\nall results as expected" if ok_all else "\nUNEXPECTED RESULT")
     return 0 if ok_all else 1
 

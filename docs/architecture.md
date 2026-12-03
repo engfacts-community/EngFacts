@@ -2,7 +2,7 @@
 
 ## Dependency graph
 
-Module paths below are relative to `EngFacts/`; see
+Module paths below are relative to `Englib/`; see
 [organization.md](organization.md) for the layout and its rules.
 
 ```
@@ -29,7 +29,7 @@ Cert (mirrors the tree above)
            Mechanical.Statics.Equilibrium, Mechanical.Vibration.{Frequency, Forced, Decay},
            Economics.CashFlow
 
-CheckCert.lean (run by scripts/engfacts-check) imports all Cert.* checkers.
+CheckCert.lean (run by scripts/englib-check) imports all Cert.* checkers.
 ```
 
 The layering is checked in CI by `scripts/check_layers.py`.
@@ -41,7 +41,7 @@ never `import Mathlib`.
 ## Kinds of claim
 
 Engineering builds on mathematics and physics but is not reducible to them.
-EngFacts keeps three kinds of claim apart, and never turns one into another
+Englib keeps three kinds of claim apart, and never turns one into another
 without a theorem:
 
 | Claim | Example | What it rests on |
@@ -80,7 +80,7 @@ imperative solver ──► cert.json ──► Cert.verifyJson ──► Verifi
                                    diagnostics             (force_balance, ...)
 ```
 
-`scripts/engfacts-check` runs `CheckCert.lean` in the Lean interpreter
+`scripts/englib-check` runs `CheckCert.lean` in the Lean interpreter
 against the prebuilt `.olean` files (about 1.4–1.6 s per call on a GitHub-hosted
 runner, depending on its CPU; dominated by loading the environment, so pass many certificates per
 call; slower on older or busy machines).

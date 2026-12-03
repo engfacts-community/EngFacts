@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/engfacts-community/EngFacts/schemas/steam-generator.schema.json",
-  "title": "EngFacts steam generator certificate",
+  "$id": "https://github.com/englib-community/Englib/schemas/steam-generator.schema.json",
+  "title": "Englib steam generator certificate",
   "description": "Structural shape only; see docs/certificate-format.md.",
   "type": "object",
   "required": [

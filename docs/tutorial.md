@@ -6,7 +6,7 @@ This tutorial takes about 20 minutes. It assumes no prior Lean experience.
 
 ```bash
 curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh
-git clone https://github.com/engfacts-community/EngFacts && cd EngFacts
+git clone https://github.com/englib-community/Englib && cd Englib
 lake exe cache get     # downloads prebuilt Mathlib (~5 GB); never skip this
 lake build
 ```
@@ -17,9 +17,9 @@ infoview shows goals and errors live.
 ## 2. Check a certificate (no Lean knowledge needed)
 
 ```bash
-scripts/engfacts-check examples/certificates/valid_triangle.json
+scripts/englib-check examples/certificates/valid_triangle.json
 # OK   examples/certificates/valid_triangle.json  (nodes = 3, dim = 2, elements = 3)
-scripts/engfacts-check examples/certificates/invalid_equilibrium.json
+scripts/englib-check examples/certificates/invalid_equilibrium.json
 # FAIL examples/certificates/invalid_equilibrium.json: nodal equilibrium fails
 ```
 
@@ -33,10 +33,10 @@ and the reactions. The format is in [certificate-format.md](certificate-format.m
 cd examples/python && python3 warren_truss.py 6
 ```
 
-Read `python/engfacts_cert/__init__.py`: the only EngFacts-specific parts are
+Read `python/englib_cert/__init__.py`: the only Englib-specific parts are
 `to_certificate` (about 10 lines) and `check` (calls the CLI). Equivalent
 programs exist in C++, Fortran, Java and Rust under `examples/`. The notebook
-`EngFacts_truss_certificates.ipynb` shows how to certify a **floating-point**
+`Englib_truss_certificates.ipynb` shows how to certify a **floating-point**
 solution.
 
 ## 4. State and prove a fact in Lean
@@ -44,9 +44,9 @@ solution.
 Create `Scratch.lean` at the repository root:
 
 ```lean
-import EngFacts
+import Englib
 import Mathlib.LinearAlgebra.Matrix.Notation
-open EngFacts
+open Englib
 
 -- A two-bar truss: nodes (0,0), (2,0), (1,1); bars 0–2 and 1–2; no bottom chord.
 def m : Mesh 3 2 ℤ :=
@@ -83,9 +83,9 @@ Things to notice:
 ## 5. Control example
 
 ```lean
-import EngFacts
+import Englib
 import Mathlib.LinearAlgebra.Matrix.Notation
-open EngFacts
+open Englib
 
 def G : DLTI ℤ 2 1 1 where
   A := !![1, 1; 0, 1]
@@ -104,7 +104,7 @@ example (x y : Fin 2 → ℤ) (u v : ℕ → Fin 1 → ℤ) (k : ℕ) :
 
 ## 6. Where to go next
 
-* Read the statements in `EngFacts/Civil/Truss/Equilibrium.lean`: the docstrings
+* Read the statements in `Englib/Civil/Truss/Equilibrium.lean`: the docstrings
   explain the model and its limits.
 * [architecture.md](architecture.md) for the design and
   [roadmap.md](roadmap.md) for open problems.

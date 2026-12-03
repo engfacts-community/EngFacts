@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to EngFacts are documented here. The format follows
+All notable changes to Englib are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break).
 
@@ -61,6 +61,10 @@ safety expert has reviewed the nuclear modules or the transcribed rules.**
 - Electrical, thermal and chemical dimensions.
 
 ### Changed (breaking)
+- **The project is now called Englib** (it was EngFacts): the library and namespace are
+  `Englib`, the Lake package `englib`, the Python module `englib_cert`, the command
+  `englib-check`, the variable `ENGLIB_HOME`, and the repository
+  https://github.com/englib-community/Englib. Certificate files do not change.
 - `truss-design` certificates must name `strengthLaw` and `bucklingLaw` and give
   `effectiveLengthFactor`, `piSqLower` and each member's `yieldStress`. The
   built-in `9.869` is gone. Python: `design_certificate` takes a `Buckling`.
@@ -300,7 +304,7 @@ with the API reference of every module, and producers in four languages.
 - Examples in Python (incl. Jupyter notebook), C++, Java and Rust.
 - Documentation, disclaimer, citation metadata and paper draft.
 
-[Unreleased]: https://github.com/engfacts-community/EngFacts/compare/v0.4.0...HEAD
-[0.4.0]: https://github.com/engfacts-community/EngFacts/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/engfacts-community/EngFacts/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/engfacts-community/EngFacts/releases/tag/v0.2.0
+[Unreleased]: https://github.com/englib-community/Englib/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/englib-community/Englib/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/englib-community/Englib/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/englib-community/Englib/releases/tag/v0.2.0

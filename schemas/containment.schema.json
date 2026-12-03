@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/engfacts-community/EngFacts/schemas/containment.schema.json",
-  "title": "EngFacts containment certificate",
+  "$id": "https://github.com/englib-community/Englib/schemas/containment.schema.json",
+  "title": "Englib containment certificate",
   "description": "Structural shape only; see docs/certificate-format.md.",
   "type": "object",
   "required": [

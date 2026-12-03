@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: >-
-  If you use EngFacts in academic or professional work, please cite the
+  If you use Englib in academic or professional work, please cite the
   accompanying paper (preferred-citation) and the software version you used.
-title: "EngFacts: machine-checked engineering models and certificate checkers in Lean 4"
+title: "Englib: machine-checked engineering models and certificate checkers in Lean 4"
 type: software
 authors:
   - given-names: Luca
@@ -11,7 +11,7 @@ authors:
 version: 0.4.0
 date-released: "2026-12-03"
 license: Apache-2.0
-repository-code: "https://github.com/engfacts-community/EngFacts"
+repository-code: "https://github.com/englib-community/Englib"
 keywords:
   - Lean 4
   - formal verification
@@ -20,17 +20,17 @@ keywords:
   - control systems
   - Mathlib
 abstract: >-
-  EngFacts is an open-source Lean 4 library that formalizes engineering
+  Englib is an open-source Lean 4 library that formalizes engineering
   models (linear state-space systems, Lyapunov arguments, interconnections,
   pin-jointed trusses, supports and static equilibrium) and provides
   proof-carrying checkers for certificates emitted by external, untrusted
   numerical programs in any language.
 preferred-citation:
   type: article
-  title: "EngFacts: Machine-Checked Engineering Facts and Certificate Checking in Lean 4"
+  title: "Englib: Machine-Checked Engineering Facts and Certificate Checking in Lean 4"
   authors:
     - given-names: Luca
       family-names: "Dall'Olio"
       affiliation: "Alter Ego Engineering"
   year: 2026
-  notes: "Preprint, docs/paper/engfacts.pdf"   # TODO: replace with arXiv/DOI when available
+  notes: "Preprint, docs/paper/englib.pdf"   # TODO: replace with arXiv/DOI when available

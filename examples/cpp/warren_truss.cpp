@@ -1,4 +1,4 @@
-// EngFacts certificates from C++17: exact rational producers, Lean check.
+// Englib certificates from C++17: exact rational producers, Lean check.
 //
 //   make && ./warren_truss [PANELS]
 //
@@ -9,7 +9,7 @@
 //   * dlti-lyapunov:     exact Lyapunov certificate for the closed loop of a
 //                        sampled double integrator under state feedback.
 // The producers (the untrusted, "imperative" part) use 64-bit rationals with
-// overflow detection. The Lean checker (`scripts/engfacts-check`) then verifies
+// overflow detection. The Lean checker (`scripts/englib-check`) then verifies
 // the certificates independently. A tampered copy shows the rejection path.
 //
 // A verified certificate means the stated model is mathematically consistent,
@@ -216,7 +216,7 @@ std::string stabilityCertificate(const Truss& t) {
   rdofs.erase(std::unique(rdofs.begin(), rdofs.end()), rdofs.end());
   if (m + (int)rdofs.size() != N)
     throw std::runtime_error("this producer handles determinate trusses (m + r = d n); "
-                             "see examples/python/engfacts_cert.py for the general case");
+                             "see examples/python/englib_cert.py for the general case");
   Mat S(N, std::vector<Rat>(N));
   for (int e = 0; e < m; ++e) {
     auto [u, v] = t.elements[e];
@@ -260,7 +260,7 @@ bool independent(Mat rows, const std::vector<Rat>& extra) {
 }
 
 // Greedy Henneberg-type assembly, same search as assembly_sequence in
-// examples/python/engfacts_cert.py: from the ground (fixed directions =
+// examples/python/englib_cert.py: from the ground (fixed directions =
 // supports) or, with rigidBase, relative to d(d+1)/2 base directions.
 // Returns the JSON fragment ,"assembly":[...] (and ,"base":[...]) or "".
 std::string assemblyJson(const Truss& t, bool rigidBase) {
@@ -445,7 +445,7 @@ Mat doubleIntegratorClosedLoop() {
 
 int main(int argc, char** argv) {
   const int panels = argc > 1 ? std::atoi(argv[1]) : 4;
-  const char* home = std::getenv("ENGFACTS_HOME");
+  const char* home = std::getenv("ENGLIB_HOME");
   const std::string root = home ? home : "../..";
   try {
     Truss t = warren(panels);
@@ -460,7 +460,7 @@ int main(int argc, char** argv) {
     std::cerr << "solver error: " << e.what() << "\n";
     return 2;
   }
-  const std::string checker = root + "/scripts/engfacts-check";
+  const std::string checker = root + "/scripts/englib-check";
   int good = std::system((checker + " warren_cpp.json warren_cpp_stability.json warren_cpp_assembly.json lyapunov_cpp.json").c_str());
   int bad = std::system((checker + " warren_cpp_tampered.json").c_str());
   bool ok = WIFEXITED(good) && WEXITSTATUS(good) == 0 && WIFEXITED(bad) && WEXITSTATUS(bad) == 1;

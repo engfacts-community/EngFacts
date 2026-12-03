@@ -1,0 +1,1443 @@
+"""englib_cert: produce Englib certificates in Python and check them with Lean.
+
+Standard library only (exact arithmetic with ``fractions.Fraction``). One
+producer per certificate kind of the Lean checker (see
+``docs/certificate-format.md`` in the Englib repository):
+
+========================  ==========================================================
+kind                      producer
+========================  ==========================================================
+``truss-equilibrium``     ``solve_exact`` + ``to_certificate`` (``TrussProblem``)
+``truss-design``          ``design_certificate`` (``Member``)
+``truss-stability``       ``stability_certificate``, ``assembly_certificate``
+``dlti-lyapunov``         ``lyapunov_certificate``
+``ctlti-lyapunov``        ``ct_lyapunov_certificate``
+``pipe-network``          ``pipe_network_certificate`` (``PipeNetwork``)
+``dc-power-flow``         ``dc_power_flow_certificate`` (``DCGrid``; N−1, generators)
+``vibration-frequency``   ``frequency_certificate``
+``forced-vibration``      ``forced_vibration_certificate``
+``vibration-decay``       ``vibration_decay_certificate``
+``static-equilibrium``    ``static_equilibrium_certificate``
+``k-eff-bounds``          ``k_eff_certificate``
+``k-eff-validation``      ``k_eff_validation_certificate``
+``core-cooling``          ``core_cooling_certificate``
+``steam-generator``       ``steam_generator_certificate``
+``containment``           ``containment_certificate``
+``nuclear-steel``         ``nuclear_steel_certificate``
+``main-circuit``          ``main_circuit_certificate``
+``worker-dose``           ``worker_dose_certificate``
+``cash-flow``             ``cash_flow_certificate``
+========================  ==========================================================
+
+``check(certs)`` runs ``englib-check`` from a built Englib checkout and
+returns one ``CheckResult`` per certificate. Inside the repository the
+checkout is found automatically; for an installed package set the
+environment variable ``ENGLIB_HOME`` (or pass ``checker=``). The producers
+themselves need no Lean installation.
+
+The producers are **untrusted**: the Lean checker decides. A verified
+certificate establishes that the *stated mathematical model* has the claimed
+property. It does not establish that a physical structure or system is safe;
+see DISCLAIMER.md in the Englib repository.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import subprocess
+import tempfile
+from collections import deque
+from dataclasses import dataclass, field
+from fractions import Fraction
+from pathlib import Path
+from typing import Iterable, Sequence
+
+Vec = list[Fraction]
+
+#: Englib checkout used by ``check`` (default: the repository containing this
+#: package; set the ENGLIB_HOME environment variable for an installed package).
+ENGLIB_HOME = Path(os.environ.get("ENGLIB_HOME", Path(__file__).resolve().parents[2]))
+
+
+@dataclass
+class TrussProblem:
+    """A pin-jointed truss: node coordinates, elements, loads and supports."""
+
+    coords: list[Vec]
+    elements: list[tuple[int, int]]
+    loads: list[Vec]
+    #: ``(node, restrained_flags)``, one flag per spatial dimension.
+    supports: list[tuple[int, list[bool]]] = field(default_factory=list)
+
+    @property
+    def n(self) -> int:
+        return len(self.coords)
+
+    @property
+    def dim(self) -> int:
+        return len(self.coords[0]) if self.coords else 0
+
+    def restrained_dofs(self) -> list[tuple[int, int]]:
+        """Distinct restrained ``(node, dof)`` pairs, in support order."""
+        seen: list[tuple[int, int]] = []
+        for node, flags in self.supports:
+            for k, f in enumerate(flags):
+                if f and (node, k) not in seen:
+                    seen.append((node, k))
+        return seen
+
+
+def warren_truss(panels: int, load: Fraction | int = -10, height: Fraction | int = 1) -> TrussProblem:
+    """Warren truss with ``panels`` panels of width 2.
+
+    Bottom nodes ``0..panels`` at ``(2i, 0)``; top nodes ``panels+1 ..`` at
+    ``(2i+1, height)``. Pinned at node 0, vertical roller at node ``panels``,
+    vertical load ``load`` at every top node.
+    """
+    if panels < 1:
+        raise ValueError("panels must be >= 1")
+    F = Fraction
+    bottom = [[F(2 * i), F(0)] for i in range(panels + 1)]
+    top = [[F(2 * i + 1), F(height)] for i in range(panels)]
+    coords = bottom + top
+    t = lambda i: panels + 1 + i  # index of top node i
+    elements: list[tuple[int, int]] = []
+    elements += [(i, i + 1) for i in range(panels)]          # bottom chord
+    elements += [(t(i), t(i + 1)) for i in range(panels - 1)]  # top chord
+    for i in range(panels):                                    # diagonals
+        elements += [(i, t(i)), (t(i), i + 1)]
+    loads = [[F(0), F(0)] for _ in coords]
+    for i in range(panels):
+        loads[t(i)] = [F(0), F(load)]
+    supports = [(0, [True, True]), (panels, [False, True])]
+    return TrussProblem(coords, elements, loads, supports)
+
+
+def equilibrium_system(p: TrussProblem) -> tuple[list[list[Fraction]], list[Fraction]]:
+    """Assemble ``A z = b`` with unknowns ``z = (q_0..q_{m-1}, reactions...)``.
+
+    Row ``(i, k)`` is nodal equilibrium of node ``i`` in direction ``k``.
+    """
+    d, m = p.dim, len(p.elements)
+    dofs = p.restrained_dofs()
+    rows = p.n * d
+    A = [[Fraction(0)] * (m + len(dofs)) for _ in range(rows)]
+    b = [Fraction(0)] * rows
+    for e, (u, v) in enumerate(p.elements):
+        for k in range(d):
+            A[u * d + k][e] += p.coords[v][k] - p.coords[u][k]
+            A[v * d + k][e] += p.coords[u][k] - p.coords[v][k]
+    for j, (i, k) in enumerate(dofs):
+        A[i * d + k][m + j] = Fraction(1)
+    for i in range(p.n):
+        for k in range(d):
+            b[i * d + k] = -p.loads[i][k]
+    return A, b
+
+
+def gauss_solve(A: Sequence[Sequence[Fraction]], b: Sequence[Fraction]) -> list[Fraction]:
+    """Exact Gaussian elimination for a square nonsingular rational system."""
+    n = len(A)
+    if any(len(row) != n for row in A):
+        raise ValueError(f"system is {n} x {len(A[0])}: truss is not statically determinate")
+    M = [list(row) + [b[i]] for i, row in enumerate(A)]
+    for c in range(n):
+        piv = next((r for r in range(c, n) if M[r][c] != 0), None)
+        if piv is None:
+            raise ValueError("singular system: truss is a mechanism")
+        M[c], M[piv] = M[piv], M[c]
+        for r in range(n):
+            if r != c and M[r][c] != 0:
+                f = M[r][c] / M[c][c]
+                M[r] = [x - f * y for x, y in zip(M[r], M[c])]
+    return [M[i][n] / M[i][i] for i in range(n)]
+
+
+def solve_exact(p: TrussProblem) -> tuple[list[Fraction], list[Vec]]:
+    """Return force densities ``q`` and the reaction field ``r`` (per node)."""
+    A, b = equilibrium_system(p)
+    z = gauss_solve(A, b)
+    m = len(p.elements)
+    r = [[Fraction(0)] * p.dim for _ in range(p.n)]
+    for j, (i, k) in enumerate(p.restrained_dofs()):
+        r[i][k] = z[m + j]
+    return z[:m], r
+
+
+def _rat(x: Fraction | int) -> dict:
+    x = Fraction(x)
+    return {"num": x.numerator, "den": x.denominator}
+
+
+def to_certificate(p: TrussProblem, q: Iterable[Fraction], r: Sequence[Vec]) -> dict:
+    """Encode a claimed solution in the Englib certificate format."""
+    return {
+        "dim": p.dim,
+        "coords": [[_rat(x) for x in row] for row in p.coords],
+        "elements": [{"u": u, "v": v, "q": _rat(qe)} for (u, v), qe in zip(p.elements, q)],
+        "loads": [[_rat(x) for x in row] for row in p.loads],
+        "supports": [{"node": i, "restrained": flags} for i, flags in p.supports],
+        "reactions": [[_rat(x) for x in row] for row in r],
+    }
+
+
+# ---------------------------------------------------------------------------
+# Design certificates: equilibrium + member strength and buckling
+# (kind = "truss-design")
+# ---------------------------------------------------------------------------
+
+#: Rational lower bound for π² used by the Lean checker (``piSqLower``).
+PI_SQ_LOWER = Fraction(9869, 1000)
+
+
+@dataclass
+class Member:
+    """Section and material of a member (coherent units, e.g. m², Pa, m⁴)."""
+
+    area: Fraction
+    allowable_stress: Fraction
+    yield_stress: Fraction
+    young_modulus: Fraction
+    second_moment: Fraction
+
+
+#: Buckling laws known to the checker, as ``(name, version)``.
+EULER_V1 = ("euler", 1)
+JOHNSON_V1 = ("johnson-parabola", 1)
+#: Strength law known to the checker.
+ALLOWABLE_STRESS_V1 = ("allowable-stress", 1)
+
+
+@dataclass(frozen=True)
+class Buckling:
+    """A buckling law with all its parameters (nothing is assumed by default).
+
+    ``pi_sq`` is the rational used in place of π²; the checker rejects it
+    unless it is a certified lower bound."""
+
+    law: tuple[str, int]
+    factor: Fraction
+    length_factor: Fraction
+    pi_sq: Fraction
+
+
+def member_utilisation(p: TrussProblem, q: Sequence[Fraction], members: Sequence[Member],
+                       buckling: Buckling) -> list[tuple[float, float]]:
+    """Floating-point utilisations ``(strength, buckling)`` per member, under the
+    laws of the certificate (buckling is ``0`` in tension). For display only:
+    the checker decides exactly, and also checks the range of the law."""
+    if buckling.law not in (EULER_V1, JOHNSON_V1):
+        raise ValueError(f"unknown buckling law {buckling.law}")
+    out = []
+    for (u, v), qe, mb in zip(p.elements, q, members):
+        L2 = sum((float(p.coords[v][k]) - float(p.coords[u][k])) ** 2 for k in range(p.dim))
+        N = float(qe) * math.sqrt(L2)
+        strength = abs(N) / float(mb.area * mb.allowable_stress)
+        T = float(buckling.length_factor) ** 2 * L2
+        euler = math.pi ** 2 * float(mb.young_modulus * mb.second_moment) / T
+        if buckling.law == EULER_V1:
+            load = euler
+        else:
+            squash = float(mb.area * mb.yield_stress)
+            load = squash * (1 - squash / (4 * euler))
+        out.append((strength, abs(N) * float(buckling.factor) / load if qe < 0 else 0.0))
+    return out
+
+
+def design_certificate(p: TrussProblem, members: Sequence[Member], buckling: Buckling,
+                       q: Sequence[Fraction] | None = None, r: Sequence[Vec] | None = None,
+                       strength_law: tuple[str, int] = ALLOWABLE_STRESS_V1) -> dict:
+    """A ``truss-design`` certificate: the exact equilibrium state (solved
+    here unless ``q``, ``r`` are given), member properties and the laws."""
+    if q is None or r is None:
+        q, r = solve_exact(p)
+    cert = {"kind": "truss-design", **to_certificate(p, q, r)}
+    cert["members"] = [{"area": _rat(m.area), "allowableStress": _rat(m.allowable_stress),
+                        "yieldStress": _rat(m.yield_stress),
+                        "youngModulus": _rat(m.young_modulus), "secondMoment": _rat(m.second_moment)}
+                       for m in members]
+    cert["strengthLaw"] = {"name": strength_law[0], "version": strength_law[1]}
+    cert["bucklingLaw"] = {"name": buckling.law[0], "version": buckling.law[1]}
+    cert["bucklingFactor"] = _rat(Fraction(buckling.factor))
+    cert["effectiveLengthFactor"] = _rat(Fraction(buckling.length_factor))
+    cert["piSqLower"] = _rat(Fraction(buckling.pi_sq))
+    return cert
+
+
+# ---------------------------------------------------------------------------
+# Stability / mechanism certificates (kind = "truss-stability")
+# ---------------------------------------------------------------------------
+
+def sorted_restrained_dofs(p: TrussProblem) -> list[tuple[int, int]]:
+    """Restrained ``(node, dof)`` pairs sorted by ``node * d + dof``.
+
+    This is the row order of the reaction part of a right inverse."""
+    return sorted(set(p.restrained_dofs()))
+
+
+def statics_matrix(p: TrussProblem) -> list[list[Fraction]]:
+    """``S = [A | E]``: rows ``node*d + dof``, columns elements then sorted restrained DOFs."""
+    d, m = p.dim, len(p.elements)
+    dofs = sorted_restrained_dofs(p)
+    S = [[Fraction(0)] * (m + len(dofs)) for _ in range(p.n * d)]
+    for e, (u, v) in enumerate(p.elements):
+        for k in range(d):
+            S[u * d + k][e] += p.coords[v][k] - p.coords[u][k]
+            S[v * d + k][e] += p.coords[u][k] - p.coords[v][k]
+    for j, (i, k) in enumerate(dofs):
+        S[i * d + k][m + j] = Fraction(1)
+    return S
+
+
+def _transpose(X: Sequence[Sequence[Fraction]]) -> list[list[Fraction]]:
+    return [list(col) for col in zip(*X)]
+
+
+def _matmul(X: Sequence[Sequence[Fraction]], Y: Sequence[Sequence[Fraction]]) -> list[list[Fraction]]:
+    Yt = _transpose(Y)
+    return [[sum((a * b for a, b in zip(row, col)), Fraction(0)) for col in Yt] for row in X]
+
+
+def _rref(X: Sequence[Sequence[Fraction]]) -> tuple[list[list[Fraction]], list[int]]:
+    """Exact reduced row echelon form and pivot columns."""
+    M = [list(r) for r in X]
+    rows, cols = len(M), len(M[0]) if M else 0
+    pivots: list[int] = []
+    r = 0
+    for c in range(cols):
+        piv = next((i for i in range(r, rows) if M[i][c] != 0), None)
+        if piv is None:
+            continue
+        M[r], M[piv] = M[piv], M[r]
+        pv = M[r][c]
+        M[r] = [x / pv for x in M[r]]
+        for i in range(rows):
+            if i != r and M[i][c] != 0:
+                f = M[i][c]
+                M[i] = [x - f * y for x, y in zip(M[i], M[r])]
+        pivots.append(c)
+        r += 1
+        if r == rows:
+            break
+    return M, pivots
+
+
+def left_null_vector(S: Sequence[Sequence[Fraction]]) -> list[Fraction] | None:
+    """A nonzero ``u`` with ``Sᵀ u = 0``, or ``None`` if ``S`` has full row rank."""
+    St = _transpose(S)
+    R, piv = _rref(St)
+    nvars = len(S)
+    free = [c for c in range(nvars) if c not in piv]
+    if not free:
+        return None
+    f = free[0]
+    u = [Fraction(0)] * nvars
+    u[f] = Fraction(1)
+    for row, c in enumerate(piv):
+        u[c] = -R[row][f]
+    # scale to integers for readability
+    from math import lcm
+    den = lcm(*(x.denominator for x in u))
+    return [x * den for x in u]
+
+
+def inverse(X: Sequence[Sequence[Fraction]]) -> list[list[Fraction]]:
+    """Exact inverse of a nonsingular square matrix."""
+    n = len(X)
+    aug = [list(row) + [Fraction(int(i == j)) for j in range(n)] for i, row in enumerate(X)]
+    R, piv = _rref(aug)
+    if piv[:n] != list(range(n)):
+        raise ValueError("matrix is singular")
+    return [row[n:] for row in R]
+
+
+def stability_certificate(p: TrussProblem) -> dict:
+    """Exact rank analysis of ``S = [A | E]``.
+
+    * full row rank  -> ``rightInverse`` ``G = Sᵀ (S Sᵀ)⁻¹`` (equal to ``S⁻¹`` when
+      ``S`` is square, i.e. when the truss is statically determinate);
+    * otherwise      -> ``mechanism``: a nonzero ``u`` with ``Sᵀ u = 0``.
+    """
+    S = statics_matrix(p)
+    cert: dict = {
+        "kind": "truss-stability",
+        "dim": p.dim,
+        "coords": [[_rat(x) for x in row] for row in p.coords],
+        "elements": [{"u": u, "v": v} for u, v in p.elements],
+        "supports": [{"node": i, "restrained": flags} for i, flags in p.supports],
+    }
+    u = left_null_vector(S)
+    if u is None:
+        St = _transpose(S)
+        G = _matmul(St, inverse(_matmul(S, St)))
+        cert["rightInverse"] = [[_rat(x) for x in row] for row in G]
+    else:
+        d = p.dim
+        cert["mechanism"] = [[_rat(u[i * d + k]) for k in range(d)] for i in range(p.n)]
+    return cert
+
+
+def _independent(rows: list[list[Fraction]]) -> bool:
+    return len(_rref(rows)[1]) == len(rows) if rows else True
+
+
+def rigid_modes(p: TrussProblem) -> list[list[list[Fraction]]]:
+    """The ``d(d+1)/2`` rigid motions, in the checker's order: translations
+    ``e_0 .. e_{d-1}``, then for each pair ``k < l`` the rotation
+    ``x_l e_k - x_k e_l``. Each is a displacement field (``n`` rows of ``d``)."""
+    d = p.dim
+    modes = []
+    for a in range(d):
+        modes.append([[Fraction(int(k == a)) for k in range(d)] for _ in range(p.n)])
+    for k in range(d):
+        for l in range(k + 1, d):
+            mode = []
+            for x in p.coords:
+                v = [Fraction(0)] * d
+                v[k], v[l] = Fraction(x[l]), -Fraction(x[k])
+                mode.append(v)
+            modes.append(mode)
+    return modes
+
+
+def assembly_sequence(p: TrussProblem, rigid_base: bool = False
+                      ) -> tuple[list[dict], list[dict] | None] | None:
+    """Greedy Henneberg-type assembly, or ``None``.
+
+    Repeatedly places a node held by ``d`` independent constraints: members
+    to nodes already placed, or *fixed* directions of the node. Each step
+    lists the chosen constraints as ``{"element": j}`` or ``{"direction": k}``.
+
+    * ``rigid_base=False`` (from the ground): fixed directions are the
+      supports. Placing a node never prevents placing another, so the greedy
+      search finds a sequence whenever one exists.
+    * ``rigid_base=True``: fixed directions are chosen freely, up to
+      ``d(d+1)/2`` of them (the *base*), as long as the rigid motions stay
+      independent on them; the supports are checked separately. Returns
+      ``(steps, base)``. This greedy choice is a heuristic.
+    """
+    d = p.dim
+    restrained = set(p.restrained_dofs())
+    D = d * (d + 1) // 2
+    modes = rigid_modes(p) if rigid_base else []
+    incident: list[list[int]] = [[] for _ in range(p.n)]
+    for j, (a, b) in enumerate(p.elements):
+        incident[a].append(j)
+        incident[b].append(j)
+    placed: set[int] = set()
+    steps: list[dict] = []
+    base: list[dict] = []
+    base_rows: list[list[Fraction]] = []
+    unit = lambda k: [Fraction(int(i == k)) for i in range(d)]
+
+    def held_by(v: int) -> list[tuple[dict, list[Fraction]]]:
+        cands: list[tuple[dict, list[Fraction]]] = []
+        if not rigid_base:
+            cands += [({"direction": k}, unit(k)) for k in range(d) if (v, k) in restrained]
+        for j in incident[v]:
+            a, b = p.elements[j]
+            w = b if a == v else a
+            if w in placed:
+                cands.append(({"element": j},
+                              [Fraction(p.coords[w][i]) - Fraction(p.coords[v][i]) for i in range(d)]))
+        chosen: list[tuple[dict, list[Fraction]]] = []
+        for c in cands:
+            if len(chosen) < d and _independent([r for _, r in chosen] + [c[1]]):
+                chosen.append(c)
+        return chosen
+
+    def place(v: int, chosen: list[tuple[dict, list[Fraction]]]) -> None:
+        placed.add(v)
+        steps.append({"node": v, "constraints": [c for c, _ in chosen]})
+        for j in incident[v]:
+            a, b = p.elements[j]
+            work.append(b if a == v else a)
+
+    work = deque(range(p.n))
+    while len(placed) < p.n:
+        while work:  # place every node held by d constraints
+            v = work.popleft()
+            if v not in placed and len(chosen := held_by(v)) == d:
+                place(v, chosen)
+        if len(placed) == p.n:
+            break
+        if not rigid_base:
+            return None
+        # rigid base: take the best-held node, complete it with base directions
+        v, chosen = max(((v, held_by(v)) for v in range(p.n) if v not in placed),
+                        key=lambda t: len(t[1]))
+        for k in range(d):
+            if len(chosen) == d:
+                break
+            row = [mode[v][k] for mode in modes]
+            if (len(base) < D and _independent([r for _, r in chosen] + [unit(k)])
+                    and _independent(base_rows + [row])):
+                chosen.append(({"direction": k}, unit(k)))
+                base.append({"node": v, "direction": k})
+                base_rows.append(row)
+        if len(chosen) < d:
+            return None
+        place(v, chosen)
+    if rigid_base:
+        if len(base) != D:
+            return None
+        # the supports must stop every rigid motion
+        S = [[mode[i][k] for mode in modes] for i, k in restrained]
+        if len(_rref(S)[1]) < D if S else D > 0:
+            return None
+        return steps, base
+    return steps, None
+
+
+def assembly_certificate(p: TrussProblem) -> dict | None:
+    """A ``truss-stability`` certificate with an ``assembly`` sequence.
+
+    Tries an assembly from the ground first, then one relative to a rigid
+    base. Its size is linear in the truss (``d`` small integers per node),
+    whereas a ``rightInverse`` has ``(m + r) · d n`` rationals. ``None`` when
+    no sequence was found (a mechanism, or a stable truss that needs another
+    certificate; use ``stability_certificate``)."""
+    found = assembly_sequence(p) or assembly_sequence(p, rigid_base=True)
+    if found is None:
+        return None
+    steps, base = found
+    cert = {
+        "kind": "truss-stability",
+        "dim": p.dim,
+        "coords": [[_rat(x) for x in row] for row in p.coords],
+        "elements": [{"u": u, "v": v} for u, v in p.elements],
+        "supports": [{"node": i, "restrained": flags} for i, flags in p.supports],
+        "assembly": steps,
+    }
+    if base is not None:
+        cert["base"] = base
+    return cert
+
+
+# ---------------------------------------------------------------------------
+# Lyapunov certificates for x[k+1] = A x[k] (kind = "dlti-lyapunov")
+# ---------------------------------------------------------------------------
+
+Mat = list[list[Fraction]]
+
+
+def _frac_matrix(A: Sequence[Sequence[Fraction | int | str]]) -> Mat:
+    return [[Fraction(x) for x in row] for row in A]
+
+
+def dlyap_exact(A: Sequence[Sequence[Fraction]], Q: Sequence[Sequence[Fraction]] | None = None) -> Mat:
+    """Exact solution ``P`` of ``Aᵀ P A − P = −Q`` (default ``Q = I``).
+
+    Solves the ``n² × n²`` linear system with exact Gauss–Jordan elimination;
+    fine for the small state dimensions of typical controllers."""
+    A = _frac_matrix(A)
+    n = len(A)
+    Q = _frac_matrix(Q) if Q is not None else [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
+    idx = lambda k, l: k * n + l
+    N = n * n
+    M = [[Fraction(0)] * N for _ in range(N)]
+    rhs = [Fraction(0)] * N
+    for i in range(n):
+        for j in range(n):
+            row = idx(i, j)
+            for k in range(n):
+                for l in range(n):
+                    M[row][idx(k, l)] += A[k][i] * A[l][j]
+            M[row][row] -= 1
+            rhs[row] = -Q[i][j]
+    sol = gauss_solve(M, rhs)
+    return [[sol[idx(i, j)] for j in range(n)] for i in range(n)]
+
+
+def ldl(M: Sequence[Sequence[Fraction]]) -> tuple[Mat, list[Fraction]]:
+    """Exact ``M = L·diag(D)·Lᵀ`` for a symmetric positive definite ``M``.
+
+    ``L`` is unit lower triangular. Raises ``ValueError`` if a pivot is not
+    positive (``M`` is not positive definite)."""
+    M = _frac_matrix(M)
+    n = len(M)
+    L = [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
+    D = [Fraction(0)] * n
+    for j in range(n):
+        D[j] = M[j][j] - sum((L[j][k] ** 2 * D[k] for k in range(j)), Fraction(0))
+        if D[j] <= 0:
+            raise ValueError(f"not positive definite (pivot {j} = {D[j]})")
+        for i in range(j + 1, n):
+            L[i][j] = (M[i][j] - sum((L[i][k] * L[j][k] * D[k] for k in range(j)), Fraction(0))) / D[j]
+    return L, D
+
+
+def lyapunov_certificate(A: Sequence[Sequence[Fraction | int | str]],
+                         P: Sequence[Sequence[Fraction]] | None = None,
+                         eps: Fraction | None = None, rho: Fraction | None = None,
+                         disturbance: Sequence[Fraction | int | str] | None = None,
+                         eta: Fraction | int | str | None = None) -> dict:
+    """Build a ``dlti-lyapunov`` certificate for ``x[k+1] = A x[k]``.
+
+    With ``disturbance`` (componentwise bounds ``δ``, ``|w[k]ᵢ| ≤ δᵢ``), the
+    certificate also covers ``x[k+1] = A x[k] + w[k]`` (fixed-point rounding,
+    quantisation): the checker then proves an explicit ultimate bound
+    (``ultimate_bound``). ``eta`` (default: halfway to the limit
+    ``(1 + η) ρ < 1``) trades the decay rate for the size of the bound.
+
+    By default ``P`` solves ``AᵀPA − P = −I`` exactly, so ``P ≽ I``; then
+    ``ε = 1/2`` and ``ρ = 1 − 1/(2·trace P)`` always work. ``P``, ``ε`` and ``ρ``
+    can be supplied instead (e.g. a rationalised floating-point ``P``).
+    Raises ``ValueError`` when no certificate is found (e.g. ``A`` unstable).
+    """
+    A = _frac_matrix(A)
+    n = len(A)
+    P = _frac_matrix(P) if P is not None else dlyap_exact(A)
+    I = [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
+    if eps is None:
+        eps = Fraction(1, 2)
+    if rho is None:
+        tr = sum((P[i][i] for i in range(n)), Fraction(0))
+        if tr <= 0:
+            raise ValueError("P is not positive definite: no certificate (is A unstable?)")
+        rho = 1 - 1 / (2 * tr)
+    eps, rho = Fraction(eps), Fraction(rho)
+    M1 = [[P[i][j] - eps * I[i][j] for j in range(n)] for i in range(n)]
+    AtPA = _matmul(_matmul(_transpose(A), P), A)
+    M2 = [[rho * P[i][j] - AtPA[i][j] for j in range(n)] for i in range(n)]
+    try:
+        L1, D1 = ldl(M1)
+        L2, D2 = ldl(M2)
+    except ValueError as e:
+        raise ValueError(f"no Lyapunov certificate with these parameters: {e}") from None
+    m = lambda X: [[_rat(x) for x in row] for row in X]
+    cert = {
+        "kind": "dlti-lyapunov",
+        "A": m(A), "P": m(P), "epsilon": _rat(eps), "rho": _rat(rho),
+        "L1": m(L1), "D1": [_rat(x) for x in D1],
+        "L2": m(L2), "D2": [_rat(x) for x in D2],
+    }
+    if disturbance is not None:
+        delta = [Fraction(d) for d in disturbance]
+        if len(delta) != n:
+            raise ValueError(f"disturbance needs {n} bounds")
+        eta = Fraction(eta) if eta is not None else (1 / rho - 1) / 2
+        cert["disturbance"] = {"bound": [_rat(d) for d in delta], "eta": _rat(eta)}
+    return cert
+
+
+def ultimate_bound(cert: dict) -> Fraction:
+    """Exact ultimate bound ``(1 + 1/η) γ / ((1 − (1 + η) ρ) ε)`` on every
+    ``x[k]ᵢ²`` of a ``dlti-lyapunov`` certificate with a ``disturbance``, where
+    ``γ = Σᵢ Σⱼ |Pᵢⱼ| δᵢ δⱼ`` (the value ``englib-check`` proves)."""
+    f = lambda r: Fraction(r["num"], r["den"])
+    P = [[f(x) for x in row] for row in cert["P"]]
+    d = [f(x) for x in cert["disturbance"]["bound"]]
+    eta, rho, eps = f(cert["disturbance"]["eta"]), f(cert["rho"]), f(cert["epsilon"])
+    n = len(P)
+    gamma = sum((abs(P[i][j]) * d[i] * d[j] for i in range(n) for j in range(n)), Fraction(0))
+    return (1 + 1 / eta) * gamma / ((1 - (1 + eta) * rho) * eps)
+
+
+def clyap_exact(A: Sequence[Sequence[Fraction]], Q: Sequence[Sequence[Fraction]] | None = None) -> Mat:
+    """Exact solution ``P`` of ``Aᵀ P + P A = −Q`` (default ``Q = I``).
+
+    Solves the ``n² × n²`` linear system with exact Gauss–Jordan elimination.
+    Raises ``ValueError`` if the system is singular (``A`` has eigenvalues
+    ``λ, μ`` with ``λ + μ = 0``, e.g. on the imaginary axis)."""
+    A = _frac_matrix(A)
+    n = len(A)
+    Q = _frac_matrix(Q) if Q is not None else [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
+    idx = lambda k, l: k * n + l
+    N = n * n
+    M = [[Fraction(0)] * N for _ in range(N)]
+    rhs = [Fraction(0)] * N
+    for i in range(n):
+        for j in range(n):
+            row = idx(i, j)
+            for k in range(n):
+                M[row][idx(k, j)] += A[k][i]   # (Aᵀ P)_ij = Σ_k A_ki P_kj
+                M[row][idx(i, k)] += A[k][j]   # (P A)_ij  = Σ_k P_ik A_kj
+            rhs[row] = -Q[i][j]
+    try:
+        sol = gauss_solve(M, rhs)
+    except (ZeroDivisionError, ValueError, StopIteration):
+        raise ValueError("Lyapunov equation is singular: no certificate (is A unstable?)") from None
+    return [[sol[idx(i, j)] for j in range(n)] for i in range(n)]
+
+
+def ct_lyapunov_certificate(A: Sequence[Sequence[Fraction | int | str]],
+                            P: Sequence[Sequence[Fraction]] | None = None,
+                            eps: Fraction | None = None, alpha: Fraction | None = None,
+                            Q: Sequence[Sequence[Fraction]] | None = None,
+                            maximize_alpha: bool = False, digits: int = 4) -> dict:
+    """Build a ``ctlti-lyapunov`` certificate for ``ẋ = A x``.
+
+    By default ``P`` solves ``AᵀP + PA = −Q`` exactly (``Q = I`` unless given);
+    then ``ε = 1/(2·trace P⁻¹)`` (at most half the smallest eigenvalue of ``P``),
+    and for ``Q = I`` the rate ``α = 1/(4·trace P)`` always works when ``A`` is
+    Hurwitz. With ``maximize_alpha=True``, ``α`` is the
+    largest value (rounded down to ``digits`` significant digits) for which
+    ``Q − 2αP`` is positive definite, found by bisection with exact ``LDLᵀ``
+    factorisations. A well-scaled ``Q`` (e.g. an energy weighting) gives much
+    sharper rates. ``P``, ``ε`` and ``α`` can be supplied instead. Raises
+    ``ValueError`` when no certificate is found (e.g. ``A`` unstable).
+    """
+    A = _frac_matrix(A)
+    n = len(A)
+    P = _frac_matrix(P) if P is not None else clyap_exact(A, Q)
+    I = [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
+    if alpha is None and maximize_alpha:
+        At = _transpose(A)
+        AtP, PA = _matmul(At, P), _matmul(P, A)
+        Qeff = [[-(AtP[i][j] + PA[i][j]) for j in range(n)] for i in range(n)]
+        shifted = lambda a: [[Qeff[i][j] - 2 * a * P[i][j] for j in range(n)] for i in range(n)]
+        if not _positive_definite(Qeff):
+            raise ValueError("-(AᵀP + PA) is not positive definite: no certificate (is A unstable?)")
+        lo, hi = Fraction(0), min(Qeff[i][i] / (2 * P[i][i]) for i in range(n) if P[i][i] > 0)
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if _positive_definite(shifted(mid)) else (lo, mid)
+        if lo == 0:
+            raise ValueError("no positive decay rate: no certificate")
+        e = math.floor(math.log10(lo)) - digits + 1
+        alpha = Fraction(math.floor(lo / Fraction(10) ** e)) * Fraction(10) ** e
+    if eps is None or alpha is None:
+        try:
+            Pinv = inverse(P)
+        except (ZeroDivisionError, ValueError, StopIteration):
+            raise ValueError("P is singular: no certificate (is A unstable?)") from None
+        tr, tr_inv = (sum((X[i][i] for i in range(n)), Fraction(0)) for X in (P, Pinv))
+        if tr <= 0 or tr_inv <= 0:
+            raise ValueError("P is not positive definite: no certificate (is A unstable?)")
+        eps = eps if eps is not None else 1 / (2 * tr_inv)
+        alpha = alpha if alpha is not None else 1 / (4 * tr)
+    eps, alpha = Fraction(eps), Fraction(alpha)
+    M1 = [[P[i][j] - eps * I[i][j] for j in range(n)] for i in range(n)]
+    At = _transpose(A)
+    AtP, PA = _matmul(At, P), _matmul(P, A)
+    M2 = [[-(AtP[i][j] + PA[i][j]) - 2 * alpha * P[i][j] for j in range(n)] for i in range(n)]
+    try:
+        L1, D1 = ldl(M1)
+        L2, D2 = ldl(M2)
+    except ValueError as e:
+        raise ValueError(f"no Lyapunov certificate with these parameters: {e}") from None
+    m = lambda X: [[_rat(x) for x in row] for row in X]
+    return {
+        "kind": "ctlti-lyapunov",
+        "A": m(A), "P": m(P), "epsilon": _rat(eps), "alpha": _rat(alpha),
+        "L1": m(L1), "D1": [_rat(x) for x in D1],
+        "L2": m(L2), "D2": [_rat(x) for x in D2],
+    }
+
+
+# ---------------------------------------------------------------------------
+# Water distribution networks (kind = "pipe-network")
+# ---------------------------------------------------------------------------
+
+@dataclass
+class PipeNetwork:
+    """Pipes ``(u, v, r)`` with head loss ``r Q |Q|``; reservoirs ``{node: head}``;
+    demand per node. Coherent units, e.g. m, m³/s, s²/m⁵."""
+
+    n: int
+    pipes: list[tuple[int, int, Fraction]]
+    reservoirs: dict[int, Fraction]
+    demands: list[Fraction]
+
+
+def _solve_dense(M: list[list[float]], b: list[float]) -> list[float]:
+    n = len(M)
+    A = [row[:] + [b[i]] for i, row in enumerate(M)]
+    for c in range(n):
+        piv = max(range(c, n), key=lambda r: abs(A[r][c]))
+        if abs(A[piv][c]) < 1e-300:
+            raise ValueError("singular Jacobian")
+        A[c], A[piv] = A[piv], A[c]
+        for r in range(n):
+            if r != c and A[r][c] != 0:
+                f = A[r][c] / A[c][c]
+                A[r] = [x - f * y for x, y in zip(A[r], A[c])]
+    return [A[i][n] / A[i][i] for i in range(n)]
+
+
+def solve_pipe_network(net: PipeNetwork, iters: int = 100) -> tuple[list[float], list[float]]:
+    """Floating-point steady state by Newton's method (untrusted): flows and heads."""
+    m, junctions = len(net.pipes), [i for i in range(net.n) if i not in net.reservoirs]
+    col = {i: m + k for k, i in enumerate(junctions)}
+    Q = [0.01] * m
+    H = [float(net.reservoirs.get(i, 0)) for i in range(net.n)]
+    if junctions:
+        h0 = max(float(h) for h in net.reservoirs.values())
+        for i in junctions:
+            H[i] = h0
+    for _ in range(iters):
+        F, J = [], []
+        for e, (u, v, r) in enumerate(net.pipes):
+            row = [0.0] * (m + len(junctions))
+            row[e] = -2 * float(r) * max(abs(Q[e]), 1e-9)
+            if u in col:
+                row[col[u]] += 1
+            if v in col:
+                row[col[v]] -= 1
+            F.append(H[u] - H[v] - float(r) * Q[e] * abs(Q[e]))
+            J.append(row)
+        for i in junctions:
+            row = [0.0] * (m + len(junctions))
+            out = float(net.demands[i])
+            for e, (u, v, _) in enumerate(net.pipes):
+                if u == i:
+                    row[e] += 1; out += Q[e]
+                if v == i:
+                    row[e] -= 1; out -= Q[e]
+            F.append(out)
+            J.append(row)
+        if max(abs(f) for f in F) < 1e-13:
+            break
+        dx = _solve_dense(J, [-f for f in F])
+        Q = [q + d for q, d in zip(Q, dx[:m])]
+        for i in junctions:
+            H[i] += dx[col[i]]
+    return Q, H
+
+
+def pipe_network_certificate(net: PipeNetwork, max_den: int = 10**9) -> dict:
+    """A ``pipe-network`` certificate: continuity exact, energy within a tolerance.
+
+    Solves in floating point, then rationalises the flows of the pipes that
+    close loops, computes all other flows **exactly** from continuity on a
+    spanning forest rooted at the reservoirs, and propagates heads exactly
+    along that forest. Only loop-closing pipes keep an energy residual; the
+    tolerance is the largest residual (zero for branched networks)."""
+    Qf, _ = solve_pipe_network(net)
+    m = len(net.pipes)
+    incident: list[list[int]] = [[] for _ in range(net.n)]
+    for e, (u, v, _) in enumerate(net.pipes):
+        incident[u].append(e)
+        incident[v].append(e)
+    parent: dict[int, int | None] = {i: None for i in net.reservoirs}
+    order = list(net.reservoirs)
+    queue = deque(order)
+    while queue:  # multi-source BFS: a forest with one reservoir per tree
+        i = queue.popleft()
+        for e in incident[i]:
+            u, v, _ = net.pipes[e]
+            w = v if u == i else u
+            if w not in parent:
+                parent[w] = e
+                order.append(w)
+                queue.append(w)
+    if len(parent) < net.n:
+        raise ValueError("some junction is not connected to a reservoir")
+    tree = {e for e in parent.values() if e is not None}
+    Q: list[Fraction | None] = [None] * m
+    for e in range(m):
+        if e not in tree:
+            Q[e] = Fraction(Qf[e]).limit_denominator(max_den)
+    for i in reversed(order):  # leaves first: solve continuity for the parent pipe
+        e = parent[i]
+        if e is None:
+            continue
+        out = Fraction(-net.demands[i])  # required net outflow at junction i
+        for f in incident[i]:
+            if f != e:
+                u, v, _ = net.pipes[f]
+                out -= Q[f] if u == i else -Q[f]
+        u, v, _ = net.pipes[e]
+        Q[e] = out if u == i else -out
+    H: dict[int, Fraction] = dict(net.reservoirs)
+    for i in order:  # parents first: exact heads along the forest
+        e = parent[i]
+        if e is None:
+            continue
+        u, v, r = net.pipes[e]
+        loss = r * Q[e] * abs(Q[e])
+        H[i] = H[u] - loss if v == i else H[v] + loss
+    residual = max((abs(H[u] - H[v] - r * Q[e] * abs(Q[e])) for e, (u, v, r) in enumerate(net.pipes)),
+                   default=Fraction(0))
+    tol = Fraction(-((-residual * 10**12) // 1), 10**12)  # round up to 1e-12
+    return {
+        "kind": "pipe-network",
+        "pipes": [{"u": u, "v": v, "resistance": _rat(r)} for u, v, r in net.pipes],
+        "reservoirs": [{"node": i, "head": _rat(h)} for i, h in net.reservoirs.items()],
+        "demands": [_rat(d) for d in net.demands],
+        "flows": [_rat(q) for q in Q],
+        "heads": [_rat(H[i]) for i in range(net.n)],
+        "tolerance": _rat(tol),
+    }
+
+
+# ---------------------------------------------------------------------------
+# DC power flow (kind = "dc-power-flow")
+# ---------------------------------------------------------------------------
+
+@dataclass
+class DCGrid:
+    """Lines ``(u, v, susceptance, limit)`` in p.u., a slack bus, and the
+    injection (generation minus load) at every bus (slack entry ignored)."""
+
+    n: int
+    lines: list[tuple[int, int, Fraction, Fraction]]
+    slack: int
+    injections: list[Fraction]
+
+
+def dc_power_flow(grid: DCGrid) -> list[Fraction]:
+    """Exact bus angles: solve ``B' θ = P`` with the slack row and column
+    removed (``B`` the bus susceptance matrix). Raises ``ValueError`` if the
+    grid is not connected."""
+    others = [i for i in range(grid.n) if i != grid.slack]
+    idx = {bus: k for k, bus in enumerate(others)}
+    B = [[Fraction(0)] * len(others) for _ in others]
+    for u, v, b, _ in grid.lines:
+        for a, c in ((u, v), (v, u)):
+            if a in idx:
+                B[idx[a]][idx[a]] += b
+                if c in idx:
+                    B[idx[a]][idx[c]] -= b
+    theta = gauss_solve(B, [Fraction(grid.injections[i]) for i in others]) if others else []
+    angles = [Fraction(0)] * grid.n
+    for i in others:
+        angles[i] = theta[idx[i]]
+    return angles
+
+
+def line_flows(grid: DCGrid, angles: Sequence[Fraction]) -> list[Fraction]:
+    return [b * (angles[u] - angles[v]) for u, v, b, _ in grid.lines]
+
+
+def n1_contingencies(grid: DCGrid, emergency: Sequence[Fraction]) -> list[dict]:
+    """Post-contingency angles for every single line outage (exact).
+
+    Raises ``ValueError`` naming the first outage that islands the grid or
+    overloads a remaining line beyond ``emergency``: then the grid is not
+    N−1 secure and no certificate exists."""
+    out = []
+    for k in range(len(grid.lines)):
+        reduced = DCGrid(grid.n, [l for j, l in enumerate(grid.lines) if j != k], grid.slack,
+                         grid.injections)
+        try:
+            angles = dc_power_flow(reduced)
+        except ValueError:
+            raise ValueError(f"not N-1 secure: the outage of line {k} islands part of the grid") from None
+        for j, (u, v, b, _) in enumerate(grid.lines):
+            if j != k and abs(b * (angles[u] - angles[v])) > emergency[j]:
+                f = float(b * (angles[u] - angles[v]))
+                raise ValueError(f"not N-1 secure: after the outage of line {k}, line {j} carries "
+                                 f"{f:+.3f} p.u. > emergency limit {float(emergency[j]):.3f}")
+        out.append({"line": k, "angles": [_rat(a) for a in angles]})
+    return out
+
+
+def redispatch(grid: DCGrid, generators: Sequence[tuple[int, Fraction, Fraction, Fraction]],
+               k: int) -> tuple[list[Fraction], list[Fraction]]:
+    """Injections and generator outputs after generator ``k`` trips: the others
+    pick up its output in proportion to their participation factors (the rule
+    ``DCGrid.redispatch`` of the Lean library). Generators are
+    ``(bus, output, participation, capacity)``."""
+    den = sum(Fraction(a) for j, (_, _, a, _) in enumerate(generators) if j != k)
+    if den == 0:
+        raise ValueError(f"generator {k}: the other generators have zero total participation")
+    lost = Fraction(generators[k][1])
+    post = [Fraction(0) if j == k else Fraction(out) + Fraction(a) * (lost / den)
+            for j, (_, out, a, _) in enumerate(generators)]
+    inj = [Fraction(p) for p in grid.injections]
+    for (bus, out, _, _), new in zip(generators, post):
+        inj[bus] += new - Fraction(out)
+    return inj, post
+
+
+def generator_contingencies(grid: DCGrid, generators, emergency: Sequence[Fraction]) -> list[dict]:
+    """Exact post-contingency angles for every single generator outage, or
+    ``ValueError`` naming the first outage that overloads a line or a
+    generator."""
+    out = []
+    for k in range(len(generators)):
+        inj, post = redispatch(grid, generators, k)
+        angles = dc_power_flow(DCGrid(grid.n, grid.lines, grid.slack, inj))
+        for j, (u, v, b, _) in enumerate(grid.lines):
+            f = b * (angles[u] - angles[v])
+            if abs(f) > emergency[j]:
+                raise ValueError(f"not N-1 secure: after the outage of generator {k}, line {j} "
+                                 f"carries {float(f):+.3f} p.u. > emergency limit {float(emergency[j]):.3f}")
+        for j, ((_, _, _, cap), new) in enumerate(zip(generators, post)):
+            if j != k and new > cap:
+                raise ValueError(f"not N-1 secure: after the outage of generator {k}, generator {j} "
+                                 f"must produce {float(new):.3f} p.u. > capacity {float(cap):.3f}")
+        out.append({"generator": k, "angles": [_rat(a) for a in angles]})
+    return out
+
+
+def dc_power_flow_certificate(grid: DCGrid, angles: Sequence[Fraction] | None = None,
+                              n1: bool = False, emergency_factor: Fraction | int = 1,
+                              generators=None) -> dict:
+    """A ``dc-power-flow`` certificate with exact angles (solved here unless
+    given). The checker also verifies that every line is within its limit.
+    With ``n1=True`` it adds post-contingency states for every single line
+    outage, checked against emergency limits ``emergency_factor × limit``,
+    and, if ``generators`` ``(bus, output, participation, capacity)`` are
+    given, for every single generator outage with redispatch (raises
+    ``ValueError`` if the grid is not N−1 secure)."""
+    if angles is None:
+        angles = dc_power_flow(grid)
+    cert = _dc_cert(grid, angles)
+    if n1:
+        emergency = [Fraction(emergency_factor) * f for *_, f in grid.lines]
+        cert["emergencyLimits"] = [_rat(e) for e in emergency]
+        cert["contingencies"] = n1_contingencies(grid, emergency)
+        if generators:
+            cert["generators"] = [{"bus": bus, "output": _rat(Fraction(o)), "participation":
+                                   _rat(Fraction(a)), "capacity": _rat(Fraction(c))}
+                                  for bus, o, a, c in generators]
+            cert["generatorContingencies"] = generator_contingencies(grid, generators, emergency)
+    return cert
+
+
+def _dc_cert(grid: DCGrid, angles: Sequence[Fraction]) -> dict:
+    return {
+        "kind": "dc-power-flow",
+        "lines": [{"u": u, "v": v, "susceptance": _rat(b), "limit": _rat(f)}
+                  for u, v, b, f in grid.lines],
+        "slack": grid.slack,
+        "injections": [_rat(Fraction(p)) for p in grid.injections],
+        "angles": [_rat(a) for a in angles],
+    }
+
+
+# ---------------------------------------------------------------------------
+# Natural frequencies (kind = "vibration-frequency")
+# ---------------------------------------------------------------------------
+
+def _positive_definite(M: Sequence[Sequence[Fraction]]) -> bool:
+    try:
+        ldl(M)
+        return True
+    except ValueError:
+        return False
+
+
+def frequency_certificate(M: Sequence[Sequence[Fraction | int | str]],
+                          K: Sequence[Sequence[Fraction | int | str]],
+                          lam: Fraction | None = None, digits: int = 4,
+                          trial_iterations: int = 0) -> dict:
+    """A ``vibration-frequency`` certificate: every ``ω²`` of ``M ẍ + K x = 0``
+    is at least ``λ``.
+
+    By default ``λ`` is found by bisection: ``K − λ M`` is positive definite
+    exactly when its ``LDLᵀ`` pivots are positive (Sylvester's law of
+    inertia), so no eigenvalue solver is needed. The result is rounded down
+    to ``digits`` significant digits. ``ε = 1/(2·trace M⁻¹)``. With
+    ``trial_iterations > 0`` it adds a trial vector from inverse iteration, whose
+    Rayleigh quotient bounds the smallest ``ω²`` from above (two-sided bound on
+    the fundamental period)."""
+    M, K = _frac_matrix(M), _frac_matrix(K)
+    n = len(M)
+    I = [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
+    shifted = lambda l: [[K[i][j] - l * M[i][j] for j in range(n)] for i in range(n)]
+    if lam is None:
+        if not _positive_definite(M) or not _positive_definite(K):
+            raise ValueError("M and K must be positive definite")
+        lo, hi = Fraction(0), min(K[i][i] / M[i][i] for i in range(n))  # Rayleigh quotient of e_i
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if _positive_definite(shifted(mid)) else (lo, mid)
+        scale = 10 ** (digits - 1 - len(str(int(lo))) + 1) if lo >= 1 else 10 ** digits
+        lam = Fraction(int(lo * scale), scale)
+    Minv = inverse(M)
+    eps = 1 / (2 * sum(Minv[i][i] for i in range(n)))
+    try:
+        L0, D0 = ldl([[M[i][j] - eps * I[i][j] for j in range(n)] for i in range(n)])
+        L, D = ldl(shifted(Fraction(lam)))
+    except ValueError as e:
+        raise ValueError(f"no certificate for lambda = {lam}: {e}") from None
+    m = lambda X: [[_rat(x) for x in row] for row in X]
+    cert = {"kind": "vibration-frequency", "M": m(M), "K": m(K), "lambda": _rat(Fraction(lam)),
+            "epsilon": _rat(eps), "L0": m(L0), "D0": [_rat(x) for x in D0],
+            "L": m(L), "D": [_rat(x) for x in D]}
+    if trial_iterations:
+        # inverse iteration φ ← K⁻¹ M φ, rationalised: R(φ) bounds ω₁² from above
+        Kinv = inverse(K)
+        phi = [Fraction(1)] * n
+        for _ in range(trial_iterations):
+            phi = [sum(Kinv[i][k] * sum(M[k][j] * phi[j] for j in range(n)) for k in range(n))
+                   for i in range(n)]
+            top = max(abs(x) for x in phi)
+            phi = [Fraction(x / top).limit_denominator(10**6) for x in phi]
+        cert["trialVector"] = [_rat(x) for x in phi]
+    return cert
+
+
+def forced_response(M, C, K, F, omega) -> tuple[list[Fraction], list[Fraction]]:
+    """Exact steady-state amplitudes ``a``, ``b`` of ``M ẍ + C ẋ + K x = F cos(Ω t)``,
+    ``x(t) = a cos(Ω t) + b sin(Ω t)``: solves the ``2n × 2n`` real system
+    ``[[K − Ω²M, ΩC], [−ΩC, K − Ω²M]] [a; b] = [F; 0]``."""
+    M, C, K = _frac_matrix(M), _frac_matrix(C), _frac_matrix(K)
+    F, w = [Fraction(f) for f in F], Fraction(omega)
+    n = len(M)
+    D = [[K[i][j] - w * w * M[i][j] for j in range(n)] for i in range(n)]
+    big = [D[i] + [w * C[i][j] for j in range(n)] for i in range(n)] + \
+          [[-w * C[i][j] for j in range(n)] + D[i] for i in range(n)]
+    sol = gauss_solve(big, F + [Fraction(0)] * n)
+    return sol[:n], sol[n:]
+
+
+def forced_vibration_certificate(M, C, K, F, omega, limits) -> dict:
+    """A ``forced-vibration`` certificate: exact steady-state amplitudes and the
+    required bound ``limits[i]`` on every displacement amplitude. Raises
+    ``ValueError`` if a limit is exceeded."""
+    a, b = forced_response(M, C, K, F, omega)
+    limits = [Fraction(x) for x in limits]
+    for i, (ai, bi, li) in enumerate(zip(a, b, limits)):
+        if ai * ai + bi * bi > li * li:
+            raise ValueError(f"degree of freedom {i}: amplitude {float((ai*ai + bi*bi) ** 0.5):.3e} "
+                             f"exceeds the limit {float(li):.3e}")
+    m = lambda X: [[_rat(x) for x in row] for row in _frac_matrix(X)]
+    v = lambda xs: [_rat(Fraction(x)) for x in xs]
+    return {"kind": "forced-vibration", "M": m(M), "C": m(C), "K": m(K), "F": v(F),
+            "omega": _rat(Fraction(omega)), "a": v(a), "b": v(b), "amplitudeLimits": v(limits)}
+
+
+def first_order_matrix(M, C, K) -> tuple[Mat, Mat]:
+    """``M⁻¹`` (exact) and ``A = [[0, I], [−M⁻¹K, −M⁻¹C]]`` for the state ``(x, ẋ)``."""
+    M, C, K = _frac_matrix(M), _frac_matrix(C), _frac_matrix(K)
+    n = len(M)
+    Minv = inverse(M)
+    MK, MC = _matmul(Minv, K), _matmul(Minv, C)
+    A = [[Fraction(0)] * (2 * n) for _ in range(2 * n)]
+    for i in range(n):
+        A[i][n + i] = Fraction(1)
+        for j in range(n):
+            A[n + i][j] = -MK[i][j]
+            A[n + i][n + j] = -MC[i][j]
+    return Minv, A
+
+
+def vibration_decay_certificate(M, C, K) -> dict:
+    """A ``vibration-decay`` certificate: a continuous-time Lyapunov certificate
+    (``ct_lyapunov_certificate``) for the first-order form of
+    ``M ẍ + C ẋ + K x = 0``, with the energy weighting ``Q = blockdiag(K, M)`` and
+    the largest certifiable ``α`` for that ``P``. Raises ``ValueError`` without
+    damping (no decay)."""
+    Minv, A = first_order_matrix(M, C, K)
+    Kf, Mf = _frac_matrix(K), _frac_matrix(M)
+    n = len(Mf)
+    Q = [[(Kf[i][j] if i < n and j < n else Mf[i - n][j - n] if i >= n and j >= n else Fraction(0))
+          for j in range(2 * n)] for i in range(2 * n)]          # energy weighting
+    ct = ct_lyapunov_certificate(A, Q=Q, maximize_alpha=True)
+    m = lambda X: [[_rat(x) for x in row] for row in _frac_matrix(X)]
+    return {"kind": "vibration-decay", "M": m(M), "C": m(C), "K": m(K), "Minv": m(Minv),
+            **{k: ct[k] for k in ("P", "epsilon", "alpha", "L1", "D1", "L2", "D2")}}
+
+
+# ---------------------------------------------------------------------------
+# Static equilibrium of wrench systems (kind = "static-equilibrium")
+# ---------------------------------------------------------------------------
+
+def _cross(a, b):
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+
+
+def equilibrium_residuals(wrenches) -> tuple[list[Fraction], list[Fraction]]:
+    """Exact ``Σ F`` and ``Σ (p × F + M)`` about the origin of
+    ``(point, force, moment)`` triples."""
+    F = [Fraction(0)] * 3
+    M = [Fraction(0)] * 3
+    for p, f, m in wrenches:
+        p, f, m = ([Fraction(x) for x in v] for v in (p, f, m))
+        c = _cross(p, f)
+        F = [F[k] + f[k] for k in range(3)]
+        M = [M[k] + c[k] + m[k] for k in range(3)]
+    return F, M
+
+
+def _round_up(x: Fraction, step: Fraction) -> Fraction:
+    return -((-x) // step) * step if x > 0 else Fraction(0)
+
+
+def static_equilibrium_certificate(applied, reactions, force_tolerance=None,
+                                   moment_tolerance=None, step=Fraction(1, 10**9)) -> dict:
+    """A ``static-equilibrium`` certificate for applied wrenches and reactions,
+    each ``(point, force, moment)`` with floats or fractions (floats are
+    converted **exactly**). Tolerances default to the actual residuals rounded
+    up to ``step``; given tolerances are checked here first."""
+    ws = list(applied) + list(reactions)
+    F, M = equilibrium_residuals(ws)
+    rf, rm = max(abs(x) for x in F), max(abs(x) for x in M)
+    tf = Fraction(force_tolerance) if force_tolerance is not None else _round_up(rf, step)
+    tm = Fraction(moment_tolerance) if moment_tolerance is not None else _round_up(rm, step)
+    if rf > tf or rm > tm:
+        raise ValueError(f"not in equilibrium: |ΣF| = {float(rf):.3e} (tolerance {float(tf):.3e}), "
+                         f"|ΣM| = {float(rm):.3e} (tolerance {float(tm):.3e})")
+    w = lambda p, f, m: {"point": [_rat(Fraction(x)) for x in p], "force": [_rat(Fraction(x)) for x in f],
+                         "moment": [_rat(Fraction(x)) for x in m]}
+    return {"kind": "static-equilibrium", "applied": [w(*a) for a in applied],
+            "reactions": [w(*r) for r in reactions],
+            "forceTolerance": _rat(tf), "momentTolerance": _rat(tm)}
+
+
+# ---------------------------------------------------------------------------
+# Bounds of the multiplication factor (kind = "k-eff-bounds")
+# ---------------------------------------------------------------------------
+
+def _solve_float(A, b):
+    """Gaussian elimination with partial pivoting (floats)."""
+    n = len(A)
+    M = [list(map(float, row)) + [float(b[i])] for i, row in enumerate(A)]
+    for c in range(n):
+        p = max(range(c, n), key=lambda r: abs(M[r][c]))
+        M[c], M[p] = M[p], M[c]
+        for r in range(c + 1, n):
+            f = M[r][c] / M[c][c]
+            for k in range(c, n + 1):
+                M[r][k] -= f * M[c][k]
+    x = [0.0] * n
+    for i in reversed(range(n)):
+        x[i] = (M[i][n] - sum(M[i][k] * x[k] for k in range(i + 1, n))) / M[i][i]
+    return x
+
+
+def k_eff_certificate(loss, production, iterations: int = 300,
+                      step=Fraction(1, 10**6), digits: int = 10**9) -> dict:
+    """A ``k-eff-bounds`` certificate for ``F φ = k M φ`` with loss matrix ``M`` and
+    production matrix ``F`` (fractions). The importance comes from a floating-point
+    power iteration on the transposed problem; the bracket is then computed exactly
+    from it and rounded outwards to ``step``."""
+    n = len(loss)
+    M = [[Fraction(x) for x in row] for row in loss]
+    F = [[Fraction(x) for x in row] for row in production]
+    Mt = [[M[i][j] for i in range(n)] for j in range(n)]
+    w = [1.0] * n
+    for _ in range(iterations):
+        w = _solve_float(Mt, [sum(float(F[i][j]) * w[i] for i in range(n)) for j in range(n)])
+        top = max(abs(x) for x in w)
+        w = [x / top for x in w]
+    v = [Fraction(round(x * digits), digits) for x in w]
+    wm = [sum(v[i] * M[i][j] for i in range(n)) for j in range(n)]
+    wf = [sum(v[i] * F[i][j] for i in range(n)) for j in range(n)]
+    if min(wm) <= 0:
+        raise ValueError("the weighted losses are not all positive: no bracket found")
+    ratios = [f / m for f, m in zip(wf, wm)]
+    mat = lambda A: [[_rat(x) for x in row] for row in A]
+    return {"kind": "k-eff-bounds", "loss": mat(M), "production": mat(F),
+            "importance": [_rat(x) for x in v],
+            "lower": _rat(min(ratios) // step * step),
+            "upper": _rat(-(-max(ratios) // step) * step)}
+
+
+# ---------------------------------------------------------------------------
+# Validation of a criticality code (kind = "k-eff-validation"), core cooling
+# ---------------------------------------------------------------------------
+
+def k_eff_validation_certificate(code, benchmarks, application) -> dict:
+    """A ``k-eff-validation`` certificate. ``code`` is ``(program, library)``;
+    ``benchmarks`` are ``(measured, uncertainty, calculated, parameters)``;
+    ``application`` is ``(code, parameters, calculated, uncertainty, margin)``;
+    parameters are dictionaries. The checker refuses an application whose
+    parameters are outside the benchmarks: nothing is checked here."""
+    q = lambda x: _rat(Fraction(x))
+    par = lambda d: [{"name": n, "value": q(v)} for n, v in d.items()]
+    used, params, calc, unc, margin = application
+    return {"kind": "k-eff-validation", "program": code[0], "library": code[1],
+            "benchmarks": [{"measured": q(m), "uncertainty": q(u), "calculated": q(c),
+                            "parameters": par(d)} for m, u, c, d in benchmarks],
+            "application": {"program": used[0], "library": used[1], "parameters": par(params),
+                            "calculated": q(calc), "uncertainty": q(unc), "margin": q(margin)}}
+
+
+def core_cooling_certificate(cladding, oxidation, hydrogen, *, country: str, law: str) -> dict:
+    """A ``core-cooling`` certificate: peak cladding temperature in °C, oxidation
+    and hydrogen as fractions, against a regulation of a country (ISO 3166-1)."""
+    q = lambda x: _rat(Fraction(x))
+    return {"kind": "core-cooling", "country": country, "law": law, "cladding": q(cladding),
+            "oxidation": q(oxidation), "hydrogen": q(hydrogen)}
+
+
+# ---------------------------------------------------------------------------
+# Steam generator, containment, nuclear pressure equipment
+# ---------------------------------------------------------------------------
+
+def _parameters(d) -> list:
+    return [{"name": n, "value": _rat(Fraction(v))} for n, v in d.items()]
+
+
+def steam_generator_certificate(*, flow, conductance, hot, saturation, needed, tests,
+                                conditions=None) -> dict:
+    """A ``steam-generator`` certificate. ``tests`` is a list of dictionaries of
+    parameters; each gives at least ``flow``, ``conductance``, ``hot`` and
+    ``saturation``. The checker refuses a use outside the tests."""
+    q = lambda x: _rat(Fraction(x))
+    return {"kind": "steam-generator", "flow": q(flow), "conductance": q(conductance),
+            "hot": q(hot), "saturation": q(saturation), "needed": q(needed),
+            "tests": [_parameters(t) for t in tests], "conditions": _parameters(conditions or {})}
+
+
+def containment_certificate(*, volume, air_pressure, air_temperature, steam_constant, steam,
+                            temperature, design, tests, conditions=None) -> dict:
+    """A ``containment`` certificate, in SI units. ``tests`` is a list of dictionaries
+    of parameters; each gives at least ``volume`` and ``steam``."""
+    q = lambda x: _rat(Fraction(x))
+    return {"kind": "containment", "volume": q(volume), "airPressure": q(air_pressure),
+            "airTemperature": q(air_temperature), "steamConstant": q(steam_constant),
+            "steam": q(steam), "temperature": q(temperature), "design": q(design),
+            "tests": [_parameters(t) for t in tests], "conditions": _parameters(conditions or {})}
+
+
+def nuclear_steel_certificate(elongation, impact, strength, *, country: str, law: str) -> dict:
+    """A ``nuclear-steel`` certificate: elongation (fraction), impact energy (J) and
+    tensile strength (MPa) against a rule of a country."""
+    q = lambda x: _rat(Fraction(x))
+    return {"kind": "nuclear-steel", "country": country, "law": law,
+            "elongation": q(elongation), "impact": q(impact), "strength": q(strength)}
+
+
+def main_circuit_certificate(*, country: str, law: str, design, allowed, reached2, reached3,
+                             reached3_degraded, test, years, flaws) -> dict:
+    """A ``main-circuit`` certificate. ``flaws`` maps ``tearing2``, ``tearing3``,
+    ``unstable2``, ``unstable3`` and ``unstable4`` to load factors."""
+    q = lambda x: _rat(Fraction(x))
+    return {"kind": "main-circuit", "country": country, "law": law, "design": q(design),
+            "allowed": q(allowed), "reached2": q(reached2), "reached3": q(reached3),
+            "reached3Degraded": q(reached3_degraded), "test": q(test), "years": q(years),
+            "flaws": {n: q(v) for n, v in flaws.items()}}
+
+
+# ---------------------------------------------------------------------------
+# Worker dose limits, by country (kind = "worker-dose")
+# ---------------------------------------------------------------------------
+
+#: France: transcription of the Code du travail, R. 4451-6 to R. 4451-8 (country, law).
+FR_CODE_TRAVAIL_V1 = ("FR", "code-travail-dose-v1")
+
+
+def worker_dose_certificate(whole_body, skin, extremities, lens, *, country: str, law: str,
+                            reading: str, group: str = "adult", unborn=None) -> dict:
+    """A ``worker-dose`` certificate: monthly doses in mSv, oldest first.
+    ``skin`` is for the most exposed 1 cm². ``country`` is an ISO 3166-1 two-letter
+    code and ``law`` a regulation of that country. ``reading`` says what
+    "consecutive months" means (``"calendar-months"`` or ``"any-day"``); it has no
+    default, because the law does not say. ``group`` is ``"adult"`` or ``"young"``."""
+    cert = {"kind": "worker-dose", "country": country, "law": law, "reading": reading, "group": group}
+    for name, doses in (("wholeBody", whole_body), ("skin", skin),
+                        ("extremities", extremities), ("lens", lens)):
+        cert[name] = [_rat(Fraction(x)) for x in doses]
+    if unborn is not None:
+        cert["unborn"] = _rat(Fraction(unborn))
+    return cert
+
+
+# ---------------------------------------------------------------------------
+# Discounted cash flow (kind = "cash-flow")
+# ---------------------------------------------------------------------------
+
+def npv_exact(rate, cashflows) -> Fraction:
+    r = Fraction(rate)
+    return sum((Fraction(c) / (1 + r) ** t for t, c in enumerate(cashflows)), Fraction(0))
+
+
+def irr_bracket(cashflows, lo=Fraction(-99, 100), hi=Fraction(10), width=Fraction(1, 10**6)
+                ) -> tuple[Fraction, Fraction]:
+    """A bracket ``[lo, hi]`` with ``NPV(lo) > 0 > NPV(hi)`` and ``hi − lo ≤ width``,
+    by bisection on exact NPV values (rates on a grid of ``width``)."""
+    lo, hi = Fraction(lo), Fraction(hi)
+    if not (npv_exact(lo, cashflows) > 0 > npv_exact(hi, cashflows)):
+        raise ValueError("NPV does not change sign from positive to negative in the search bracket")
+    while hi - lo > width:
+        mid = (lo + hi) / 2
+        mid = Fraction(round(mid / width)) * width
+        if mid <= lo or mid >= hi:
+            break
+        v = npv_exact(mid, cashflows)
+        if v > 0:
+            lo = mid
+        elif v < 0:
+            hi = mid
+        else:  # exact root on the grid: bracket it tightly
+            lo, hi = mid - width / 2, mid + width / 2
+            break
+    return lo, hi
+
+
+def cash_flow_certificate(cashflows, discount_rate=None, bracket=True) -> dict:
+    """A ``cash-flow`` certificate: exact NPV at ``discount_rate`` and, with
+    ``bracket=True``, an IRR bracket of width ``10⁻⁶``."""
+    cf = [Fraction(c) for c in cashflows]
+    cert = {"kind": "cash-flow", "cashflows": [_rat(c) for c in cf]}
+    if discount_rate is not None:
+        cert["discountRate"] = _rat(Fraction(discount_rate))
+    if bracket:
+        lo, hi = irr_bracket(cf)
+        cert["irrBracket"] = [_rat(lo), _rat(hi)]
+    return cert
+
+
+@dataclass
+class CheckResult:
+    """Outcome of checking one certificate."""
+
+    file: str
+    ok: bool
+    error: str | None = None
+    nodes: int | None = None
+    elements: int | None = None
+    kind: str | None = None
+    #: "stable", "determinate", "mechanism" (trusses) or "exponentially-stable"
+    verdict: str | None = None
+    #: Lyapunov certificates: the certified contraction rate, as "num/den"
+    rho: str | None = None
+    #: continuous-time Lyapunov certificates: the certified decay rate, "num/den"
+    alpha: str | None = None
+    #: pipe networks: certified energy tolerance and total supply, "num/den"
+    tolerance: str | None = None
+    supply: str | None = None
+    #: DC power flow: power injected at the slack bus, "num/den"
+    slack_injection: str | None = None
+    #: natural frequencies: certified lower bound on every ω², "num/den"
+    lam: str | None = None
+    #: natural frequencies: Rayleigh upper bound on the smallest ω², "num/den"
+    upper: str | None = None
+    #: cash flows: exact NPV at the discount rate, and the IRR bracket
+    npv: str | None = None
+    irr_bracket: str | None = None
+    #: Lyapunov with a disturbance: the proved ultimate bound on every x[k]ᵢ², "num/den"
+    ultimate_bound: str | None = None
+
+
+def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
+          timeout: float = 600) -> list[CheckResult]:
+    """Check certificates (dicts or paths) with the Lean checker.
+
+    Raises ``RuntimeError`` on usage or environment errors (exit status 2).
+    """
+    checker = checker or ENGLIB_HOME / "scripts" / "englib-check"
+    if not Path(checker).exists():
+        raise RuntimeError(f"englib-check not found at {checker}: set ENGLIB_HOME to a built "
+                           "Englib checkout (lake exe cache get && lake build) or pass checker=")
+    with tempfile.TemporaryDirectory(prefix="englib-") as tmp:
+        paths = []
+        for j, c in enumerate(certs):
+            if isinstance(c, dict):
+                path = Path(tmp) / f"cert{j}.json"
+                path.write_text(json.dumps(c))
+                paths.append(str(path))
+            else:
+                paths.append(str(c))
+        proc = subprocess.run([str(checker), "--json", *paths], capture_output=True,
+                              text=True, timeout=timeout)
+    if proc.returncode == 2:
+        raise RuntimeError(f"englib-check failed: {proc.stderr.strip()}")
+    results = []
+    for line in proc.stdout.splitlines():
+        o = json.loads(line)
+        results.append(CheckResult(o["file"], o["ok"], o.get("error"), o.get("nodes"),
+                                   o.get("elements"), o.get("kind"), o.get("verdict"),
+                                   o.get("rho"), o.get("alpha"), o.get("tolerance"),
+                                   o.get("supply"), o.get("slackInjection"),
+                                   o.get("lambda"), o.get("upper"), o.get("npv"),
+                                   o.get("irrBracket"), o.get("ultimateBound")))
+    return results
+
+
+def axial_forces(p: TrussProblem, q: Sequence[Fraction]) -> list[float]:
+    """Member axial forces ``N_e = q_e * L_e`` (floating point; ``L_e`` needs a sqrt)."""
+    out = []
+    for (u, v), qe in zip(p.elements, q):
+        L = sum((p.coords[v][k] - p.coords[u][k]) ** 2 for k in range(p.dim)) ** 0.5
+        out.append(float(qe) * float(L))
+    return out

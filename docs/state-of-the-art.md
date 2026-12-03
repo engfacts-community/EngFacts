@@ -1,7 +1,7 @@
 # State of the art and related projects
 
 *Survey date: 30 November 2026. Scope: formal verification relevant to
-EngFacts. That means Lean and other proof assistants applied to physical units,
+Englib. That means Lean and other proof assistants applied to physical units,
 control systems, structural mechanics and numerics, plus checking external
 solver results with certificates.*
 
@@ -16,15 +16,15 @@ peer-reviewed.
 
 ## 1. Executive summary
 
-| Area | What exists | EngFacts position |
+| Area | What exists | Englib position |
 |---|---|---|
-| **Structural / civil engineering** | Practically nothing in modern proof assistants. One 1990 paper applies theorem proving to truss analysis (§5). FEM foundations are being formalized in Coq (Lax–Milgram, Lebesgue integration) and elliptic PDE theory in Lean 4. No formalization of truss equilibrium, supports or rigidity (Laman/Maxwell) was found. | **Clear gap: EngFacts is a first mover.** |
+| **Structural / civil engineering** | Practically nothing in modern proof assistants. One 1990 paper applies theorem proving to truss analysis (§5). FEM foundations are being formalized in Coq (Lax–Milgram, Lebesgue integration) and elliptic PDE theory in Lean 4. No formalization of truss equilibrium, supports or rigidity (Laman/Maxwell) was found. | **Clear gap: Englib is a first mover.** |
 | **Control theory in Lean** | Two 2026 libraries: Doll & Shames (Lyapunov stability via filters, input–output stability, small-gain) and `lyapunov-odes-lean` (Lyapunov theorems for ODEs). The Rocq/Coq, HOL Light, Isabelle and KeYmaera X communities are more mature. | **Overlap on Lyapunov basics.** The niche is finite-dimensional **LTI state space**, block-diagram **interconnections** and **exact certificates**, which none of these cover. Collaborate rather than duplicate. |
 | **Units / dimensions in Lean** | Bobbin et al. 2025 (dimension group, Buckingham Π), `lean-units` (SI/Imperial, `Float`), Physlib Zulip discussions; Isabelle's `Physical_Quantities` (Foster & Wolff). | **Crowded.** Our `Core.Units` is minimal by design. Align with, or bridge to, a community library instead of growing our own. |
-| **Certificate checking in Lean** | LeanVIPR (verified MILP certificate checker), vorc (float → exact-rational certificates), `leanprover/sos` (SOS with `decide +kernel`), lean-smt (SMT proof reconstruction), LP duality theory. | **The approach is validated.** EngFacts' distinct contribution is *engineering-domain* certificates with a language-neutral CLI. |
-| **Verified floating point / numerics** | Mature in Rocq (Flocq, VCFloat2, LAProof) and Isabelle (Immler's verified ODE solver). Early in Lean (Flean, FloatSpec). | Keep floats **outside** the trusted base for now, as EngFacts does. Revisit when FloatSpec matures. |
+| **Certificate checking in Lean** | LeanVIPR (verified MILP certificate checker), vorc (float → exact-rational certificates), `leanprover/sos` (SOS with `decide +kernel`), lean-smt (SMT proof reconstruction), LP duality theory. | **The approach is validated.** Englib' distinct contribution is *engineering-domain* certificates with a language-neutral CLI. |
+| **Verified floating point / numerics** | Mature in Rocq (Flocq, VCFloat2, LAProof) and Isabelle (Immler's verified ODE solver). Early in Lean (Flean, FloatSpec). | Keep floats **outside** the trusted base for now, as Englib does. Revisit when FloatSpec matures. |
 
-**Three things no existing project offers, and EngFacts can:**
+**Three things no existing project offers, and Englib can:**
 1. Machine-checked **structural statics**: equilibrium, supports, global
    balance, and in future rigidity and determinacy.
 2. Exact **Lyapunov/LMI certificate checking for LTI systems** in Lean 4. A
@@ -40,7 +40,7 @@ peer-reviewed.
 
 | Project | What it is | Status / toolchain | Relevance |
 |---|---|---|---|
-| **Mathlib** | The general mathematics library | Lean `v4.36.0` (our pin) | Foundation for EngFacts |
+| **Mathlib** | The general mathematics library | Lean `v4.36.0` (our pin) | Foundation for Englib |
 | **SciLean** (T. Skřivan) [listing] | Scientific computing in Lean: autodiff, symbolic transformations, ODE solvers, BLAS-backed arrays | Apache-2.0, ~415 stars, self-described proof of concept; last push June 2025; needs OpenBLAS; pins Lean `v4.28.0-rc1` | Planned bridge for numerics. Toolchain mismatch blocks it today. |
 | **Physlib** (formerly PhysLean / HepLean, J. Tooby-Smith et al.) [listing] | Physics results by subject (high energy physics, classical mechanics, space and time…), merged with Lean-QuantumInfo; now under `leanprover-community/physlib` | Pins Lean `v4.28.0` (per secondary summary); HepLean paper in *Computer Physics Communications* (2025), arXiv:2405.08863 | Closest "domain science in Lean" community. Engineering is out of its scope. Natural partner for units. |
 | **EllipticPDE** (Soto Franco & Marshall-Stevens, arXiv:2609.32561) [read] | Lean 4 linear elliptic PDE theory: Poincaré, Lax–Milgram, Gårding, Fredholm alternative, Rellich–Kondrachov, interior H² regularity | Lean `v4.31.0-rc1`; no `sorry`; some lemmas in a Mathlib fork; no boundary regularity yet | Long-term foundation for **continuum mechanics / FEM** in Lean |
@@ -48,7 +48,7 @@ peer-reviewed.
 
 **Ecosystem fact to plan around:** each project pins its own Lean version:
 Physlib and `lyapunov-odes-lean` `v4.28`, EllipticPDE `v4.31-rc1`,
-`lean-units` `v4.24`, EngFacts `v4.36`. A Lean project can depend only on
+`lean-units` `v4.24`, Englib `v4.36`. A Lean project can depend only on
 packages built for the same toolchain, so **interoperability means agreeing on
 versions or upstreaming to Mathlib**.
 
@@ -64,7 +64,7 @@ versions or upstreaming to Mathlib**.
 | Foster & Wolff, *Automated Reasoning for Physical Quantities, Units, and Measurements in Isabelle/HOL*, ICECCS 2023, pp. 136–141; AFP `Physical_Quantities` [read abstract] | Isabelle/HOL | Quantity types indexed by dimension *types* inside HOL; ISQ and SI with 22 derived units; conversions to British Imperial units | Mature reference design |
 | Kennedy, *Types for Units-of-Measure*, CEFP 2009 | F# (programming language) | Type inference for units | Classic PL reference |
 
-**Implication.** EngFacts' `Dim` (integer exponents of L, M, T) is a small
+**Implication.** Englib' `Dim` (integer exponents of L, M, T) is a small
 special case of the Bobbin / `lean-units` designs, which use rational exponents
 over arbitrary base dimensions. Since v0.4, `Core.Units` uses the dimensions of Physlib.
 
@@ -74,9 +74,9 @@ over arbitrary base dimensions. Since v0.4, `Core.Units` uses the dimensions of 
 
 ### 4.1 In Lean 4
 
-| Work | Content | Relation to EngFacts |
+| Work | Content | Relation to Englib |
 |---|---|---|
-| Doll & Shames (University of Melbourne), *Foundations of Machine-Checked Control Theory in Lean*, arXiv:2607.19727 (Jul 2026) [read] | Stability via **filters** (`IsStableOn`); Lyapunov theorem for sets covering continuous, discrete and hybrid systems; finite-gain L^p stability; **small-gain theorem** without well-posedness assumptions; LaSalle; Lie-derivative decay. Library on GitHub. Notes that Mathlib lacks global ODE existence and Carathéodory existence; next goal is passivity. | **Most important neighbour.** It is general and topological; EngFacts is finite-dimensional, algebraic and certificate-oriented. EngFacts' `Core.Dynamics.Stability` overlaps on discrete Lyapunov basics and should eventually reuse or instantiate their definitions. |
+| Doll & Shames (University of Melbourne), *Foundations of Machine-Checked Control Theory in Lean*, arXiv:2607.19727 (Jul 2026) [read] | Stability via **filters** (`IsStableOn`); Lyapunov theorem for sets covering continuous, discrete and hybrid systems; finite-gain L^p stability; **small-gain theorem** without well-posedness assumptions; LaSalle; Lie-derivative decay. Library on GitHub. Notes that Mathlib lacks global ODE existence and Carathéodory existence; next goal is passivity. | **Most important neighbour.** It is general and topological; Englib is finite-dimensional, algebraic and certificate-oriented. Englib' `Core.Dynamics.Stability` overlaps on discrete Lyapunov basics and should eventually reuse or instantiate their definitions. |
 | Cassie, *lyapunov-odes-lean*, Zenodo 10.5281/zenodo.20475912 (May 2026) [read] | Lyapunov stability, asymptotic stability (LaSalle step as a hypothesis) and exponential decay via Grönwall for `x' = f(x)`, using `HasDerivAt` like our `ContLTI.IsSolution`. No `sorry`. Lean/Mathlib `v4.28`; MIT. | Complementary continuous-time results; same solution convention. |
 | Gillberg & Löfberg, *A kernel proof of the De Cock–De Moor Lyapunov identity*, arXiv:2608.24405 (Aug 2026) [read] | A matrix-theory result (discrete Lyapunov and Sylvester equations, Gramians) with an accompanying Lean 4 formalization; repository to be archived later | Shows interest from control theorists (Löfberg is the YALMIP author) in Lean-checked control mathematics |
 | `leanprover/sos` [listing] | Sum-of-squares tactic; rational certificates from CSDP floating-point output, nonnegativity checked by `decide +kernel` | **Direct building block** for exact Lyapunov certificates |
@@ -111,12 +111,12 @@ end-to-end "Lyapunov certificate from Python/MATLAB → Lean" pipeline.
 | Rigidity / Laman / Maxwell counting [search] | — | **No proof-assistant formalization found.** Laman's theorem has an inductive Henneberg-move proof suited to formalization. A strong research target for `Core.Graph` + `Civil.Truss.Boundary`. |
 | Symbolic matrix structural analysis of plane trusses, arXiv:2411.16573 [listing] | Closed-form symbolic solutions | Symbolic, not machine-checked |
 
-**Engineering-practice context** (what EngFacts complements, not replaces):
+**Engineering-practice context** (what Englib complements, not replaces):
 
 * **ASME V&V 10** (guide 2006; standard edition 2019, per listings) defines
   verification (numerical accuracy, e.g. against closed-form or benchmark
   solutions) and validation (model vs. physics) for computational solid
-  mechanics [listing]. NAFEMS publishes benchmarks. EngFacts adds a *formal*
+  mechanics [listing]. NAFEMS publishes benchmarks. Englib adds a *formal*
   layer for exactly checkable sub-claims such as equilibrium. It does not
   address validation at all, a point `DISCLAIMER.md` must keep making.
 * **Automated code-compliance checking**: Zhang & El-Gohary (J. Comput. Civ.
@@ -133,14 +133,14 @@ useful in practice.
 
 ---
 
-## 6. Certificate checking (the EngFacts pattern)
+## 6. Certificate checking (the Englib pattern)
 
-| Work | System | What is certified | Lesson for EngFacts |
+| Work | System | What is certified | Lesson for Englib |
 |---|---|---|---|
 | McConnell, Mehlhorn, Näher, Schweitzer, *Certifying algorithms*, CS Review 2011 | — | General theory | Conceptual basis |
 | Necula, *Proof-carrying code*, POPL 1997 | — | Code safety | `VerifiedTruss` is a proof-carrying value |
 | **VIPR** format (Cheung, Gleixner, Steffy) and checkers [listing]: reference C++ `viprchk` (unverified); SMT-based checker with a Why3-verified encoding (Wood et al., arXiv:2312.10420); **LeanVIPR**, *Verified Checker for MIP Certificates* (Song, Duong, Nguyen, Ganesh), NeurIPS 2026 workshop poster [read abstract] | C++ / SMT / **Lean 4** | MILP optimality and infeasibility; LeanVIPR proved sound and terminating; backward slicing | **Closest methodological sibling**: public format + reference checker + verified Lean checker. Follow the same recipe: format spec, test corpus, verified checker. |
-| Szeider, *VIPR Certificate Construction from Black-Box ILP Solvers* (**vorc**), CP 2026, LIPIcs 52 [read] | Python + any ILP solver | Turns **floating-point** solver answers into exact rational certificates by "cascaded rationalization" (continued fractions at increasing precision) | Same idea as our notebook (`limit_denominator`). Adopt cascaded rationalization in `engfacts_cert`. |
+| Szeider, *VIPR Certificate Construction from Black-Box ILP Solvers* (**vorc**), CP 2026, LIPIcs 52 [read] | Python + any ILP solver | Turns **floating-point** solver answers into exact rational certificates by "cascaded rationalization" (continued fractions at increasing precision) | Same idea as our notebook (`limit_denominator`). Adopt cascaded rationalization in `englib_cert`. |
 | `leanprover/sos` [listing] | Lean 4 | Polynomial nonnegativity via SOS, `decide +kernel` | Template for Lyapunov certificates |
 | lean-smt (Mohamed et al., arXiv:2505.15796) [listing] | Lean 4 + cvc5 | Replays SMT proofs in the kernel (~30% of CPC rules supported) | Alternative route: kernel replay instead of a verified checker |
 | Dvorak & Kolmogorov, *Duality theory in linear optimization… formally verified*, arXiv:2409.08119 [listing] | Lean 4 | Farkas-type theorems and LP strong duality over ordered fields | Basis for **LP certificates**, e.g. limit analysis and plastic collapse of frames |
@@ -159,7 +159,7 @@ useful in practice.
 | Immler, *A Verified ODE Solver and the Lorenz Attractor*, JAR 2018 [listing] | Isabelle/HOL | Runge–Kutta + affine arithmetic; certified Tucker's computations |
 | FloatSpec (Lean 4 port of Flocq, Lean `v4.29`, active) [listing]; Flean (personal project) [listing]; G. Irving's interval arithmetic (Zulip, 2024; public status unknown) [listing] | Lean 4 | Early-stage Lean floating point |
 
-**Implication.** EngFacts' choice to keep floating point **out of the trusted
+**Implication.** Englib' choice to keep floating point **out of the trusted
 base** (exact rationals plus untrusted rationalisation) is right for Lean today.
 A future "certificate with error budget" format could use FloatSpec once it
 stabilises, or follow the LAProof style of rounding-error bounds.
@@ -174,7 +174,7 @@ stabilises, or follow the LAProof style of rounding-error bounds.
   formal methods supplement rather than fully replace testing objectives
   [listing; NASA case studies].
 * **ASME V&V 10** (computational solid mechanics), §5.
-* Practical consequence for EngFacts: a checked certificate can be **evidence**
+* Practical consequence for Englib: a checked certificate can be **evidence**
   in a V&V or assurance case, never a certification by itself. This matches
   `DISCLAIMER.md`.
 
@@ -182,7 +182,7 @@ stabilises, or follow the LAProof style of rounding-error bounds.
 
 ## 9. Recommendations (feed into `docs/roadmap.md`)
 
-1. **Positioning sentence** for README and paper: *"EngFacts is the first
+1. **Positioning sentence** for README and paper: *"Englib is the first
    Lean library for machine-checked structural statics, and provides exact,
    proof-carrying certificate checking for engineering models (trusses, LTI
    systems) usable from any language."*

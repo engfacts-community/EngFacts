@@ -1,7 +1,7 @@
-"""Generate EngFacts_truss_certificates.ipynb (run, then execute with nbconvert).
+"""Generate Englib_truss_certificates.ipynb (run, then execute with nbconvert).
 
     python make_notebook.py
-    jupyter nbconvert --to notebook --execute --inplace EngFacts_truss_certificates.ipynb
+    jupyter nbconvert --to notebook --execute --inplace Englib_truss_certificates.ipynb
 """
 
 import nbformat as nbf
@@ -9,14 +9,14 @@ import nbformat as nbf
 md, code = nbf.v4.new_markdown_cell, nbf.v4.new_code_cell
 
 cells = [
-    md("""# EngFacts: checking a floating-point truss solver with Lean
+    md("""# Englib: checking a floating-point truss solver with Lean
 
-This notebook shows the **certificate workflow** that EngFacts is built for:
+This notebook shows the **certificate workflow** that Englib is built for:
 
 1. an ordinary, fast, *untrusted* numerical solver (here `numpy`, in floating point) computes a result;
 2. the result is turned into an **exact rational certificate** (JSON);
-3. the Lean checker `engfacts-check` verifies it against the formal model in
-   `EngFacts.Civil.Truss.Equilibrium`, whose theorems (e.g. global force and moment balance) then apply.
+3. the Lean checker `englib-check` verifies it against the formal model in
+   `Englib.Civil.Truss.Equilibrium`, whose theorems (e.g. global force and moment balance) then apply.
 
 The solver is never trusted. Only the small checker and the Lean kernel's proofs are.
 
@@ -30,9 +30,9 @@ from fractions import Fraction
 import numpy as np
 import matplotlib.pyplot as plt
 
-sys.path.insert(0, "../../python")  # the engfacts_cert package (or pip install ./python)
-import engfacts_cert as ef
-print("checker available:", (ef.ENGFACTS_HOME / "scripts" / "engfacts-check").exists())"""),
+sys.path.insert(0, "../../python")  # the englib_cert package (or pip install ./python)
+import englib_cert as ef
+print("checker available:", (ef.ENGLIB_HOME / "scripts" / "englib-check").exists())"""),
     md("""## 1. The structure
 
 A 6-panel Warren truss of height 7/10, pinned at the left end, vertical roller at the
@@ -157,5 +157,5 @@ of a qualified engineer."""),
 nb = nbf.v4.new_notebook(cells=cells, metadata={
     "kernelspec": {"name": "python3", "display_name": "Python 3", "language": "python"},
     "language_info": {"name": "python"}})
-nbf.write(nb, "EngFacts_truss_certificates.ipynb")
-print("wrote EngFacts_truss_certificates.ipynb")
+nbf.write(nb, "Englib_truss_certificates.ipynb")
+print("wrote Englib_truss_certificates.ipynb")
