@@ -1,0 +1,23 @@
+{
+ "kind": "cable",
+ "span": {
+  "num": 100,
+  "den": 1
+ },
+ "load": {
+  "num": 10,
+  "den": 1
+ },
+ "pull": {
+  "num": 0,
+  "den": 1
+ },
+ "strength": {
+  "num": 2200,
+  "den": 1
+ },
+ "sag": {
+  "num": 7,
+  "den": 1
+ }
+}

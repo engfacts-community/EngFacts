@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/dosing.schema.json",
+  "title": "Englib dosing certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "dose",
+    "keepLow",
+    "keepHigh",
+    "after",
+    "low",
+    "high"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "dosing"
+    },
+    "dose": {
+      "$ref": "#/$defs/rat"
+    },
+    "keepLow": {
+      "$ref": "#/$defs/rat"
+    },
+    "keepHigh": {
+      "$ref": "#/$defs/rat"
+    },
+    "after": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "low": {
+      "$ref": "#/$defs/rat"
+    },
+    "high": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

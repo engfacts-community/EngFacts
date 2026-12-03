@@ -6,10 +6,12 @@ Authors: Luca Dall'Olio
 import Englib.Cert.Chemical.Flash
 import Englib.Cert.Civil.Beam.Design
 import Englib.Cert.Civil.Building.HeatLoss
+import Englib.Cert.Civil.Cable.Cable
 import Englib.Cert.Civil.Concrete.Section
 import Englib.Cert.Civil.Frame.Equilibrium
 import Englib.Cert.Civil.Geotech.Footing
 import Englib.Cert.Civil.Hydraulic.PipeNetwork
+import Englib.Cert.Civil.Seismic.Storeys
 import Englib.Cert.Civil.Truss.Design
 import Englib.Cert.Civil.Truss.Stability
 import Englib.Cert.Core.Dynamics.Lyapunov
@@ -17,6 +19,8 @@ import Englib.Cert.Core.Uncertainty
 import Englib.Cert.Economics.CashFlow
 import Englib.Cert.Electrical.Circuits.Network
 import Englib.Cert.Electrical.Control.Drift
+import Englib.Cert.Electrical.Electronics.Amplifier
+import Englib.Cert.Electrical.Electronics.Logic
 import Englib.Cert.Electrical.Power.DCPowerFlow
 import Englib.Cert.Electrical.Power.Storage
 import Englib.Cert.Materials.Fatigue
@@ -35,6 +39,9 @@ import Englib.Cert.Mechanical.Thermal.HeatExchanger
 import Englib.Cert.Mechanical.Vibration.Decay
 import Englib.Cert.Mechanical.Vibration.Forced
 import Englib.Cert.Mechanical.Vibration.Frequency
+import Englib.Cert.Medical.Dosing
+import Englib.Cert.Other.Industrial.Quality
+import Englib.Cert.Other.Industrial.Queue
 import Englib.Cert.Other.Industrial.Schedule
 
 /-!
@@ -58,7 +65,8 @@ Twenty certificate kinds are recognised by the `kind` field:
 `k-eff-validation`, `core-cooling`, `steam-generator`, `containment`,
 `nuclear-steel`, `main-circuit`, `pump`, `pipe-loss`,
 `drift`, `footing`, `heat-loss`, `flash`, `storage`, `tolerance`,
-`concrete-section`, `schedule`, `floating`,
+`concrete-section`, `schedule`, `floating`, `cable`, `storeys`, `logic`, `amplifier`, `queue`,
+`sampling`, `dosing`,
 `heat-exchanger` and `worker-dose` (see `Englib/Cert/Mechanical/`),
 `fatigue` (see `Englib/Cert/Materials/`), `circuit` (see `Englib/Cert/Electrical/`),
 `beam` and `frame` (see `Englib/Cert/Civil/`), and `cash-flow` (see
@@ -424,6 +432,79 @@ def main (args : List String) : IO UInt32 := do
         report true [("kind", kind), ("verdict", "stable"),
           ("evidenceNeeded", toJson evidence)]
           (s!"  (stable up to the tilt {V.barge.tilt}; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "cable" then
+      match verifyCableJson contents with
+      | .ok V =>
+        let evidence := ["loads and strength", "wind, temperature and anchors"]
+        report true [("kind", kind), ("verdict", "cable-ok"), ("evidenceNeeded", toJson evidence)]
+          (s!"  (span {V.data.span}, sag at most {V.data.sag}; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "storeys" then
+      match verifyStoreysJson contents with
+      | .ok V =>
+        let evidence := ["side forces from a standard", "stiffness and strength"]
+        report true [("kind", kind), ("verdict", "storeys-ok"), ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.data.floors} floors; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "logic" then
+      match verifyLogicJson contents with
+      | .ok V =>
+        let evidence := ["the circuits are the ones built", "delays"]
+        report true [("kind", kind), ("verdict", "same-outputs"),
+          ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.data.inputs} inputs; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "amplifier" then
+      match verifyAmplifierJson contents with
+      | .ok V =>
+        let evidence := ["gain and resistances", "frequency and noise"]
+        report true [("kind", kind), ("verdict", "gain-within-limits"),
+          ("evidenceNeeded", toJson evidence)]
+          (s!"  (gain within [{V.data.low}, {V.data.high}]; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "queue" then
+      match verifyQueueJson contents with
+      | .ok V =>
+        let evidence := ["rates, random arrivals and services"]
+        report true [("kind", kind), ("verdict", "few-lost"), ("evidenceNeeded", toJson evidence)]
+          (s!"  (share lost at most {V.data.lost}; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "sampling" then
+      match verifySamplingJson contents with
+      | .ok V =>
+        let evidence := ["parts are independent, the batch is large"]
+        report true [("kind", kind), ("verdict", "risks-within-limits"),
+          ("evidenceNeeded", toJson evidence)]
+          (s!"  (sample {V.data.size}, {V.data.allowed} bad allowed; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "dosing" then
+      match verifyDosingJson contents with
+      | .ok V =>
+        let evidence := ["share kept, measured on people", "medical judgement"]
+        report true [("kind", kind), ("verdict", "dosing-ok"), ("evidenceNeeded", toJson evidence)]
+          (s!"  (between {V.data.low} and {V.data.high}; " ++
             s!"evidence still needed: {evidence})")
       | .error e =>
         failed := true

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/amplifier.schema.json",
+  "title": "Englib amplifier certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "alone",
+    "rLow",
+    "rHigh",
+    "sLow",
+    "sHigh",
+    "low",
+    "high"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "amplifier"
+    },
+    "alone": {
+      "$ref": "#/$defs/rat"
+    },
+    "rLow": {
+      "$ref": "#/$defs/rat"
+    },
+    "rHigh": {
+      "$ref": "#/$defs/rat"
+    },
+    "sLow": {
+      "$ref": "#/$defs/rat"
+    },
+    "sHigh": {
+      "$ref": "#/$defs/rat"
+    },
+    "low": {
+      "$ref": "#/$defs/rat"
+    },
+    "high": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads thirty-six kinds of certificates, distinguished by the `kind` field:
+Englib reads forty-three kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -33,6 +33,13 @@ Englib reads thirty-six kinds of certificates, distinguished by the `kind` field
 | `"concrete-section"` | a reinforced concrete section carries a moment and its steel yields first (no standard is checked) | [Concrete section certificates](#concrete-section-certificates) |
 | `"schedule"` | a plan is possible and no plan is shorter | [Schedule certificates](#schedule-certificates) |
 | `"floating"` | a box-shaped barge comes back after a tilt | [Floating certificates](#floating-certificates) |
+| `"cable"` | a cable carries a uniform load and does not sag too much | [Cable certificates](#cable-certificates) |
+| `"storeys"` | a building pushed sideways by given forces is strong and stiff enough (no standard is checked) | [Storeys certificates](#storeys-certificates) |
+| `"logic"` | two circuits of NAND gates give the same outputs | [Logic certificates](#logic-certificates) |
+| `"amplifier"` | the gain of an amplifier with feedback stays within limits | [Amplifier certificates](#amplifier-certificates) |
+| `"queue"` | a waiting line with few places loses few customers | [Queue certificates](#queue-certificates) |
+| `"sampling"` | both risks of a sampling plan are small | [Sampling certificates](#sampling-certificates) |
+| `"dosing"` | repeated doses stay between two concentrations (not medical advice) | [Dosing certificates](#dosing-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
@@ -885,6 +892,70 @@ Schema: [`schemas/floating.schema.json`](../schemas/floating.schema.json); defin
 `Englib/Cert/Mechanical/Marine/Floating.lean`.
 
 **What it proves**: a box-shaped barge comes back after a tilt.
+
+# Cable certificates
+
+A certificate of kind `cable` gives
+`span`, `load`, `pull`, `strength`, `sag`.
+Schema: [`schemas/cable.schema.json`](../schemas/cable.schema.json); definitions:
+`Englib/Civil/Cable/Cable.lean`, `Englib/Cert/Civil/Cable/Cable.lean`.
+
+**What it proves**: a cable carries a uniform load and does not sag too much.
+
+# Storeys certificates
+
+A certificate of kind `storeys` gives
+`force`, `stiffness`, `strength`, `drift` (lists, lowest floor first).
+Schema: [`schemas/storeys.schema.json`](../schemas/storeys.schema.json); definitions:
+`Englib/Civil/Seismic/Storeys.lean`, `Englib/Cert/Civil/Seismic/Storeys.lean`.
+
+**What it proves**: a building pushed sideways by given forces is strong and stiff enough (no standard is checked).
+
+# Logic certificates
+
+A certificate of kind `logic` gives
+`inputs` (how many), and two circuits `left` and `right`, each with `gates` (the two wires each NAND
+gate reads) and `outputs` (wires). Wires are numbered: first the inputs, then one per gate.
+Schema: [`schemas/logic.schema.json`](../schemas/logic.schema.json); definitions:
+`Englib/Electrical/Electronics/Logic.lean`, `Englib/Cert/Electrical/Electronics/Logic.lean`.
+
+**What it proves**: two circuits of NAND gates give the same outputs.
+
+# Amplifier certificates
+
+A certificate of kind `amplifier` gives
+`alone`, `rLow`, `rHigh`, `sLow`, `sHigh`, `low`, `high`.
+Schema: [`schemas/amplifier.schema.json`](../schemas/amplifier.schema.json); definitions:
+`Englib/Electrical/Electronics/Amplifier.lean`, `Englib/Cert/Electrical/Electronics/Amplifier.lean`.
+
+**What it proves**: the gain of an amplifier with feedback stays within limits.
+
+# Queue certificates
+
+A certificate of kind `queue` gives
+`arrive`, `serve`, `places`, `lost`.
+Schema: [`schemas/queue.schema.json`](../schemas/queue.schema.json); definitions:
+`Englib/Other/Industrial/Queue.lean`, `Englib/Cert/Other/Industrial/Queue.lean`.
+
+**What it proves**: a waiting line with few places loses few customers.
+
+# Sampling certificates
+
+A certificate of kind `sampling` gives
+`size`, `allowed`, `good`, `refuse`, `bad`, `miss`.
+Schema: [`schemas/sampling.schema.json`](../schemas/sampling.schema.json); definitions:
+`Englib/Other/Industrial/Quality.lean`, `Englib/Cert/Other/Industrial/Quality.lean`.
+
+**What it proves**: both risks of a sampling plan are small.
+
+# Dosing certificates
+
+A certificate of kind `dosing` gives
+`dose`, `keepLow`, `keepHigh`, `after`, `low`, `high`.
+Schema: [`schemas/dosing.schema.json`](../schemas/dosing.schema.json); definitions:
+`Englib/Medical/Dosing.lean`, `Englib/Cert/Medical/Dosing.lean`.
+
+**What it proves**: repeated doses stay between two concentrations (not medical advice).
 
 # Steam generator certificates
 

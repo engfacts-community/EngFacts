@@ -1,0 +1,24 @@
+{
+ "kind": "dosing",
+ "dose": {
+  "num": 8,
+  "den": 1
+ },
+ "keepLow": {
+  "num": 2,
+  "den": 5
+ },
+ "keepHigh": {
+  "num": 3,
+  "den": 5
+ },
+ "after": 3,
+ "low": {
+  "num": 6,
+  "den": 1
+ },
+ "high": {
+  "num": 25,
+  "den": 1
+ }
+}

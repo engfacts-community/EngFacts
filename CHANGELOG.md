@@ -18,6 +18,11 @@ All notable changes to Englib are documented here. The format follows
   `Mechanical.Machine`, `Mechanical.Aerospace`, `Mechanical.Marine`, `Mechanical.Robotics`,
   `Mechanical.Thermal.Refrigeration`; `Electrical.Machines`, `Electrical.Signal`;
   `Environmental.River`; `Other.Industrial`.
+- `Core.Calculus`; `Civil.Cable`, `Civil.Plate`, `Civil.Seismic`; `Mechanical.Fluid.Gas`,
+  `Mechanical.Thermal.Engine` and `Conduction`; `Electrical.Electronics`; `Medical.Dosing`,
+  `BloodFlow` and `Imaging`; `IndustrialBiotech.Growth`; `Other.Industrial.Queue`, `Quality` and
+  `Maintenance`.
+- Certificate kinds `cable`, `storeys`, `logic`, `amplifier`, `queue`, `sampling` and `dosing`.
 - Certificate kinds `tolerance`, `concrete-section`, `schedule` and `floating`.
 - Certificate kinds `fatigue` and `pipe-loss`, refused outside the tests.
 - Certificate kinds `drift`, `footing`, `heat-loss`, `flash` and `storage`.

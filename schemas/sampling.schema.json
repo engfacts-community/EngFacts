@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/sampling.schema.json",
+  "title": "Englib sampling certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "size",
+    "allowed",
+    "good",
+    "refuse",
+    "bad",
+    "miss"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "sampling"
+    },
+    "size": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "allowed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "good": {
+      "$ref": "#/$defs/rat"
+    },
+    "refuse": {
+      "$ref": "#/$defs/rat"
+    },
+    "bad": {
+      "$ref": "#/$defs/rat"
+    },
+    "miss": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

@@ -271,6 +271,11 @@ same names.
 `python/tolerance.py`, `concrete_section.py`, `schedule.py` and `floating.py`: one accepted file
 each, and wrong variants, refused. All data are invented.
 
+## Cables, storeys, electronics, queues, quality, doses
+
+`python/cable.py`, `storeys.py`, `logic.py`, `amplifier.py`, `waiting_line.py`, `sampling.py` and
+`dosing.py`: one accepted file each, and wrong variants, refused. All data are invented.
+
 ## Steam generator, containment and pressure equipment (nuclear)
 
 `python/nuclear_plant.py`: invented designs, accepted in the range of the tests and refused

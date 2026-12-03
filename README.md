@@ -90,6 +90,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Core.FlowNetwork` | flows on graphs, continuity (Kirchhoff's current law), directed walks | **global balance**, **Tellegen's theorem** (any commutative ring), walks are unit flows, **weak duality along walks** |
 | `Core.Reliability` | systems of parts that fail independently | weakest link; spare parts; **voting helps only if each part works more often than not** |
 | `Core.Uncertainty` | tolerances, measurement errors | worst case of sums (**it can happen**) and products |
+| `Core.Calculus` | functions with the same derivative | same derivative and start, so equal |
 | `Core.Potential` | potential, ranking and Lyapunov functions on any step map | **amortised cost bound**, **ranking (iteration) bound**, geometric contraction |
 | `Core.Saturation` | saturation kinetics `a s / (K + s)` | bounds, monotonicity, half-saturation, inverse, double-reciprocal form |
 | `Core.QuadForm`, `Core.QuadForm.Deriv` | quadratic forms, exact positive-semidefiniteness certificates (`LDLᵀ`), derivatives along trajectories | transfer from `ℚ` to `ℝ` |
@@ -140,6 +141,9 @@ checkers. Domains never import each other (checked in CI); see
 | `Mechanical.Aerospace.Flight` | rockets, orbits, level flight | **rocket equation**; orbit speed; least drag |
 | `Mechanical.Marine.Floating` | floating boxes | **a checked barge comes back** after a tilt |
 | `Mechanical.Robotics.Arm` | robot arm with two links | reach; lost directions |
+| `Mechanical.Fluid.Gas` | fast gas flow, shock waves | **choked at the speed of sound**; shocks slow the gas down |
+| `Mechanical.Thermal.Engine` | petrol engines, gas turbines | efficiency; **compression that gives the most work** |
+| `Mechanical.Thermal.Conduction` | fins, insulation, radiation shields | **insulation can lose more heat on thin pipes** |
 | `Mechanical.Wind.Betz` | ideal wind turbine | **at most 16/27 of the wind power** |
 | `Mechanical.Thermal.HeatCycle` | heat cycle of any power plant | **no cycle beats Carnot**; waste heat and cooling water |
 | `Mechanical.Pressure.ThinVessel` | thin cylinder under pressure | force balance; **thick vessels are refused** |
@@ -158,6 +162,9 @@ checkers. Domains never import each other (checked in CI); see
 | `Civil.Concrete.Section` | reinforced concrete in bending | **steel yields first**; moment carried |
 | `Civil.Hydrology.Reservoir` | reservoirs and floods | **never raises the peak of a flood** |
 | `Civil.Traffic.Flow` | road traffic | largest flow; speed of a front |
+| `Civil.Cable.Cable` | cables and arches | **parabolic shape**; an arch that does not bend |
+| `Civil.Plate.Circular` | clamped round plates | **shape under pressure** |
+| `Civil.Seismic.Storeys` | buildings shaken sideways | storeys strong and stiff enough; **bound of the sway** |
 | `Civil.Hydraulic.OpenChannel` | water with a free surface | least energy at the critical depth; **water can only jump up** |
 | `Civil.Steel.EN1993Compression` | Eurocode 3 (EN 1993-1-1:2005): class 1–3 members in axial compression, national factors as parameters | reduction factor well defined, `0 < χ ≤ 1`; exact checks plus explicit evidence give **compliance with the transcribed clauses** |
 | `Civil.Hydraulic.PipeNetwork` | water distribution networks: reservoirs, demands, head loss `r Q \|Q\|` | **mass balance**, **power balance**, dissipation bound, certified flow direction, for states with an explicit energy tolerance |
@@ -176,6 +183,10 @@ checkers. Domains never import each other (checked in CI); see
 | `Electrical.Power.Storage` | solar power and batteries | **demand met, battery within its limits** at every step; round trip |
 | `Electrical.Machines.DCMotor` | direct current motors | energy; largest power |
 | `Electrical.Signal.Digital` | rounding and error correction | **few errors are corrected** |
+| `Electrical.Electronics.Diode` | diodes | **exactly one operating point** |
+| `Electrical.Electronics.Amplifier` | amplifiers with feedback | **gain within limits** despite tolerances |
+| `Electrical.Electronics.Filter` | filters and resonance | peak of a resonance; sharper with a higher order |
+| `Electrical.Electronics.Logic` | logic circuits | **two circuits do the same**; the adder adds |
 | `Electrical.Power.ThreePhase` | balanced three-phase power | the phases sum to zero; **constant power** |
 | `Electrical.Power.DCPowerFlow` | transmission grids in the DC approximation: susceptances, line limits, slack bus, line and generator outages, redispatch | **slack balance**, `Σ θ P = Σ f²/b ≥ 0`; exact checking of flows and line limits; **N−1 security** for line and generator outages |
 
@@ -210,6 +221,9 @@ checkers. Domains never import each other (checked in CI); see
 
 | Module | Contents | Key proved results |
 |---|---|---|
+| `Medical.Dosing` | check of repeated doses | peaks and troughs within limits |
+| `Medical.BloodFlow` | blood flow | **best radius of a vessel**; pressure between beats |
+| `Medical.Imaging` | X-rays, ultrasound, tracers | best matching layer; two energies separate two materials |
 | `Medical.Pharmacokinetics` | repeated intravenous dosing, first-order elimination (not medical advice) | peaks increase and stay below the **steady-state peak** `d / (1 − r)` |
 
 ### Environmental engineering (FORD 2.7)
@@ -229,6 +243,7 @@ checkers. Domains never import each other (checked in CI); see
 
 | Module | Contents | Key proved results |
 |---|---|---|
+| `IndustrialBiotech.Growth` | growth of cells | logistic curve; **largest harvest** |
 | `IndustrialBiotech.EnzymeKinetics` | Michaelis–Menten kinetics, competitive inhibition | `v < V_max`, `v(K_m) = V_max / 2`, substrate for a given fraction, **Lineweaver–Burk**, inhibition never increases the rate |
 
 ### Nano-technology (FORD 2.10)
@@ -242,6 +257,9 @@ checkers. Domains never import each other (checked in CI); see
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Other.Industrial.Schedule` | project planning, orders | **a checked plan is the shortest** |
+| `Other.Industrial.Queue` | waiting lines | mean length; **share of customers lost** |
+| `Other.Industrial.Quality` | quality control | **both risks of a sampling plan**; Chebyshev |
+| `Other.Industrial.Maintenance` | machines that break down | share of time working; best time between stops |
 | `Other.Food.ThermalProcessing` | D, z and F values of thermal processing (not a process approval) | decimal reductions add up to `F / D_ref`; an `n`-D process leaves at most `N₀ 10⁻ⁿ` |
 
 ### Economics and business (FORD 5.2)
@@ -272,11 +290,18 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Civil.Concrete.Section` | JSON concrete section certificates | soundness by construction |
 | `Cert.Other.Industrial.Schedule` | JSON schedule certificates | soundness by construction |
 | `Cert.Mechanical.Marine.Floating` | JSON floating certificates | soundness by construction |
+| `Cert.Civil.Cable.Cable` | JSON cable certificates | soundness by construction |
+| `Cert.Civil.Seismic.Storeys` | JSON storeys certificates | soundness by construction |
+| `Cert.Electrical.Electronics.Logic` | JSON logic certificates | soundness by construction |
+| `Cert.Electrical.Electronics.Amplifier` | JSON amplifier certificates | soundness by construction |
+| `Cert.Other.Industrial.Queue` | JSON queue certificates | soundness by construction |
+| `Cert.Other.Industrial.Quality` | JSON sampling certificates | soundness by construction |
+| `Cert.Medical.Dosing` | JSON dosing certificates | soundness by construction |
 | `Cert.Materials.Fatigue` | JSON fatigue certificates | soundness by construction |
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Economics.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-706 theorems in about 22,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+796 theorems in about 25,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -290,7 +315,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-Thirty-six certificate kinds:
+Forty-three certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -323,6 +348,13 @@ Thirty-six certificate kinds:
 | `concrete-section` | a reinforced concrete section carries a moment and its steel yields first (no standard is checked) | [`concrete_section.py`](examples/python/concrete_section.py) |
 | `schedule` | a plan is possible and no plan is shorter | [`schedule.py`](examples/python/schedule.py) |
 | `floating` | a box-shaped barge comes back after a tilt | [`floating.py`](examples/python/floating.py) |
+| `cable` | a cable carries a uniform load and does not sag too much | [`cable.py`](examples/python/cable.py) |
+| `storeys` | a building pushed sideways by given forces is strong and stiff enough (no standard is checked) | [`storeys.py`](examples/python/storeys.py) |
+| `logic` | two circuits of NAND gates give the same outputs | [`logic.py`](examples/python/logic.py) |
+| `amplifier` | the gain of an amplifier with feedback stays within limits | [`amplifier.py`](examples/python/amplifier.py) |
+| `queue` | a waiting line with few places loses few customers | [`waiting_line.py`](examples/python/waiting_line.py) |
+| `sampling` | both risks of a sampling plan are small | [`sampling.py`](examples/python/sampling.py) |
+| `dosing` | repeated doses stay between two concentrations (not medical advice) | [`dosing.py`](examples/python/dosing.py) |
 | `steam-generator` | enough heat is transferred; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `containment` | pressure within the design one; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `nuclear-steel` | a steel respects the rule of a country (France so far) | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
@@ -350,7 +382,10 @@ Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [plane frame](schemas/frame.schema.json),
 [circuit](schemas/circuit.schema.json),
 [fatigue](schemas/fatigue.schema.json),
-[tolerance](schemas/tolerance.schema.json),
+[cable](schemas/cable.schema.json), [storeys](schemas/storeys.schema.json),
+[logic](schemas/logic.schema.json), [amplifier](schemas/amplifier.schema.json),
+[queue](schemas/queue.schema.json), [sampling](schemas/sampling.schema.json),
+[dosing](schemas/dosing.schema.json), [tolerance](schemas/tolerance.schema.json),
 [concrete section](schemas/concrete-section.schema.json), [schedule](schemas/schedule.schema.json),
 [floating](schemas/floating.schema.json), [drift](schemas/drift.schema.json), [footing](schemas/footing.schema.json),
 [heat loss](schemas/heat-loss.schema.json), [flash](schemas/flash.schema.json),

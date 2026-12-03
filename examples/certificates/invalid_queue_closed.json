@@ -1,0 +1,16 @@
+{
+ "kind": "queue",
+ "arrive": {
+  "num": 8,
+  "den": 1
+ },
+ "serve": {
+  "num": 0,
+  "den": 1
+ },
+ "places": 10,
+ "lost": {
+  "num": 3,
+  "den": 100
+ }
+}

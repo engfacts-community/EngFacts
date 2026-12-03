@@ -25,6 +25,13 @@ kind                      producer
 ``containment``           ``containment_certificate``
 ``pump``                  ``pump_certificate``
 ``heat-exchanger``        ``heat_exchanger_certificate``
+``cable``                 ``cable_certificate``
+``storeys``               ``storeys_certificate``
+``logic``                 ``logic_certificate``
+``amplifier``             ``amplifier_certificate``
+``queue``                 ``queue_certificate``
+``sampling``              ``sampling_certificate``
+``dosing``                ``dosing_certificate``
 ``tolerance``             ``tolerance_certificate``
 ``concrete-section``      ``concrete_section_certificate``
 ``schedule``              ``schedule_certificate``
@@ -1518,6 +1525,58 @@ def pipe_loss_certificate(*, friction, length, diameter, roughness, speed, visco
             "speed": speed, "viscosity": viscosity, "gravity": gravity, "allowed": allowed}
     return {"kind": "pipe-loss", **{k: _rat(Fraction(x)) for k, x in data.items()},
             "tests": [_parameters(t) for t in tests], "conditions": _parameters(conditions or {})}
+
+
+def cable_certificate(*, span, load, pull, strength, sag) -> dict:
+    """A ``cable`` certificate, in consistent units."""
+    data = {"span": span, "load": load, "pull": pull, "strength": strength, "sag": sag}
+    return {"kind": "cable", **{k: _rat(Fraction(x)) for k, x in data.items()}}
+
+
+def storeys_certificate(floors) -> dict:
+    """A ``storeys`` certificate. ``floors`` is a list of ``(force, stiffness, strength, drift)``,
+    lowest first. The forces are given: no seismic standard is checked."""
+    names = ("force", "stiffness", "strength", "drift")
+    return {"kind": "storeys", **{name: [_rat(Fraction(f[i])) for f in floors]
+                                  for i, name in enumerate(names)}}
+
+
+def logic_certificate(inputs: int, left, right) -> dict:
+    """A ``logic`` certificate: two circuits, each ``(gates, outputs)``. ``gates`` is a list of the
+    two wires each NAND gate reads; wires are numbered, inputs first."""
+    circuit = lambda c: {"gates": [list(g) for g in c[0]], "outputs": list(c[1])}
+    return {"kind": "logic", "inputs": inputs, "left": circuit(left), "right": circuit(right)}
+
+
+def amplifier_certificate(*, alone, r, s, tolerance, low, high) -> dict:
+    """An ``amplifier`` certificate: resistances ``r`` (to ground) and ``s`` (feedback) with a
+    relative ``tolerance``; the gain must lie between ``low`` and ``high``."""
+    r, s, t = Fraction(r), Fraction(s), Fraction(tolerance)
+    data = {"alone": alone, "rLow": r * (1 - t), "rHigh": r * (1 + t), "sLow": s * (1 - t),
+            "sHigh": s * (1 + t), "low": low, "high": high}
+    return {"kind": "amplifier", **{k: _rat(Fraction(x)) for k, x in data.items()}}
+
+
+def queue_certificate(*, arrive, serve, places: int, lost) -> dict:
+    """A ``queue`` certificate: at most the share ``lost`` of the customers finds the line full."""
+    q = lambda x: _rat(Fraction(x))
+    return {"kind": "queue", "arrive": q(arrive), "serve": q(serve), "places": places,
+            "lost": q(lost)}
+
+
+def sampling_certificate(*, size: int, allowed: int, good, refuse, bad, miss) -> dict:
+    """A ``sampling`` certificate: a batch with a share ``good`` of bad parts is refused with a
+    chance of at most ``refuse``; one with a share ``bad`` is accepted with at most ``miss``."""
+    q = lambda x: _rat(Fraction(x))
+    return {"kind": "sampling", "size": size, "allowed": allowed, "good": q(good),
+            "refuse": q(refuse), "bad": q(bad), "miss": q(miss)}
+
+
+def dosing_certificate(*, dose, keep_low, keep_high, after: int, low, high) -> dict:
+    """A ``dosing`` certificate. A model only, not medical advice."""
+    q = lambda x: _rat(Fraction(x))
+    return {"kind": "dosing", "dose": q(dose), "keepLow": q(keep_low), "keepHigh": q(keep_high),
+            "after": after, "low": q(low), "high": q(high)}
 
 
 def tolerance_certificate(parts, *, low, high) -> dict:

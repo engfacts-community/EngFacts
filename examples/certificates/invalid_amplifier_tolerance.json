@@ -1,0 +1,31 @@
+{
+ "kind": "amplifier",
+ "alone": {
+  "num": 100000,
+  "den": 1
+ },
+ "rLow": {
+  "num": 950,
+  "den": 1
+ },
+ "rHigh": {
+  "num": 1050,
+  "den": 1
+ },
+ "sLow": {
+  "num": 8550,
+  "den": 1
+ },
+ "sHigh": {
+  "num": 9450,
+  "den": 1
+ },
+ "low": {
+  "num": 97,
+  "den": 10
+ },
+ "high": {
+  "num": 103,
+  "den": 10
+ }
+}

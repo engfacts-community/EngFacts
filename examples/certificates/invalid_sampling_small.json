@@ -1,0 +1,21 @@
+{
+ "kind": "sampling",
+ "size": 30,
+ "allowed": 2,
+ "good": {
+  "num": 1,
+  "den": 100
+ },
+ "refuse": {
+  "num": 1,
+  "den": 20
+ },
+ "bad": {
+  "num": 7,
+  "den": 100
+ },
+ "miss": {
+  "num": 1,
+  "den": 10
+ }
+}

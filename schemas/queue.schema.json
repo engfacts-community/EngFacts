@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/queue.schema.json",
+  "title": "Englib queue certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "arrive",
+    "serve",
+    "places",
+    "lost"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "queue"
+    },
+    "arrive": {
+      "$ref": "#/$defs/rat"
+    },
+    "serve": {
+      "$ref": "#/$defs/rat"
+    },
+    "places": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "lost": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}
