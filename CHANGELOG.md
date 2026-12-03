@@ -6,6 +6,12 @@ All notable changes to EngFacts are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-03
+
+Nuclear engineering, compliance with laws and standards by country, proofs that are refused
+outside the range of the tests, and eight more certificate kinds (twenty in all). **No nuclear
+safety expert has reviewed the nuclear modules or the transcribed rules.**
+
 ### Added
 - One first module for every second-level field of FORD 2 (Engineering and
   technology) that had none, each with tests:
@@ -294,6 +300,7 @@ with the API reference of every module, and producers in four languages.
 - Examples in Python (incl. Jupyter notebook), C++, Java and Rust.
 - Documentation, disclaimer, citation metadata and paper draft.
 
-[Unreleased]: https://github.com/engfacts-community/EngFacts/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/engfacts-community/EngFacts/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/engfacts-community/EngFacts/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/engfacts-community/EngFacts/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/engfacts-community/EngFacts/releases/tag/v0.2.0

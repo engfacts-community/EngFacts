@@ -2,7 +2,7 @@
 #
 # In another repository's workflow:
 #
-#   - uses: engfacts-community/EngFacts@v0.3.0
+#   - uses: engfacts-community/EngFacts@v0.4.0
 #     with:
 #       certificates: build/certificates/*.json
 #

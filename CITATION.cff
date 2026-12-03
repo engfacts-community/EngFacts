@@ -8,8 +8,8 @@ authors:
   - given-names: Luca
     family-names: "Dall'Olio"
     affiliation: "Alter Ego Engineering"
-version: 0.3.0
-date-released: "2026-12-01"
+version: 0.4.0
+date-released: "2026-12-03"
 license: Apache-2.0
 repository-code: "https://github.com/engfacts-community/EngFacts"
 keywords:

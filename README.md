@@ -296,12 +296,12 @@ Your project must use the same Lean and Mathlib versions (below).
 ## Using EngFacts from other software
 
 * **Python producers** (standard library only):
-  `pip install "engfacts-cert @ git+https://github.com/engfacts-community/EngFacts@v0.3.0#subdirectory=python"`,
+  `pip install "engfacts-cert @ git+https://github.com/engfacts-community/EngFacts@v0.4.0#subdirectory=python"`,
   then `from engfacts_cert import ...` (see [`python/README.md`](python/README.md)).
 * **Checking in CI without installing Lean**: the repository is a GitHub
   Action:
   ```yaml
-  - uses: engfacts-community/EngFacts@v0.3.0
+  - uses: engfacts-community/EngFacts@v0.4.0
     with:
       certificates: certificates/*.json
   ```
@@ -372,7 +372,7 @@ teaching or engineering work, please cite it.
   title        = {{EngFacts}: Machine-Checked Engineering Facts and Certificate Checking in {Lean}~4},
   year         = {2026},
   howpublished = {\url{https://github.com/engfacts-community/EngFacts}},
-  note         = {Version 0.3.0}
+  note         = {Version 0.4.0}
 }
 ```
 

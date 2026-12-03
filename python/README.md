@@ -5,7 +5,7 @@ certificates: exact rational JSON that the Lean checker verifies. Standard
 library only.
 
 ```bash
-pip install "engfacts-cert @ git+https://github.com/engfacts-community/EngFacts@v0.3.0#subdirectory=python"
+pip install "engfacts-cert @ git+https://github.com/engfacts-community/EngFacts@v0.4.0#subdirectory=python"
 ```
 
 ```python
@@ -21,7 +21,7 @@ Certificates can also be checked in GitHub Actions without a local Lean
 installation:
 
 ```yaml
-- uses: engfacts-community/EngFacts@v0.3.0
+- uses: engfacts-community/EngFacts@v0.4.0
   with:
     certificates: certificates/*.json
 ```
