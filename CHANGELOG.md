@@ -6,6 +6,12 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-03
+
+Everyday engineering: beams, frames, pipes, pumps, heat exchangers and electric circuits, with
+five more certificate kinds (twenty-five in all), and a beginner's guide. Nothing breaks: files and
+Lean code for 0.4.0 still work. **No independent engineer has reviewed the new models.**
+
 ### Added
 - `Civil.Beam`: bending of beams on two supports or held at one end, bending stress, buckling of
   pinned columns (Euler load), exact check of stress and deflection.
@@ -17,8 +23,8 @@ All notable changes to Englib are documented here. The format follows
 - Beginner's guide (`docs/beginners-guide.md`); its code is proved by `lake test`.
 - `Electrical.Circuits`: linear circuits in direct and alternating current (one answer only, power
   balance), values in time, switching on and off.
-- Certificate kinds `beam`, `frame`, `circuit`, `pump` and `heat-exchanger`; the last two are refused outside
-  the tests.
+- Certificate kinds `beam`, `frame`, `circuit`, `pump` and `heat-exchanger`; the last
+  two are refused outside the tests.
 
 ## [0.4.0] - 2026-12-03
 
@@ -318,7 +324,8 @@ with the API reference of every module, and producers in four languages.
 - Examples in Python (incl. Jupyter notebook), C++, Java and Rust.
 - Documentation, disclaimer, citation metadata and paper draft.
 
-[Unreleased]: https://github.com/englib-community/Englib/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/englib-community/Englib/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/englib-community/Englib/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/englib-community/Englib/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/englib-community/Englib/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/englib-community/Englib/releases/tag/v0.2.0
