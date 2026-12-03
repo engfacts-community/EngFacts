@@ -22,6 +22,12 @@ All notable changes to Englib are documented here. The format follows
   `Mechanical.Thermal.Engine` and `Conduction`; `Electrical.Electronics`; `Medical.Dosing`,
   `BloodFlow` and `Imaging`; `IndustrialBiotech.Growth`; `Other.Industrial.Queue`, `Quality` and
   `Maintenance`.
+- `Civil.Geotech.Consolidation`; `Mechanical.Machine.Spring`, `Group` and `Bearing`;
+  `Electrical.Power.ACGrid`; `Electrical.Machines.Transformer`; `Electrical.Control.PID` and
+  `Kalman`; `Chemical.Equilibrium` and `Distillation`.
+- Certificate kinds `ac-grid`, `spring`, `joint-group`, `pid`, `chemical-equilibrium` and
+  `column`.
+- Workflow `fresh-install.yml`: installs Englib on a new machine and uses it from another project.
 - Certificate kinds `cable`, `storeys`, `logic`, `amplifier`, `queue`, `sampling` and `dosing`.
 - Certificate kinds `tolerance`, `concrete-section`, `schedule` and `floating`.
 - Certificate kinds `fatigue` and `pipe-loss`, refused outside the tests.

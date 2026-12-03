@@ -1,0 +1,68 @@
+# Follows the install steps of docs/tutorial.md on a new machine, then uses Englib from another Lean
+# project as README.md says. Started by hand, and on the first day of each month.
+name: Fresh install
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 1 * *"
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: Install as in the tutorial, then use from another project
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      REF: ${{ github.sha }}
+      REPO: ${{ github.server_url }}/${{ github.repository }}
+    steps:
+      - name: Tutorial, step 1 (install)
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          git clone "$REPO" Englib && cd Englib && git checkout "$REF"
+          lake exe cache get
+          lake build
+
+      - name: Tutorial, step 2 (check a certificate)
+        working-directory: Englib
+        run: |
+          scripts/englib-check examples/certificates/valid_triangle.json
+          ! scripts/englib-check examples/certificates/invalid_equilibrium.json
+
+      - name: Tutorial, step 3 (Python producer)
+        working-directory: Englib/examples/python
+        run: python3 warren_truss.py 6
+
+      - name: Another project (README)
+        run: |
+          cp Englib/lean-toolchain .
+          rm -rf Englib
+          mkdir other && mv lean-toolchain other && cd other
+          cat > lakefile.toml <<END
+          name = "other"
+          defaultTargets = ["Other"]
+
+          [[require]]
+          name = "englib"
+          git = "$REPO"
+          rev = "$REF"
+
+          [[lean_lib]]
+          name = "Other"
+          END
+          cat > Other.lean <<'END'
+          import Englib.Civil.Truss.Assembly
+          import Englib.Electrical.Circuits.Network
+
+          /-- Uses a theorem of Englib. -/
+          example {C : Englib.Circuit 2 ℚ} {s : C.State} (h : C.Solves s) : C.toReal.Solves s.toReal :=
+            h.toReal
+          END
+          lake update
+          lake exe cache get
+          lake build

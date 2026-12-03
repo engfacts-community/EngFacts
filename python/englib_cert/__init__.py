@@ -25,6 +25,12 @@ kind                      producer
 ``containment``           ``containment_certificate``
 ``pump``                  ``pump_certificate``
 ``heat-exchanger``        ``heat_exchanger_certificate``
+``ac-grid``               ``ac_grid_certificate``
+``spring``                ``spring_certificate``
+``joint-group``           ``joint_group_certificate``
+``pid``                   ``pid_certificate``
+``chemical-equilibrium``  ``chemical_equilibrium_certificate``
+``column``                ``column_certificate``
 ``cable``                 ``cable_certificate``
 ``storeys``               ``storeys_certificate``
 ``logic``                 ``logic_certificate``
@@ -1525,6 +1531,74 @@ def pipe_loss_certificate(*, friction, length, diameter, roughness, speed, visco
             "speed": speed, "viscosity": viscosity, "gravity": gravity, "allowed": allowed}
     return {"kind": "pipe-loss", **{k: _rat(Fraction(x)) for k, x in data.items()},
             "tests": [_parameters(t) for t in tests], "conditions": _parameters(conditions or {})}
+
+
+def ac_grid_certificate(buses, lines, *, tolerance, low, high) -> dict:
+    """An ``ac-grid`` certificate. ``buses`` is a list of ``(re, im, power)``, with ``power`` either
+    ``(active, reactive)`` or ``None`` when it is free; ``lines`` one of ``(u, v, r, x, limit)``."""
+    q = lambda x: _rat(Fraction(x))
+    return {"kind": "ac-grid", "tolerance": q(tolerance), "low": q(low), "high": q(high),
+            "buses": [{"re": q(e), "im": q(f), "active": q(p[0] if p else 0),
+                       "reactive": q(p[1] if p else 0), "free": p is None} for e, f, p in buses],
+            "lines": [{"u": u, "v": v, "r": q(r), "x": q(x), "limit": q(m)}
+                      for u, v, r, x, m in lines]}
+
+
+def spring_certificate(*, force, coil, wire, turns, modulus, correction, allowed, room) -> dict:
+    """A ``spring`` certificate, in consistent units."""
+    data = {"force": force, "coil": coil, "wire": wire, "turns": turns, "modulus": modulus,
+            "correction": correction, "allowed": allowed, "room": room}
+    return {"kind": "spring", **{k: _rat(Fraction(x)) for k, x in data.items()}}
+
+
+def joint_group_certificate(pieces, *, fx, fy, moment, allowed) -> dict:
+    """A ``joint-group`` certificate. ``pieces`` is a list of ``(area, x, y)`` in any axes: positions
+    are moved to the centre, where the load acts. No standard is checked."""
+    p = [tuple(Fraction(v) for v in piece) for piece in pieces]
+    total = sum(a for a, _, _ in p)
+    cx, cy = sum(a * x for a, x, _ in p) / total, sum(a * y for a, _, y in p) / total
+    q = lambda x: _rat(Fraction(x))
+    return {"kind": "joint-group", "pieces": [{"area": q(a), "x": q(x - cx), "y": q(y - cy)}
+                                              for a, x, y in p],
+            "fx": q(fx), "fy": q(fy), "moment": q(moment), "allowed": q(allowed)}
+
+
+def pid_certificate(*, mass, damping, stiffness, kp, ki, kd) -> dict:
+    """A ``pid`` certificate; ``mass`` is ``(smallest, largest)``."""
+    data = {"massLow": mass[0], "massHigh": mass[1], "damping": damping, "stiffness": stiffness,
+            "kp": kp, "ki": ki, "kd": kd}
+    return {"kind": "pid", **{k: _rat(Fraction(x)) for k, x in data.items()}}
+
+
+def chemical_equilibrium_certificate(start, reactant, product, *, constant, bracket=None,
+                                     bits: int = 20) -> dict:
+    """A ``chemical-equilibrium`` certificate. The bracket is found by halving ``bits`` times, between the
+    start and the end of the reaction, unless it is given."""
+    s, k = [Fraction(x) for x in start], Fraction(constant)
+
+    def residual(x):
+        p, r = Fraction(1), k
+        for c, u, v in zip(s, reactant, product):
+            p, r = p * (c + (v - u) * x) ** v, r * (c + (v - u) * x) ** u
+        return p - r
+
+    lo, hi = bracket if bracket else (Fraction(0), min(c / u for c, u in zip(s, reactant) if u))
+    for _ in range(0 if bracket else bits):
+        mid = (lo + hi) / 2
+        if residual(mid) < 0:
+            lo = mid
+        else:
+            hi = mid
+    q = lambda x: _rat(Fraction(x))
+    return {"kind": "chemical-equilibrium", "start": [q(x) for x in s], "reactant": list(reactant),
+            "product": list(product), "constant": q(k), "lo": q(lo), "hi": q(hi)}
+
+
+def column_certificate(*, volatility, reflux, feed, top, share, above: int, stages: int) -> dict:
+    """A ``column`` certificate: ``above`` of the ``stages`` are above the feed."""
+    data = {"volatility": volatility, "reflux": reflux, "feed": feed, "top": top, "share": share}
+    return {"kind": "column", **{k: _rat(Fraction(x)) for k, x in data.items()}, "above": above,
+            "stages": stages}
 
 
 def cable_certificate(*, span, load, pull, strength, sag) -> dict:

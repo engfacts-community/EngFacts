@@ -276,6 +276,11 @@ each, and wrong variants, refused. All data are invented.
 `python/cable.py`, `storeys.py`, `logic.py`, `amplifier.py`, `waiting_line.py`, `sampling.py` and
 `dosing.py`: one accepted file each, and wrong variants, refused. All data are invented.
 
+## Grids, springs, joints, controllers, chemistry
+
+`python/ac_grid.py`, `spring.py`, `joint_group.py`, `pid.py`, `chemical_equilibrium.py` and
+`column.py`: one accepted file each, and wrong variants, refused. All data are invented.
+
 ## Steam generator, containment and pressure equipment (nuclear)
 
 `python/nuclear_plant.py`: invented designs, accepted in the range of the tests and refused

@@ -1,10 +1,10 @@
 # Certificate formats
 
-Englib reads forty-three kinds of certificates, distinguished by the `kind` field:
+Englib reads forty-nine kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
-| `"truss-equilibrium"` (or absent) | a given state is in static equilibrium | [Equilibrium certificates](#equilibrium-certificates) |
+| `"truss-equilibrium"` (or absent) | a given state is in static equilibrium | [Chemical equilibrium certificates](#chemical-equilibrium-certificates) |
 | `"truss-design"` | equilibrium, plus member strength and a named buckling law | [Design certificates](#design-certificates) |
 | `"truss-stability"` | the truss carries every load (or is a mechanism) | [Stability certificates](#stability-certificates) |
 | `"dlti-lyapunov"` | `x[k+1] = A x[k]` is exponentially stable | [Lyapunov certificates](#lyapunov-certificates) |
@@ -40,6 +40,12 @@ Englib reads forty-three kinds of certificates, distinguished by the `kind` fiel
 | `"queue"` | a waiting line with few places loses few customers | [Queue certificates](#queue-certificates) |
 | `"sampling"` | both risks of a sampling plan are small | [Sampling certificates](#sampling-certificates) |
 | `"dosing"` | repeated doses stay between two concentrations (not medical advice) | [Dosing certificates](#dosing-certificates) |
+| `"ac-grid"` | a grid in alternating current gives the powers asked, within its limits | [AC grid certificates](#ac-grid-certificates) |
+| `"spring"` | the stress of a coil spring is allowed and its coils do not touch | [Spring certificates](#spring-certificates) |
+| `"joint-group"` | a group of bolts or welds carries its load (no standard is checked) | [Joint group certificates](#joint-group-certificates) |
+| `"pid"` | a controller with three actions keeps a mass stable | [PID certificates](#pid-certificates) |
+| `"chemical-equilibrium"` | a chemical reaction stops inside a bracket | [Chemical equilibrium certificates](#chemical-equilibrium-certificates) |
+| `"column"` | a distillation column has enough ideal stages | [Column certificates](#column-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
@@ -956,6 +962,61 @@ Schema: [`schemas/dosing.schema.json`](../schemas/dosing.schema.json); definitio
 `Englib/Medical/Dosing.lean`, `Englib/Cert/Medical/Dosing.lean`.
 
 **What it proves**: repeated doses stay between two concentrations (not medical advice).
+
+# AC grid certificates
+
+A certificate of kind `ac-grid` gives
+`buses`, `lines`, `tolerance`, `low`, `high`.
+A bus has `re`, `im`, `active`, `reactive`, `free`; a line `u`, `v`, `r`, `x`, `limit`.
+Schema: [`schemas/ac-grid.schema.json`](../schemas/ac-grid.schema.json); definitions:
+`Englib/Electrical/Power/ACGrid.lean`, `Englib/Cert/Electrical/Power/ACGrid.lean`.
+
+**What it proves**: a grid in alternating current gives the powers asked, within its limits.
+
+# Spring certificates
+
+A certificate of kind `spring` gives
+`force`, `coil`, `wire`, `turns`, `modulus`, `correction`, `allowed`, `room`.
+Schema: [`schemas/spring.schema.json`](../schemas/spring.schema.json); definitions:
+`Englib/Mechanical/Machine/Spring.lean`, `Englib/Cert/Mechanical/Machine/Spring.lean`.
+
+**What it proves**: the stress of a coil spring is allowed and its coils do not touch.
+
+# Joint group certificates
+
+A certificate of kind `joint-group` gives
+`pieces`, `fx`, `fy`, `moment`, `allowed`. A piece has `area`, `x` and `y`, from the centre.
+Schema: [`schemas/joint-group.schema.json`](../schemas/joint-group.schema.json); definitions:
+`Englib/Mechanical/Machine/Group.lean`, `Englib/Cert/Mechanical/Machine/Group.lean`.
+
+**What it proves**: a group of bolts or welds carries its load (no standard is checked).
+
+# PID certificates
+
+A certificate of kind `pid` gives
+`massLow`, `massHigh`, `damping`, `stiffness`, `kp`, `ki`, `kd`.
+Schema: [`schemas/pid.schema.json`](../schemas/pid.schema.json); definitions:
+`Englib/Electrical/Control/PID.lean`, `Englib/Cert/Electrical/Control/PID.lean`.
+
+**What it proves**: a controller with three actions keeps a mass stable.
+
+# Chemical equilibrium certificates
+
+A certificate of kind `chemical-equilibrium` gives
+`start`, `reactant`, `product`, `constant`, `lo`, `hi`.
+Schema: [`schemas/chemical-equilibrium.schema.json`](../schemas/chemical-equilibrium.schema.json); definitions:
+`Englib/Chemical/Equilibrium.lean`, `Englib/Cert/Chemical/Equilibrium.lean`.
+
+**What it proves**: a chemical reaction stops inside a bracket.
+
+# Column certificates
+
+A certificate of kind `column` gives
+`volatility`, `reflux`, `feed`, `top`, `share`, `above`, `stages`.
+Schema: [`schemas/column.schema.json`](../schemas/column.schema.json); definitions:
+`Englib/Chemical/Distillation.lean`, `Englib/Cert/Chemical/Distillation.lean`.
+
+**What it proves**: a distillation column has enough ideal stages.
 
 # Steam generator certificates
 

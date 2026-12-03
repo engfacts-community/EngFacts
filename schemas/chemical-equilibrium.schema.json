@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/chemical-equilibrium.schema.json",
+  "title": "Englib chemical equilibrium certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "start",
+    "reactant",
+    "product",
+    "constant",
+    "lo",
+    "hi"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "chemical-equilibrium"
+    },
+    "start": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "reactant": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "product": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "constant": {
+      "$ref": "#/$defs/rat"
+    },
+    "lo": {
+      "$ref": "#/$defs/rat"
+    },
+    "hi": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

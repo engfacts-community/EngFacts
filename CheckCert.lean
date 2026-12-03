@@ -3,6 +3,8 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
+import Englib.Cert.Chemical.Distillation
+import Englib.Cert.Chemical.Equilibrium
 import Englib.Cert.Chemical.Flash
 import Englib.Cert.Civil.Beam.Design
 import Englib.Cert.Civil.Building.HeatLoss
@@ -19,13 +21,17 @@ import Englib.Cert.Core.Uncertainty
 import Englib.Cert.Economics.CashFlow
 import Englib.Cert.Electrical.Circuits.Network
 import Englib.Cert.Electrical.Control.Drift
+import Englib.Cert.Electrical.Control.PID
 import Englib.Cert.Electrical.Electronics.Amplifier
 import Englib.Cert.Electrical.Electronics.Logic
+import Englib.Cert.Electrical.Power.ACGrid
 import Englib.Cert.Electrical.Power.DCPowerFlow
 import Englib.Cert.Electrical.Power.Storage
 import Englib.Cert.Materials.Fatigue
 import Englib.Cert.Mechanical.Fluid.Pump
 import Englib.Cert.Mechanical.Fluid.Turbulent
+import Englib.Cert.Mechanical.Machine.Group
+import Englib.Cert.Mechanical.Machine.Spring
 import Englib.Cert.Mechanical.Marine.Floating
 import Englib.Cert.Mechanical.Nuclear.Containment
 import Englib.Cert.Mechanical.Nuclear.CoreCooling
@@ -66,7 +72,8 @@ Twenty certificate kinds are recognised by the `kind` field:
 `nuclear-steel`, `main-circuit`, `pump`, `pipe-loss`,
 `drift`, `footing`, `heat-loss`, `flash`, `storage`, `tolerance`,
 `concrete-section`, `schedule`, `floating`, `cable`, `storeys`, `logic`, `amplifier`, `queue`,
-`sampling`, `dosing`,
+`sampling`, `dosing`, `ac-grid`, `spring`, `joint-group`, `pid`,
+`chemical-equilibrium`, `column`,
 `heat-exchanger` and `worker-dose` (see `Englib/Cert/Mechanical/`),
 `fatigue` (see `Englib/Cert/Materials/`), `circuit` (see `Englib/Cert/Electrical/`),
 `beam` and `frame` (see `Englib/Cert/Civil/`), and `cash-flow` (see
@@ -505,6 +512,78 @@ def main (args : List String) : IO UInt32 := do
         let evidence := ["share kept, measured on people", "medical judgement"]
         report true [("kind", kind), ("verdict", "dosing-ok"), ("evidenceNeeded", toJson evidence)]
           (s!"  (between {V.data.low} and {V.data.high}; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "ac-grid" then
+      match verifyACGridJson contents with
+      | .ok V =>
+        let evidence :=
+          ["impedances, powers and limits", "stability and protections"]
+        report true [("kind", kind), ("verdict", "grid-ok"),
+          ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.n} buses, powers within {V.data.tolerance}; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "spring" then
+      match verifySpringJson contents with
+      | .ok V =>
+        let evidence :=
+          ["allowed stress and correction factor", "repeated loads"]
+        report true [("kind", kind), ("verdict", "spring-ok"),
+          ("evidenceNeeded", toJson evidence)]
+          (s!"  (force up to {V.data.force}; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "joint-group" then
+      match verifyJointGroupJson contents with
+      | .ok V =>
+        let evidence :=
+          ["load and allowed stress", "a rigid plate"]
+        report true [("kind", kind), ("verdict", "joint-ok"),
+          ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.n} pieces, stress at most {V.allowed}; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "pid" then
+      match verifyPIDJson contents with
+      | .ok V =>
+        let evidence :=
+          ["model of the plant", "delays, limits and noise"]
+        report true [("kind", kind), ("verdict", "stable"),
+          ("evidenceNeeded", toJson evidence)]
+          (s!"  (mass from {V.data.massLow} to {V.data.massHigh}; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "chemical-equilibrium" then
+      match verifyChemicalEquilibriumJson contents with
+      | .ok V =>
+        let evidence :=
+          ["equilibrium constant", "ideal mixture"]
+        report true [("kind", kind), ("verdict", "inside-bracket"),
+          ("evidenceNeeded", toJson evidence)]
+          (s!"  (extent within [{V.data.lo}, {V.data.hi}]; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "column" then
+      match verifyColumnJson contents with
+      | .ok V =>
+        let evidence :=
+          ["volatility", "efficiency of real stages"]
+        report true [("kind", kind), ("verdict", "enough-stages"),
+          ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.data.stages} ideal stages; " ++
             s!"evidence still needed: {evidence})")
       | .error e =>
         failed := true

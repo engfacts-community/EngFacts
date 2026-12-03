@@ -1,0 +1,124 @@
+{
+ "kind": "ac-grid",
+ "tolerance": {
+  "num": 1,
+  "den": 10000
+ },
+ "low": {
+  "num": 9,
+  "den": 10
+ },
+ "high": {
+  "num": 11,
+  "den": 10
+ },
+ "buses": [
+  {
+   "re": {
+    "num": 1,
+    "den": 1
+   },
+   "im": {
+    "num": 0,
+    "den": 1
+   },
+   "active": {
+    "num": 0,
+    "den": 1
+   },
+   "reactive": {
+    "num": 0,
+    "den": 1
+   },
+   "free": true
+  },
+  {
+   "re": {
+    "num": 1950297,
+    "den": 2000000
+   },
+   "im": {
+    "num": -88893,
+    "den": 2000000
+   },
+   "active": {
+    "num": -1,
+    "den": 2
+   },
+   "reactive": {
+    "num": -1,
+    "den": 5
+   },
+   "free": false
+  },
+  {
+   "re": {
+    "num": 489897,
+    "den": 500000
+   },
+   "im": {
+    "num": -393133,
+    "den": 10000000
+   },
+   "active": {
+    "num": -3,
+    "den": 10
+   },
+   "reactive": {
+    "num": -1,
+    "den": 10
+   },
+   "free": false
+  }
+ ],
+ "lines": [
+  {
+   "u": 0,
+   "v": 1,
+   "r": {
+    "num": 1,
+    "den": 100
+   },
+   "x": {
+    "num": 1,
+    "den": 10
+   },
+   "limit": {
+    "num": 1,
+    "den": 1
+   }
+  },
+  {
+   "u": 1,
+   "v": 2,
+   "r": {
+    "num": 1,
+    "den": 50
+   },
+   "x": {
+    "num": 3,
+    "den": 20
+   },
+   "limit": {
+    "num": 1,
+    "den": 1
+   }
+  },
+  {
+   "u": 0,
+   "v": 2,
+   "r": {
+    "num": 1,
+    "den": 100
+   },
+   "x": {
+    "num": 3,
+    "den": 25
+   },
+   "limit": {
+    "num": 1,
+    "den": 1
+   }
+  }
+ ]
+}

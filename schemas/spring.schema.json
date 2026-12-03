@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/spring.schema.json",
+  "title": "Englib spring certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "force",
+    "coil",
+    "wire",
+    "turns",
+    "modulus",
+    "correction",
+    "allowed",
+    "room"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "spring"
+    },
+    "force": {
+      "$ref": "#/$defs/rat"
+    },
+    "coil": {
+      "$ref": "#/$defs/rat"
+    },
+    "wire": {
+      "$ref": "#/$defs/rat"
+    },
+    "turns": {
+      "$ref": "#/$defs/rat"
+    },
+    "modulus": {
+      "$ref": "#/$defs/rat"
+    },
+    "correction": {
+      "$ref": "#/$defs/rat"
+    },
+    "allowed": {
+      "$ref": "#/$defs/rat"
+    },
+    "room": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

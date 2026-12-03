@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/ac-grid.schema.json",
+  "title": "Englib ac-grid certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "buses",
+    "lines",
+    "tolerance",
+    "low",
+    "high"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "ac-grid"
+    },
+    "buses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "re",
+          "im",
+          "active",
+          "reactive",
+          "free"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "re": {
+            "$ref": "#/$defs/rat"
+          },
+          "im": {
+            "$ref": "#/$defs/rat"
+          },
+          "active": {
+            "$ref": "#/$defs/rat"
+          },
+          "reactive": {
+            "$ref": "#/$defs/rat"
+          },
+          "free": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "lines": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "u",
+          "v",
+          "r",
+          "x",
+          "limit"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "u": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "v": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "r": {
+            "$ref": "#/$defs/rat"
+          },
+          "x": {
+            "$ref": "#/$defs/rat"
+          },
+          "limit": {
+            "$ref": "#/$defs/rat"
+          }
+        }
+      }
+    },
+    "tolerance": {
+      "$ref": "#/$defs/rat"
+    },
+    "low": {
+      "$ref": "#/$defs/rat"
+    },
+    "high": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

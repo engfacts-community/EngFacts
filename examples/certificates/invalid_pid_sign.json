@@ -1,0 +1,31 @@
+{
+ "kind": "pid",
+ "massLow": {
+  "num": 1,
+  "den": 1
+ },
+ "massHigh": {
+  "num": 2,
+  "den": 1
+ },
+ "damping": {
+  "num": 1,
+  "den": 2
+ },
+ "stiffness": {
+  "num": 2,
+  "den": 1
+ },
+ "kp": {
+  "num": -5,
+  "den": 1
+ },
+ "ki": {
+  "num": 10,
+  "den": 1
+ },
+ "kd": {
+  "num": 5,
+  "den": 1
+ }
+}

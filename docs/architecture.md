@@ -14,16 +14,16 @@ Core (foundations, FORD 1.1 / 1.3)
 Domains (FORD fields; each imports Core and its own modules only)
   Civil (2.1)        Truss.{Mesh, Boundary, Equilibrium, Statics, Determinacy, Assembly,
                      Strength};  Beam.{Bending, Section, Buckling, Design};
-                     Frame.Equilibrium;  Geotech.{EarthPressure, Seepage, Footing};  Building.HeatLoss;  Concrete.Section;  Cable.Cable;  Plate.Circular;  Seismic.Storeys;
+                     Frame.Equilibrium;  Geotech.{EarthPressure, Seepage, Footing, Consolidation};  Building.HeatLoss;  Concrete.Section;  Cable.Cable;  Plate.Circular;  Seismic.Storeys;
                      Hydrology.Reservoir;  Traffic.Flow;
                      Steel.EN1993Compression;  Hydraulic.{PipeNetwork, OpenChannel}
-  Electrical (2.2)   Power.{DCPowerFlow, ThreePhase, Line, Storage};  Machines.DCMotor;  Electronics.{Diode, Amplifier, Filter, Logic};  Signal.Digital;  Control.{Feedback, Delay};
+  Electrical (2.2)   Power.{DCPowerFlow, ThreePhase, Line, Storage, ACGrid};  Machines.{DCMotor, Transformer};  Electronics.{Diode, Amplifier, Filter, Logic};  Signal.Digital;  Control.{Feedback, Delay, Drift, PID, Kalman};
                      Circuits.{Network, Waveform, Transient}
   Mechanical (2.3)   Statics.Wrench;  Nuclear.{KEff, Validation, Plant, SteamGenerator, ...};  Fluid.{Pipe, Turbulent, Pump, Gas};  Strength.{PlaneStress, Shaft};  Wind.Betz;
-                     Thermal.{HeatCycle, HeatExchanger, Refrigeration, Engine, Conduction};  Machine.Parts;
+                     Thermal.{HeatCycle, HeatExchanger, Refrigeration, Engine, Conduction};  Machine.{Parts, Spring, Group, Bearing};
                      Aerospace.Flight;  Marine.Floating;  Robotics.Arm;  Pressure.ThinVessel;
                      Vibration.{Linear, Forced, Decay}
-  Chemical (2.4) {Stoichiometry, Reactor, HotReactor, Flash}   Materials (2.5) {Composites, Elasticity, Fatigue, Fracture}   Medical (2.6) {Pharmacokinetics, Dosing, BloodFlow, Imaging}
+  Chemical (2.4) {Stoichiometry, Reactor, HotReactor, Flash, Equilibrium, Distillation}   Materials (2.5) {Composites, Elasticity, Fatigue, Fracture}   Medical (2.6) {Pharmacokinetics, Dosing, BloodFlow, Imaging}
   Environmental (2.7) {Treatment, River}   EnvironmentalBiotech (2.8) Chemostat ◄── Core.Saturation
   IndustrialBiotech (2.9) {EnzymeKinetics, Growth} ◄── Core.Saturation   Nanotechnology (2.10) SizeEffects
   Other (2.11)       Food.ThermalProcessing;  Industrial.{Schedule, Queue, Quality, Maintenance}

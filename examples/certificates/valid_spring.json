@@ -1,0 +1,35 @@
+{
+ "kind": "spring",
+ "force": {
+  "num": 200,
+  "den": 1
+ },
+ "coil": {
+  "num": 30,
+  "den": 1
+ },
+ "wire": {
+  "num": 4,
+  "den": 1
+ },
+ "turns": {
+  "num": 8,
+  "den": 1
+ },
+ "modulus": {
+  "num": 80000,
+  "den": 1
+ },
+ "correction": {
+  "num": 6,
+  "den": 5
+ },
+ "allowed": {
+  "num": 400,
+  "den": 1
+ },
+ "room": {
+  "num": 30,
+  "den": 1
+ }
+}

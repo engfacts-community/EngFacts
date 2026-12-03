@@ -144,6 +144,9 @@ checkers. Domains never import each other (checked in CI); see
 | `Mechanical.Fluid.Gas` | fast gas flow, shock waves | **choked at the speed of sound**; shocks slow the gas down |
 | `Mechanical.Thermal.Engine` | petrol engines, gas turbines | efficiency; **compression that gives the most work** |
 | `Mechanical.Thermal.Conduction` | fins, insulation, radiation shields | **insulation can lose more heat on thin pipes** |
+| `Mechanical.Machine.Spring` | coil springs | **stress allowed and coils apart** |
+| `Mechanical.Machine.Group` | groups of bolts and welds | **stresses balance the load** |
+| `Mechanical.Machine.Bearing` | rolling bearings | life; one load that damages as much as many |
 | `Mechanical.Wind.Betz` | ideal wind turbine | **at most 16/27 of the wind power** |
 | `Mechanical.Thermal.HeatCycle` | heat cycle of any power plant | **no cycle beats Carnot**; waste heat and cooling water |
 | `Mechanical.Pressure.ThinVessel` | thin cylinder under pressure | force balance; **thick vessels are refused** |
@@ -165,6 +168,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Civil.Cable.Cable` | cables and arches | **parabolic shape**; an arch that does not bend |
 | `Civil.Plate.Circular` | clamped round plates | **shape under pressure** |
 | `Civil.Seismic.Storeys` | buildings shaken sideways | storeys strong and stiff enough; **bound of the sway** |
+| `Civil.Geotech.Consolidation` | clay that sinks slowly | how fast the pressure dies out; **safe computing steps** |
 | `Civil.Hydraulic.OpenChannel` | water with a free surface | least energy at the critical depth; **water can only jump up** |
 | `Civil.Steel.EN1993Compression` | Eurocode 3 (EN 1993-1-1:2005): class 1–3 members in axial compression, national factors as parameters | reduction factor well defined, `0 < χ ≤ 1`; exact checks plus explicit evidence give **compliance with the transcribed clauses** |
 | `Civil.Hydraulic.PipeNetwork` | water distribution networks: reservoirs, demands, head loss `r Q \|Q\|` | **mass balance**, **power balance**, dissipation bound, certified flow direction, for states with an explicit energy tolerance |
@@ -187,6 +191,10 @@ checkers. Domains never import each other (checked in CI); see
 | `Electrical.Electronics.Amplifier` | amplifiers with feedback | **gain within limits** despite tolerances |
 | `Electrical.Electronics.Filter` | filters and resonance | peak of a resonance; sharper with a higher order |
 | `Electrical.Electronics.Logic` | logic circuits | **two circuits do the same**; the adder adds |
+| `Electrical.Power.ACGrid` | grids in alternating current | **powers add up to the losses**; limits |
+| `Electrical.Machines.Transformer` | transformers, induction motors | **best load**; largest torque |
+| `Electrical.Control.PID` | controllers with three actions | **stable for every plant within limits** |
+| `Electrical.Control.Kalman` | mixing prediction and measurement | **no mix is better** |
 | `Electrical.Power.ThreePhase` | balanced three-phase power | the phases sum to zero; **constant power** |
 | `Electrical.Power.DCPowerFlow` | transmission grids in the DC approximation: susceptances, line limits, slack bus, line and generator outages, redispatch | **slack balance**, `Σ θ P = Σ f²/b ≥ 0`; exact checking of flows and line limits; **N−1 security** for line and generator outages |
 
@@ -204,6 +212,8 @@ checkers. Domains never import each other (checked in CI); see
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Chemical.HotReactor` | reactors that heat up | one steady temperature when cooling grows faster; **runaway** when it does not |
+| `Chemical.Equilibrium` | where a reaction stops | **bracket of every equilibrium** |
+| `Chemical.Distillation` | distillation columns | **enough stages** |
 | `Chemical.Flash` | separating a mixture | **exactly one split**, in a checked bracket; Fenske |
 | `Chemical.Reactor` | tanks and tubes, first order reaction | **a tube converts at least as much as tanks in a row** |
 | `Chemical.Stoichiometry` | reactions: composition matrix, stoichiometric coefficients | **element balance** (decidable) ⇒ **conservation of mass** for any atomic masses; element amounts invariant along the extent of reaction |
@@ -297,11 +307,17 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Other.Industrial.Queue` | JSON queue certificates | soundness by construction |
 | `Cert.Other.Industrial.Quality` | JSON sampling certificates | soundness by construction |
 | `Cert.Medical.Dosing` | JSON dosing certificates | soundness by construction |
+| `Cert.Electrical.Power.ACGrid` | JSON ac-grid certificates | soundness by construction |
+| `Cert.Mechanical.Machine.Spring` | JSON spring certificates | soundness by construction |
+| `Cert.Mechanical.Machine.Group` | JSON joint-group certificates | soundness by construction |
+| `Cert.Electrical.Control.PID` | JSON pid certificates | soundness by construction |
+| `Cert.Chemical.Equilibrium` | JSON chemical-equilibrium certificates | soundness by construction |
+| `Cert.Chemical.Distillation` | JSON column certificates | soundness by construction |
 | `Cert.Materials.Fatigue` | JSON fatigue certificates | soundness by construction |
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Economics.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-796 theorems in about 25,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+850 theorems in about 27,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -315,7 +331,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-Forty-three certificate kinds:
+Forty-nine certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -355,6 +371,12 @@ Forty-three certificate kinds:
 | `queue` | a waiting line with few places loses few customers | [`waiting_line.py`](examples/python/waiting_line.py) |
 | `sampling` | both risks of a sampling plan are small | [`sampling.py`](examples/python/sampling.py) |
 | `dosing` | repeated doses stay between two concentrations (not medical advice) | [`dosing.py`](examples/python/dosing.py) |
+| `ac-grid` | a grid in alternating current gives the powers asked, within its limits | [`ac_grid.py`](examples/python/ac_grid.py) |
+| `spring` | the stress of a coil spring is allowed and its coils do not touch | [`spring.py`](examples/python/spring.py) |
+| `joint-group` | a group of bolts or welds carries its load (no standard is checked) | [`joint_group.py`](examples/python/joint_group.py) |
+| `pid` | a controller with three actions keeps a mass stable | [`pid.py`](examples/python/pid.py) |
+| `chemical-equilibrium` | a chemical reaction stops inside a bracket | [`chemical_equilibrium.py`](examples/python/chemical_equilibrium.py) |
+| `column` | a distillation column has enough ideal stages | [`column.py`](examples/python/column.py) |
 | `steam-generator` | enough heat is transferred; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `containment` | pressure within the design one; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `nuclear-steel` | a steel respects the rule of a country (France so far) | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
@@ -382,6 +404,12 @@ Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [plane frame](schemas/frame.schema.json),
 [circuit](schemas/circuit.schema.json),
 [fatigue](schemas/fatigue.schema.json),
+[ac-grid](schemas/ac-grid.schema.json),
+[spring](schemas/spring.schema.json),
+[joint-group](schemas/joint-group.schema.json),
+[pid](schemas/pid.schema.json),
+[chemical equilibrium](schemas/chemical-equilibrium.schema.json),
+[column](schemas/column.schema.json),
 [cable](schemas/cable.schema.json), [storeys](schemas/storeys.schema.json),
 [logic](schemas/logic.schema.json), [amplifier](schemas/amplifier.schema.json),
 [queue](schemas/queue.schema.json), [sampling](schemas/sampling.schema.json),

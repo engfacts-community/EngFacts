@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/column.schema.json",
+  "title": "Englib column certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "volatility",
+    "reflux",
+    "feed",
+    "top",
+    "share",
+    "above",
+    "stages"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "column"
+    },
+    "volatility": {
+      "$ref": "#/$defs/rat"
+    },
+    "reflux": {
+      "$ref": "#/$defs/rat"
+    },
+    "feed": {
+      "$ref": "#/$defs/rat"
+    },
+    "top": {
+      "$ref": "#/$defs/rat"
+    },
+    "share": {
+      "$ref": "#/$defs/rat"
+    },
+    "above": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "stages": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

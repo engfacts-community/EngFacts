@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/pid.schema.json",
+  "title": "Englib pid certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "massLow",
+    "massHigh",
+    "damping",
+    "stiffness",
+    "kp",
+    "ki",
+    "kd"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "pid"
+    },
+    "massLow": {
+      "$ref": "#/$defs/rat"
+    },
+    "massHigh": {
+      "$ref": "#/$defs/rat"
+    },
+    "damping": {
+      "$ref": "#/$defs/rat"
+    },
+    "stiffness": {
+      "$ref": "#/$defs/rat"
+    },
+    "kp": {
+      "$ref": "#/$defs/rat"
+    },
+    "ki": {
+      "$ref": "#/$defs/rat"
+    },
+    "kd": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}
