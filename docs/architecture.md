@@ -7,28 +7,29 @@ Module paths below are relative to `Englib/`; see
 
 ```
 Core (foundations, FORD 1.1 / 1.3)
-  Compliance (Init)   Units (Physlib)   Bounds   Graph (Init) ── FlowNetwork   Potential   Saturation
+  Compliance (Init)   Units (Physlib)   Bounds   Graph (Init) ── FlowNetwork   Potential   Saturation   Reliability
   QuadForm ── QuadForm.Deriv
   Dynamics: StateSpace ── Stability ── Lyapunov.{Discrete, Continuous, Disturbance}
                 │                │                              │
 Domains (FORD fields; each imports Core and its own modules only)
   Civil (2.1)        Truss.{Mesh, Boundary, Equilibrium, Statics, Determinacy, Assembly,
                      Strength};  Beam.{Bending, Section, Buckling, Design};
-                     Frame.Equilibrium;  Steel.EN1993Compression;  Hydraulic.PipeNetwork
-  Electrical (2.2)   Power.DCPowerFlow;  Control.{Feedback, Delay};
+                     Frame.Equilibrium;  Geotech.EarthPressure;
+                     Steel.EN1993Compression;  Hydraulic.{PipeNetwork, OpenChannel}
+  Electrical (2.2)   Power.{DCPowerFlow, ThreePhase};  Control.{Feedback, Delay};
                      Circuits.{Network, Waveform, Transient}
-  Mechanical (2.3)   Statics.Wrench;  Nuclear.{KEff, Validation, Plant, SteamGenerator, ...};  Fluid.{Pipe, Pump};
+  Mechanical (2.3)   Statics.Wrench;  Nuclear.{KEff, Validation, Plant, SteamGenerator, ...};  Fluid.{Pipe, Pump};  Strength.{PlaneStress, Shaft};  Wind.Betz;
                      Thermal.{HeatCycle, HeatExchanger};  Pressure.ThinVessel;
                      Vibration.{Linear, Forced, Decay}
-  Chemical (2.4) Stoichiometry   Materials (2.5) Composites   Medical (2.6) Pharmacokinetics
+  Chemical (2.4) {Stoichiometry, Reactor}   Materials (2.5) {Composites, Fatigue, Fracture}   Medical (2.6) Pharmacokinetics
   Environmental (2.7) Treatment   EnvironmentalBiotech (2.8) Chemostat ◄── Core.Saturation
   IndustrialBiotech (2.9) EnzymeKinetics ◄── Core.Saturation   Nanotechnology (2.10) SizeEffects
   Other (2.11)       Food.ThermalProcessing
-  Economics (5.2)    DiscountedCashFlow
+  Economics (5.2)    {DiscountedCashFlow, Loan}
 
 Cert (mirrors the tree above)
   Basic ── Core.Dynamics.Lyapunov, Civil.Truss.{Equilibrium, Design, Stability},
-           Civil.Beam.Design, Civil.Frame.Equilibrium,
+           Civil.Beam.Design, Civil.Frame.Equilibrium, Materials.Fatigue,
            Civil.Hydraulic.PipeNetwork, Electrical.Power.DCPowerFlow,
            Electrical.Circuits.Network,
            Mechanical.Statics.Equilibrium, Mechanical.Vibration.{Frequency, Forced, Decay},

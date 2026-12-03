@@ -250,6 +250,11 @@ variants, refused. All designs and tests are invented. Files: `*_pump*.json`,
 `python/circuit.py`: a bridge fed by a battery and a small mains circuit, accepted, and wrong
 variants, refused. All circuits are invented. Files: `*_circuit_*.json` (not `main_circuit`).
 
+## Fatigue (materials)
+
+`python/fatigue.py`: repeated loads on a metal part, accepted, and wrong variants, refused. All
+data are invented. Files: `valid_fatigue.json`, `invalid_fatigue_*.json`.
+
 ## Steam generator, containment and pressure equipment (nuclear)
 
 `python/nuclear_plant.py`: invented designs, accepted in the range of the tests and refused

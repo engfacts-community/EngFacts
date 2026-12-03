@@ -6,6 +6,13 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `Core.Reliability`; `Civil.Geotech.EarthPressure`; `Civil.Hydraulic.OpenChannel`;
+  `Electrical.Power.ThreePhase`; `Mechanical.Strength` (plane stress, torsion);
+  `Mechanical.Wind.Betz`; `Chemical.Reactor`; `Materials.Fatigue` and `Materials.Fracture`;
+  `Economics.Loan`.
+- Certificate kind `fatigue`, refused outside the tests.
+
 ## [0.5.0] - 2026-12-03
 
 Everyday engineering: beams, frames, pipes, pumps, heat exchangers and electric circuits, with

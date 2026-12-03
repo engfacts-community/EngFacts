@@ -12,6 +12,7 @@ import Englib.Cert.Economics.CashFlow
 import Englib.Cert.Electrical.Circuits.Network
 import Englib.Cert.Electrical.Power.DCPowerFlow
 import Englib.Cert.Civil.Hydraulic.PipeNetwork
+import Englib.Cert.Materials.Fatigue
 import Englib.Cert.Mechanical.Fluid.Pump
 import Englib.Cert.Mechanical.Nuclear.Containment
 import Englib.Cert.Mechanical.Nuclear.CoreCooling
@@ -47,7 +48,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `k-eff-validation`, `core-cooling`, `steam-generator`, `containment`,
 `nuclear-steel`, `main-circuit`, `pump`,
 `heat-exchanger` and `worker-dose` (see `Englib/Cert/Mechanical/`),
-`circuit` (see `Englib/Cert/Electrical/`),
+`fatigue` (see `Englib/Cert/Materials/`), `circuit` (see `Englib/Cert/Electrical/`),
 `beam` and `frame` (see `Englib/Cert/Civil/`), and `cash-flow` (see
 `Englib/Cert/Economics/CashFlow.lean`).
 
@@ -294,6 +295,18 @@ def main (args : List String) : IO UInt32 := do
         report true [("kind", kind), ("verdict", "enough-heat"),
           ("tests", V.tests.length), ("evidenceNeeded", toJson evidence)]
           (s!"  (at least {V.needed} of heat, in the range of {V.tests.length} tests; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "fatigue" then
+      match verifyFatigueJson contents with
+      | .ok V =>
+        let evidence := ["the curve is a safe one for this part (welds, corrosion, mean stress)",
+          "the history contains every load", "the damage rule (Palmgren-Miner) and its limit"]
+        report true [("kind", kind), ("verdict", "damage-within-limit"),
+          ("tests", V.tests.length), ("evidenceNeeded", toJson evidence)]
+          (s!"  (damage within {V.limit}, in the range of {V.tests.length} tests; " ++
             s!"evidence still needed: {evidence})")
       | .error e =>
         failed := true

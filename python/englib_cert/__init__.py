@@ -25,6 +25,7 @@ kind                      producer
 ``containment``           ``containment_certificate``
 ``pump``                  ``pump_certificate``
 ``heat-exchanger``        ``heat_exchanger_certificate``
+``fatigue``               ``fatigue_certificate``
 ``circuit``               ``circuit_certificate`` (``Branch``)
 ``beam``                  ``beam_certificate``
 ``frame``                 ``frame_certificate`` (``FrameMember``)
@@ -1507,6 +1508,20 @@ def heat_exchanger_certificate(arrangement, *, hot_flow, cold_flow, conductance,
             "cold": cold, "needed": needed}
     return {"kind": "heat-exchanger", "arrangement": arrangement,
             **{k: _rat(Fraction(x)) for k, x in data.items()},
+            "tests": [_parameters(t) for t in tests], "conditions": _parameters(conditions or {})}
+
+
+# ---------------------------------------------------------------------------
+# Fatigue of metals (kind = "fatigue")
+# ---------------------------------------------------------------------------
+
+def fatigue_certificate(history, *, constant, slope: int, limit, tests, conditions=None) -> dict:
+    """A ``fatigue`` certificate. ``history`` is a list of ``(stress range, cycles)``; the life
+    at the stress range ``S`` is ``constant / S**slope``. Each test gives at least ``stress``.
+    The checker refuses a stress outside the tests."""
+    q = lambda x: _rat(Fraction(x))
+    return {"kind": "fatigue", "constant": q(constant), "slope": slope, "limit": q(limit),
+            "history": [{"stress": q(s), "cycles": q(n)} for s, n in history],
             "tests": [_parameters(t) for t in tests], "conditions": _parameters(conditions or {})}
 
 

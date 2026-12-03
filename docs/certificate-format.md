@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads twenty-five kinds of certificates, distinguished by the `kind` field:
+Englib reads twenty-six kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -22,6 +22,7 @@ Englib reads twenty-five kinds of certificates, distinguished by the `kind` fiel
 | `"pump"` | flow, suction and motor of a pump, inside the range of the tests | [Pump certificates](#pump-certificates) |
 | `"heat-exchanger"` | enough heat passes between two streams, inside the range of the tests | [Heat exchanger certificates](#heat-exchanger-certificates) |
 | `"circuit"` | currents and voltages of a linear circuit stay within limits | [Circuit certificates](#circuit-certificates) |
+| `"fatigue"` | the damage of repeated loads is within a limit, inside the range of the tests | [Fatigue certificates](#fatigue-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
@@ -766,6 +767,18 @@ current, reactances and imaginary parts are zero. Schema:
 **What it proves** (`VerifiedElectricCircuit.abs_current_le`, `voltage_le`): in every real solution
 of Kirchhoff's and Ohm's laws, currents (at every moment) and voltages are within their limits.
 Not checked: that the parts are linear and have the stated values, switching on, other frequencies.
+
+# Fatigue certificates
+
+A `fatigue` certificate gives the curve (life `constant / S ^ slope` at the stress range `S`), the
+`limit` of the damage, the `history` (a list of `stress` range and number of `cycles`), `tests` and
+`conditions`. Schema: [`schemas/fatigue.schema.json`](../schemas/fatigue.schema.json); definitions:
+`Englib/Materials/Fatigue.lean`, `Englib/Cert/Materials/Fatigue.lean`.
+
+**Range.** Every stress range of the history is compared with the parameter `stress` of the tests.
+
+**What it proves** (`VerifiedFatigue.damage_le`): the sum of cycles over lives is within the limit.
+That this rule and this curve are right for the part is evidence.
 
 # Steam generator certificates
 

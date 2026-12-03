@@ -88,6 +88,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Core.Redundancy` | redundancy, single failure | `k` out of `n` tolerates `f` failures exactly when `k + f ≤ n` |
 | `Core.Graph` (Lean core only) | `Edge n`, `FinGraph n`, reachability | **decidable connectivity**: the checker is sound and complete |
 | `Core.FlowNetwork` | flows on graphs, continuity (Kirchhoff's current law), directed walks | **global balance**, **Tellegen's theorem** (any commutative ring), walks are unit flows, **weak duality along walks** |
+| `Core.Reliability` | systems of parts that fail independently | weakest link; spare parts; **voting helps only if each part works more often than not** |
 | `Core.Potential` | potential, ranking and Lyapunov functions on any step map | **amortised cost bound**, **ranking (iteration) bound**, geometric contraction |
 | `Core.Saturation` | saturation kinetics `a s / (K + s)` | bounds, monotonicity, half-saturation, inverse, double-reciprocal form |
 | `Core.QuadForm`, `Core.QuadForm.Deriv` | quadratic forms, exact positive-semidefiniteness certificates (`LDLᵀ`), derivatives along trajectories | transfer from `ℚ` to `ℝ` |
@@ -130,6 +131,9 @@ checkers. Domains never import each other (checked in CI); see
 | `Mechanical.Fluid.Pipe` | smooth, slow (laminar) flow in a round pipe; pipes in series and in parallel | **Hagen-Poiseuille flow**; friction factor `64 / Re` |
 | `Mechanical.Fluid.Pump` | a pump joined to its pipes: flow, suction, motor | **the flow lies in a checked bracket**, errors included; refused outside the tests |
 | `Mechanical.Thermal.HeatExchanger` | two streams, parallel or counterflow | logarithmic mean difference; **exact lower bound of the heat**; refused outside the tests |
+| `Mechanical.Strength.PlaneStress` | stresses at a point | **Mohr's circle**, principal stress, von Mises independent of the axes |
+| `Mechanical.Strength.Shaft` | torsion of round shafts | stresses balance the torque; largest at the surface |
+| `Mechanical.Wind.Betz` | ideal wind turbine | **at most 16/27 of the wind power** |
 | `Mechanical.Thermal.HeatCycle` | heat cycle of any power plant | **no cycle beats Carnot**; waste heat and cooling water |
 | `Mechanical.Pressure.ThinVessel` | thin cylinder under pressure | force balance; **thick vessels are refused** |
 | `Mechanical.Nuclear.Shielding` | attenuation through layers, build-up factor | a thickness test that meets a target |
@@ -140,6 +144,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Civil.Beam.Buckling` | columns pinned at both ends | **below the Euler load `π² EI / L²` the only shape is straight** |
 | `Civil.Beam.Design` | exact check of stress and deflection | the check holds at every point of the beam |
 | `Civil.Frame.Equilibrium` | plane frames with rigid joints | global balance; **strength everywhere in every member** from checks at its ends |
+| `Civil.Geotech.EarthPressure` | soil: friction, slopes, retaining walls | thrust `ka γ H² / 2` at a third of the height; **no sliding, no overturning** from an exact check |
+| `Civil.Hydraulic.OpenChannel` | water with a free surface | least energy at the critical depth; **water can only jump up** |
 | `Civil.Steel.EN1993Compression` | Eurocode 3 (EN 1993-1-1:2005): class 1–3 members in axial compression, national factors as parameters | reduction factor well defined, `0 < χ ≤ 1`; exact checks plus explicit evidence give **compliance with the transcribed clauses** |
 | `Civil.Hydraulic.PipeNetwork` | water distribution networks: reservoirs, demands, head loss `r Q \|Q\|` | **mass balance**, **power balance**, dissipation bound, certified flow direction, for states with an explicit energy tolerance |
 
@@ -152,6 +158,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Electrical.Circuits.Network` | linear circuits in direct and alternating current | **only one answer** when resistances are positive; power balance; limits hold in every real answer |
 | `Electrical.Circuits.Waveform` | from phasors to values in time | Kirchhoff's and Ohm's laws **at every moment**; coils and capacitors |
 | `Electrical.Circuits.Transient` | switching on and off: capacitor, coil, RLC loop | exponential approach, settling time, **stored energy never grows** |
+| `Electrical.Power.ThreePhase` | balanced three-phase power | the phases sum to zero; **constant power** |
 | `Electrical.Power.DCPowerFlow` | transmission grids in the DC approximation: susceptances, line limits, slack bus, line and generator outages, redispatch | **slack balance**, `Σ θ P = Σ f²/b ≥ 0`; exact checking of flows and line limits; **N−1 security** for line and generator outages |
 
 ### Mechanical engineering (FORD 2.3)
@@ -167,12 +174,15 @@ checkers. Domains never import each other (checked in CI); see
 
 | Module | Contents | Key proved results |
 |---|---|---|
+| `Chemical.Reactor` | tanks and tubes, first order reaction | **a tube converts at least as much as tanks in a row** |
 | `Chemical.Stoichiometry` | reactions: composition matrix, stoichiometric coefficients | **element balance** (decidable) ⇒ **conservation of mass** for any atomic masses; element amounts invariant along the extent of reaction |
 
 ### Materials engineering (FORD 2.5)
 
 | Module | Contents | Key proved results |
 |---|---|---|
+| `Materials.Fatigue` | repeated loads (Basquin, Palmgren-Miner) | exact damage; **refused outside the tests** |
+| `Materials.Fracture` | cracks | exact check bounds the stress intensity |
 | `Materials.Composites` | Voigt (rule of mixtures) and Reuss estimates | `min Eᵢ ≤ E_Reuss ≤ E_Voigt ≤ max Eᵢ` |
 
 ### Medical engineering (FORD 2.6)
@@ -215,6 +225,7 @@ checkers. Domains never import each other (checked in CI); see
 
 | Module | Contents | Key proved results |
 |---|---|---|
+| `Economics.Loan` | loans, levelised cost | **the payment repays exactly the loan** |
 | `Economics.DiscountedCashFlow` | NPV, IRR, conventional cash flows | IRR in a certified bracket (intermediate value theorem), **unique** and decisive for conventional cash flows |
 
 ### Certificate checkers (mirroring the modules above)
@@ -231,10 +242,11 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Mechanical.Nuclear.KEff`, `Cert.Mechanical.Nuclear.Validation`, `Cert.Mechanical.Nuclear.CoreCooling`, `Cert.Mechanical.Nuclear.SteamGenerator`, `Cert.Mechanical.Nuclear.Containment`, `Cert.Mechanical.Nuclear.PressureEquipment`, `Cert.Mechanical.Nuclear.WorkerDose` | JSON multiplication factor, validation, core cooling, steam generator, containment, pressure equipment and worker dose certificates | soundness by construction |
 | `Cert.Mechanical.Fluid.Pump`, `Cert.Mechanical.Thermal.HeatExchanger` | JSON pump and heat exchanger certificates | soundness by construction |
 | `Cert.Electrical.Circuits.Network` | JSON circuit certificates | soundness by construction |
+| `Cert.Materials.Fatigue` | JSON fatigue certificates | soundness by construction |
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Economics.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-522 theorems in about 17,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+575 theorems in about 18,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -248,7 +260,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-Twenty-five certificate kinds:
+Twenty-six certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -270,6 +282,7 @@ Twenty-five certificate kinds:
 | `pump` | flow, suction and motor of a pump; **refused outside the tests** | [`pump_exchanger.py`](examples/python/pump_exchanger.py) |
 | `heat-exchanger` | enough heat passes between two streams; **refused outside the tests** | [`pump_exchanger.py`](examples/python/pump_exchanger.py) |
 | `circuit` | currents and voltages of a circuit (direct or alternating current) within limits | [`circuit.py`](examples/python/circuit.py) |
+| `fatigue` | damage of repeated loads within a limit; **refused outside the tests** | [`fatigue.py`](examples/python/fatigue.py) |
 | `steam-generator` | enough heat is transferred; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `containment` | pressure within the design one; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `nuclear-steel` | a steel respects the rule of a country (France so far) | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
@@ -296,6 +309,7 @@ Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [beam](schemas/beam.schema.json),
 [plane frame](schemas/frame.schema.json),
 [circuit](schemas/circuit.schema.json),
+[fatigue](schemas/fatigue.schema.json),
 [pump](schemas/pump.schema.json),
 [heat exchanger](schemas/heat-exchanger.schema.json),
 [steam generator](schemas/steam-generator.schema.json),
