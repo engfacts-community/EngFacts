@@ -36,6 +36,7 @@ kind                      producer
 ``pv-string``             ``pv_string_certificate``
 ``erlang``                ``erlang_certificate``
 ``clash``                 ``clash_certificate``
+``robust``                ``robust_certificate``
 ``combinations``          ``combinations_certificate``
 ``linear-system``         ``linear_system_certificate``
 ``plastic-collapse``      ``plastic_collapse_certificate``
@@ -1921,6 +1922,57 @@ def lp_optimal_certificate(*, A, b, c, x, y, gap) -> dict:
 def combinations_certificate(*, effects, low, high, capacity) -> dict:
     """A ``combinations`` certificate (effects × actions, factors, capacities)."""
     return {"kind": "combinations", "effects": [[_rat(Fraction(x)) for x in row] for row in effects], "low": [_rat(Fraction(x)) for x in low], "high": [_rat(Fraction(x)) for x in high], "capacity": [_rat(Fraction(x)) for x in capacity]}
+
+
+
+class Formula:
+    """A formula for ``robust`` certificates: build it with ``inp(i)``, numbers and + - * / ** -."""
+
+    def __init__(self, tree: dict) -> None:
+        self.tree = tree
+
+    @staticmethod
+    def _w(x) -> "Formula":
+        return x if isinstance(x, Formula) else Formula({"const": _rat(Fraction(x))})
+
+    def _op(self, op: str, *args) -> "Formula":
+        return Formula({"op": op, "args": [Formula._w(a).tree for a in args]})
+
+    def __add__(self, o): return self._op("add", self, o)
+    def __radd__(self, o): return self._op("add", o, self)
+    def __sub__(self, o): return self._op("sub", self, o)
+    def __rsub__(self, o): return self._op("sub", o, self)
+    def __mul__(self, o): return self._op("mul", self, o)
+    def __rmul__(self, o): return self._op("mul", o, self)
+    def __truediv__(self, o): return self._op("div", self, o)
+    def __rtruediv__(self, o): return self._op("div", o, self)
+    def __neg__(self): return self._op("neg", self)
+
+    def __pow__(self, n: int) -> "Formula":
+        return Formula({"op": "pow", "args": [self.tree], "n": int(n)})
+
+
+def inp(i: int) -> Formula:
+    """Input number ``i`` of a ``robust`` formula."""
+    return Formula({"input": int(i)})
+
+
+def _tree(f) -> dict:
+    return f.tree if isinstance(f, Formula) else f
+
+
+def _inputs(inputs) -> list:
+    return [{"name": n, "lo": _rat(Fraction(lo)), "hi": _rat(Fraction(hi))} for n, lo, hi in inputs]
+
+
+def robust_certificate(*, formula, inputs, low=None, high=None) -> dict:
+    """A ``robust`` certificate (formula tree, input ranges, limits)."""
+    cert = {"kind": "robust", "formula": _tree(formula), "inputs": _inputs(inputs)}
+    if low is not None:
+        cert["low"] = _rat(Fraction(low))
+    if high is not None:
+        cert["high"] = _rat(Fraction(high))
+    return cert
 
 
 def boiler_certificate(*, feed_pressure, feed_temperature, steam_pressure, steam_temperature,

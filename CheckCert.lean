@@ -41,6 +41,7 @@ import Englib.Cert.Core.Dynamics.Lyapunov
 import Englib.Cert.Core.LinearProgram
 import Englib.Cert.Core.LinearSystem
 import Englib.Cert.Core.PlasticCollapse
+import Englib.Cert.Core.Robust
 import Englib.Cert.Core.SteamBalance
 import Englib.Cert.Core.Uncertainty
 import Englib.Cert.Core.Water
@@ -131,6 +132,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `sampling`, `dosing`, `ac-grid`, `spring`, `joint-group`, `pid`,
 `chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`, `water`, `boiler`,
 `turbine`, `wet-steam`, `wet-turbine`, `cables`, `pv-string`, `erlang`, `clash`,
+`robust`,
 `combinations`,
 `linear-system`, `plastic-collapse`, `lp-optimal`,
 `sprayer`, `stall`, `sterilization`, `deadweight`, `grade`, `biogas`, `contour`, `break-even`,
@@ -492,6 +494,11 @@ def simpleKindsB (kind contents : String) :
       ["effects from a linear analysis of the structure",
         "factor ranges from the standard followed",
         "capacities from the design checks"])
+  else if kind == "robust" then some <| do
+    let V ← verifyRobustJson contents
+    pure ("within-limits-for-all-inputs",
+      s!"  (formula in [{showDec V.I.lo 4}, {showDecUp V.I.hi 4}]; ",
+      ["the formula is the right model", "the input ranges cover the real values"])
   else none
 
 /-- Kinds reported by a verdict, a message and the evidence still needed. -/

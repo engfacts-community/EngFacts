@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads one hundred and seven kinds of certificates, distinguished by the `kind` field:
+Englib reads one hundred and eight kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -104,6 +104,7 @@ Englib reads one hundred and seven kinds of certificates, distinguished by the `
 | `"plastic-collapse"` | a ductile structure carries a required load factor, with its collapse factor bracketed | [Plastic collapse certificates](#plastic-collapse-certificates) |
 | `"lp-optimal"` | a plan is the cheapest within a gap, among all plans that meet the constraints | [Optimal plan certificates](#optimal-plan-certificates) |
 | `"combinations"` | a linear structure holds under every combination of its actions | [Load combination certificates](#load-combination-certificates) |
+| `"robust"` | a design formula stays within limits for every value of its inputs in their ranges | [Robust check certificates](#robust-check-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
@@ -1454,6 +1455,13 @@ A `combinations` certificate gives, for each check point, the `effects` of each 
 [`schemas/combinations.schema.json`](../schemas/combinations.schema.json).
 
 **What it proves**: for every combination with each factor in its range, the effect at every point is at most its capacity in size. The worst combination is found exactly, not by trying cases.
+
+# Robust check certificates
+
+A `robust` certificate gives a `formula` (a tree of inputs, constants and `add`, `sub`, `mul`, `div`, `neg`, `pow`), the `inputs` with their ranges `lo`–`hi`, and the limits `low` and/or `high`. In Python, build the formula with `inp(i)` and the usual operators. Schema:
+[`schemas/robust.schema.json`](../schemas/robust.schema.json).
+
+**What it proves**: an interval computed with exact fractions contains the formula for every choice of inputs, and it lies within the limits. If the interval is too wide, split the ranges and send one certificate per piece.
 
 # Bill certificates
 

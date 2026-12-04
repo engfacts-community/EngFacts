@@ -1,0 +1,83 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "const": {
+       "num": 2,
+       "den": 1
+      }
+     },
+     {
+      "input": 0
+     }
+    ]
+   },
+   {
+    "op": "mul",
+    "args": [
+     {
+      "op": "mul",
+      "args": [
+       {
+        "input": 1
+       },
+       {
+        "const": {
+         "num": 16,
+         "den": 1
+        }
+       }
+      ]
+     },
+     {
+      "input": 2
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "weight",
+   "lo": {
+    "num": 9000,
+    "den": 1
+   },
+   "hi": {
+    "num": 10500,
+    "den": 1
+   }
+  },
+  {
+   "name": "density",
+   "lo": {
+    "num": 9,
+    "den": 10
+   },
+   "hi": {
+    "num": 49,
+    "den": 40
+   }
+  },
+  {
+   "name": "lift",
+   "lo": {
+    "num": 3,
+    "den": 2
+   },
+   "hi": {
+    "num": 8,
+    "den": 5
+   }
+  }
+ ],
+ "high": {
+  "num": 900,
+  "den": 1
+ }
+}

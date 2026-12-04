@@ -1,0 +1,53 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "input": 0
+   },
+   {
+    "op": "mul",
+    "args": [
+     {
+      "input": 1
+     },
+     {
+      "const": {
+       "num": 12,
+       "den": 1
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "flow",
+   "lo": {
+    "num": 3,
+    "den": 6250
+   },
+   "hi": {
+    "num": 13,
+    "den": 25000
+   }
+  },
+  {
+   "name": "speed",
+   "lo": {
+    "num": 8,
+    "den": 5
+   },
+   "hi": {
+    "num": 21,
+    "den": 10
+   }
+  }
+ ],
+ "high": {
+  "num": 1,
+  "den": 40000
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "const": {
+       "num": 16,
+       "den": 1
+      }
+     },
+     {
+      "input": 0
+     }
+    ]
+   },
+   {
+    "op": "mul",
+    "args": [
+     {
+      "input": 2
+     },
+     {
+      "op": "pow",
+      "args": [
+       {
+        "input": 1
+       }
+      ],
+      "n": 3
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "torque",
+   "lo": {
+    "num": 900,
+    "den": 1
+   },
+   "hi": {
+    "num": 1000,
+    "den": 1
+   }
+  },
+  {
+   "name": "diameter",
+   "lo": {
+    "num": 399,
+    "den": 10000
+   },
+   "hi": {
+    "num": 401,
+    "den": 10000
+   }
+  },
+  {
+   "name": "pi",
+   "lo": {
+    "num": 6283,
+    "den": 2000
+   },
+   "hi": {
+    "num": 3927,
+    "den": 1250
+   }
+  }
+ ],
+ "high": {
+  "num": 100000000,
+  "den": 1
+ }
+}

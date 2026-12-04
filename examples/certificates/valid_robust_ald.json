@@ -1,0 +1,34 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "mul",
+  "args": [
+   {
+    "const": {
+     "num": 120,
+     "den": 1
+    }
+   },
+   {
+    "input": 0
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "growth",
+   "lo": {
+    "num": 19,
+    "den": 200
+   },
+   "hi": {
+    "num": 21,
+    "den": 200
+   }
+  }
+ ],
+ "low": {
+  "num": 11,
+  "den": 1
+ }
+}

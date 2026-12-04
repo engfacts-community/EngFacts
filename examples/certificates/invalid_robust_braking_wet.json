@@ -1,0 +1,105 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "add",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "input": 0
+     },
+     {
+      "input": 1
+     }
+    ]
+   },
+   {
+    "op": "div",
+    "args": [
+     {
+      "op": "pow",
+      "args": [
+       {
+        "input": 0
+       }
+      ],
+      "n": 2
+     },
+     {
+      "op": "mul",
+      "args": [
+       {
+        "op": "mul",
+        "args": [
+         {
+          "const": {
+           "num": 2,
+           "den": 1
+          }
+         },
+         {
+          "input": 2
+         }
+        ]
+       },
+       {
+        "input": 3
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "speed",
+   "lo": {
+    "num": 25,
+    "den": 1
+   },
+   "hi": {
+    "num": 139,
+    "den": 5
+   }
+  },
+  {
+   "name": "reaction",
+   "lo": {
+    "num": 1,
+    "den": 1
+   },
+   "hi": {
+    "num": 3,
+    "den": 2
+   }
+  },
+  {
+   "name": "grip",
+   "lo": {
+    "num": 2,
+    "den": 5
+   },
+   "hi": {
+    "num": 4,
+    "den": 5
+   }
+  },
+  {
+   "name": "gravity",
+   "lo": {
+    "num": 49,
+    "den": 5
+   },
+   "hi": {
+    "num": 491,
+    "den": 50
+   }
+  }
+ ],
+ "high": {
+  "num": 110,
+  "den": 1
+ }
+}

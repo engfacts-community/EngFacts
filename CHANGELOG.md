@@ -7,6 +7,7 @@ All notable changes to Englib are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Certificate kinds `robust` (robust formula check).
 - Certificate kinds `combinations` (load combinations).
 - Certificate kinds `linear-system` (linear system error bound), `plastic-collapse` (plastic collapse), `lp-optimal` (optimal plan).
 - Foundations for realistic checks: `Core.VerifiedSolve` (error bound of an approximate linear solve, as
@@ -15,6 +16,8 @@ All notable changes to Englib are documented here. The format follows
   collapse).
 - `Core.Envelope` (worst case over all load combinations, reached by one of them; superposition) and
   `Core.Interval` (interval arithmetic with proofs).
+- `Core.Formula` and the certificate kind `robust`: a design formula checked for every value of its
+  inputs in their ranges, with examples in eight fields.
 
 ## [0.6.0] - 2026-12-04
 

@@ -1,0 +1,97 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "const": {
+     "num": 1,
+     "den": 1
+    }
+   },
+   {
+    "op": "add",
+    "args": [
+     {
+      "op": "add",
+      "args": [
+       {
+        "op": "add",
+        "args": [
+         {
+          "const": {
+           "num": 13,
+           "den": 100
+          }
+         },
+         {
+          "op": "div",
+          "args": [
+           {
+            "const": {
+             "num": 1,
+             "den": 5
+            }
+           },
+           {
+            "input": 0
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "op": "div",
+        "args": [
+         {
+          "const": {
+           "num": 1,
+           "den": 10
+          }
+         },
+         {
+          "input": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "const": {
+       "num": 1,
+       "den": 25
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "brick",
+   "lo": {
+    "num": 3,
+    "den": 5
+   },
+   "hi": {
+    "num": 4,
+    "den": 5
+   }
+  },
+  {
+   "name": "insulation",
+   "lo": {
+    "num": 4,
+    "den": 125
+   },
+   "hi": {
+    "num": 1,
+    "den": 25
+   }
+  }
+ ],
+ "high": {
+  "num": 3,
+  "den": 10
+ }
+}

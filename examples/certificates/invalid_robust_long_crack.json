@@ -1,0 +1,86 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "mul",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "op": "pow",
+      "args": [
+       {
+        "op": "mul",
+        "args": [
+         {
+          "input": 0
+         },
+         {
+          "input": 1
+         }
+        ]
+       }
+      ],
+      "n": 2
+     },
+     {
+      "input": 3
+     }
+    ]
+   },
+   {
+    "input": 2
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "Y",
+   "lo": {
+    "num": 11,
+    "den": 10
+   },
+   "hi": {
+    "num": 23,
+    "den": 20
+   }
+  },
+  {
+   "name": "stress",
+   "lo": {
+    "num": 180,
+    "den": 1
+   },
+   "hi": {
+    "num": 200,
+    "den": 1
+   }
+  },
+  {
+   "name": "crack",
+   "lo": {
+    "num": 1,
+    "den": 500
+   },
+   "hi": {
+    "num": 1,
+    "den": 50
+   }
+  },
+  {
+   "name": "pi",
+   "lo": {
+    "num": 6283,
+    "den": 2000
+   },
+   "hi": {
+    "num": 3927,
+    "den": 1250
+   }
+  }
+ ],
+ "high": {
+  "num": 2500,
+  "den": 1
+ }
+}

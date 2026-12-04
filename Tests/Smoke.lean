@@ -1489,3 +1489,9 @@ example : Envelope.worst ![(1 : ℚ), 0] ![135 / 100, 15 / 10] ![40, -10] = 54 :
 example : Interval.mul (⟨230, 250⟩ : Interval ℚ) ⟨9 / 10, 11 / 10⟩ = ⟨207, 275⟩ := by
   simp [Interval.mul]
   norm_num
+
+-- The formula 2 x + 1 with x between 1 and 3 lies between 3 and 7.
+example : Formula.enclose #[⟨1, 3⟩]
+    (.add (.mul (.const 2) (.var 0)) (.const 1)) = some ⟨3, 7⟩ := by
+  simp [Formula.enclose, Interval.mul, Interval.add, Interval.const]
+  norm_num
