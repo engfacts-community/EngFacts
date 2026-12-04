@@ -7,6 +7,7 @@ All notable changes to Englib are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Certificate kinds `traverse` (traverse closure), `runoff` (runoff coefficient), `compost` (compost C:N ratio), `conveyor` (belt conveyor), `torsion-box` (torsion of a thin-walled box), `pcr` (PCR amplification), `bragg` (Bragg mirror layers).
 - 15 models for the thinnest groups: `OtherEngineering.Conveyor`, `Drying`, `Wheatstone`; `Maritime.SlowSteaming`, `Trim`; `Environmental.Runoff`, `Combustion`; `EnvironmentalBiotech.Compost`, `Lagoon`; `Geomatic.Traverse`, `Contour`; `Automotive.Gearing`, `RoadLoad`; `Practice.Estimate`, `Decision`.
 - Certificate kinds `following` (following distance), `ramp` (wheelchair ramp), `capacity` (capacity and demand), `draught` (draught in fresh water), `loan` (loan repayment).
 - Certificate kinds `weight-balance` (aircraft weight and balance), `hazard` (hazard index), `parcel-area` (parcel area), `ald` (atomic layer deposition), `irrigation` (irrigation), `aeration` (aeration), `remediation` (remediation time).

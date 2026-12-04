@@ -1,0 +1,19 @@
+{
+ "kind": "conveyor",
+ "density": {
+  "num": 800,
+  "den": 1
+ },
+ "area": {
+  "num": 1,
+  "den": 20
+ },
+ "speed": {
+  "num": 3,
+  "den": 2
+ },
+ "demand": {
+  "num": 75,
+  "den": 1
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "kind": "compost",
+ "mass": [
+  {
+   "num": 100,
+   "den": 1
+  },
+  {
+   "num": 50,
+   "den": 1
+  }
+ ],
+ "carbon": [
+  {
+   "num": 2,
+   "den": 5
+  },
+  {
+   "num": 1,
+   "den": 2
+  }
+ ],
+ "nitrogen": [
+  {
+   "num": 1,
+   "den": 40
+  },
+  {
+   "num": 1,
+   "den": 100
+  }
+ ],
+ "low": {
+  "num": 20,
+  "den": 1
+ },
+ "high": {
+  "num": 40,
+  "den": 1
+ }
+}

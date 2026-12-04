@@ -595,11 +595,12 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Materials.Fracture`, `Cert.Mechanical.Machine.Bearing` | JSON crack size, bearing life certificates | soundness by construction |
 | `Cert.Aerospace.WeightBalance`, `Cert.Environmental.HazardQuotient`, `Cert.Geomatic.Shoelace`, `Cert.Nanotechnology.AtomicLayer`, `Cert.OtherEngineering.Irrigation`, `Cert.IndustrialBiotech.Aeration`, `Cert.EnvironmentalBiotech.Bioremediation` | JSON aircraft weight and balance, hazard index, parcel area, atomic layer deposition, irrigation, aeration, remediation time certificates | soundness by construction |
 | `Cert.Automotive.Following`, `Cert.Biomedical.Ramp`, `Cert.Practice.Margin`, `Cert.Maritime.FreshWater`, `Cert.Finance.Loan` | JSON following distance, wheelchair ramp, capacity and demand, draught in fresh water, loan repayment certificates | soundness by construction |
+| `Cert.Geomatic.Traverse`, `Cert.Environmental.Runoff`, `Cert.EnvironmentalBiotech.Compost`, `Cert.OtherEngineering.Conveyor`, `Cert.Aerospace.ThinWall`, `Cert.IndustrialBiotech.PCR`, `Cert.Nanotechnology.Bragg` | JSON traverse closure, runoff coefficient, compost C:N ratio, belt conveyor, torsion of a thin-walled box, PCR amplification, Bragg mirror layers certificates | soundness by construction |
 | `Cert.Materials.Fatigue` | JSON fatigue certificates | soundness by construction |
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Finance.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-1398 theorems in about 46,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+1407 theorems in about 47,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -613,7 +614,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-Eighty-one certificate kinds:
+Eighty-eight certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -691,6 +692,13 @@ Eighty-one certificate kinds:
 | `capacity` | every item carries its demand | [`capacity.py`](examples/python/capacity.py) |
 | `draught` | a ship stays within its largest draught in less dense water | [`draught.py`](examples/python/draught.py) |
 | `loan` | equal payments repay a loan in time | [`loan.py`](examples/python/loan.py) |
+| `traverse` | the corrected legs of a traverse follow the Bowditch rule, so the traverse closes | [`traverse.py`](examples/python/traverse.py) |
+| `runoff` | the area-weighted runoff coefficient of a site is at most a limit | [`runoff.py`](examples/python/runoff.py) |
+| `compost` | the C:N ratio of a compost mix lies in a target range | [`compost.py`](examples/python/compost.py) |
+| `conveyor` | a belt conveyor carries at least the required mass flow | [`conveyor.py`](examples/python/conveyor.py) |
+| `torsion-box` | the shear stress in a closed thin-walled section under torque is within an allowed stress | [`torsion_box.py`](examples/python/torsion_box.py) |
+| `pcr` | a PCR run gives at least a target number of copies | [`pcr.py`](examples/python/pcr.py) |
+| `bragg` | every layer of a mirror is a quarter-wave layer | [`bragg.py`](examples/python/bragg.py) |
 | `steam-generator` | enough heat is transferred; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `containment` | pressure within the design one; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `nuclear-steel` | a steel respects the rule of a country (France so far) | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
@@ -734,6 +742,13 @@ Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [pv-string](schemas/pv-string.schema.json),
 [erlang](schemas/erlang.schema.json),
 [clash](schemas/clash.schema.json),
+[traverse](schemas/traverse.schema.json),
+[runoff](schemas/runoff.schema.json),
+[compost](schemas/compost.schema.json),
+[conveyor](schemas/conveyor.schema.json),
+[torsion-box](schemas/torsion-box.schema.json),
+[pcr](schemas/pcr.schema.json),
+[bragg](schemas/bragg.schema.json),
 [following](schemas/following.schema.json),
 [ramp](schemas/ramp.schema.json),
 [capacity](schemas/capacity.schema.json),

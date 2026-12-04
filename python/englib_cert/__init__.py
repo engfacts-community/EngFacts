@@ -36,6 +36,13 @@ kind                      producer
 ``pv-string``             ``pv_string_certificate``
 ``erlang``                ``erlang_certificate``
 ``clash``                 ``clash_certificate``
+``traverse``              ``traverse_certificate``
+``runoff``                ``runoff_certificate``
+``compost``               ``compost_certificate``
+``conveyor``              ``conveyor_certificate``
+``torsion-box``           ``torsion_box_certificate``
+``pcr``                   ``pcr_certificate``
+``bragg``                 ``bragg_certificate``
 ``following``             ``following_certificate``
 ``ramp``                  ``ramp_certificate``
 ``capacity``              ``capacity_certificate``
@@ -1760,6 +1767,41 @@ def draught_certificate(*, draught, density, lowest_density, max_draught) -> dic
 def loan_certificate(*, amount, rate, periods, payment) -> dict:
     """A ``loan`` certificate (money, rate per period, periods, money)."""
     return {"kind": "loan", "amount": _rat(Fraction(amount)), "rate": _rat(Fraction(rate)), "periods": int(periods), "payment": _rat(Fraction(payment))}
+
+
+def traverse_certificate(*, legs, lengths, corrected) -> dict:
+    """A ``traverse`` certificate (m)."""
+    return {"kind": "traverse", "legs": [_rat(Fraction(x)) for x in legs], "lengths": [_rat(Fraction(x)) for x in lengths], "corrected": [_rat(Fraction(x)) for x in corrected]}
+
+
+def runoff_certificate(*, coefficient, area, limit) -> dict:
+    """A ``runoff`` certificate (no unit, m², no unit)."""
+    return {"kind": "runoff", "coefficient": [_rat(Fraction(x)) for x in coefficient], "area": [_rat(Fraction(x)) for x in area], "limit": _rat(Fraction(limit))}
+
+
+def compost_certificate(*, mass, carbon, nitrogen, low, high) -> dict:
+    """A ``compost`` certificate (kg, fractions, ratios)."""
+    return {"kind": "compost", "mass": [_rat(Fraction(x)) for x in mass], "carbon": [_rat(Fraction(x)) for x in carbon], "nitrogen": [_rat(Fraction(x)) for x in nitrogen], "low": _rat(Fraction(low)), "high": _rat(Fraction(high))}
+
+
+def conveyor_certificate(*, density, area, speed, demand) -> dict:
+    """A ``conveyor`` certificate (kg/m³, m², m/s, kg/s)."""
+    return {"kind": "conveyor", "density": _rat(Fraction(density)), "area": _rat(Fraction(area)), "speed": _rat(Fraction(speed)), "demand": _rat(Fraction(demand))}
+
+
+def torsion_box_certificate(*, torque, area, thickness, allowable) -> dict:
+    """A ``torsion-box`` certificate (N·m, m², m, Pa)."""
+    return {"kind": "torsion-box", "torque": _rat(Fraction(torque)), "area": _rat(Fraction(area)), "thickness": _rat(Fraction(thickness)), "allowable": _rat(Fraction(allowable))}
+
+
+def pcr_certificate(*, initial, efficiency, cycles, target) -> dict:
+    """A ``pcr`` certificate (copies, fraction, cycles, copies)."""
+    return {"kind": "pcr", "initial": _rat(Fraction(initial)), "efficiency": _rat(Fraction(efficiency)), "cycles": int(cycles), "target": _rat(Fraction(target))}
+
+
+def bragg_certificate(*, wavelength, index, thickness) -> dict:
+    """A ``bragg`` certificate (nm, no unit, nm)."""
+    return {"kind": "bragg", "wavelength": _rat(Fraction(wavelength)), "index": [_rat(Fraction(x)) for x in index], "thickness": [_rat(Fraction(x)) for x in thickness]}
 
 
 def boiler_certificate(*, feed_pressure, feed_temperature, steam_pressure, steam_temperature,

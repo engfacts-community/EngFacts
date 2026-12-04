@@ -42,6 +42,7 @@ import Englib.Building.HeatLoss
 import Englib.Building.Lighting
 import Englib.Building.Quantities
 import Englib.Building.Reverberation
+import Englib.Cert.Aerospace.ThinWall
 import Englib.Cert.Aerospace.WeightBalance
 import Englib.Cert.Automotive.Braking
 import Englib.Cert.Automotive.Following
@@ -86,14 +87,18 @@ import Englib.Cert.Electrical.Power.Storage
 import Englib.Cert.Electronics.Amplifier
 import Englib.Cert.Electronics.Logic
 import Englib.Cert.Environmental.HazardQuotient
+import Englib.Cert.Environmental.Runoff
 import Englib.Cert.EnvironmentalBiotech.Bioremediation
+import Englib.Cert.EnvironmentalBiotech.Compost
 import Englib.Cert.Finance.CashFlow
 import Englib.Cert.Finance.Loan
 import Englib.Cert.FluidThermal.Fluid.Pump
 import Englib.Cert.FluidThermal.Fluid.Turbulent
 import Englib.Cert.FluidThermal.Heat.HeatExchanger
 import Englib.Cert.Geomatic.Shoelace
+import Englib.Cert.Geomatic.Traverse
 import Englib.Cert.IndustrialBiotech.Aeration
+import Englib.Cert.IndustrialBiotech.PCR
 import Englib.Cert.Manufacturing.Quality
 import Englib.Cert.Manufacturing.Queue
 import Englib.Cert.Manufacturing.Schedule
@@ -110,6 +115,8 @@ import Englib.Cert.Mechanical.Vibration.Decay
 import Englib.Cert.Mechanical.Vibration.Forced
 import Englib.Cert.Mechanical.Vibration.Frequency
 import Englib.Cert.Nanotechnology.AtomicLayer
+import Englib.Cert.Nanotechnology.Bragg
+import Englib.Cert.OtherEngineering.Conveyor
 import Englib.Cert.OtherEngineering.Irrigation
 import Englib.Cert.Practice.Margin
 import Englib.Cert.Practice.Risk

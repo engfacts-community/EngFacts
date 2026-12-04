@@ -3,6 +3,7 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
+import Englib.Cert.Aerospace.ThinWall
 import Englib.Cert.Aerospace.WeightBalance
 import Englib.Cert.Automotive.Braking
 import Englib.Cert.Automotive.Following
@@ -45,14 +46,18 @@ import Englib.Cert.Electrical.Power.Storage
 import Englib.Cert.Electronics.Amplifier
 import Englib.Cert.Electronics.Logic
 import Englib.Cert.Environmental.HazardQuotient
+import Englib.Cert.Environmental.Runoff
 import Englib.Cert.EnvironmentalBiotech.Bioremediation
+import Englib.Cert.EnvironmentalBiotech.Compost
 import Englib.Cert.Finance.CashFlow
 import Englib.Cert.Finance.Loan
 import Englib.Cert.FluidThermal.Fluid.Pump
 import Englib.Cert.FluidThermal.Fluid.Turbulent
 import Englib.Cert.FluidThermal.Heat.HeatExchanger
 import Englib.Cert.Geomatic.Shoelace
+import Englib.Cert.Geomatic.Traverse
 import Englib.Cert.IndustrialBiotech.Aeration
+import Englib.Cert.IndustrialBiotech.PCR
 import Englib.Cert.Manufacturing.Quality
 import Englib.Cert.Manufacturing.Queue
 import Englib.Cert.Manufacturing.Schedule
@@ -69,6 +74,8 @@ import Englib.Cert.Mechanical.Vibration.Decay
 import Englib.Cert.Mechanical.Vibration.Forced
 import Englib.Cert.Mechanical.Vibration.Frequency
 import Englib.Cert.Nanotechnology.AtomicLayer
+import Englib.Cert.Nanotechnology.Bragg
+import Englib.Cert.OtherEngineering.Conveyor
 import Englib.Cert.OtherEngineering.Irrigation
 import Englib.Cert.Practice.Margin
 import Englib.Cert.Practice.Risk
@@ -105,6 +112,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `sampling`, `dosing`, `ac-grid`, `spring`, `joint-group`, `pid`,
 `chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`, `water`, `boiler`,
 `turbine`, `wet-steam`, `wet-turbine`, `cables`, `pv-string`, `erlang`, `clash`,
+`traverse`, `runoff`, `compost`, `conveyor`, `torsion-box`, `pcr`, `bragg`,
 `following`, `ramp`, `capacity`, `draught`, `loan`,
 `weight-balance`, `hazard`, `parcel-area`, `ald`, `irrigation`, `aeration`, `remediation`,
 `crack`, `bearing`,
@@ -329,6 +337,41 @@ def simpleKindsB (kind contents : String) :
     pure ("repaid",
       s!"  ({V.n} payments; ",
       ["loan contract"])
+  else if kind == "traverse" then some <| do
+    let V ← verifyTraverseJson contents
+    pure ("closes",
+      s!"  ({V.n} legs; ",
+      ["measured angles and distances"])
+  else if kind == "runoff" then some <| do
+    let V ← verifyRunoffJson contents
+    pure ("within-limit",
+      s!"  ({V.n} surfaces; ",
+      ["runoff coefficients from the method followed", "limit from the drainage rule"])
+  else if kind == "compost" then some <| do
+    let V ← verifyCompostJson contents
+    pure ("in-range",
+      s!"  ({V.k} ingredients; ",
+      ["carbon and nitrogen measured on the ingredients"])
+  else if kind == "conveyor" then some <| do
+    let V ← verifyConveyorJson contents
+    pure ("enough-flow",
+      s!"  ({V.v} m/s; ",
+      ["bulk density of the material", "filled cross-section of the belt"])
+  else if kind == "torsion-box" then some <| do
+    let V ← verifyTorsionBoxJson contents
+    pure ("within-allowable",
+      s!"  (wall {V.t} m; ",
+      ["allowed shear stress of the material", "torque from the load cases"])
+  else if kind == "pcr" then some <| do
+    let V ← verifyPcrJson contents
+    pure ("target-reached",
+      s!"  ({V.n} cycles; ",
+      ["efficiency measured on the assay"])
+  else if kind == "bragg" then some <| do
+    let V ← verifyBraggJson contents
+    pure ("quarter-wave",
+      s!"  ({V.k} layers; ",
+      ["refractive indices measured at the wavelength"])
   else none
 
 /-- Kinds reported by a verdict, a message and the evidence still needed. -/

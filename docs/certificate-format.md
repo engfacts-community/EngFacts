@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads eighty-one kinds of certificates, distinguished by the `kind` field:
+Englib reads eighty-eight kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -78,6 +78,13 @@ Englib reads eighty-one kinds of certificates, distinguished by the `kind` field
 | `"capacity"` | every item carries its demand | [Capacity certificates](#capacity-certificates) |
 | `"draught"` | a ship stays within its largest draught in less dense water | [Draught certificates](#draught-certificates) |
 | `"loan"` | equal payments repay a loan in time | [Loan certificates](#loan-certificates) |
+| `"traverse"` | the corrected legs of a traverse follow the Bowditch rule, so the traverse closes | [Traverse certificates](#traverse-certificates) |
+| `"runoff"` | the area-weighted runoff coefficient of a site is at most a limit | [Runoff certificates](#runoff-certificates) |
+| `"compost"` | the C:N ratio of a compost mix lies in a target range | [Compost certificates](#compost-certificates) |
+| `"conveyor"` | a belt conveyor carries at least the required mass flow | [Conveyor certificates](#conveyor-certificates) |
+| `"torsion-box"` | the shear stress in a closed thin-walled section under torque is within an allowed stress | [Torsion box certificates](#torsion-box-certificates) |
+| `"pcr"` | a PCR run gives at least a target number of copies | [PCR certificates](#pcr-certificates) |
+| `"bragg"` | every layer of a mirror is a quarter-wave layer | [Bragg mirror certificates](#bragg-mirror-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
@@ -1246,6 +1253,55 @@ A `loan` certificate gives `amount`, `rate` (per period), `periods` and `payment
 [`schemas/loan.schema.json`](../schemas/loan.schema.json).
 
 **What it proves**: after the last payment nothing is owed. When it fails, the checker gives the payment needed.
+
+# Traverse certificates
+
+A `traverse` certificate gives the measured `legs` (eastings or northings, m), their `lengths` (m) and the `corrected` values. Schema:
+[`schemas/traverse.schema.json`](../schemas/traverse.schema.json).
+
+**What it proves**: each corrected value is the Bowditch value, so the corrected legs sum to exactly zero. It does not find a blunder in the measurements.
+
+# Runoff certificates
+
+A `runoff` certificate gives one `coefficient` and one `area` per surface, and the `limit`. Schema:
+[`schemas/runoff.schema.json`](../schemas/runoff.schema.json).
+
+**What it proves**: the composite coefficient `∑ Cⱼ Aⱼ / ∑ Aⱼ` is at most the limit.
+
+# Compost certificates
+
+A `compost` certificate gives one `mass` (kg), `carbon` and `nitrogen` fraction per ingredient, and the range `low` to `high`. Schema:
+[`schemas/compost.schema.json`](../schemas/compost.schema.json).
+
+**What it proves**: the ratio `∑ mᵢ cᵢ / ∑ mᵢ nᵢ` lies between `low` and `high`.
+
+# Conveyor certificates
+
+A `conveyor` certificate gives the bulk `density` (kg/m³), the filled cross-section `area` (m²), the belt `speed` (m/s) and the `demand` (kg/s). Schema:
+[`schemas/conveyor.schema.json`](../schemas/conveyor.schema.json).
+
+**What it proves**: `ρ A v` is at least the demand, so the speed is at least `Q / (ρ A)`.
+
+# Torsion box certificates
+
+A `torsion-box` certificate gives the `torque` (N·m), the enclosed `area` (m²), the wall `thickness` (m) and the `allowable` shear stress (Pa). Schema:
+[`schemas/torsion-box.schema.json`](../schemas/torsion-box.schema.json).
+
+**What it proves**: the stress `T / (2 A t)` is at most the allowed one (Bredt). Buckling of the wall is not checked.
+
+# PCR certificates
+
+A `pcr` certificate gives the `initial` copies, the `efficiency` of a cycle (1 means doubling), the number of `cycles` and the `target`. Schema:
+[`schemas/pcr.schema.json`](../schemas/pcr.schema.json).
+
+**What it proves**: `N₀ (1 + e)ⁿ` is at least the target, also with more cycles or a higher efficiency.
+
+# Bragg mirror certificates
+
+A `bragg` certificate gives the design `wavelength` (nm), and one `index` and one `thickness` (nm) per layer. Schema:
+[`schemas/bragg.schema.json`](../schemas/bragg.schema.json).
+
+**What it proves**: each thickness is exactly `w / (4 n)`, so each optical thickness is `w / 4`.
 
 # Bill certificates
 

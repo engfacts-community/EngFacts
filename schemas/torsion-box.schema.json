@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/torsion-box.schema.json",
+  "title": "Englib torsion-box certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "torque",
+    "area",
+    "thickness",
+    "allowable"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "torsion-box"
+    },
+    "torque": {
+      "$ref": "#/$defs/rat"
+    },
+    "area": {
+      "$ref": "#/$defs/rat"
+    },
+    "thickness": {
+      "$ref": "#/$defs/rat"
+    },
+    "allowable": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

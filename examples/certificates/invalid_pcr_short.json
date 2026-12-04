@@ -1,0 +1,16 @@
+{
+ "kind": "pcr",
+ "initial": {
+  "num": 100,
+  "den": 1
+ },
+ "efficiency": {
+  "num": 9,
+  "den": 10
+ },
+ "cycles": 20,
+ "target": {
+  "num": 1000000000,
+  "den": 1
+ }
+}
