@@ -36,6 +36,7 @@ import Englib.Cert.Communications.Routing
 import Englib.Cert.Control.Drift
 import Englib.Cert.Control.MotionProfile
 import Englib.Cert.Control.PID
+import Englib.Cert.Core.Combinations
 import Englib.Cert.Core.Dynamics.Lyapunov
 import Englib.Cert.Core.LinearProgram
 import Englib.Cert.Core.LinearSystem
@@ -130,6 +131,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `sampling`, `dosing`, `ac-grid`, `spring`, `joint-group`, `pid`,
 `chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`, `water`, `boiler`,
 `turbine`, `wet-steam`, `wet-turbine`, `cables`, `pv-string`, `erlang`, `clash`,
+`combinations`,
 `linear-system`, `plastic-collapse`, `lp-optimal`,
 `sprayer`, `stall`, `sterilization`, `deadweight`, `grade`, `biogas`, `contour`, `break-even`,
 `scaffold`, `thermal-shock`, `motion-profile`, `divider`, `recycling`, `risk-reserve`, `landauer`,
@@ -483,6 +485,13 @@ def simpleKindsB (kind contents : String) :
     pure ("optimal-within-gap",
       s!"  (cost {showDec (V.c ⬝ᵥ V.x) 4}; ",
       ["the model A, b, c describes the real problem"])
+  else if kind == "combinations" then some <| do
+    let V ← verifyCombinationsJson contents
+    pure ("all-combinations",
+      s!"  ({V.p} points, {V.a} actions; ",
+      ["effects from a linear analysis of the structure",
+        "factor ranges from the standard followed",
+        "capacities from the design checks"])
   else none
 
 /-- Kinds reported by a verdict, a message and the evidence still needed. -/

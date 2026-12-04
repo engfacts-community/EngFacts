@@ -82,6 +82,7 @@ import Englib.Cert.Communications.Routing
 import Englib.Cert.Control.Drift
 import Englib.Cert.Control.MotionProfile
 import Englib.Cert.Control.PID
+import Englib.Cert.Core.Combinations
 import Englib.Cert.Core.Dynamics.Lyapunov
 import Englib.Cert.Core.LinearProgram
 import Englib.Cert.Core.LinearSystem
@@ -236,9 +237,11 @@ import Englib.Core.Dynamics.Lyapunov.Disturbance
 import Englib.Core.Dynamics.Stability
 import Englib.Core.Dynamics.StateSpace
 import Englib.Core.Energy
+import Englib.Core.Envelope
 import Englib.Core.FlowNetwork
 import Englib.Core.Graph
 import Englib.Core.HeatCycle
+import Englib.Core.Interval
 import Englib.Core.LimitAnalysis
 import Englib.Core.LinearProgram
 import Englib.Core.LogBounds

@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads one hundred and six kinds of certificates, distinguished by the `kind` field:
+Englib reads one hundred and seven kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -103,6 +103,7 @@ Englib reads one hundred and six kinds of certificates, distinguished by the `ki
 | `"linear-system"` | the floating-point answer of a linear model is close to the exact one, and within limits | [Linear system certificates](#linear-system-certificates) |
 | `"plastic-collapse"` | a ductile structure carries a required load factor, with its collapse factor bracketed | [Plastic collapse certificates](#plastic-collapse-certificates) |
 | `"lp-optimal"` | a plan is the cheapest within a gap, among all plans that meet the constraints | [Optimal plan certificates](#optimal-plan-certificates) |
+| `"combinations"` | a linear structure holds under every combination of its actions | [Load combination certificates](#load-combination-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
@@ -1446,6 +1447,13 @@ An `lp-optimal` certificate gives the constraints `A x ≥ b`, `x ≥ 0`, the co
 [`schemas/lp-optimal.schema.json`](../schemas/lp-optimal.schema.json).
 
 **What it proves**: `x` meets the constraints, `y` are valid prices, and no plan is cheaper than `x` by more than `gap`.
+
+# Load combination certificates
+
+A `combinations` certificate gives, for each check point, the `effects` of each action alone, the `low` and `high` factor of each action, and the `capacity` of each point. Schema:
+[`schemas/combinations.schema.json`](../schemas/combinations.schema.json).
+
+**What it proves**: for every combination with each factor in its range, the effect at every point is at most its capacity in size. The worst combination is found exactly, not by trying cases.
 
 # Bill certificates
 

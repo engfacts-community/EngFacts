@@ -36,6 +36,7 @@ kind                      producer
 ``pv-string``             ``pv_string_certificate``
 ``erlang``                ``erlang_certificate``
 ``clash``                 ``clash_certificate``
+``combinations``          ``combinations_certificate``
 ``linear-system``         ``linear_system_certificate``
 ``plastic-collapse``      ``plastic_collapse_certificate``
 ``lp-optimal``            ``lp_optimal_certificate``
@@ -1915,6 +1916,11 @@ def plastic_collapse_certificate(*, A, capacity, p, factor, s, v, required) -> d
 def lp_optimal_certificate(*, A, b, c, x, y, gap) -> dict:
     """A ``lp-optimal`` certificate (matrix, vectors, cost gap)."""
     return {"kind": "lp-optimal", "A": [[_rat(Fraction(x)) for x in row] for row in A], "b": [_rat(Fraction(x)) for x in b], "c": [_rat(Fraction(x)) for x in c], "x": [_rat(Fraction(x)) for x in x], "y": [_rat(Fraction(x)) for x in y], "gap": _rat(Fraction(gap))}
+
+
+def combinations_certificate(*, effects, low, high, capacity) -> dict:
+    """A ``combinations`` certificate (effects × actions, factors, capacities)."""
+    return {"kind": "combinations", "effects": [[_rat(Fraction(x)) for x in row] for row in effects], "low": [_rat(Fraction(x)) for x in low], "high": [_rat(Fraction(x)) for x in high], "capacity": [_rat(Fraction(x)) for x in capacity]}
 
 
 def boiler_certificate(*, feed_pressure, feed_temperature, steam_pressure, steam_temperature,

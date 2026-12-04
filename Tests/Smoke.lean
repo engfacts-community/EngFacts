@@ -1479,3 +1479,13 @@ example : LimitAnalysis.Static !![(1 : ℚ)] ![10] ![1] 10 ![10] := by
 
 example : LimitAnalysis.dissipation !![(1 : ℚ)] ![10] ![1] / dotProduct ![(1 : ℚ)] ![1] = 10 := by
   simp [LimitAnalysis.dissipation, Matrix.vecMul, dotProduct]
+
+-- Dead load 40 (factor 1 to 1.35) and live load −10 (factor 0 to 1.5): the worst sum is 54.
+example : Envelope.worst ![(1 : ℚ), 0] ![135 / 100, 15 / 10] ![40, -10] = 54 := by
+  simp [Envelope.worst, Fin.sum_univ_two]
+  norm_num
+
+-- A strength between 230 and 250 times a factor between 0.9 and 1.1 lies between 207 and 275.
+example : Interval.mul (⟨230, 250⟩ : Interval ℚ) ⟨9 / 10, 11 / 10⟩ = ⟨207, 275⟩ := by
+  simp [Interval.mul]
+  norm_num

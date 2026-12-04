@@ -7,11 +7,14 @@ All notable changes to Englib are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Certificate kinds `combinations` (load combinations).
 - Certificate kinds `linear-system` (linear system error bound), `plastic-collapse` (plastic collapse), `lp-optimal` (optimal plan).
 - Foundations for realistic checks: `Core.VerifiedSolve` (error bound of an approximate linear solve, as
   computed in floating point), `Core.LinearProgram` (optimality certificates), `Core.Energy`
   (Maxwell–Betti, minimum potential energy, Clapeyron), `Core.LimitAnalysis` (bound theorems of plastic
   collapse).
+- `Core.Envelope` (worst case over all load combinations, reached by one of them; superposition) and
+  `Core.Interval` (interval arithmetic with proofs).
 
 ## [0.6.0] - 2026-12-04
 
