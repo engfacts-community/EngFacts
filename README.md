@@ -624,11 +624,12 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Core.LinearSystem`, `Cert.Core.PlasticCollapse`, `Cert.Core.LinearProgram` | JSON linear system error bound, plastic collapse, optimal plan certificates | soundness by construction |
 | `Cert.Core.Combinations` | JSON load combinations certificates | soundness by construction |
 | `Cert.Core.Robust` | JSON robust formula check certificates | soundness by construction |
+| `Cert.Core.PotentialNetwork` | JSON networks from solver output certificates | soundness by construction |
 | `Cert.Materials.Fatigue` | JSON fatigue certificates | soundness by construction |
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Finance.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-1506 theorems in about 51,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+1509 theorems in about 51,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -642,7 +643,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-One hundred and eight certificate kinds:
+One hundred and nine certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -747,6 +748,7 @@ One hundred and eight certificate kinds:
 | `lp-optimal` | a plan is the cheapest within a gap, among all plans that meet the constraints | [`lp_optimal.py`](examples/python/lp_optimal.py) |
 | `combinations` | a linear structure holds under every combination of its actions | [`combinations.py`](examples/python/combinations.py) |
 | `robust` | a design formula stays within limits for every value of its inputs in their ranges | [`robust.py`](examples/python/robust.py) |
+| `potential-network` | the potentials and flows of a network (electric, thermal, groundwater) found by a solver are within limits | [`potential_network.py`](examples/python/potential_network.py) |
 | `steam-generator` | enough heat is transferred; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `containment` | pressure within the design one; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `nuclear-steel` | a steel respects the rule of a country (France so far) | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
@@ -790,6 +792,7 @@ Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [pv-string](schemas/pv-string.schema.json),
 [erlang](schemas/erlang.schema.json),
 [clash](schemas/clash.schema.json),
+[potential-network](schemas/potential-network.schema.json),
 [robust](schemas/robust.schema.json),
 [combinations](schemas/combinations.schema.json),
 [linear-system](schemas/linear-system.schema.json),

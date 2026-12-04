@@ -87,6 +87,7 @@ import Englib.Cert.Core.Dynamics.Lyapunov
 import Englib.Cert.Core.LinearProgram
 import Englib.Cert.Core.LinearSystem
 import Englib.Cert.Core.PlasticCollapse
+import Englib.Cert.Core.PotentialNetwork
 import Englib.Cert.Core.Robust
 import Englib.Cert.Core.SteamBalance
 import Englib.Cert.Core.Uncertainty

@@ -7,6 +7,7 @@ All notable changes to Englib are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Certificate kinds `potential-network` (networks from solver output).
 - Certificate kinds `robust` (robust formula check).
 - Certificate kinds `combinations` (load combinations).
 - Certificate kinds `linear-system` (linear system error bound), `plastic-collapse` (plastic collapse), `lp-optimal` (optimal plan).

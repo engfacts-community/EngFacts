@@ -41,6 +41,7 @@ import Englib.Cert.Core.Dynamics.Lyapunov
 import Englib.Cert.Core.LinearProgram
 import Englib.Cert.Core.LinearSystem
 import Englib.Cert.Core.PlasticCollapse
+import Englib.Cert.Core.PotentialNetwork
 import Englib.Cert.Core.Robust
 import Englib.Cert.Core.SteamBalance
 import Englib.Cert.Core.Uncertainty
@@ -132,6 +133,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `sampling`, `dosing`, `ac-grid`, `spring`, `joint-group`, `pid`,
 `chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`, `water`, `boiler`,
 `turbine`, `wet-steam`, `wet-turbine`, `cables`, `pv-string`, `erlang`, `clash`,
+`potential-network`,
 `robust`,
 `combinations`,
 `linear-system`, `plastic-collapse`, `lp-optimal`,
@@ -499,6 +501,11 @@ def simpleKindsB (kind contents : String) :
     pure ("within-limits-for-all-inputs",
       s!"  (formula in [{showDec V.I.lo 4}, {showDecUp V.I.hi 4}]; ",
       ["the formula is the right model", "the input ranges cover the real values"])
+  else if kind == "potential-network" then some <| do
+    let V ← verifyPotentialNetworkJson contents
+    pure ("network-within-limits",
+      s!"  ({V.n} free nodes, {V.B} branches, error at most {showDecUp (V.ρ / (1 - V.q)) 9}; ",
+      ["the network is the right model of the system", "the conductances and sources are right"])
   else none
 
 /-- Kinds reported by a verdict, a message and the evidence still needed. -/

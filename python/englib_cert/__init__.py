@@ -36,6 +36,7 @@ kind                      producer
 ``pv-string``             ``pv_string_certificate``
 ``erlang``                ``erlang_certificate``
 ``clash``                 ``clash_certificate``
+``potential-network``     ``potential_network_certificate``
 ``robust``                ``robust_certificate``
 ``combinations``          ``combinations_certificate``
 ``linear-system``         ``linear_system_certificate``
@@ -1972,6 +1973,31 @@ def robust_certificate(*, formula, inputs, low=None, high=None) -> dict:
         cert["low"] = _rat(Fraction(low))
     if high is not None:
         cert["high"] = _rat(Fraction(high))
+    return cert
+
+
+
+def _branches(branches) -> list:
+    """Branches as (a, b, g) or (a, b, g, limit) tuples, or as dicts."""
+    out = []
+    for b in branches:
+        if isinstance(b, dict):
+            out.append(b)
+            continue
+        d = {"a": int(b[0]), "b": int(b[1]), "g": _rat(Fraction(b[2]))}
+        if len(b) > 3 and b[3] is not None:
+            d["limit"] = _rat(Fraction(b[3]))
+        out.append(d)
+    return out
+
+
+def potential_network_certificate(*, free, fixed, branches, sources, v, R=None, node_limit=None) -> dict:
+    """A ``potential-network`` certificate (nodes, potentials, conductances, flows)."""
+    cert = {"kind": "potential-network", "free": int(free), "fixed": [_rat(Fraction(x)) for x in fixed], "branches": _branches(branches), "sources": [_rat(Fraction(x)) for x in sources], "v": [_rat(Fraction(x)) for x in v]}
+    if R is not None:
+        cert["R"] = [[_rat(Fraction(x)) for x in row] for row in R]
+    if node_limit is not None:
+        cert["nodeLimit"] = [_rat(Fraction(x)) for x in node_limit]
     return cert
 
 

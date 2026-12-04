@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads one hundred and eight kinds of certificates, distinguished by the `kind` field:
+Englib reads one hundred and nine kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -105,6 +105,7 @@ Englib reads one hundred and eight kinds of certificates, distinguished by the `
 | `"lp-optimal"` | a plan is the cheapest within a gap, among all plans that meet the constraints | [Optimal plan certificates](#optimal-plan-certificates) |
 | `"combinations"` | a linear structure holds under every combination of its actions | [Load combination certificates](#load-combination-certificates) |
 | `"robust"` | a design formula stays within limits for every value of its inputs in their ranges | [Robust check certificates](#robust-check-certificates) |
+| `"potential-network"` | the potentials and flows of a network (electric, thermal, groundwater) found by a solver are within limits | [Potential network certificates](#potential-network-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
@@ -1462,6 +1463,13 @@ A `robust` certificate gives a `formula` (a tree of inputs, constants and `add`,
 [`schemas/robust.schema.json`](../schemas/robust.schema.json).
 
 **What it proves**: an interval computed with exact fractions contains the formula for every choice of inputs, and it lies within the limits. If the interval is too wide, split the ranges and send one certificate per piece.
+
+# Potential network certificates
+
+A `potential-network` certificate gives the number of `free` nodes, the potentials of the `fixed` nodes, the `branches` (nodes `a`, `b`, conductance `g`, optional flow `limit`), the `sources` at the free nodes and the solver potentials `v`; optionally `R` and a `nodeLimit` for each free node. The checker builds the network matrix itself. Schema:
+[`schemas/potential-network.schema.json`](../schemas/potential-network.schema.json).
+
+**What it proves**: the exact potentials exist, each is within a computed error bound of `v` and below its limit, and every branch flow is within its limit, error included.
 
 # Bill certificates
 
