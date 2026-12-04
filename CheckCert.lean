@@ -37,6 +37,9 @@ import Englib.Cert.Control.Drift
 import Englib.Cert.Control.MotionProfile
 import Englib.Cert.Control.PID
 import Englib.Cert.Core.Dynamics.Lyapunov
+import Englib.Cert.Core.LinearProgram
+import Englib.Cert.Core.LinearSystem
+import Englib.Cert.Core.PlasticCollapse
 import Englib.Cert.Core.SteamBalance
 import Englib.Cert.Core.Uncertainty
 import Englib.Cert.Core.Water
@@ -127,6 +130,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `sampling`, `dosing`, `ac-grid`, `spring`, `joint-group`, `pid`,
 `chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`, `water`, `boiler`,
 `turbine`, `wet-steam`, `wet-turbine`, `cables`, `pv-string`, `erlang`, `clash`,
+`linear-system`, `plastic-collapse`, `lp-optimal`,
 `sprayer`, `stall`, `sterilization`, `deadweight`, `grade`, `biogas`, `contour`, `break-even`,
 `scaffold`, `thermal-shock`, `motion-profile`, `divider`, `recycling`, `risk-reserve`, `landauer`,
 `traverse`, `runoff`, `compost`, `conveyor`, `torsion-box`, `pcr`, `bragg`,
@@ -464,6 +468,21 @@ def simpleKindsB (kind contents : String) :
     pure ("enough-conductance",
       s!"  ({V.N} channels; ",
       ["transmissions measured or computed for the device"])
+  else if kind == "linear-system" then some <| do
+    let V ← verifyLinearSystemJson contents
+    pure ("error-bounded",
+      s!"  ({V.n} unknowns, error at most {showDecUp (V.ρ / (1 - V.q)) 9}; ",
+      ["the model K and f describe the real system"])
+  else if kind == "plastic-collapse" then some <| do
+    let V ← verifyPlasticCollapseJson contents
+    pure ("carries-required",
+      s!"  (collapse factor between {showDec V.μ 4} and {showDecUp V.upper 4}; ",
+      ["capacities of the members", "ductility of the members", "separate buckling checks"])
+  else if kind == "lp-optimal" then some <| do
+    let V ← verifyLPOptimalJson contents
+    pure ("optimal-within-gap",
+      s!"  (cost {showDec (V.c ⬝ᵥ V.x) 4}; ",
+      ["the model A, b, c describes the real problem"])
   else none
 
 /-- Kinds reported by a verdict, a message and the evidence still needed. -/

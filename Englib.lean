@@ -83,6 +83,9 @@ import Englib.Cert.Control.Drift
 import Englib.Cert.Control.MotionProfile
 import Englib.Cert.Control.PID
 import Englib.Cert.Core.Dynamics.Lyapunov
+import Englib.Cert.Core.LinearProgram
+import Englib.Cert.Core.LinearSystem
+import Englib.Cert.Core.PlasticCollapse
 import Englib.Cert.Core.SteamBalance
 import Englib.Cert.Core.Uncertainty
 import Englib.Cert.Core.Water

@@ -36,6 +36,9 @@ kind                      producer
 ``pv-string``             ``pv_string_certificate``
 ``erlang``                ``erlang_certificate``
 ``clash``                 ``clash_certificate``
+``linear-system``         ``linear_system_certificate``
+``plastic-collapse``      ``plastic_collapse_certificate``
+``lp-optimal``            ``lp_optimal_certificate``
 ``sprayer``               ``sprayer_certificate``
 ``stall``                 ``stall_certificate``
 ``sterilization``         ``sterilization_certificate``
@@ -1892,6 +1895,26 @@ def risk_reserve_certificate(*, probability, cost, reserve) -> dict:
 def landauer_certificate(*, quantum, transmission, required) -> dict:
     """A ``landauer`` certificate (S, no unit, S)."""
     return {"kind": "landauer", "quantum": _rat(Fraction(quantum)), "transmission": [_rat(Fraction(x)) for x in transmission], "required": _rat(Fraction(required))}
+
+
+def linear_system_certificate(*, K, f, v, R=None, limit=None) -> dict:
+    """A ``linear-system`` certificate (matrix, vectors; R and limit optional)."""
+    cert = {"kind": "linear-system", "K": [[_rat(Fraction(x)) for x in row] for row in K], "f": [_rat(Fraction(x)) for x in f], "v": [_rat(Fraction(x)) for x in v]}
+    if R is not None:
+        cert["R"] = [[_rat(Fraction(x)) for x in row] for row in R]
+    if limit is not None:
+        cert["limit"] = [_rat(Fraction(x)) for x in limit]
+    return cert
+
+
+def plastic_collapse_certificate(*, A, capacity, p, factor, s, v, required) -> dict:
+    """A ``plastic-collapse`` certificate (equilibrium matrix, forces, load pattern, factors)."""
+    return {"kind": "plastic-collapse", "A": [[_rat(Fraction(x)) for x in row] for row in A], "capacity": [_rat(Fraction(x)) for x in capacity], "p": [_rat(Fraction(x)) for x in p], "factor": _rat(Fraction(factor)), "s": [_rat(Fraction(x)) for x in s], "v": [_rat(Fraction(x)) for x in v], "required": _rat(Fraction(required))}
+
+
+def lp_optimal_certificate(*, A, b, c, x, y, gap) -> dict:
+    """A ``lp-optimal`` certificate (matrix, vectors, cost gap)."""
+    return {"kind": "lp-optimal", "A": [[_rat(Fraction(x)) for x in row] for row in A], "b": [_rat(Fraction(x)) for x in b], "c": [_rat(Fraction(x)) for x in c], "x": [_rat(Fraction(x)) for x in x], "y": [_rat(Fraction(x)) for x in y], "gap": _rat(Fraction(gap))}
 
 
 def boiler_certificate(*, feed_pressure, feed_temperature, steam_pressure, steam_temperature,

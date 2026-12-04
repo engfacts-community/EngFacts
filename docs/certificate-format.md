@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads one hundred and three kinds of certificates, distinguished by the `kind` field:
+Englib reads one hundred and six kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -100,6 +100,9 @@ Englib reads one hundred and three kinds of certificates, distinguished by the `
 | `"recycling"` | several waste streams together reach a recycling target | [Recycling certificates](#recycling-certificates) |
 | `"risk-reserve"` | a reserve covers the expected cost of the risks of a project | [Risk reserve certificates](#risk-reserve-certificates) |
 | `"landauer"` | a nanoscale conductor conducts at least a required conductance | [Landauer certificates](#landauer-certificates) |
+| `"linear-system"` | the floating-point answer of a linear model is close to the exact one, and within limits | [Linear system certificates](#linear-system-certificates) |
+| `"plastic-collapse"` | a ductile structure carries a required load factor, with its collapse factor bracketed | [Plastic collapse certificates](#plastic-collapse-certificates) |
+| `"lp-optimal"` | a plan is the cheapest within a gap, among all plans that meet the constraints | [Optimal plan certificates](#optimal-plan-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
@@ -1422,6 +1425,27 @@ A `landauer` certificate gives the conductance quantum `G₀` (S), one `transmis
 [`schemas/landauer.schema.json`](../schemas/landauer.schema.json).
 
 **What it proves**: `G₀ ∑ Tᵢ` is at least the requirement, and the requirement is at most `N G₀`.
+
+# Linear system certificates
+
+A `linear-system` certificate gives the matrix `K`, the right-hand side `f`, the answer `v` of the solver, and optionally a matrix `R` close to the inverse of `K` and a `limit` for each `|uᵢ|`. Without `R` the checker uses the inverse of the diagonal of `K`. Schema:
+[`schemas/linear-system.schema.json`](../schemas/linear-system.schema.json).
+
+**What it proves**: the exact solution of `K u = f` exists, every entry is within `ρ / (1 − q)` of `v` (computed exactly from the residual), and every `|uᵢ|` is within its limit.
+
+# Plastic collapse certificates
+
+A `plastic-collapse` certificate gives the equilibrium matrix `A` (degrees of freedom × members), the member `capacity`, the load pattern `p`, a static solution (`factor` and member forces `s`), a mechanism `v` and the `required` factor. Schema:
+[`schemas/plastic-collapse.schema.json`](../schemas/plastic-collapse.schema.json).
+
+**What it proves**: forces within capacity carry `required × p`, and no static factor exceeds the factor of the mechanism, so the collapse factor lies between `factor` and that of `v`. Rigid, perfectly plastic members; buckling is not checked.
+
+# Optimal plan certificates
+
+An `lp-optimal` certificate gives the constraints `A x ≥ b`, `x ≥ 0`, the costs `c`, the plan `x`, the prices `y` (dual solution) and the `gap`. Schema:
+[`schemas/lp-optimal.schema.json`](../schemas/lp-optimal.schema.json).
+
+**What it proves**: `x` meets the constraints, `y` are valid prices, and no plan is cheaper than `x` by more than `gap`.
 
 # Bill certificates
 

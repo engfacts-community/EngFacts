@@ -618,11 +618,12 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Automotive.Following`, `Cert.Biomedical.Ramp`, `Cert.Practice.Margin`, `Cert.Maritime.FreshWater`, `Cert.Finance.Loan` | JSON following distance, wheelchair ramp, capacity and demand, draught in fresh water, loan repayment certificates | soundness by construction |
 | `Cert.Geomatic.Traverse`, `Cert.Environmental.Runoff`, `Cert.EnvironmentalBiotech.Compost`, `Cert.OtherEngineering.Conveyor`, `Cert.Aerospace.ThinWall`, `Cert.IndustrialBiotech.PCR`, `Cert.Nanotechnology.Bragg` | JSON traverse closure, runoff coefficient, compost C:N ratio, belt conveyor, torsion of a thin-walled box, PCR amplification, Bragg mirror layers certificates | soundness by construction |
 | `Cert.OtherEngineering.Sprayer`, `Cert.Aerospace.StallSpeed`, `Cert.IndustrialBiotech.Sterilization`, `Cert.Maritime.Deadweight`, `Cert.Automotive.Grade`, `Cert.EnvironmentalBiotech.Biogas`, `Cert.Geomatic.Contour`, `Cert.Finance.BreakEven`, `Cert.Biomedical.ScaffoldOxygen`, `Cert.Materials.ThermalShock`, `Cert.Control.MotionProfile`, `Cert.Electronics.Divider`, `Cert.Environmental.Recycling`, `Cert.Practice.Contingency`, `Cert.Nanotechnology.Landauer` | JSON sprayer application rate, stall speed, sterilization, deadweight and cargo, climbing a grade, biogas energy, height by interpolation, break-even quantity, oxygen in a tissue scaffold, thermal shock, trapezoidal move, voltage divider tolerance, recycling rate, risk contingency, quantum conductance certificates | soundness by construction |
+| `Cert.Core.LinearSystem`, `Cert.Core.PlasticCollapse`, `Cert.Core.LinearProgram` | JSON linear system error bound, plastic collapse, optimal plan certificates | soundness by construction |
 | `Cert.Materials.Fatigue` | JSON fatigue certificates | soundness by construction |
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Finance.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-1477 theorems in about 50,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+1483 theorems in about 50,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -636,7 +637,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-One hundred and three certificate kinds:
+One hundred and six certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -736,6 +737,9 @@ One hundred and three certificate kinds:
 | `recycling` | several waste streams together reach a recycling target | [`recycling.py`](examples/python/recycling.py) |
 | `risk-reserve` | a reserve covers the expected cost of the risks of a project | [`risk_reserve.py`](examples/python/risk_reserve.py) |
 | `landauer` | a nanoscale conductor conducts at least a required conductance | [`landauer.py`](examples/python/landauer.py) |
+| `linear-system` | the floating-point answer of a linear model is close to the exact one, and within limits | [`linear_system.py`](examples/python/linear_system.py) |
+| `plastic-collapse` | a ductile structure carries a required load factor, with its collapse factor bracketed | [`plastic_collapse.py`](examples/python/plastic_collapse.py) |
+| `lp-optimal` | a plan is the cheapest within a gap, among all plans that meet the constraints | [`lp_optimal.py`](examples/python/lp_optimal.py) |
 | `steam-generator` | enough heat is transferred; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `containment` | pressure within the design one; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `nuclear-steel` | a steel respects the rule of a country (France so far) | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
@@ -779,6 +783,9 @@ Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [pv-string](schemas/pv-string.schema.json),
 [erlang](schemas/erlang.schema.json),
 [clash](schemas/clash.schema.json),
+[linear-system](schemas/linear-system.schema.json),
+[plastic-collapse](schemas/plastic-collapse.schema.json),
+[lp-optimal](schemas/lp-optimal.schema.json),
 [sprayer](schemas/sprayer.schema.json),
 [stall](schemas/stall.schema.json),
 [sterilization](schemas/sterilization.schema.json),
