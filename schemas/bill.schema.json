@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/bill.schema.json",
+  "title": "Englib bill certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "quantity",
+    "price",
+    "budget"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "bill"
+    },
+    "quantity": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "price": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "budget": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

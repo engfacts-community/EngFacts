@@ -43,6 +43,10 @@ All notable changes to Englib are documented here. The format follows
   `FluidThermal.Fluid.Settling`, `Manufacturing.Machining`, `Environmental.LifeCycle`,
   `Biomedical.Biomechanics`, `OtherEngineering.Silo`.
 - Certificate kinds `braking`, `route` and `risk`.
+- Second and third models in the thin groups: `Automotive.Electric` and `Cornering`,
+  `Geomatic.Levelling` and `Satellite`, `Practice.Tolerance` and `Pareto`, `Nanotechnology.Box`,
+  `Cantilever` and `Tunneling`, `Building.EarnedValue` and `Quantities`,
+  `OtherEngineering.Instrument`; certificate kind `bill`.
 - Certificate kinds `ac-grid`, `spring`, `joint-group`, `pid`, `chemical-equilibrium` and
   `column`.
 - Workflow `fresh-install.yml`: installs Englib on a new machine and uses it from another project.

@@ -113,6 +113,8 @@ checkers. Domains never import each other (checked in CI); see
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Automotive.Braking` | stopping a car | **stops in time** |
+| `Automotive.Electric` | range of an electric car | **faster, shorter range** |
+| `Automotive.Cornering` | cars in a curve | **slides before it tips** |
 
 ### Biomedical engineering (4003)
 
@@ -217,6 +219,8 @@ checkers. Domains never import each other (checked in CI); see
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Practice.Risk` | accidents with several causes | **bound of the chance** |
+| `Practice.Tolerance` | stacks of tolerances | statistical stack ≤ worst case |
+| `Practice.Pareto` | choosing between designs | **best for weights is never beaten everywhere** |
 
 ### Environmental engineering (4011)
 
@@ -242,6 +246,8 @@ checkers. Domains never import each other (checked in CI); see
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Geomatic.Position` | position from distances | **three points fix it** |
+| `Geomatic.Levelling` | closing a levelling loop | **the loop closes exactly** |
+| `Geomatic.Satellite` | satellite positioning | clock error cancels in differences |
 
 ### Manufacturing engineering (4014)
 
@@ -296,6 +302,9 @@ checkers. Domains never import each other (checked in CI); see
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Nanotechnology.SizeEffects` | particle in a box, nanoparticle surface | levels scale as `1/L²` (**quantum confinement**), gap `3h²/(8mL²)`, sphere `S/V = 3/r` |
+| `Nanotechnology.Box` | electrons in a tiny box | **half the size, four times the energy** |
+| `Nanotechnology.Cantilever` | tiny vibrating beams | smaller is faster |
+| `Nanotechnology.Tunneling` | tunnel current | each step divides the current |
 
 ### Resources engineering and extractive metallurgy (4019)
 
@@ -330,6 +339,7 @@ checkers. Domains never import each other (checked in CI); see
 | Module | Contents | Key proved results |
 |---|---|---|
 | `OtherEngineering.Silo` | grain in a silo | **pressure has a limit** |
+| `OtherEngineering.Instrument` | slow instruments | error shrinks exponentially |
 
 ### Industrial biotechnology (3106)
 
@@ -343,6 +353,8 @@ checkers. Domains never import each other (checked in CI); see
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Building.HeatLoss` | insulation and heating of buildings | **the heating suffices** whenever it is no colder than planned; warm surfaces |
+| `Building.EarnedValue` | cost of a project | **over budget exactly when…** |
+| `Building.Quantities` | bill of quantities | **stays in the budget** |
 
 ### Banking, finance and investment (3502)
 
@@ -394,11 +406,12 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Automotive.Braking` | JSON braking certificates | soundness by construction |
 | `Cert.Communications.Routing` | JSON route certificates | soundness by construction |
 | `Cert.Practice.Risk` | JSON risk certificates | soundness by construction |
+| `Cert.Building.Quantities` | JSON bill certificates | soundness by construction |
 | `Cert.Materials.Fatigue` | JSON fatigue certificates | soundness by construction |
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Finance.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-901 theorems in about 29,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+927 theorems in about 30,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -412,7 +425,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-Fifty-two certificate kinds:
+Fifty-three certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -461,6 +474,7 @@ Fifty-two certificate kinds:
 | `braking` | a car stops within a free distance | [`braking.py`](examples/python/braking.py) |
 | `route` | no route between two places is shorter | [`route.py`](examples/python/route.py) |
 | `risk` | the chance of an accident is below a limit | [`risk.py`](examples/python/risk.py) |
+| `bill` | a bill of quantities stays within a budget | [`bill.py`](examples/python/bill.py) |
 | `steam-generator` | enough heat is transferred; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `containment` | pressure within the design one; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `nuclear-steel` | a steel respects the rule of a country (France so far) | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
@@ -494,6 +508,7 @@ Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [pid](schemas/pid.schema.json),
 [chemical equilibrium](schemas/chemical-equilibrium.schema.json),
 [column](schemas/column.schema.json),
+[bill](schemas/bill.schema.json),
 [braking](schemas/braking.schema.json),
 [route](schemas/route.schema.json),
 [risk](schemas/risk.schema.json),

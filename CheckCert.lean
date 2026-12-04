@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 import Englib.Cert.Automotive.Braking
 import Englib.Cert.Biomedical.Dosing
 import Englib.Cert.Building.HeatLoss
+import Englib.Cert.Building.Quantities
 import Englib.Cert.Chemical.Distillation
 import Englib.Cert.Chemical.Equilibrium
 import Englib.Cert.Chemical.Flash
@@ -76,7 +77,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `drift`, `footing`, `heat-loss`, `flash`, `storage`, `tolerance`,
 `concrete-section`, `schedule`, `floating`, `cable`, `storeys`, `logic`, `amplifier`, `queue`,
 `sampling`, `dosing`, `ac-grid`, `spring`, `joint-group`, `pid`,
-`chemical-equilibrium`, `column`, `braking`, `route`, `risk`,
+`chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`,
 `heat-exchanger` and `worker-dose` (see `Englib/Cert/Mechanical/`),
 `fatigue` (see `Englib/Cert/Materials/`), `circuit` (see `Englib/Cert/Electrical/`),
 `beam` and `frame` (see `Englib/Cert/Civil/`), and `cash-flow` (see
@@ -619,6 +620,17 @@ def main (args : List String) : IO UInt32 := do
         report true [("kind", kind), ("verdict", "below-limit"),
             ("evidenceNeeded", toJson evidence)]
           (s!"  ({V.n} parts, chance at most {V.data.limit}; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "bill" then
+      match verifyBillJson contents with
+      | .ok V =>
+        let evidence := ["largest quantities", "largest prices"]
+        report true [("kind", kind), ("verdict", "within-budget"),
+            ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.n} items, budget {V.data.budget}; " ++
             s!"evidence still needed: {evidence})")
       | .error e =>
         failed := true

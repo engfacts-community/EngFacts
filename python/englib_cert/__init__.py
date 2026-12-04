@@ -31,6 +31,7 @@ kind                      producer
 ``pid``                   ``pid_certificate``
 ``chemical-equilibrium``  ``chemical_equilibrium_certificate``
 ``column``                ``column_certificate``
+``bill``                  ``bill_certificate``
 ``braking``               ``braking_certificate``
 ``route``                 ``route_certificate``
 ``risk``                  ``risk_certificate``
@@ -1602,6 +1603,12 @@ def column_certificate(*, volatility, reflux, feed, top, share, above: int, stag
     data = {"volatility": volatility, "reflux": reflux, "feed": feed, "top": top, "share": share}
     return {"kind": "column", **{k: _rat(Fraction(x)) for k, x in data.items()}, "above": above,
             "stages": stages}
+
+
+def bill_certificate(quantity, price, *, budget) -> dict:
+    """A ``bill`` certificate: largest quantity and largest price of each item, and the budget."""
+    return {"kind": "bill", "quantity": [_rat(Fraction(x)) for x in quantity],
+            "price": [_rat(Fraction(x)) for x in price], "budget": _rat(Fraction(budget))}
 
 
 def braking_certificate(*, speed, reaction, slowing, distance) -> dict:

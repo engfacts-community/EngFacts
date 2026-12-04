@@ -12,12 +12,12 @@ The names and codes come from Australian and New Zealand Standard Research Class
 
 [Official page](https://www.abs.gov.au/statistics/classifications/australian-and-new-zealand-standard-research-classification-anzsrc/2020). A model that fits several fields has the closest one.
 
-**59 of 229 fields have a model so far.** The empty ones are ideas for your next contribution.
+**70 of 229 fields have a model so far.** The empty ones are ideas for your next contribution.
 
 | Group | Folder | Fields with a model | Models |
 |---|---|---|---|
 | 4001 Aerospace engineering | `Englib/Aerospace/` | 2 of 8 | 2 |
-| 4002 Automotive engineering | `Englib/Automotive/` | 1 of 6 | 1 |
+| 4002 Automotive engineering | `Englib/Automotive/` | 2 of 6 | 3 |
 | 4003 Biomedical engineering | `Englib/Biomedical/` | 3 of 12 | 5 |
 | 4004 Chemical engineering | `Englib/Chemical/` | 4 of 12 | 8 |
 | 4005 Civil engineering | `Englib/Civil/` | 5 of 14 | 25 |
@@ -25,19 +25,19 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4007 Control engineering, mechatronics and robotics | `Englib/Control/` | 2 of 12 | 6 |
 | 4008 Electrical engineering | `Englib/Electrical/` | 4 of 9 | 10 |
 | 4009 Electronics, sensors and digital hardware | `Englib/Electronics/` | 4 of 14 | 6 |
-| 4010 Engineering practice and education | `Englib/Practice/` | 1 of 7 | 1 |
+| 4010 Engineering practice and education | `Englib/Practice/` | 3 of 7 | 3 |
 | 4011 Environmental engineering | `Englib/Environmental/` | 2 of 7 | 2 |
 | 4012 Fluid mechanics and thermal engineering | `Englib/FluidThermal/` | 5 of 14 | 7 |
-| 4013 Geomatic engineering | `Englib/Geomatic/` | 1 of 7 | 1 |
+| 4013 Geomatic engineering | `Englib/Geomatic/` | 3 of 7 | 3 |
 | 4014 Manufacturing engineering | `Englib/Manufacturing/` | 3 of 14 | 5 |
 | 4015 Maritime engineering | `Englib/Maritime/` | 2 of 6 | 2 |
 | 4016 Materials engineering | `Englib/Materials/` | 4 of 12 | 6 |
 | 4017 Mechanical engineering | `Englib/Mechanical/` | 4 of 9 | 15 |
-| 4018 Nanotechnology | `Englib/Nanotechnology/` | 1 of 11 | 1 |
+| 4018 Nanotechnology | `Englib/Nanotechnology/` | 4 of 11 | 4 |
 | 4019 Resources engineering and extractive metallurgy | `Englib/Resources/` | 2 of 9 | 23 |
-| 4099 Other engineering | `Englib/OtherEngineering/` | 1 of 4 | 1 |
+| 4099 Other engineering | `Englib/OtherEngineering/` | 2 of 4 | 2 |
 | 3106 Industrial biotechnology | `Englib/IndustrialBiotech/` | 2 of 8 | 2 |
-| 3302 Building | `Englib/Building/` | 1 of 8 | 1 |
+| 3302 Building | `Englib/Building/` | 3 of 8 | 3 |
 | 3502 Banking, finance and investment | `Englib/Finance/` | 1 of 10 | 2 |
 | 4103 Environmental biotechnology | `Englib/EnvironmentalBiotech/` | 1 of 7 | 1 |
 
@@ -61,8 +61,8 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 400201 Automotive combustion and fuel engineering | – |
 | 400202 Automotive engineering materials | – |
 | 400203 Automotive mechatronics and autonomous systems | – |
-| 400204 Automotive safety engineering | `Automotive.Braking` |
-| 400205 Hybrid and electric vehicles and powertrains | – |
+| 400204 Automotive safety engineering | `Automotive.Braking`, `Automotive.Cornering` |
+| 400205 Hybrid and electric vehicles and powertrains | `Automotive.Electric` |
 | 400299 Automotive engineering not elsewhere classified | – |
 
 ## 4003 Biomedical engineering
@@ -186,12 +186,12 @@ The names and codes come from Australian and New Zealand Standard Research Class
 
 | Field | Models |
 |---|---|
-| 401001 Engineering design | – |
+| 401001 Engineering design | `Practice.Tolerance` |
 | 401002 Engineering education | – |
 | 401003 Engineering practice | – |
 | 401004 Humanitarian engineering | – |
 | 401005 Risk engineering | `Practice.Risk` |
-| 401006 Systems engineering | – |
+| 401006 Systems engineering | `Practice.Pareto` |
 | 401099 Engineering practice and education not elsewhere classified | – |
 
 ## 4011 Environmental engineering
@@ -233,8 +233,8 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 401302 Geospatial information systems and geospatial data modelling | – |
 | 401303 Navigation and position fixing | `Geomatic.Position` |
 | 401304 Photogrammetry and remote sensing | – |
-| 401305 Satellite-based positioning | – |
-| 401306 Surveying (incl. hydrographic surveying) | – |
+| 401305 Satellite-based positioning | `Geomatic.Satellite` |
+| 401306 Surveying (incl. hydrographic surveying) | `Geomatic.Levelling` |
 | 401399 Geomatic engineering not elsewhere classified | – |
 
 ## 4014 Manufacturing engineering
@@ -304,14 +304,14 @@ The names and codes come from Australian and New Zealand Standard Research Class
 |---|---|
 | 401801 Micro- and nanosystems | – |
 | 401802 Molecular and organic electronics | – |
-| 401803 Nanoelectromechanical systems | – |
-| 401804 Nanoelectronics | – |
+| 401803 Nanoelectromechanical systems | `Nanotechnology.Cantilever` |
+| 401804 Nanoelectronics | `Nanotechnology.Box` |
 | 401805 Nanofabrication, growth and self assembly | – |
 | 401806 Nanomanufacturing | – |
 | 401807 Nanomaterials | `Nanotechnology.SizeEffects` |
 | 401808 Nanometrology | – |
 | 401809 Nanophotonics | – |
-| 401810 Nanoscale characterisation | – |
+| 401810 Nanoscale characterisation | `Nanotechnology.Tunneling` |
 | 401899 Nanotechnology not elsewhere classified | – |
 
 ## 4019 Resources engineering and extractive metallurgy
@@ -333,7 +333,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | Field | Models |
 |---|---|
 | 409901 Agricultural engineering | – |
-| 409902 Engineering instrumentation | – |
+| 409902 Engineering instrumentation | `OtherEngineering.Instrument` |
 | 409903 Granular mechanics | `OtherEngineering.Silo` |
 | 409999 Other engineering not elsewhere classified | – |
 
@@ -355,12 +355,12 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | Field | Models |
 |---|---|
 | 330201 Automation and technology in building and construction | – |
-| 330202 Building construction management and project planning | – |
+| 330202 Building construction management and project planning | `Building.EarnedValue` |
 | 330203 Building industry studies | – |
 | 330204 Building information modelling and management | – |
 | 330205 Building organisational studies | – |
 | 330206 Building science, technologies and systems | `Building.HeatLoss` |
-| 330207 Quantity surveying | – |
+| 330207 Quantity surveying | `Building.Quantities` |
 | 330299 Building not elsewhere classified | – |
 
 ## 3502 Banking, finance and investment

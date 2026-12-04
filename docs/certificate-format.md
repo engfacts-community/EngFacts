@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads fifty-two kinds of certificates, distinguished by the `kind` field:
+Englib reads fifty-three kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -49,6 +49,7 @@ Englib reads fifty-two kinds of certificates, distinguished by the `kind` field:
 | `"braking"` | a car stops within a free distance | [Braking certificates](#braking-certificates) |
 | `"route"` | no route between two places is shorter | [Route certificates](#route-certificates) |
 | `"risk"` | the chance of an accident is below a limit | [Risk certificates](#risk-certificates) |
+| `"bill"` | a bill of quantities stays within a budget | [Bill certificates](#bill-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
@@ -1048,6 +1049,14 @@ Schema: [`schemas/risk.schema.json`](../schemas/risk.schema.json); definitions:
 `Englib/Practice/Risk.lean`, `Englib/Cert/Practice/Risk.lean`.
 
 **What it proves**: the chance of an accident is below a limit.
+
+# Bill certificates
+
+A certificate of kind `bill` gives `quantity` and `price` (largest values, one per item) and
+`budget`. Schema: [`schemas/bill.schema.json`](../schemas/bill.schema.json); definitions:
+`Englib/Building/Quantities.lean`, `Englib/Cert/Building/Quantities.lean`.
+
+**What it proves**: a bill of quantities stays within a budget, for any quantities and prices up to the largest ones.
 
 # Steam generator certificates
 

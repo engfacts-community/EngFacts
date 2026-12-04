@@ -1350,3 +1350,14 @@ example :
       ⟨![1 / 100, 1 / 100], causes, 1 / 10000⟩
     (c [{0, 1}]).Check ∧ ¬ (c [{0}, {1}]).Check := by
   decide +kernel
+
+/-- Bill: accepted; refused with a smaller budget. -/
+example :
+    let c (budget : ℚ) : Quantities.Bill 2 := ⟨![120, 85 / 2], ![140, 1150], budget⟩
+    (c 70000).Check ∧ ¬ (c 60000).Check := by
+  decide +kernel
+
+/-- The car slides before it tips, for exact numbers. -/
+example : Cornering.Upright (10 : ℚ) 50 (3 / 2) (1 / 2) 20 :=
+  Cornering.upright_of_grips (μ := 4 / 5) (by norm_num [Cornering.Grips]) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
