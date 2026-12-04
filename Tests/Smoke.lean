@@ -1361,3 +1361,23 @@ example :
 example : Cornering.Upright (10 : ℚ) 50 (3 / 2) (1 / 2) 20 :=
   Cornering.upright_of_grips (μ := 4 / 5) (by norm_num [Cornering.Grips]) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num)
+
+/-! ## Everyday models -/
+
+-- 10 modules of 45 V on a cold day under a 1000 V inverter limit: 22 fit, 23 do not.
+example : Photovoltaic.maxSeries 1000 45 = 22 := by decide +kernel
+
+-- A 12-bit converter over 4.096 V: 1 mV steps.
+example : Quantizer.lsb (4096 / 1000) 12 = 1 / 1000 := by norm_num [Quantizer.lsb]
+
+-- A part 120 mm high in 0.2 mm layers: 600 layers.
+example : Additive.layers 120 (2 / 10) = 600 := by decide +kernel
+
+-- Boxes of 10 kg with a strength of 300 kg and a safety factor of 3: a stack of 11.
+example : Packaging.maxStack 300 3 10 = 11 := by decide +kernel
+
+-- Methane CH₄ needs 2 moles of O₂.
+example : Combustion.oxygen (1 : ℚ) 4 0 = 2 := by norm_num [Combustion.oxygen]
+
+-- The prismoidal formula and the integral agree for a cut with areas 10, 14, 22 m² over 20 m.
+example : Earthwork.prismoidal (20 : ℚ) 10 14 22 = 20 * (10 + 4 * 14 + 22) / 6 := rfl

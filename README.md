@@ -143,6 +143,11 @@ checkers. Domains never import each other (checked in CI); see
 | `Chemical.Stoichiometry` | reactions: composition matrix, stoichiometric coefficients | **element balance** (decidable) ⇒ **conservation of mass** for any atomic masses; element amounts invariant along the extent of reaction |
 | `Chemical.WaterTreatment` | treatment stages in series | overall removal between the best stage and the sum of stages; **log removal values add** |
 | `Chemical.Food.ThermalProcessing` | D, z and F values of thermal processing (not a process approval) | decimal reductions add up to `F / D_ref`; an `n`-D process leaves at most `N₀ 10⁻ⁿ` |
+| `Chemical.Combustion` | burning a fuel in air | **every atom is accounted for**; oxygen is left over exactly when the air ratio is at least 1 |
+| `Chemical.BatteryPack` | cells in series and in parallel | **the energy depends only on the number of cells** |
+| `Chemical.PackedBed` | flow through a bed of particles | pressure drop never falls when the flow rises |
+| `Chemical.Sludge` | activated sludge tanks | the waste flow sets the sludge age; twice the tank, half the load |
+| `Chemical.FirstOrder` | how a process answers a step | **after one time constant, more than 63 % of the change**; never overshoots |
 
 ### Civil engineering (4005)
 
@@ -173,6 +178,10 @@ checkers. Domains never import each other (checked in CI); see
 | `Civil.Hydraulic.OpenChannel` | water with a free surface | least energy at the critical depth; **water can only jump up** |
 | `Civil.Steel.EN1993Compression` | Eurocode 3 (EN 1993-1-1:2005): class 1–3 members in axial compression, national factors as parameters | reduction factor well defined, `0 < χ ≤ 1`; exact checks plus explicit evidence give **compliance with the transcribed clauses** |
 | `Civil.Hydraulic.PipeNetwork` | water distribution networks: reservoirs, demands, head loss `r Q \|Q\|` | **mass balance**, **power balance**, dissipation bound, certified flow direction, for states with an explicit energy tolerance |
+| `Civil.Construction.Earthwork` | volumes of cut and fill | **the prismoidal formula is exact** for areas that vary as a parabola; end areas overestimate |
+| `Civil.Fire.SteelHeating` | steel heating in a fire | **steel never gets hotter than the gas**; thin members heat faster |
+| `Civil.Dynamics.Spectrum` | earthquake force on a simple structure | mass times spectral acceleration equals stiffness times spectral displacement |
+| `Civil.Asset.Depreciation` | value of an asset over time | straight line ends at the salvage value; **declining balance never reaches zero** |
 
 ### Communications engineering (4006)
 
@@ -207,6 +216,10 @@ checkers. Domains never import each other (checked in CI); see
 | `Electrical.Machines.Transformer` | transformers, induction motors | **best load**; largest torque |
 | `Electrical.Power.ThreePhase` | balanced three-phase power | the phases sum to zero; **constant power** |
 | `Electrical.Power.DCPowerFlow` | transmission grids in the DC approximation: susceptances, line limits, slack bus, line and generator outages, redispatch | **slack balance**, `Σ θ P = Σ f²/b ≥ 0`; exact checking of flows and line limits; **N−1 security** for line and generator outages |
+| `Electrical.Circuits.MaxPower` | most power a source can give a load | **never more than `V²/(4r)`**, reached when the load equals the source |
+| `Electrical.Power.Photovoltaic` | solar modules in a string | **the string stays below the inverter limit on the coldest day** |
+| `Electrical.Generation.Hydro` | water turbines | **best flow: the pipe then loses a third of the head** |
+| `Electrical.Electromagnetics` | capacitors and coils | two in series hold less than either; twice the turns, four times the inductance |
 
 ### Electronics, sensors and digital hardware (4009)
 
@@ -218,6 +231,11 @@ checkers. Domains never import each other (checked in CI); see
 | `Electronics.Logic` | logic circuits | **two circuits do the same**; the adder adds |
 | `Electronics.Converter` | power converters | output voltage; ripple |
 | `Electronics.Sensor` | measuring bridges | when they read zero |
+| `Electronics.Matching` | cables and loads at radio frequency | **a passive load never reflects more than it receives**; no reflection exactly when matched |
+| `Electronics.Parallel` | running a program on many processors | **Amdahl: the serial part caps the speed-up** |
+| `Electronics.Quantizer` | analogue-to-digital converters | **the error is less than one step**; one more bit halves the step |
+| `Electronics.Switching` | power of digital chips | half the voltage, a quarter of the power |
+| `Electronics.CurrentLoop` | industrial 4–20 mA signals | reading back the value is exact; **a broken wire reads below the range** |
 
 ### Engineering practice and education (4010)
 
@@ -233,6 +251,8 @@ checkers. Domains never import each other (checked in CI); see
 |---|---|---|
 | `Environmental.River` | oxygen in rivers, noise | Streeter-Phelps; decibels add |
 | `Environmental.LifeCycle` | life cycle, recycling | bound of all that is made |
+| `Environmental.Plume` | smoke from a chimney | **a taller stack gives less pollution on the ground**; twice the wind, half the concentration |
+| `Environmental.Landfill` | how long a landfill lasts | **recycling more makes the landfill last longer** |
 
 ### Fluid mechanics and thermal engineering (4012)
 
@@ -245,6 +265,10 @@ checkers. Domains never import each other (checked in CI); see
 | `FluidThermal.Fluid.Gas` | fast gas flow, shock waves | **choked at the speed of sound**; shocks slow the gas down |
 | `FluidThermal.Heat.Conduction` | fins, insulation, radiation shields | **insulation can lose more heat on thin pipes** |
 | `FluidThermal.Fluid.Settling` | particles that sink | sinking speed; what a tank catches |
+| `FluidThermal.Fluid.Drag` | air resistance | twice the speed: four times the drag, **eight times the power** |
+| `FluidThermal.Fluid.PowerLaw` | fluids like paint, blood or mud | **shear-thinning fluids get thinner when stirred faster** |
+| `FluidThermal.Fluid.Microchannel` | flow in thin tubes and channels | **half the radius, sixteen times the resistance** |
+| `FluidThermal.Heat.Radiation` | heat lost by radiation | **heat flows from hot to cold**: the net exchange is positive exactly when the body is hotter |
 
 ### Geomatic engineering (4013)
 
@@ -263,6 +287,10 @@ checkers. Domains never import each other (checked in CI); see
 | `Manufacturing.Quality` | quality control | **both risks of a sampling plan**; Chebyshev |
 | `Manufacturing.Maintenance` | machines that break down | share of time working; best time between stops |
 | `Manufacturing.Machining` | cutting metal | **best speed** |
+| `Manufacturing.Inventory` | how much to order at once | **the economic order quantity has the lowest cost** |
+| `Manufacturing.Additive` | 3D printing in layers | **the layers cover the part**, with less than one layer to spare |
+| `Manufacturing.Precision` | measuring when it is warm | **a part and a scale of the same material read true at any temperature** |
+| `Manufacturing.Packaging` | stacking boxes | **the bottom box holds the stack**; one more box would be too many |
 
 ### Maritime engineering (4015)
 
@@ -301,6 +329,9 @@ checkers. Domains never import each other (checked in CI); see
 | `Mechanical.Vibration.Decay` | first-order form `ż = A z` of a damped system | **exponential decay** of every free vibration at a certified rate `α` |
 | `Mechanical.Vibration.Forced` | harmonic load `F cos Ωt` | exact **steady-state response** solves the equation of motion; **amplitude bounds** `\|xᵢ(t)\| ≤ Aᵢ` for all `t` |
 | `Mechanical.Machine.Belt` | belts around a drum | **pull grows exponentially** |
+| `Mechanical.MEMS` | electrostatic micro-actuators | **pull-in: no balance above `8 k g³ / (27 ε A)`**, which is reached at a third of the gap |
+| `Mechanical.Acoustics` | adding noise levels in decibels | **two equal sources: +10 log₁₀ 2 dB**; doubling the distance: −20 log₁₀ 2 dB |
+| `Mechanical.Asset` | overall equipment effectiveness | **OEE is good parts times ideal cycle over planned time** |
 
 ### Nanotechnology (4018)
 
@@ -338,6 +369,10 @@ checkers. Domains never import each other (checked in CI); see
 | `Resources.Nuclear.CriticalitySafety` | criticality regulations, country as data; France: ASN decision 2014-DC-0462, articles 2-3, 2-4, 3-2.2 | exact checks plus explicit evidence give compliance; **compliance implies subcriticality** if the uncertainties are right |
 | `Resources.Nuclear.DoseLimits` | dose limits of workers, country as data; France: Code du travail R. 4451-6 to R. 4451-8 | monthly totals bound **every** period of consecutive months; compliance for a named reading of the law |
 | `Resources.Mining.Balance` | separating ore | share and recovery from samples |
+| `Resources.Petroleum.Inflow` | oil or water flowing into a well | the rate is proportional to the drawdown; a larger drainage area gives less per bar |
+| `Resources.Geomechanics.Slope` | long natural slopes | **a dry sand slope stands exactly when it is no steeper than its friction** |
+| `Resources.Mining.Cutoff` | which rock is worth processing | **ore pays exactly from the cut-off grade** |
+| `Resources.Electrowinning` | metal plated by a current | Faraday: the time found gives the mass asked; **energy per kilogram does not depend on the current** |
 
 ### Other engineering (4099)
 
@@ -345,6 +380,7 @@ checkers. Domains never import each other (checked in CI); see
 |---|---|---|
 | `OtherEngineering.Silo` | grain in a silo | **pressure has a limit** |
 | `OtherEngineering.Instrument` | slow instruments | error shrinks exponentially |
+| `OtherEngineering.Irrigation` | how much water a crop needs | **the water applied plus the rain covers the crop** |
 
 ### Industrial biotechnology (3106)
 
@@ -419,7 +455,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Finance.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-973 theorems in about 32,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+1071 theorems in about 34,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages

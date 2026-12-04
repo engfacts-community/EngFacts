@@ -7,6 +7,19 @@ All notable changes to Englib are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- More everyday models in empty fields: `Civil.Construction.Earthwork`, `Civil.Fire.SteelHeating`,
+  `Civil.Dynamics.Spectrum`, `Civil.Asset.Depreciation`, `Chemical.Combustion`,
+  `Chemical.BatteryPack`, `Chemical.PackedBed`, `Chemical.Sludge`, `Chemical.FirstOrder`,
+  `Resources.Petroleum.Inflow`, `Resources.Geomechanics.Slope`, `Resources.Mining.Cutoff`,
+  `Resources.Electrowinning`, `Environmental.Plume`, `Environmental.Landfill`,
+  `FluidThermal.Fluid.Drag`, `FluidThermal.Fluid.PowerLaw`, `FluidThermal.Fluid.Microchannel`,
+  `FluidThermal.Heat.Radiation`, `OtherEngineering.Irrigation`.
+- Everyday models in empty fields: `Electrical.Circuits.MaxPower`, `Electrical.Power.Photovoltaic`,
+  `Electrical.Generation.Hydro`, `Electrical.Electromagnetics`, `Electronics.Matching`,
+  `Electronics.Parallel`, `Electronics.Quantizer`, `Electronics.Switching`,
+  `Electronics.CurrentLoop`, `Manufacturing.Inventory`, `Manufacturing.Additive`,
+  `Manufacturing.Precision`, `Manufacturing.Packaging`, `Mechanical.MEMS`, `Mechanical.Acoustics`,
+  `Mechanical.Asset`.
 - `Core.Reliability`; `Civil.Geotech.EarthPressure`; `Civil.Hydraulic.OpenChannel`;
   `Electrical.Power.ThreePhase`; `Mechanical.Strength` (plane stress, torsion);
   `Mechanical.Wind.Betz`; `Chemical.Reactor`; `Materials.Fatigue` and `Materials.Fracture`;
