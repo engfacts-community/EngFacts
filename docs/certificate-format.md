@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads one hundred and ten kinds of certificates, distinguished by the `kind` field:
+Englib reads one hundred and eleven kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -107,6 +107,7 @@ Englib reads one hundred and ten kinds of certificates, distinguished by the `ki
 | `"robust"` | a design formula stays within limits for every value of its inputs in their ranges | [Robust check certificates](#robust-check-certificates) |
 | `"potential-network"` | the potentials and flows of a network (electric, thermal, groundwater) found by a solver are within limits | [Potential network certificates](#potential-network-certificates) |
 | `"buckling"` | a structure is stable for every load factor up to a given value | [Buckling certificates](#buckling-certificates) |
+| `"root"` | an equation has a solution in a given range, for every value of the other inputs | [Root certificates](#root-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
@@ -1488,6 +1489,13 @@ A `buckling` certificate gives the stiffness `K`, the geometric stiffness `KG` o
 [`schemas/buckling.schema.json`](../schemas/buckling.schema.json).
 
 **What it proves**: `K − μ KG` is positive definite for every `μ` from 0 to `factor` (the energy criterion), by an exact `LDLᵀ` factorisation the checker computes itself. With a trial shape, the structure is also shown not stable at its Rayleigh quotient, so the critical factor is bracketed.
+
+# Root certificates
+
+A `root` certificate gives a `formula` and `inputs` as for `robust`, and the number of the `unknown` input. The range of the unknown is where the solution lies. Schema:
+[`schemas/root.schema.json`](../schemas/root.schema.json).
+
+**What it proves**: the formula has opposite signs at the two ends of the unknown range, for every value of the other inputs, and it is continuous in between, so it is 0 somewhere in the range (the intermediate value theorem). It does not show that the root is the only one.
 
 # Bill certificates
 

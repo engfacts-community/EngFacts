@@ -1,0 +1,97 @@
+{
+ "kind": "root",
+ "formula": {
+  "op": "sub",
+  "args": [
+   {
+    "op": "sub",
+    "args": [
+     {
+      "const": {
+       "num": 560,
+       "den": 1
+      }
+     },
+     {
+      "op": "mul",
+      "args": [
+       {
+        "const": {
+         "num": 5103,
+         "den": 100000000000
+        }
+       },
+       {
+        "op": "sub",
+        "args": [
+         {
+          "op": "pow",
+          "args": [
+           {
+            "input": 0
+           }
+          ],
+          "n": 4
+         },
+         {
+          "const": {
+           "num": 7072810000,
+           "den": 1
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "op": "mul",
+    "args": [
+     {
+      "input": 1
+     },
+     {
+      "op": "sub",
+      "args": [
+       {
+        "input": 0
+       },
+       {
+        "const": {
+         "num": 300,
+         "den": 1
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "T",
+   "lo": {
+    "num": 280177,
+    "den": 855
+   },
+   "hi": {
+    "num": 282934,
+    "den": 855
+   }
+  },
+  {
+   "name": "h",
+   "lo": {
+    "num": 10,
+    "den": 1
+   },
+   "hi": {
+    "num": 12,
+    "den": 1
+   }
+  }
+ ],
+ "unknown": 0
+}

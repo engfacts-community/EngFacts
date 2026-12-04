@@ -90,6 +90,7 @@ import Englib.Cert.Core.LinearSystem
 import Englib.Cert.Core.PlasticCollapse
 import Englib.Cert.Core.PotentialNetwork
 import Englib.Cert.Core.Robust
+import Englib.Cert.Core.Root
 import Englib.Cert.Core.SteamBalance
 import Englib.Cert.Core.Uncertainty
 import Englib.Cert.Core.Water
@@ -255,6 +256,7 @@ import Englib.Core.QuadForm
 import Englib.Core.QuadForm.Deriv
 import Englib.Core.Redundancy
 import Englib.Core.Reliability
+import Englib.Core.Root
 import Englib.Core.Saturation
 import Englib.Core.Stability
 import Englib.Core.SteamBalance

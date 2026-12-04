@@ -1520,3 +1520,16 @@ example (box : Array (Interval ℚ)) (x : ℕ → ℝ) (hx : Formula.InBox box x
 example : (ExpBounds.expLo 1 : ℝ) ≤ Real.exp ((1 : ℚ) : ℝ) ∧
     Real.exp ((1 : ℚ) : ℝ) ≤ ExpBounds.expHi 1 :=
   ⟨ExpBounds.expLo_le 1, ExpBounds.le_expHi 1⟩
+
+-- x² − 2 changes sign between 1 and 2, so it has a root there (√2).
+example : ∃ t ∈ Set.Icc (1 : ℝ) 2,
+    Formula.eval (Function.update (fun _ => 0) 0 t) (.sub (.pow (.var 0) 2) (.const 2)) = 0 := by
+  refine Formula.exists_root (box := #[⟨1, 2⟩]) (I := ⟨-1, 2⟩) (by norm_num) ?_ ?_ ?_
+  · intro t ht j hj
+    simp only [List.size_toArray, List.length_cons, List.length_nil] at hj
+    obtain rfl : j = 0 := by omega
+    simpa [Formula.toR, Interval.Mem] using ht
+  · simp [Formula.enclose, Formula.powI, Interval.mul, Interval.sub, Interval.const]
+    norm_num
+  · left
+    norm_num [Formula.eval]

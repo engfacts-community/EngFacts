@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/root.schema.json",
+  "title": "Englib root certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "formula",
+    "inputs",
+    "unknown"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "root"
+    },
+    "formula": {},
+    "inputs": {},
+    "unknown": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

@@ -11,6 +11,8 @@ Basic checks test one formula with fixed numbers. The checks below are closer to
 - **`buckling`**: a structure is stable up to a load factor, and not stable above another one.
 - **`plastic-collapse`**: the load a ductile frame can carry is bracketed from both sides.
 - **`lp-optimal`**: a plan (a mix, a schedule, a dispatch) is the cheapest, within a gap.
+- **`root`**: an equation with no formula for its answer (a friction factor, a rate of return)
+  has a solution in a given range, for every value of the other inputs.
 
 Each check comes with a proof in Lean, so the checker never trusts the program that made the
 numbers. Each check still needs evidence that the model fits the real system (listed in its
@@ -31,6 +33,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Biomedical | Does a drug infusion stay in the safe window for every patient clearance? | `robust` | [`robust_infusion.py`](../examples/python/robust_infusion.py) |
 | Biomedical | Does a dialysis session reach its dose for every clearance and body water? | `robust` | [`robust_dialysis.py`](../examples/python/robust_dialysis.py) |
 | Biomedical | Does a defibrillator deliver an energy within its window? | `robust` | [`robust_defibrillator.py`](../examples/python/robust_defibrillator.py) |
+| Building | At what temperature does a sunlit roof settle, for every wind? | `root` | [`root_roof.py`](../examples/python/root_roof.py) |
 | Building | Does a wall meet a U-value limit for every conductivity in its range? | `robust` | [`robust_uvalue.py`](../examples/python/robust_uvalue.py) |
 | Building | Does a wall with a thermal bridge stay above the dew point inside? | `potential-network` | [`network_wall.py`](../examples/python/network_wall.py) |
 | Building | Does a classroom stay below 1000 ppm of CO₂ for every air flow? | `robust` | [`robust_co2.py`](../examples/python/robust_co2.py) |
@@ -63,9 +66,11 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Environmental biotechnology | Does an activated sludge plant keep its food-to-biomass ratio in range? | `robust` | [`robust_sludge.py`](../examples/python/robust_sludge.py) |
 | Environmental biotechnology | Does a digester keep the sludge long enough for every inflow? | `robust` | [`robust_digester.py`](../examples/python/robust_digester.py) |
 | Environmental biotechnology | Do bacteria grow faster than they are washed out, for every food level? | `robust` | [`robust_monod.py`](../examples/python/robust_monod.py) |
+| Finance | Is the rate of return of a project right? | `root` | [`root_irr.py`](../examples/python/root_irr.py) |
 | Finance | Is a project worth it for every rate and cash flow in their ranges? | `robust` | [`robust_npv.py`](../examples/python/robust_npv.py) |
 | Finance | Is a mortgage payment affordable for every interest rate? | `robust` | [`robust_mortgage.py`](../examples/python/robust_mortgage.py) |
 | Finance | Does an investment beat inflation by 1 % for every rate? | `robust` | [`robust_real_return.py`](../examples/python/robust_real_return.py) |
+| Fluids and heat | Is the friction factor of a pipe right (Colebrook equation)? | `root` | [`root.py`](../examples/python/root.py) |
 | Fluids and heat | Does an orifice pass enough water for every pressure and discharge coefficient? | `robust` | [`robust_orifice.py`](../examples/python/robust_orifice.py) |
 | Fluids and heat | Does the pressure drop of a pipe stay below the pump head for every flow? | `robust` | [`robust_pipe.py`](../examples/python/robust_pipe.py) |
 | Fluids and heat | Does an insulated pipe lose less than 500 W for every conductivity? | `robust` | [`robust_insulation.py`](../examples/python/robust_insulation.py) |
@@ -113,3 +118,4 @@ Run one with `python3 examples/python/NAME.py`.
 - `buckling` uses the energy criterion for loads that keep their direction. It says nothing
   about imperfections, plasticity or what happens after buckling.
 - `plastic-collapse` assumes ductile members and ignores buckling.
+- `root` shows that a root exists in the range, not that it is the only one.

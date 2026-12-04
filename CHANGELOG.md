@@ -7,6 +7,8 @@ All notable changes to Englib are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Certificate kinds `root` (root of an equation).
+- Certificate kinds `root` (root of an equation).
 - Certificate kinds `buckling` (buckling load factor).
 - [Advanced checks by field](docs/advanced-checks.md): at least three advanced examples in every
   field, 78 in all (medicine, chemistry, radio, electronics, rivers, ships, mines and more).
@@ -26,6 +28,8 @@ All notable changes to Englib are documented here. The format follows
   value. `Core.ExpBounds` gives exact fractions just below and above `exp` and `log`.
 - `robust` cuts the input ranges into smaller pieces when the first range is too wide (optional
   `split`, default 12 levels, at most 4096 pieces), with a proof that this is sound.
+- `Core.Root` and the certificate kind `root`: a solver's answer to a nonlinear equation (friction
+  factor, rate of return, balance temperature) lies in a proved range.
 - `Core.Stability` (energy criterion; positive definiteness by an exact `LDLᵀ` factorisation) and
   the certificate kind `buckling`, which brackets the critical load factor.
 

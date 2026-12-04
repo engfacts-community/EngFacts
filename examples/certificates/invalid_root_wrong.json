@@ -1,0 +1,141 @@
+{
+ "kind": "root",
+ "formula": {
+  "op": "add",
+  "args": [
+   {
+    "op": "div",
+    "args": [
+     {
+      "const": {
+       "num": 1,
+       "den": 1
+      }
+     },
+     {
+      "op": "sqrt",
+      "args": [
+       {
+        "input": 0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "op": "div",
+    "args": [
+     {
+      "op": "mul",
+      "args": [
+       {
+        "const": {
+         "num": 2,
+         "den": 1
+        }
+       },
+       {
+        "op": "log",
+        "args": [
+         {
+          "op": "add",
+          "args": [
+           {
+            "op": "div",
+            "args": [
+             {
+              "input": 2
+             },
+             {
+              "const": {
+               "num": 37,
+               "den": 10
+              }
+             }
+            ]
+           },
+           {
+            "op": "div",
+            "args": [
+             {
+              "const": {
+               "num": 251,
+               "den": 100
+              }
+             },
+             {
+              "op": "mul",
+              "args": [
+               {
+                "input": 1
+               },
+               {
+                "op": "sqrt",
+                "args": [
+                 {
+                  "input": 0
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "op": "log",
+      "args": [
+       {
+        "const": {
+         "num": 10,
+         "den": 1
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "f",
+   "lo": {
+    "num": 5080981212639,
+    "den": 260378002639000
+   },
+   "hi": {
+    "num": 17511486110117,
+    "den": 897386768117000
+   }
+  },
+  {
+   "name": "Re",
+   "lo": {
+    "num": 100000,
+    "den": 1
+   },
+   "hi": {
+    "num": 100000,
+    "den": 1
+   }
+  },
+  {
+   "name": "roughness",
+   "lo": {
+    "num": 1,
+    "den": 10000
+   },
+   "hi": {
+    "num": 1,
+    "den": 10000
+   }
+  }
+ ],
+ "unknown": 0
+}

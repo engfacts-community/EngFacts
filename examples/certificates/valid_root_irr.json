@@ -1,0 +1,125 @@
+{
+ "kind": "root",
+ "formula": {
+  "op": "add",
+  "args": [
+   {
+    "op": "add",
+    "args": [
+     {
+      "op": "add",
+      "args": [
+       {
+        "const": {
+         "num": -1000,
+         "den": 1
+        }
+       },
+       {
+        "op": "div",
+        "args": [
+         {
+          "const": {
+           "num": 400,
+           "den": 1
+          }
+         },
+         {
+          "op": "add",
+          "args": [
+           {
+            "const": {
+             "num": 1,
+             "den": 1
+            }
+           },
+           {
+            "input": 0
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "op": "div",
+      "args": [
+       {
+        "const": {
+         "num": 400,
+         "den": 1
+        }
+       },
+       {
+        "op": "pow",
+        "args": [
+         {
+          "op": "add",
+          "args": [
+           {
+            "const": {
+             "num": 1,
+             "den": 1
+            }
+           },
+           {
+            "input": 0
+           }
+          ]
+         }
+        ],
+        "n": 2
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "op": "div",
+    "args": [
+     {
+      "const": {
+       "num": 400,
+       "den": 1
+      }
+     },
+     {
+      "op": "pow",
+      "args": [
+       {
+        "op": "add",
+        "args": [
+         {
+          "const": {
+           "num": 1,
+           "den": 1
+          }
+         },
+         {
+          "input": 0
+         }
+        ]
+       }
+      ],
+      "n": 3
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "rate",
+   "lo": {
+    "num": 30176096022,
+    "den": 311060883053
+   },
+   "hi": {
+    "num": 52542767359,
+    "den": 541620733970
+   }
+  }
+ ],
+ "unknown": 0
+}

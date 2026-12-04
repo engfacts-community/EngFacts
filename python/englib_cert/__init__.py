@@ -36,6 +36,7 @@ kind                      producer
 ``pv-string``             ``pv_string_certificate``
 ``erlang``                ``erlang_certificate``
 ``clash``                 ``clash_certificate``
+``root``                  ``root_certificate``
 ``buckling``              ``buckling_certificate``
 ``potential-network``     ``potential_network_certificate``
 ``robust``                ``robust_certificate``
@@ -2030,6 +2031,11 @@ def buckling_certificate(*, K, KG, factor, trial=None, required=None) -> dict:
     if required is not None:
         cert["required"] = _rat(Fraction(required))
     return cert
+
+
+def root_certificate(*, formula, inputs, unknown) -> dict:
+    """A ``root`` certificate (formula tree, input ranges, unknown index)."""
+    return {"kind": "root", "formula": _tree(formula), "inputs": _inputs(inputs), "unknown": int(unknown)}
 
 
 def boiler_certificate(*, feed_pressure, feed_temperature, steam_pressure, steam_temperature,

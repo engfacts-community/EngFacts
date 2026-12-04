@@ -44,6 +44,7 @@ import Englib.Cert.Core.LinearSystem
 import Englib.Cert.Core.PlasticCollapse
 import Englib.Cert.Core.PotentialNetwork
 import Englib.Cert.Core.Robust
+import Englib.Cert.Core.Root
 import Englib.Cert.Core.SteamBalance
 import Englib.Cert.Core.Uncertainty
 import Englib.Cert.Core.Water
@@ -134,6 +135,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `sampling`, `dosing`, `ac-grid`, `spring`, `joint-group`, `pid`,
 `chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`, `water`, `boiler`,
 `turbine`, `wet-steam`, `wet-turbine`, `cables`, `pv-string`, `erlang`, `clash`,
+`root`,
 `buckling`,
 `potential-network`,
 `robust`,
@@ -519,6 +521,14 @@ def simpleKindsB (kind contents : String) :
       ["K and KG are the right model of the structure",
         "loads keep their direction (no follower loads)",
         "imperfections and plasticity are checked separately"])
+  else if kind == "root" then some <| do
+    let V ← verifyRootJson contents
+    pure ("root-in-range",
+      s!"  (a root lies in [{showDec (V.box[V.k]'V.hk).lo 9}, {
+        showDecUp (V.box[V.k]'V.hk).hi 9}]; ",
+      ["the equation is the right model",
+        "the other input ranges cover the real values",
+        "if several roots exist, the right one was bracketed"])
   else none
 
 /-- Kinds reported by a verdict, a message and the evidence still needed. -/
