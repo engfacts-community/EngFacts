@@ -1,0 +1,77 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "op": "sqrt",
+    "args": [
+     {
+      "op": "div",
+      "args": [
+       {
+        "input": 0
+       },
+       {
+        "input": 1
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "op": "mul",
+    "args": [
+     {
+      "const": {
+       "num": 2,
+       "den": 1
+      }
+     },
+     {
+      "input": 2
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "stiffness",
+   "lo": {
+    "num": 500000,
+    "den": 1
+   },
+   "hi": {
+    "num": 1000000,
+    "den": 1
+   }
+  },
+  {
+   "name": "mass",
+   "lo": {
+    "num": 18,
+    "den": 1
+   },
+   "hi": {
+    "num": 20,
+    "den": 1
+   }
+  },
+  {
+   "name": "pi",
+   "lo": {
+    "num": 6283,
+    "den": 2000
+   },
+   "hi": {
+    "num": 3927,
+    "den": 1250
+   }
+  }
+ ],
+ "low": {
+  "num": 30,
+  "den": 1
+ }
+}

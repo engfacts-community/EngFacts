@@ -40,6 +40,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Environmental | Does a river stay below its limit downstream of a discharge for every flow? | `robust` | [`robust_discharge.py`](../examples/python/robust_discharge.py) |
 | Environmental biotechnology | Does an activated sludge plant keep its food-to-biomass ratio in range? | `robust` | [`robust_sludge.py`](../examples/python/robust_sludge.py) |
 | Finance | Is a project worth it for every rate and cash flow in their ranges? | `robust` | [`robust_npv.py`](../examples/python/robust_npv.py) |
+| Fluids and heat | Does an orifice pass enough water for every pressure and discharge coefficient? | `robust` | [`robust_orifice.py`](../examples/python/robust_orifice.py) |
 | Fluids and heat | Does the pressure drop of a pipe stay below the pump head for every flow? | `robust` | [`robust_pipe.py`](../examples/python/robust_pipe.py) |
 | Geomatics | Is a surveyed parcel area within its tolerance for every measuring error? | `robust` | [`robust_parcel.py`](../examples/python/robust_parcel.py) |
 | Industrial biotechnology | Does a fermenter supply enough oxygen for every transfer rate? | `robust` | [`robust_fermenter.py`](../examples/python/robust_fermenter.py) |
@@ -47,6 +48,8 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Maritime | Does a ship keep its stability margin for every loading? | `robust` | [`robust_ship.py`](../examples/python/robust_ship.py) |
 | Materials | Is a cracked plate safe for every value of its uncertain inputs? | `robust` | [`robust.py`](../examples/python/robust.py) |
 | Mechanical | Is a shaft strong enough in torsion for every torque and diameter? | `robust` | [`robust_shaft.py`](../examples/python/robust_shaft.py) |
+| Mechanical | Does a machine on springs stay clear of its running speed for every stiffness and mass? | `robust` | [`robust_frequency.py`](../examples/python/robust_frequency.py) |
+| Mechanical | Does a shaft stay below yield for every bending and torsion stress? | `robust` | [`robust_vonmises.py`](../examples/python/robust_vonmises.py) |
 | Mechanical | Is a floating-point answer close enough to the exact one? | `linear-system` | [`linear_system.py`](../examples/python/linear_system.py) |
 | Nanotechnology | Does a film reach its thickness for every growth per cycle in its range? | `robust` | [`robust_ald.py`](../examples/python/robust_ald.py) |
 | Other engineering | Does a silo wall carry the grain pressure for every friction and density? | `robust` | [`robust_silo.py`](../examples/python/robust_silo.py) |
@@ -61,8 +64,8 @@ Run one with `python3 examples/python/NAME.py`.
 
 - `robust` can give a range wider than the true one when an input appears more than once in the
   formula. The check stays safe, only less sharp; split the input ranges into pieces if needed.
-- `robust` handles `+ − × ÷` and whole powers. Square roots, logarithms and tables are not
-  supported yet.
+- `robust` handles `+ − × ÷`, whole powers and square roots. Logarithms, exponentials and
+  tables are not supported yet.
 - `buckling` uses the energy criterion for loads that keep their direction. It says nothing
   about imperfections, plasticity or what happens after buckling.
 - `plastic-collapse` assumes ductile members and ignores buckling.

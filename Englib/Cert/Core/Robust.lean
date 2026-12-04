@@ -19,7 +19,8 @@ dimension within its tolerance.
 ```
 
 A formula is `{"input": i}`, `{"const": q}`, `{"op": o, "args": [...]}` with `o` one of `add`,
-`sub`, `mul`, `div` (two arguments) or `neg` (one), or `{"op": "pow", "args": [a], "n": k}`. `low`
+`sub`, `mul`, `div` (two arguments), `neg` or `sqrt` (one), or
+`{"op": "pow", "args": [a], "n": k}`. `low`
 and `high` are optional; at least one is needed. The checker computes an interval for the formula
 with exact fractions. If it is too wide (an input appears several times), split the ranges and
 send one certificate per piece.
@@ -30,7 +31,8 @@ send one certificate per piece.
 
 ## Main statements
 
-* `Cert.VerifiedRobust.holds`: **for every input in its range, the formula is within the limits**.
+* `Cert.VerifiedRobust.holds`: **for every real input in its range, the formula is within the
+  limits**.
 
 ## Tags
 
@@ -83,6 +85,7 @@ partial def parseFormula (j : Json) : Except String Formula := do
   | "mul" => return .mul (← arg 0) (← arg 1)
   | "div" => return .div (← arg 0) (← arg 1)
   | "neg" => return .neg (← arg 0)
+  | "sqrt" => return .sqrt (← arg 0)
   | "pow" => return .pow (← arg 0) (← j.getObjValAs? Nat "n")
   | o => throw s!"formula: unknown operation {o}"
 
@@ -103,9 +106,9 @@ structure VerifiedRobust where
   /-- **Proof** of the limits. -/
   ok : (∀ l ∈ low, l ≤ I.lo) ∧ ∀ u ∈ high, I.hi ≤ u
 
-/-- **For every input in its range, the formula is within the limits.** -/
-theorem VerifiedRobust.holds (V : VerifiedRobust) {x : ℕ → ℚ} (hx : Formula.InBox V.box x) :
-    (∀ l ∈ V.low, l ≤ V.f.eval x) ∧ ∀ u ∈ V.high, V.f.eval x ≤ u :=
+/-- **For every real input in its range, the formula is within the limits.** -/
+theorem VerifiedRobust.holds (V : VerifiedRobust) {x : ℕ → ℝ} (hx : Formula.InBox V.box x) :
+    (∀ l ∈ V.low, (l : ℝ) ≤ V.f.eval x) ∧ ∀ u ∈ V.high, V.f.eval x ≤ u :=
   ⟨fun l hl => Formula.ge_of_enclose hx V.hI (V.ok.1 l hl),
     fun u hu => Formula.le_of_enclose hx V.hI (V.ok.2 u hu)⟩
 
@@ -123,7 +126,8 @@ def verifyRobust (c : RobustLit) : Except String VerifiedRobust := do
   if let some u := c.high then checkVector "high" #[u] 1
   let box : Array (Interval ℚ) := c.inputs.map fun inp => ⟨inp.lo.toRat, inp.hi.toRat⟩
   match hI : Formula.enclose box f with
-  | none => throw "formula: an input is missing, or a divisor range contains 0"
+  | none => throw s!"formula: an input is missing, a divisor range contains 0, or a square root {
+      ""}range goes below 0"
   | some I =>
     if h : (∀ l ∈ low, l ≤ I.lo) ∧ ∀ u ∈ high, I.hi ≤ u then
       pure ⟨f, box, I, low, high, hI, h⟩

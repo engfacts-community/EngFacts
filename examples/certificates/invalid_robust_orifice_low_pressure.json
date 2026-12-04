@@ -1,0 +1,96 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "mul",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "input": 0
+     },
+     {
+      "input": 1
+     }
+    ]
+   },
+   {
+    "op": "sqrt",
+    "args": [
+     {
+      "op": "div",
+      "args": [
+       {
+        "op": "mul",
+        "args": [
+         {
+          "const": {
+           "num": 2,
+           "den": 1
+          }
+         },
+         {
+          "input": 2
+         }
+        ]
+       },
+       {
+        "input": 3
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "Cd",
+   "lo": {
+    "num": 3,
+    "den": 5
+   },
+   "hi": {
+    "num": 31,
+    "den": 50
+   }
+  },
+  {
+   "name": "area",
+   "lo": {
+    "num": 39,
+    "den": 10000
+   },
+   "hi": {
+    "num": 1,
+    "den": 250
+   }
+  },
+  {
+   "name": "pressure",
+   "lo": {
+    "num": 20000,
+    "den": 1
+   },
+   "hi": {
+    "num": 50000,
+    "den": 1
+   }
+  },
+  {
+   "name": "density",
+   "lo": {
+    "num": 995,
+    "den": 1
+   },
+   "hi": {
+    "num": 1000,
+    "den": 1
+   }
+  }
+ ],
+ "low": {
+  "num": 1,
+  "den": 50
+ }
+}

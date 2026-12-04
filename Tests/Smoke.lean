@@ -1510,3 +1510,8 @@ example : Stability.LDLCert (!![2, 1; 1, 2] : Matrix (Fin 2) (Fin 2) ℚ) !![1, 
     fin_cases i <;> fin_cases j <;> simp_all
   · intro i
     fin_cases i <;> simp
+
+-- The square root of an input in its range lies below the end of the computed interval.
+example (box : Array (Interval ℚ)) (x : ℕ → ℝ) (hx : Formula.InBox box x) (I : Interval ℚ)
+    (h : Formula.enclose box (.sqrt (.var 0)) = some I) : Real.sqrt (x 0) ≤ I.hi :=
+  (Formula.mem_enclose hx _ h).2

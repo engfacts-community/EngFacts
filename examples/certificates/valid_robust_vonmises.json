@@ -1,0 +1,70 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "sqrt",
+  "args": [
+   {
+    "op": "add",
+    "args": [
+     {
+      "op": "pow",
+      "args": [
+       {
+        "input": 0
+       }
+      ],
+      "n": 2
+     },
+     {
+      "op": "mul",
+      "args": [
+       {
+        "const": {
+         "num": 3,
+         "den": 1
+        }
+       },
+       {
+        "op": "pow",
+        "args": [
+         {
+          "input": 1
+         }
+        ],
+        "n": 2
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "bending",
+   "lo": {
+    "num": 120,
+    "den": 1
+   },
+   "hi": {
+    "num": 150,
+    "den": 1
+   }
+  },
+  {
+   "name": "shear",
+   "lo": {
+    "num": 40,
+    "den": 1
+   },
+   "hi": {
+    "num": 60,
+    "den": 1
+   }
+  }
+ ],
+ "high": {
+  "num": 235,
+  "den": 1
+ }
+}
