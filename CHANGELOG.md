@@ -6,6 +6,12 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Foundations for realistic checks: `Core.VerifiedSolve` (error bound of an approximate linear solve, as
+  computed in floating point), `Core.LinearProgram` (optimality certificates), `Core.Energy`
+  (Maxwell–Betti, minimum potential energy, Clapeyron), `Core.LimitAnalysis` (bound theorems of plastic
+  collapse).
+
 ## [0.6.0] - 2026-12-04
 
 Every field of engineering in the ANZSRC 2020 classification (229 fields) now has at least one

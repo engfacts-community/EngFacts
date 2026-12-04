@@ -232,9 +232,12 @@ import Englib.Core.Dynamics.Lyapunov.Discrete
 import Englib.Core.Dynamics.Lyapunov.Disturbance
 import Englib.Core.Dynamics.Stability
 import Englib.Core.Dynamics.StateSpace
+import Englib.Core.Energy
 import Englib.Core.FlowNetwork
 import Englib.Core.Graph
 import Englib.Core.HeatCycle
+import Englib.Core.LimitAnalysis
+import Englib.Core.LinearProgram
 import Englib.Core.LogBounds
 import Englib.Core.Potential
 import Englib.Core.QuadForm
@@ -247,6 +250,7 @@ import Englib.Core.SteamEntropy
 import Englib.Core.Uncertainty
 import Englib.Core.Units
 import Englib.Core.Validity
+import Englib.Core.VerifiedSolve
 import Englib.Core.Water
 import Englib.Core.WetSteam
 import Englib.Electrical.Cable.VoltageDrop

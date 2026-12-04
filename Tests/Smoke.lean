@@ -1449,3 +1449,33 @@ example : Packing.voidRatio (4 / 10 : ℚ) = 2 / 3 := by norm_num [Packing.voidR
 
 -- 20 km at 10 km/h against a current of 2 km/h takes 2.5 h.
 example : Passage.time (20 : ℚ) 10 (-2) = 5 / 2 := by norm_num [Passage.time]
+
+-- K u = f with K = [4 1; 1 4], f = (5, 5). A solver answers (0.99, 1). With R the inverse of the
+-- diagonal, the rows of 1 − R K add up to 1/4 and R (f − K v) is at most 1/100: the answer is
+-- within (1/100) / (3/4) = 1/75 of the exact solution.
+example (u : Fin 2 → ℚ) (hu : Matrix.mulVec !![(4 : ℚ), 1; 1, 4] u = ![5, 5]) (i : Fin 2) :
+    |u i - ![99 / 100, 1] i| ≤ 1 / 75 := by
+  have h := VerifiedSolve.error_bound (R := !![1 / 4, 0; 0, 1 / 4]) (q := 1 / 4) (ρ := 1 / 100)
+    (v := ![99 / 100, 1])
+    (by
+      intro i
+      fin_cases i <;> simp [Matrix.one_apply, Fin.sum_univ_two])
+    (by norm_num) hu
+    (by
+      intro i
+      fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> norm_num) i
+  convert h using 1
+  norm_num
+
+-- One bar of capacity 10 holding the load p = 1: the load factor 10 is static, and stretching
+-- the bar is a mechanism with factor 10, so the collapse factor is exactly 10.
+example : LimitAnalysis.Static !![(1 : ℚ)] ![10] ![1] 10 ![10] := by
+  refine ⟨?_, fun k => ?_⟩
+  · ext i
+    fin_cases i
+    simp [Matrix.mulVec, dotProduct]
+  · fin_cases k
+    simp
+
+example : LimitAnalysis.dissipation !![(1 : ℚ)] ![10] ![1] / dotProduct ![(1 : ℚ)] ![1] = 10 := by
+  simp [LimitAnalysis.dissipation, Matrix.vecMul, dotProduct]
