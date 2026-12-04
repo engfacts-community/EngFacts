@@ -36,6 +36,7 @@ import Englib.Cert.Communications.Routing
 import Englib.Cert.Control.Drift
 import Englib.Cert.Control.MotionProfile
 import Englib.Cert.Control.PID
+import Englib.Cert.Core.Buckling
 import Englib.Cert.Core.Combinations
 import Englib.Cert.Core.Dynamics.Lyapunov
 import Englib.Cert.Core.LinearProgram
@@ -133,6 +134,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `sampling`, `dosing`, `ac-grid`, `spring`, `joint-group`, `pid`,
 `chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`, `water`, `boiler`,
 `turbine`, `wet-steam`, `wet-turbine`, `cables`, `pv-string`, `erlang`, `clash`,
+`buckling`,
 `potential-network`,
 `robust`,
 `combinations`,
@@ -506,6 +508,15 @@ def simpleKindsB (kind contents : String) :
     pure ("network-within-limits",
       s!"  ({V.n} free nodes, {V.B} branches, error at most {showDecUp (V.ρ / (1 - V.q)) 9}; ",
       ["the network is the right model of the system", "the conductances and sources are right"])
+  else if kind == "buckling" then some <| do
+    let V ← verifyBucklingJson contents
+    pure ("stable-up-to-factor",
+      s!"  (stable for every load factor up to {showDec V.factor 4}{
+        if V.hasTrial then s!", not stable from {showDecUp (Englib.quadForm V.K V.x /
+          Englib.quadForm V.B V.x) 4}" else ""}; ",
+      ["K and KG are the right model of the structure",
+        "loads keep their direction (no follower loads)",
+        "imperfections and plasticity are checked separately"])
   else none
 
 /-- Kinds reported by a verdict, a message and the evidence still needed. -/

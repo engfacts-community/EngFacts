@@ -36,6 +36,7 @@ kind                      producer
 ``pv-string``             ``pv_string_certificate``
 ``erlang``                ``erlang_certificate``
 ``clash``                 ``clash_certificate``
+``buckling``              ``buckling_certificate``
 ``potential-network``     ``potential_network_certificate``
 ``robust``                ``robust_certificate``
 ``combinations``          ``combinations_certificate``
@@ -1998,6 +1999,16 @@ def potential_network_certificate(*, free, fixed, branches, sources, v, R=None, 
         cert["R"] = [[_rat(Fraction(x)) for x in row] for row in R]
     if node_limit is not None:
         cert["nodeLimit"] = [_rat(Fraction(x)) for x in node_limit]
+    return cert
+
+
+def buckling_certificate(*, K, KG, factor, trial=None, required=None) -> dict:
+    """A ``buckling`` certificate (stiffness matrices, load factor)."""
+    cert = {"kind": "buckling", "K": [[_rat(Fraction(x)) for x in row] for row in K], "KG": [[_rat(Fraction(x)) for x in row] for row in KG], "factor": _rat(Fraction(factor))}
+    if trial is not None:
+        cert["trial"] = [_rat(Fraction(x)) for x in trial]
+    if required is not None:
+        cert["required"] = _rat(Fraction(required))
     return cert
 
 

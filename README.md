@@ -103,6 +103,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Core.Envelope` | load combinations with factor ranges; superposition | **every combination gives at most `worst`**, and one reaches it |
 | `Core.Interval` | interval arithmetic over any ordered field | **`+ − × ÷` keep every value inside the result** |
 | `Core.Formula` | formulas with uncertain inputs | **every value lies in the interval the checker computes** |
+| `Core.Stability` | stability under load (energy criterion) | **stable at 0 and at `λ` ⇒ stable between; a trial shape bounds the critical factor from above** |
 | `Core.SteamEntropy` | entropy of water, steam and wet steam; second law for turbines | **a turbine that lowers the entropy is refused** |
 | `Core.Potential` | potential, ranking and Lyapunov functions on any step map | **amortised cost bound**, **ranking (iteration) bound**, geometric contraction |
 | `Core.Saturation` | saturation kinetics `a s / (K + s)` | bounds, monotonicity, half-saturation, inverse, double-reciprocal form |
@@ -625,11 +626,12 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Core.Combinations` | JSON load combinations certificates | soundness by construction |
 | `Cert.Core.Robust` | JSON robust formula check certificates | soundness by construction |
 | `Cert.Core.PotentialNetwork` | JSON networks from solver output certificates | soundness by construction |
+| `Cert.Core.Buckling` | JSON buckling load factor certificates | soundness by construction |
 | `Cert.Materials.Fatigue` | JSON fatigue certificates | soundness by construction |
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Finance.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-1509 theorems in about 51,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+1518 theorems in about 51,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -643,7 +645,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-One hundred and nine certificate kinds:
+One hundred and ten certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -749,6 +751,7 @@ One hundred and nine certificate kinds:
 | `combinations` | a linear structure holds under every combination of its actions | [`combinations.py`](examples/python/combinations.py) |
 | `robust` | a design formula stays within limits for every value of its inputs in their ranges | [`robust.py`](examples/python/robust.py) |
 | `potential-network` | the potentials and flows of a network (electric, thermal, groundwater) found by a solver are within limits | [`potential_network.py`](examples/python/potential_network.py) |
+| `buckling` | a structure is stable for every load factor up to a given value | [`buckling.py`](examples/python/buckling.py) |
 | `steam-generator` | enough heat is transferred; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `containment` | pressure within the design one; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `nuclear-steel` | a steel respects the rule of a country (France so far) | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
@@ -792,6 +795,7 @@ Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [pv-string](schemas/pv-string.schema.json),
 [erlang](schemas/erlang.schema.json),
 [clash](schemas/clash.schema.json),
+[buckling](schemas/buckling.schema.json),
 [potential-network](schemas/potential-network.schema.json),
 [robust](schemas/robust.schema.json),
 [combinations](schemas/combinations.schema.json),

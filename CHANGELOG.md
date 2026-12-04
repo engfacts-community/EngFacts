@@ -7,6 +7,7 @@ All notable changes to Englib are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Certificate kinds `buckling` (buckling load factor).
 - Certificate kinds `potential-network` (networks from solver output).
 - Certificate kinds `robust` (robust formula check).
 - Certificate kinds `combinations` (load combinations).
@@ -19,6 +20,8 @@ All notable changes to Englib are documented here. The format follows
   `Core.Interval` (interval arithmetic with proofs).
 - `Core.Formula` and the certificate kind `robust`: a design formula checked for every value of its
   inputs in their ranges, with examples in eight fields.
+- `Core.Stability` (energy criterion; positive definiteness by an exact `LDLᵀ` factorisation) and
+  the certificate kind `buckling`, which brackets the critical load factor.
 
 ## [0.6.0] - 2026-12-04
 

@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads one hundred and nine kinds of certificates, distinguished by the `kind` field:
+Englib reads one hundred and ten kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -106,6 +106,7 @@ Englib reads one hundred and nine kinds of certificates, distinguished by the `k
 | `"combinations"` | a linear structure holds under every combination of its actions | [Load combination certificates](#load-combination-certificates) |
 | `"robust"` | a design formula stays within limits for every value of its inputs in their ranges | [Robust check certificates](#robust-check-certificates) |
 | `"potential-network"` | the potentials and flows of a network (electric, thermal, groundwater) found by a solver are within limits | [Potential network certificates](#potential-network-certificates) |
+| `"buckling"` | a structure is stable for every load factor up to a given value | [Buckling certificates](#buckling-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
@@ -1470,6 +1471,13 @@ A `potential-network` certificate gives the number of `free` nodes, the potentia
 [`schemas/potential-network.schema.json`](../schemas/potential-network.schema.json).
 
 **What it proves**: the exact potentials exist, each is within a computed error bound of `v` and below its limit, and every branch flow is within its limit, error included.
+
+# Buckling certificates
+
+A `buckling` certificate gives the stiffness `K`, the geometric stiffness `KG` of the reference load, the `factor` claimed stable, and optionally a `trial` buckling shape and a `required` factor. Schema:
+[`schemas/buckling.schema.json`](../schemas/buckling.schema.json).
+
+**What it proves**: `K − μ KG` is positive definite for every `μ` from 0 to `factor` (the energy criterion), by an exact `LDLᵀ` factorisation the checker computes itself. With a trial shape, the structure is also shown not stable at its Rayleigh quotient, so the critical factor is bracketed.
 
 # Bill certificates
 

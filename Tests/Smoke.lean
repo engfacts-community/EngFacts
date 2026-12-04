@@ -1495,3 +1495,18 @@ example : Formula.enclose #[⟨1, 3⟩]
     (.add (.mul (.const 2) (.var 0)) (.const 1)) = some ⟨3, 7⟩ := by
   simp [Formula.enclose, Interval.mul, Interval.add, Interval.const]
   norm_num
+
+-- The matrix [[2, 1], [1, 2]] is positive definite: L = [[1, 0], [1/2, 1]], D = (2, 3/2).
+example : Stability.LDLCert (!![2, 1; 1, 2] : Matrix (Fin 2) (Fin 2) ℚ) !![1, 0; 1 / 2, 1]
+    ![2, 3 / 2] := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.vecMul_diagonal]
+    norm_num
+  · intro i
+    fin_cases i <;> norm_num
+  · intro i j h
+    fin_cases i <;> fin_cases j <;> simp_all
+  · intro i
+    fin_cases i <;> simp

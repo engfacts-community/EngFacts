@@ -82,6 +82,7 @@ import Englib.Cert.Communications.Routing
 import Englib.Cert.Control.Drift
 import Englib.Cert.Control.MotionProfile
 import Englib.Cert.Control.PID
+import Englib.Cert.Core.Buckling
 import Englib.Cert.Core.Combinations
 import Englib.Cert.Core.Dynamics.Lyapunov
 import Englib.Cert.Core.LinearProgram
@@ -254,6 +255,7 @@ import Englib.Core.QuadForm.Deriv
 import Englib.Core.Redundancy
 import Englib.Core.Reliability
 import Englib.Core.Saturation
+import Englib.Core.Stability
 import Englib.Core.SteamBalance
 import Englib.Core.SteamEntropy
 import Englib.Core.Uncertainty
