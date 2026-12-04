@@ -525,11 +525,12 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Core.Water` | JSON water certificates | soundness by construction |
 | `Cert.Core.SteamBalance` | JSON boiler and turbine certificates | soundness by construction |
 | `Cert.Core.WetSteam` | JSON wet steam certificates | soundness by construction |
+| `Cert.Electrical.Cable.VoltageDrop`, `Cert.Electrical.Power.Photovoltaic`, `Cert.Communications.ErlangB`, `Cert.Building.Clash` | JSON cables, solar string, Erlang and clash certificates | soundness by construction |
 | `Cert.Materials.Fatigue` | JSON fatigue certificates | soundness by construction |
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Finance.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-1229 theorems in about 39,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+1236 theorems in about 40,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -543,7 +544,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-Fifty-eight certificate kinds:
+Sixty-two certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -598,6 +599,10 @@ Fifty-eight certificate kinds:
 | `turbine` | a steam flow through a turbine gives a shaft power (IAPWS-IF97 values) | [`turbine.py`](examples/python/turbine.py) |
 | `wet-steam` | the enthalpy of wet steam (IAPWS-IF97 on the saturation line) | [`wet_steam.py`](examples/python/wet_steam.py) |
 | `wet-turbine` | a steam flow through a turbine with a wet outlet gives a shaft power | [`wet_turbine.py`](examples/python/wet_turbine.py) |
+| `cables` | every circuit stays within its voltage-drop limit | [`cables.py`](examples/python/cables.py) |
+| `pv-string` | a solar string stays below the inverter limit on the coldest day | [`pv_string.py`](examples/python/pv_string.py) |
+| `erlang` | enough lines: the share of blocked calls stays below a target | [`erlang.py`](examples/python/erlang.py) |
+| `clash` | the list of clashes of a building model is exactly right | [`clash.py`](examples/python/clash.py) |
 | `steam-generator` | enough heat is transferred; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `containment` | pressure within the design one; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `nuclear-steel` | a steel respects the rule of a country (France so far) | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
@@ -637,6 +642,10 @@ Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [wet-turbine](schemas/wet-turbine.schema.json),
 [water](schemas/water.schema.json),
 [bill](schemas/bill.schema.json),
+[cables](schemas/cables.schema.json),
+[pv-string](schemas/pv-string.schema.json),
+[erlang](schemas/erlang.schema.json),
+[clash](schemas/clash.schema.json),
 [braking](schemas/braking.schema.json),
 [route](schemas/route.schema.json),
 [risk](schemas/risk.schema.json),

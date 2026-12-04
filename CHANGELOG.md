@@ -7,6 +7,9 @@ All notable changes to Englib are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Certificate kinds `cables` (voltage drop of each circuit), `pv-string` (solar string on the
+  coldest day), `erlang` (enough telephone lines) and `clash` (the clash list of a building model is
+  exactly right).
 - Fifth batch: `FluidThermal.Fluid.Murray`, `Osmosis`, `Venturi`, `VortexShedding`, `LapseRate`,
   `FluidThermal.Numerics.Upwind`, `Chemical.CostScaling`, `CarbonCapture`, `Mixing`,
   `Environmental.EnergyPayback`, `PlanetBalance`, `HazardQuotient`, `Geomatic.Shoelace`, `Helmert`,

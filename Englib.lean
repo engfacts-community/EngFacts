@@ -32,6 +32,7 @@ import Englib.Building.Reverberation
 import Englib.Cert.Automotive.Braking
 import Englib.Cert.Basic
 import Englib.Cert.Biomedical.Dosing
+import Englib.Cert.Building.Clash
 import Englib.Cert.Building.HeatLoss
 import Englib.Cert.Building.Quantities
 import Englib.Cert.Chemical.Distillation
@@ -47,6 +48,7 @@ import Englib.Cert.Civil.Seismic.Storeys
 import Englib.Cert.Civil.Truss.Design
 import Englib.Cert.Civil.Truss.Equilibrium
 import Englib.Cert.Civil.Truss.Stability
+import Englib.Cert.Communications.ErlangB
 import Englib.Cert.Communications.Routing
 import Englib.Cert.Control.Drift
 import Englib.Cert.Control.PID
@@ -55,9 +57,11 @@ import Englib.Cert.Core.SteamBalance
 import Englib.Cert.Core.Uncertainty
 import Englib.Cert.Core.Water
 import Englib.Cert.Core.WetSteam
+import Englib.Cert.Electrical.Cable.VoltageDrop
 import Englib.Cert.Electrical.Circuits.Network
 import Englib.Cert.Electrical.Power.ACGrid
 import Englib.Cert.Electrical.Power.DCPowerFlow
+import Englib.Cert.Electrical.Power.Photovoltaic
 import Englib.Cert.Electrical.Power.Storage
 import Englib.Cert.Electronics.Amplifier
 import Englib.Cert.Electronics.Logic

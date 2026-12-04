@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 import Englib.Cert.Automotive.Braking
 import Englib.Cert.Biomedical.Dosing
+import Englib.Cert.Building.Clash
 import Englib.Cert.Building.HeatLoss
 import Englib.Cert.Building.Quantities
 import Englib.Cert.Chemical.Distillation
@@ -19,6 +20,7 @@ import Englib.Cert.Civil.Hydraulic.PipeNetwork
 import Englib.Cert.Civil.Seismic.Storeys
 import Englib.Cert.Civil.Truss.Design
 import Englib.Cert.Civil.Truss.Stability
+import Englib.Cert.Communications.ErlangB
 import Englib.Cert.Communications.Routing
 import Englib.Cert.Control.Drift
 import Englib.Cert.Control.PID
@@ -27,9 +29,11 @@ import Englib.Cert.Core.SteamBalance
 import Englib.Cert.Core.Uncertainty
 import Englib.Cert.Core.Water
 import Englib.Cert.Core.WetSteam
+import Englib.Cert.Electrical.Cable.VoltageDrop
 import Englib.Cert.Electrical.Circuits.Network
 import Englib.Cert.Electrical.Power.ACGrid
 import Englib.Cert.Electrical.Power.DCPowerFlow
+import Englib.Cert.Electrical.Power.Photovoltaic
 import Englib.Cert.Electrical.Power.Storage
 import Englib.Cert.Electronics.Amplifier
 import Englib.Cert.Electronics.Logic
@@ -81,7 +85,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `concrete-section`, `schedule`, `floating`, `cable`, `storeys`, `logic`, `amplifier`, `queue`,
 `sampling`, `dosing`, `ac-grid`, `spring`, `joint-group`, `pid`,
 `chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`, `water`, `boiler`,
-`turbine`, `wet-steam`, `wet-turbine`,
+`turbine`, `wet-steam`, `wet-turbine`, `cables`, `pv-string`, `erlang`, `clash`,
 `heat-exchanger` and `worker-dose` (see `Englib/Cert/Mechanical/`),
 `fatigue` (see `Englib/Cert/Materials/`), `circuit` (see `Englib/Cert/Electrical/`),
 `beam` and `frame` (see `Englib/Cert/Civil/`), and `cash-flow` (see
@@ -690,6 +694,50 @@ def main (args : List String) : IO UInt32 := do
         report true [("kind", kind), ("verdict", "power-balance"),
             ("evidenceNeeded", toJson evidence)]
           (s!"  ({V.data.flow} kg/s, {V.data.power} kW, wet outlet; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "cables" then
+      match verifyCablesJson contents with
+      | .ok V =>
+        let evidence := ["resistivity at the working temperature", "lengths", "largest currents"]
+        report true [("kind", kind), ("verdict", "within-limit"),
+            ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.n} circuits; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "pv-string" then
+      match verifyPVStringJson contents with
+      | .ok V =>
+        let evidence := ["datasheet values", "coldest cell temperature on site"]
+        report true [("kind", kind), ("verdict", "within-limit"),
+            ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.n} modules, limit {V.vmax} V; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "erlang" then
+      match verifyErlangJson contents with
+      | .ok V =>
+        let evidence := ["measured traffic in the busy hour"]
+        report true [("kind", kind), ("verdict", "enough-lines"),
+            ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.n} lines; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "clash" then
+      match verifyClashJson contents with
+      | .ok V =>
+        let evidence := ["boxes taken from the model"]
+        report true [("kind", kind), ("verdict", "list-exact"),
+            ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.n} boxes, {V.pairs.length} clashes; " ++
             s!"evidence still needed: {evidence})")
       | .error e =>
         failed := true

@@ -32,6 +32,10 @@ kind                      producer
 ``chemical-equilibrium``  ``chemical_equilibrium_certificate``
 ``column``                ``column_certificate``
 ``bill``                  ``bill_certificate``
+``cables``                ``cables_certificate``
+``pv-string``             ``pv_string_certificate``
+``erlang``                ``erlang_certificate``
+``clash``                 ``clash_certificate``
 ``boiler``                ``boiler_certificate``
 ``turbine``               ``turbine_certificate``
 ``wet-steam``             ``wet_steam_certificate``
@@ -1614,6 +1618,34 @@ def bill_certificate(quantity, price, *, budget) -> dict:
     """A ``bill`` certificate: largest quantity and largest price of each item, and the budget."""
     return {"kind": "bill", "quantity": [_rat(Fraction(x)) for x in quantity],
             "price": [_rat(Fraction(x)) for x in price], "budget": _rat(Fraction(budget))}
+
+
+def cables_certificate(*, resistivity, length, current, area, max_drop) -> dict:
+    """A ``cables`` certificate: one entry per circuit (Ω mm²/m, m, A, mm², V)."""
+    def v(xs):
+        return [_rat(Fraction(x)) for x in xs]
+    return {"kind": "cables", "resistivity": v(resistivity), "length": v(length),
+            "current": v(current), "area": v(area), "maxDrop": v(max_drop)}
+
+
+def pv_string_certificate(*, inverter_max, voc, beta, tref, tmin, modules) -> dict:
+    """A ``pv-string`` certificate: V, V, 1/K, °C, °C and the number of modules in series."""
+    return {"kind": "pv-string", "inverterMax": _rat(Fraction(inverter_max)),
+            "voc": _rat(Fraction(voc)), "beta": _rat(Fraction(beta)), "tref": _rat(Fraction(tref)),
+            "tmin": _rat(Fraction(tmin)), "modules": int(modules)}
+
+
+def erlang_certificate(*, traffic, lines, target) -> dict:
+    """An ``erlang`` certificate: traffic (erlangs), number of lines, largest blocked share."""
+    return {"kind": "erlang", "traffic": _rat(Fraction(traffic)), "lines": int(lines),
+            "target": _rat(Fraction(target))}
+
+
+def clash_certificate(boxes, clashes) -> dict:
+    """A ``clash`` certificate: boxes as ``(lo, hi)`` corners and the list of clashing pairs."""
+    return {"kind": "clash", "lo": [[_rat(Fraction(x)) for x in lo] for lo, _ in boxes],
+            "hi": [[_rat(Fraction(x)) for x in hi] for _, hi in boxes],
+            "clashes": [[int(a), int(b)] for a, b in clashes]}
 
 
 def boiler_certificate(*, feed_pressure, feed_temperature, steam_pressure, steam_temperature,

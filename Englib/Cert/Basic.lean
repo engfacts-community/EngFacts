@@ -62,6 +62,16 @@ def checkVector (name : String) (a : Array RatLit) (len : Nat) : Except String U
   unless a.size = len do throw s!"{name}: expected {len} entries, got {a.size}"
   if a.any (·.den == 0) then throw s!"{name}: zero denominator"
 
+/-- A rational written with `d` decimals, rounded down (for messages only). -/
+def showDec (q : ℚ) (d : ℕ) : String :=
+  let s : ℕ := 10 ^ d
+  let n := (q * (s : ℚ)).floor
+  let sign := if n < 0 then "-" else ""
+  let a := n.natAbs
+  let frac := toString (a % s)
+  let pad := String.ofList (List.replicate (d - frac.length) '0')
+  if d = 0 then s!"{sign}{a}" else s!"{sign}{a / s}.{pad}{frac}"
+
 /-- Fetch an entry of a vector-shaped array (length is validated separately). -/
 def vecEntry (a : Array RatLit) (i : Nat) : ℚ := (a.getD i default).toRat
 

@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads fifty-eight kinds of certificates, distinguished by the `kind` field:
+Englib reads sixty-two kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -55,6 +55,10 @@ Englib reads fifty-eight kinds of certificates, distinguished by the `kind` fiel
 | `"turbine"` | a steam flow through a turbine gives a shaft power (IAPWS-IF97 values) | [Boiler and turbine certificates](#boiler-and-turbine-certificates) |
 | `"wet-steam"` | the enthalpy of wet steam (IAPWS-IF97 on the saturation line) | [Wet steam certificates](#wet-steam-certificates) |
 | `"wet-turbine"` | a steam flow through a turbine with a wet outlet gives a shaft power | [Wet steam certificates](#wet-steam-certificates) |
+| `"cables"` | every circuit stays within its voltage-drop limit | [Cable certificates](#cable-certificates) |
+| `"pv-string"` | a solar string stays below the inverter limit on the coldest day | [Solar string certificates](#solar-string-certificates) |
+| `"erlang"` | enough lines: the share of blocked calls stays below a target | [Erlang certificates](#erlang-certificates) |
+| `"clash"` | the list of clashes of a building model is exactly right | [Clash certificates](#clash-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
@@ -1054,6 +1058,42 @@ Schema: [`schemas/risk.schema.json`](../schemas/risk.schema.json); definitions:
 `Englib/Practice/Risk.lean`, `Englib/Cert/Practice/Risk.lean`.
 
 **What it proves**: the chance of an accident is below a limit.
+
+# Cable certificates
+
+A `cables` certificate gives, for each circuit, `resistivity` (Ω mm²/m at the working temperature),
+`length` (m), `current` (A), `area` (mm²) and `maxDrop` (V). Single phase, out and back: the drop is
+`2 L I ρ / A`. Schema: [`schemas/cables.schema.json`](../schemas/cables.schema.json).
+
+**What it proves**: every circuit is within its limit, also for any shorter length or smaller
+current; when it fails, the checker gives the smallest section that would pass.
+
+# Solar string certificates
+
+A `pv-string` certificate gives `inverterMax` (V), `voc` (V, one module at `tref`), `beta` (1/K),
+`tref` and `tmin` (°C) and `modules` (a whole number). Schema:
+[`schemas/pv-string.schema.json`](../schemas/pv-string.schema.json).
+
+**What it proves**: at any cell temperature from `tmin` up, the string voltage stays below the
+limit (the voltage of silicon modules rises as they get colder). When it fails, the checker says how
+many modules fit.
+
+# Erlang certificates
+
+An `erlang` certificate gives `traffic` (erlangs), `lines` (a whole number) and `target` (largest
+share of blocked calls). Schema: [`schemas/erlang.schema.json`](../schemas/erlang.schema.json).
+
+**What it proves**: with these lines, or any more, the share of blocked calls (Erlang B) stays below
+the target. When it fails, the checker suggests a number of lines that is enough.
+
+# Clash certificates
+
+A `clash` certificate gives the lowest (`lo`) and highest (`hi`) corners of boxes, three coordinates
+each, and the list `clashes` of pairs of box numbers (from 0). Schema:
+[`schemas/clash.schema.json`](../schemas/clash.schema.json).
+
+**What it proves**: the list is exactly right: two boxes not listed share no point, and two boxes
+listed share one. Boxes are only the bounding boxes of the real elements.
 
 # Bill certificates
 

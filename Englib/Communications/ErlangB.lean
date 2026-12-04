@@ -24,7 +24,7 @@ share lost follows the recurrence `B(0) = 1`, `B(n+1) = E B(n) / (n + 1 + E B(n)
 ## Main statements
 
 * `ErlangB.blocking_nonneg`, `ErlangB.blocking_le_one`: it is a probability.
-* `ErlangB.blocking_succ_le`: **more lines, fewer blocked calls**.
+* `ErlangB.blocking_succ_le`, `ErlangB.blocking_anti`: **more lines, fewer blocked calls**.
 * `ErlangB.load_le`: `E (1 - B(n)) ≤ n`: the carried traffic never exceeds the number of lines.
 
 ## Implementation notes
@@ -91,6 +91,12 @@ theorem blocking_succ_le {E : K} (hE : 0 ≤ E) (n : ℕ) : blocking E (n + 1) �
   change E * blocking E n / ((n : K) + 1 + E * blocking E n) ≤ blocking E n
   rw [div_le_iff₀ hd]
   nlinarith [mul_le_mul_of_nonneg_left a hB]
+
+/-- More lines never block more calls, for any number of extra lines. -/
+theorem blocking_anti {E : K} (hE : 0 ≤ E) {n m : ℕ} (h : n ≤ m) : blocking E m ≤ blocking E n := by
+  induction h with
+  | refl => exact le_rfl
+  | step _ ih => exact (blocking_succ_le hE _).trans ih
 
 end ErlangB
 

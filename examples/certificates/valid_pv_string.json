@@ -1,0 +1,24 @@
+{
+ "kind": "pv-string",
+ "inverterMax": {
+  "num": 1000,
+  "den": 1
+ },
+ "voc": {
+  "num": 40,
+  "den": 1
+ },
+ "beta": {
+  "num": -3,
+  "den": 1000
+ },
+ "tref": {
+  "num": 25,
+  "den": 1
+ },
+ "tmin": {
+  "num": -10,
+  "den": 1
+ },
+ "modules": 22
+}

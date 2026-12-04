@@ -1,0 +1,12 @@
+{
+ "kind": "erlang",
+ "traffic": {
+  "num": 5,
+  "den": 1
+ },
+ "lines": 11,
+ "target": {
+  "num": 1,
+  "den": 100
+ }
+}
