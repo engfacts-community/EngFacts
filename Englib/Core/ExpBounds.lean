@@ -34,6 +34,8 @@ The Taylor series with 20 terms and its remainder bound (`Real.exp_bound`, for `
 `exp q = (exp (q / m))ᵐ`. Each bound is rounded outwards to 15 decimals so the fractions stay
 small. For `q < 0` the bounds come from `exp q = 1 / exp (−q)`. The two bounds differ by about
 `10⁻¹⁵` times the value for small `|q|`, and by more for large `|q|` (about `2 × 10⁻¹¹` at 50).
+`Englib.Core.LogBounds` bounds `log` directly by a series, to about `5 × 10⁻¹⁰`; the check here
+(`le_log`, `log_le`) is sharper but needs a guess of the logarithm to check.
 
 ## Tags
 

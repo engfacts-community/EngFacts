@@ -1,0 +1,42 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "input": 0
+   },
+   {
+    "input": 1
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "volume",
+   "lo": {
+    "num": 2000,
+    "den": 1
+   },
+   "hi": {
+    "num": 2000,
+    "den": 1
+   }
+  },
+  {
+   "name": "inflow",
+   "lo": {
+    "num": 80,
+    "den": 1
+   },
+   "hi": {
+    "num": 95,
+    "den": 1
+   }
+  }
+ ],
+ "low": {
+  "num": 20,
+  "den": 1
+ }
+}

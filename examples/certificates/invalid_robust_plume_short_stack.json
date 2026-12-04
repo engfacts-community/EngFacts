@@ -1,0 +1,159 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "mul",
+  "args": [
+   {
+    "op": "div",
+    "args": [
+     {
+      "input": 0
+     },
+     {
+      "op": "mul",
+      "args": [
+       {
+        "op": "mul",
+        "args": [
+         {
+          "op": "mul",
+          "args": [
+           {
+            "input": 5
+           },
+           {
+            "input": 1
+           }
+          ]
+         },
+         {
+          "input": 2
+         }
+        ]
+       },
+       {
+        "input": 3
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "op": "exp",
+    "args": [
+     {
+      "op": "div",
+      "args": [
+       {
+        "op": "neg",
+        "args": [
+         {
+          "op": "pow",
+          "args": [
+           {
+            "input": 4
+           }
+          ],
+          "n": 2
+         }
+        ]
+       },
+       {
+        "op": "mul",
+        "args": [
+         {
+          "const": {
+           "num": 2,
+           "den": 1
+          }
+         },
+         {
+          "op": "pow",
+          "args": [
+           {
+            "input": 3
+           }
+          ],
+          "n": 2
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "emission",
+   "lo": {
+    "num": 50,
+    "den": 1
+   },
+   "hi": {
+    "num": 55,
+    "den": 1
+   }
+  },
+  {
+   "name": "wind",
+   "lo": {
+    "num": 4,
+    "den": 1
+   },
+   "hi": {
+    "num": 5,
+    "den": 1
+   }
+  },
+  {
+   "name": "spread y",
+   "lo": {
+    "num": 80,
+    "den": 1
+   },
+   "hi": {
+    "num": 90,
+    "den": 1
+   }
+  },
+  {
+   "name": "spread z",
+   "lo": {
+    "num": 40,
+    "den": 1
+   },
+   "hi": {
+    "num": 45,
+    "den": 1
+   }
+  },
+  {
+   "name": "height",
+   "lo": {
+    "num": 30,
+    "den": 1
+   },
+   "hi": {
+    "num": 32,
+    "den": 1
+   }
+  },
+  {
+   "name": "pi",
+   "lo": {
+    "num": 6283,
+    "den": 2000
+   },
+   "hi": {
+    "num": 3927,
+    "den": 1250
+   }
+  }
+ ],
+ "high": {
+  "num": 3,
+  "den": 5000
+ }
+}

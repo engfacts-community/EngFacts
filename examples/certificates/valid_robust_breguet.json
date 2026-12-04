@@ -1,0 +1,85 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "mul",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "op": "div",
+      "args": [
+       {
+        "input": 0
+       },
+       {
+        "input": 1
+       }
+      ]
+     },
+     {
+      "input": 2
+     }
+    ]
+   },
+   {
+    "op": "log",
+    "args": [
+     {
+      "input": 3
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "speed",
+   "lo": {
+    "num": 230,
+    "den": 1
+   },
+   "hi": {
+    "num": 240,
+    "den": 1
+   }
+  },
+  {
+   "name": "fuel use",
+   "lo": {
+    "num": 1,
+    "den": 6250
+   },
+   "hi": {
+    "num": 17,
+    "den": 100000
+   }
+  },
+  {
+   "name": "L/D",
+   "lo": {
+    "num": 15,
+    "den": 1
+   },
+   "hi": {
+    "num": 17,
+    "den": 1
+   }
+  },
+  {
+   "name": "weights",
+   "lo": {
+    "num": 5,
+    "den": 4
+   },
+   "hi": {
+    "num": 13,
+    "den": 10
+   }
+  }
+ ],
+ "low": {
+  "num": 4000000,
+  "den": 1
+ }
+}

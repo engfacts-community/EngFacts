@@ -1,0 +1,64 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "op": "sub",
+    "args": [
+     {
+      "const": {
+       "num": 201,
+       "den": 20
+      }
+     },
+     {
+      "input": 0
+     }
+    ]
+   },
+   {
+    "op": "mul",
+    "args": [
+     {
+      "const": {
+       "num": 3,
+       "den": 1
+      }
+     },
+     {
+      "input": 1
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "mean",
+   "lo": {
+    "num": 10,
+    "den": 1
+   },
+   "hi": {
+    "num": 1001,
+    "den": 100
+   }
+  },
+  {
+   "name": "spread",
+   "lo": {
+    "num": 1,
+    "den": 125
+   },
+   "hi": {
+    "num": 3,
+    "den": 250
+   }
+  }
+ ],
+ "low": {
+  "num": 133,
+  "den": 100
+ }
+}

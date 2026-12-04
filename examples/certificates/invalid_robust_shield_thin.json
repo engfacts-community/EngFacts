@@ -1,0 +1,71 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "mul",
+  "args": [
+   {
+    "input": 0
+   },
+   {
+    "op": "exp",
+    "args": [
+     {
+      "op": "mul",
+      "args": [
+       {
+        "op": "neg",
+        "args": [
+         {
+          "input": 1
+         }
+        ]
+       },
+       {
+        "input": 2
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "source",
+   "lo": {
+    "num": 500,
+    "den": 1
+   },
+   "hi": {
+    "num": 550,
+    "den": 1
+   }
+  },
+  {
+   "name": "attenuation",
+   "lo": {
+    "num": 1,
+    "den": 2
+   },
+   "hi": {
+    "num": 11,
+    "den": 20
+   }
+  },
+  {
+   "name": "thickness",
+   "lo": {
+    "num": 6,
+    "den": 1
+   },
+   "hi": {
+    "num": 31,
+    "den": 5
+   }
+  }
+ ],
+ "high": {
+  "num": 5,
+  "den": 1
+ }
+}

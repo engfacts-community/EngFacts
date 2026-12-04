@@ -8,8 +8,8 @@ All notable changes to Englib are documented here. The format follows
 
 ### Added
 - Certificate kinds `buckling` (buckling load factor).
-- [Advanced checks by field](docs/advanced-checks.md): at least one advanced example in every
-  group, 15 new ones (medicine, chemistry, radio, electronics, rivers, ships, mines and more).
+- [Advanced checks by field](docs/advanced-checks.md): at least three advanced examples in every
+  field, 78 in all (medicine, chemistry, radio, electronics, rivers, ships, mines and more).
 - Certificate kinds `potential-network` (networks from solver output).
 - Certificate kinds `robust` (robust formula check).
 - Certificate kinds `combinations` (load combinations).

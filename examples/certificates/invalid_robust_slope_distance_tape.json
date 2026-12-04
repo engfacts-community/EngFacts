@@ -1,0 +1,63 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "sqrt",
+  "args": [
+   {
+    "op": "sub",
+    "args": [
+     {
+      "op": "pow",
+      "args": [
+       {
+        "input": 0
+       }
+      ],
+      "n": 2
+     },
+     {
+      "op": "pow",
+      "args": [
+       {
+        "input": 1
+       }
+      ],
+      "n": 2
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "slope",
+   "lo": {
+    "num": 4999,
+    "den": 20
+   },
+   "hi": {
+    "num": 5001,
+    "den": 20
+   }
+  },
+  {
+   "name": "height",
+   "lo": {
+    "num": 1999,
+    "den": 100
+   },
+   "hi": {
+    "num": 2001,
+    "den": 100
+   }
+  }
+ ],
+ "low": {
+  "num": 24919,
+  "den": 100
+ },
+ "high": {
+  "num": 24921,
+  "den": 100
+ }
+}

@@ -1,0 +1,66 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "add",
+  "args": [
+   {
+    "input": 0
+   },
+   {
+    "op": "div",
+    "args": [
+     {
+      "input": 1
+     },
+     {
+      "op": "sqrt",
+      "args": [
+       {
+        "input": 2
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "base",
+   "lo": {
+    "num": 70,
+    "den": 1
+   },
+   "hi": {
+    "num": 80,
+    "den": 1
+   }
+  },
+  {
+   "name": "slope",
+   "lo": {
+    "num": 7,
+    "den": 10
+   },
+   "hi": {
+    "num": 39,
+    "den": 50
+   }
+  },
+  {
+   "name": "grain",
+   "lo": {
+    "num": 1,
+    "den": 200000
+   },
+   "hi": {
+    "num": 3,
+    "den": 500000
+   }
+  }
+ ],
+ "low": {
+  "num": 300,
+  "den": 1
+ }
+}

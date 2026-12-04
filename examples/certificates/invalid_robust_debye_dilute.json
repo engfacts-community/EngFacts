@@ -1,0 +1,39 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "const": {
+     "num": 38,
+     "den": 125
+    }
+   },
+   {
+    "op": "sqrt",
+    "args": [
+     {
+      "input": 0
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "ionic strength",
+   "lo": {
+    "num": 1,
+    "den": 500
+   },
+   "hi": {
+    "num": 3,
+    "den": 200
+   }
+  }
+ ],
+ "high": {
+  "num": 5,
+  "den": 1
+ }
+}

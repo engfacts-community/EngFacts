@@ -1,0 +1,104 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "input": 0
+   },
+   {
+    "op": "mul",
+    "args": [
+     {
+      "input": 1
+     },
+     {
+      "op": "exp",
+      "args": [
+       {
+        "op": "div",
+        "args": [
+         {
+          "op": "mul",
+          "args": [
+           {
+            "op": "sub",
+            "args": [
+             {
+              "const": {
+               "num": 121,
+               "den": 1
+              }
+             },
+             {
+              "input": 2
+             }
+            ]
+           },
+           {
+            "op": "log",
+            "args": [
+             {
+              "const": {
+               "num": 10,
+               "den": 1
+              }
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "const": {
+           "num": 10,
+           "den": 1
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "time",
+   "lo": {
+    "num": 15,
+    "den": 1
+   },
+   "hi": {
+    "num": 16,
+    "den": 1
+   }
+  },
+  {
+   "name": "D121",
+   "lo": {
+    "num": 1,
+    "den": 5
+   },
+   "hi": {
+    "num": 1,
+    "den": 4
+   }
+  },
+  {
+   "name": "temperature",
+   "lo": {
+    "num": 110,
+    "den": 1
+   },
+   "hi": {
+    "num": 111,
+    "den": 1
+   }
+  }
+ ],
+ "low": {
+  "num": 12,
+  "den": 1
+ }
+}

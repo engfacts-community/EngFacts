@@ -1,0 +1,101 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "mul",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "input": 0
+     },
+     {
+      "input": 1
+     }
+    ]
+   },
+   {
+    "op": "div",
+    "args": [
+     {
+      "op": "sub",
+      "args": [
+       {
+        "input": 2
+       },
+       {
+        "input": 3
+       }
+      ]
+     },
+     {
+      "op": "log",
+      "args": [
+       {
+        "op": "div",
+        "args": [
+         {
+          "input": 2
+         },
+         {
+          "input": 3
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "U",
+   "lo": {
+    "num": 500,
+    "den": 1
+   },
+   "hi": {
+    "num": 550,
+    "den": 1
+   }
+  },
+  {
+   "name": "area",
+   "lo": {
+    "num": 20,
+    "den": 1
+   },
+   "hi": {
+    "num": 20,
+    "den": 1
+   }
+  },
+  {
+   "name": "end 1",
+   "lo": {
+    "num": 40,
+    "den": 1
+   },
+   "hi": {
+    "num": 42,
+    "den": 1
+   }
+  },
+  {
+   "name": "end 2",
+   "lo": {
+    "num": 20,
+    "den": 1
+   },
+   "hi": {
+    "num": 21,
+    "den": 1
+   }
+  }
+ ],
+ "low": {
+  "num": 250000,
+  "den": 1
+ }
+}

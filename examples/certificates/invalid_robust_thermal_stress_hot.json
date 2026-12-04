@@ -1,0 +1,61 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "mul",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "input": 0
+     },
+     {
+      "input": 1
+     }
+    ]
+   },
+   {
+    "input": 2
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "E",
+   "lo": {
+    "num": 200000,
+    "den": 1
+   },
+   "hi": {
+    "num": 210000,
+    "den": 1
+   }
+  },
+  {
+   "name": "expansion",
+   "lo": {
+    "num": 23,
+    "den": 2000000
+   },
+   "hi": {
+    "num": 1,
+    "den": 80000
+   }
+  },
+  {
+   "name": "rise",
+   "lo": {
+    "num": 80,
+    "den": 1
+   },
+   "hi": {
+    "num": 110,
+    "den": 1
+   }
+  }
+ ],
+ "high": {
+  "num": 250,
+  "den": 1
+ }
+}

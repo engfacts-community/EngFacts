@@ -1,0 +1,98 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "mul",
+  "args": [
+   {
+    "input": 0
+   },
+   {
+    "op": "exp",
+    "args": [
+     {
+      "op": "div",
+      "args": [
+       {
+        "op": "mul",
+        "args": [
+         {
+          "op": "mul",
+          "args": [
+           {
+            "op": "neg",
+            "args": [
+             {
+              "input": 1
+             }
+            ]
+           },
+           {
+            "input": 2
+           }
+          ]
+         },
+         {
+          "op": "log",
+          "args": [
+           {
+            "const": {
+             "num": 10,
+             "den": 1
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "const": {
+         "num": 10,
+         "den": 1
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "power",
+   "lo": {
+    "num": 9,
+    "den": 10
+   },
+   "hi": {
+    "num": 11,
+    "den": 10
+   }
+  },
+  {
+   "name": "loss",
+   "lo": {
+    "num": 1,
+    "den": 5
+   },
+   "hi": {
+    "num": 1,
+    "den": 4
+   }
+  },
+  {
+   "name": "length",
+   "lo": {
+    "num": 80,
+    "den": 1
+   },
+   "hi": {
+    "num": 82,
+    "den": 1
+   }
+  }
+ ],
+ "low": {
+  "num": 1,
+  "den": 200
+ }
+}

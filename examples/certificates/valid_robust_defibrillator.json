@@ -1,0 +1,63 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "input": 0
+     },
+     {
+      "op": "pow",
+      "args": [
+       {
+        "input": 1
+       }
+      ],
+      "n": 2
+     }
+    ]
+   },
+   {
+    "const": {
+     "num": 2,
+     "den": 1
+    }
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "capacitance",
+   "lo": {
+    "num": 3,
+    "den": 100000
+   },
+   "hi": {
+    "num": 1,
+    "den": 31250
+   }
+  },
+  {
+   "name": "voltage",
+   "lo": {
+    "num": 1550,
+    "den": 1
+   },
+   "hi": {
+    "num": 1600,
+    "den": 1
+   }
+  }
+ ],
+ "low": {
+  "num": 35,
+  "den": 1
+ },
+ "high": {
+  "num": 45,
+  "den": 1
+ }
+}

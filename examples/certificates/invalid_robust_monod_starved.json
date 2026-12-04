@@ -1,0 +1,69 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "input": 0
+     },
+     {
+      "input": 1
+     }
+    ]
+   },
+   {
+    "op": "add",
+    "args": [
+     {
+      "input": 2
+     },
+     {
+      "input": 1
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "top rate",
+   "lo": {
+    "num": 3,
+    "den": 10
+   },
+   "hi": {
+    "num": 7,
+    "den": 20
+   }
+  },
+  {
+   "name": "food",
+   "lo": {
+    "num": 10,
+    "den": 1
+   },
+   "hi": {
+    "num": 80,
+    "den": 1
+   }
+  },
+  {
+   "name": "half rate",
+   "lo": {
+    "num": 100,
+    "den": 1
+   },
+   "hi": {
+    "num": 150,
+    "den": 1
+   }
+  }
+ ],
+ "low": {
+  "num": 1,
+  "den": 20
+ }
+}

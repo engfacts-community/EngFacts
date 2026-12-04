@@ -1,0 +1,72 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "add",
+  "args": [
+   {
+    "input": 0
+   },
+   {
+    "op": "mul",
+    "args": [
+     {
+      "op": "div",
+      "args": [
+       {
+        "input": 1
+       },
+       {
+        "input": 2
+       }
+      ]
+     },
+     {
+      "const": {
+       "num": 1000000,
+       "den": 1
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "outdoor",
+   "lo": {
+    "num": 400,
+    "den": 1
+   },
+   "hi": {
+    "num": 420,
+    "den": 1
+   }
+  },
+  {
+   "name": "people",
+   "lo": {
+    "num": 3,
+    "den": 20000
+   },
+   "hi": {
+    "num": 39,
+    "den": 250000
+   }
+  },
+  {
+   "name": "air",
+   "lo": {
+    "num": 1,
+    "den": 5
+   },
+   "hi": {
+    "num": 2,
+    "den": 5
+   }
+  }
+ ],
+ "high": {
+  "num": 1000,
+  "den": 1
+ }
+}

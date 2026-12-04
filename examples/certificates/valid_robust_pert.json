@@ -1,0 +1,83 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "op": "add",
+    "args": [
+     {
+      "op": "add",
+      "args": [
+       {
+        "input": 0
+       },
+       {
+        "op": "mul",
+        "args": [
+         {
+          "const": {
+           "num": 4,
+           "den": 1
+          }
+         },
+         {
+          "input": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "input": 2
+     }
+    ]
+   },
+   {
+    "const": {
+     "num": 6,
+     "den": 1
+    }
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "optimistic",
+   "lo": {
+    "num": 18,
+    "den": 1
+   },
+   "hi": {
+    "num": 20,
+    "den": 1
+   }
+  },
+  {
+   "name": "likely",
+   "lo": {
+    "num": 24,
+    "den": 1
+   },
+   "hi": {
+    "num": 26,
+    "den": 1
+   }
+  },
+  {
+   "name": "pessimistic",
+   "lo": {
+    "num": 36,
+    "den": 1
+   },
+   "hi": {
+    "num": 40,
+    "den": 1
+   }
+  }
+ ],
+ "high": {
+  "num": 28,
+  "den": 1
+ }
+}

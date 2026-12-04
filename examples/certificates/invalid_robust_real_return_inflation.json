@@ -1,0 +1,75 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "sub",
+  "args": [
+   {
+    "op": "div",
+    "args": [
+     {
+      "op": "add",
+      "args": [
+       {
+        "const": {
+         "num": 1,
+         "den": 1
+        }
+       },
+       {
+        "input": 0
+       }
+      ]
+     },
+     {
+      "op": "add",
+      "args": [
+       {
+        "const": {
+         "num": 1,
+         "den": 1
+        }
+       },
+       {
+        "input": 1
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "const": {
+     "num": 1,
+     "den": 1
+    }
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "interest",
+   "lo": {
+    "num": 1,
+    "den": 25
+   },
+   "hi": {
+    "num": 1,
+    "den": 20
+   }
+  },
+  {
+   "name": "inflation",
+   "lo": {
+    "num": 1,
+    "den": 50
+   },
+   "hi": {
+    "num": 1,
+    "den": 25
+   }
+  }
+ ],
+ "low": {
+  "num": 1,
+  "den": 100
+ }
+}

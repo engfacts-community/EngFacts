@@ -1,0 +1,126 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "op": "mul",
+      "args": [
+       {
+        "op": "mul",
+        "args": [
+         {
+          "op": "mul",
+          "args": [
+           {
+            "const": {
+             "num": 2,
+             "den": 1
+            }
+           },
+           {
+            "input": 4
+           }
+          ]
+         },
+         {
+          "input": 0
+         }
+        ]
+       },
+       {
+        "const": {
+         "num": 10,
+         "den": 1
+        }
+       }
+      ]
+     },
+     {
+      "input": 1
+     }
+    ]
+   },
+   {
+    "op": "log",
+    "args": [
+     {
+      "op": "div",
+      "args": [
+       {
+        "input": 3
+       },
+       {
+        "input": 2
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "k",
+   "lo": {
+    "num": 7,
+    "den": 200
+   },
+   "hi": {
+    "num": 3,
+    "den": 50
+   }
+  },
+  {
+   "name": "dT",
+   "lo": {
+    "num": 130,
+    "den": 1
+   },
+   "hi": {
+    "num": 140,
+    "den": 1
+   }
+  },
+  {
+   "name": "inner",
+   "lo": {
+    "num": 1,
+    "den": 20
+   },
+   "hi": {
+    "num": 1,
+    "den": 20
+   }
+  },
+  {
+   "name": "outer",
+   "lo": {
+    "num": 11,
+    "den": 100
+   },
+   "hi": {
+    "num": 14,
+    "den": 125
+   }
+  },
+  {
+   "name": "pi",
+   "lo": {
+    "num": 6283,
+    "den": 2000
+   },
+   "hi": {
+    "num": 3927,
+    "den": 1250
+   }
+  }
+ ],
+ "high": {
+  "num": 500,
+  "den": 1
+ }
+}

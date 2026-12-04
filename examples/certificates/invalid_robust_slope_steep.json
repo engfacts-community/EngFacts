@@ -1,0 +1,42 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "input": 0
+   },
+   {
+    "input": 1
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "tan friction",
+   "lo": {
+    "num": 7,
+    "den": 10
+   },
+   "hi": {
+    "num": 3,
+    "den": 4
+   }
+  },
+  {
+   "name": "tan slope",
+   "lo": {
+    "num": 9,
+    "den": 20
+   },
+   "hi": {
+    "num": 3,
+    "den": 5
+   }
+  }
+ ],
+ "low": {
+  "num": 13,
+  "den": 10
+ }
+}

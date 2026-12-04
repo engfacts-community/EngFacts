@@ -1,0 +1,53 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "const": {
+     "num": 4,
+     "den": 1
+    }
+   },
+   {
+    "op": "mul",
+    "args": [
+     {
+      "input": 0
+     },
+     {
+      "input": 1
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "damping",
+   "lo": {
+    "num": 3,
+    "den": 5
+   },
+   "hi": {
+    "num": 7,
+    "den": 10
+   }
+  },
+  {
+   "name": "frequency",
+   "lo": {
+    "num": 4,
+    "den": 1
+   },
+   "hi": {
+    "num": 5,
+    "den": 1
+   }
+  }
+ ],
+ "high": {
+  "num": 2,
+  "den": 1
+ }
+}

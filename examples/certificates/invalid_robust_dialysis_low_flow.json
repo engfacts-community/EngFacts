@@ -1,0 +1,61 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "input": 0
+     },
+     {
+      "input": 1
+     }
+    ]
+   },
+   {
+    "input": 2
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "clearance",
+   "lo": {
+    "num": 9,
+    "den": 50
+   },
+   "hi": {
+    "num": 1,
+    "den": 4
+   }
+  },
+  {
+   "name": "time",
+   "lo": {
+    "num": 240,
+    "den": 1
+   },
+   "hi": {
+    "num": 250,
+    "den": 1
+   }
+  },
+  {
+   "name": "water",
+   "lo": {
+    "num": 38,
+    "den": 1
+   },
+   "hi": {
+    "num": 42,
+    "den": 1
+   }
+  }
+ ],
+ "low": {
+  "num": 6,
+  "den": 5
+ }
+}

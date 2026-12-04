@@ -1,0 +1,103 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "op": "mul",
+      "args": [
+       {
+        "input": 0
+       },
+       {
+        "input": 1
+       }
+      ]
+     },
+     {
+      "op": "pow",
+      "args": [
+       {
+        "op": "add",
+        "args": [
+         {
+          "const": {
+           "num": 1,
+           "den": 1
+          }
+         },
+         {
+          "input": 1
+         }
+        ]
+       }
+      ],
+      "n": 240
+     }
+    ]
+   },
+   {
+    "op": "sub",
+    "args": [
+     {
+      "op": "pow",
+      "args": [
+       {
+        "op": "add",
+        "args": [
+         {
+          "const": {
+           "num": 1,
+           "den": 1
+          }
+         },
+         {
+          "input": 1
+         }
+        ]
+       }
+      ],
+      "n": 240
+     },
+     {
+      "const": {
+       "num": 1,
+       "den": 1
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "loan",
+   "lo": {
+    "num": 200000,
+    "den": 1
+   },
+   "hi": {
+    "num": 200000,
+    "den": 1
+   }
+  },
+  {
+   "name": "rate",
+   "lo": {
+    "num": 3,
+    "den": 1000
+   },
+   "hi": {
+    "num": 3,
+    "den": 500
+   }
+  }
+ ],
+ "high": {
+  "num": 1350,
+  "den": 1
+ }
+}

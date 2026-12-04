@@ -1,0 +1,107 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "op": "mul",
+      "args": [
+       {
+        "input": 0
+       },
+       {
+        "input": 1
+       }
+      ]
+     },
+     {
+      "op": "pow",
+      "args": [
+       {
+        "input": 2
+       }
+      ],
+      "n": 3
+     }
+    ]
+   },
+   {
+    "op": "mul",
+    "args": [
+     {
+      "const": {
+       "num": 4,
+       "den": 1
+      }
+     },
+     {
+      "op": "pow",
+      "args": [
+       {
+        "input": 3
+       }
+      ],
+      "n": 3
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "E",
+   "lo": {
+    "num": 169000000000,
+    "den": 1
+   },
+   "hi": {
+    "num": 170000000000,
+    "den": 1
+   }
+  },
+  {
+   "name": "width",
+   "lo": {
+    "num": 29,
+    "den": 1000000
+   },
+   "hi": {
+    "num": 31,
+    "den": 1000000
+   }
+  },
+  {
+   "name": "thickness",
+   "lo": {
+    "num": 19,
+    "den": 10000000
+   },
+   "hi": {
+    "num": 21,
+    "den": 10000000
+   }
+  },
+  {
+   "name": "length",
+   "lo": {
+    "num": 31,
+    "den": 250000
+   },
+   "hi": {
+    "num": 63,
+    "den": 500000
+   }
+  }
+ ],
+ "low": {
+  "num": 3,
+  "den": 1
+ },
+ "high": {
+  "num": 8,
+  "den": 1
+ }
+}

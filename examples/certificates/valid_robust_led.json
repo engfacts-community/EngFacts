@@ -1,0 +1,65 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "op": "sub",
+    "args": [
+     {
+      "input": 0
+     },
+     {
+      "input": 1
+     }
+    ]
+   },
+   {
+    "input": 2
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "supply",
+   "lo": {
+    "num": 49,
+    "den": 10
+   },
+   "hi": {
+    "num": 51,
+    "den": 10
+   }
+  },
+  {
+   "name": "LED",
+   "lo": {
+    "num": 19,
+    "den": 10
+   },
+   "hi": {
+    "num": 21,
+    "den": 10
+   }
+  },
+  {
+   "name": "resistor",
+   "lo": {
+    "num": 3267,
+    "den": 20
+   },
+   "hi": {
+    "num": 3333,
+    "den": 20
+   }
+  }
+ ],
+ "low": {
+  "num": 3,
+  "den": 200
+ },
+ "high": {
+  "num": 1,
+  "den": 50
+ }
+}

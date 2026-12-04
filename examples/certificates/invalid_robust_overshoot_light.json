@@ -1,0 +1,82 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "exp",
+  "args": [
+   {
+    "op": "div",
+    "args": [
+     {
+      "op": "mul",
+      "args": [
+       {
+        "op": "neg",
+        "args": [
+         {
+          "input": 0
+         }
+        ]
+       },
+       {
+        "input": 1
+       }
+      ]
+     },
+     {
+      "op": "sqrt",
+      "args": [
+       {
+        "op": "sub",
+        "args": [
+         {
+          "const": {
+           "num": 1,
+           "den": 1
+          }
+         },
+         {
+          "op": "pow",
+          "args": [
+           {
+            "input": 0
+           }
+          ],
+          "n": 2
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "damping",
+   "lo": {
+    "num": 1,
+    "den": 2
+   },
+   "hi": {
+    "num": 7,
+    "den": 10
+   }
+  },
+  {
+   "name": "pi",
+   "lo": {
+    "num": 6283,
+    "den": 2000
+   },
+   "hi": {
+    "num": 3927,
+    "den": 1250
+   }
+  }
+ ],
+ "high": {
+  "num": 1,
+  "den": 10
+ }
+}

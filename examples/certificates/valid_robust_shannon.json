@@ -1,0 +1,74 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "input": 0
+     },
+     {
+      "op": "log",
+      "args": [
+       {
+        "op": "add",
+        "args": [
+         {
+          "const": {
+           "num": 1,
+           "den": 1
+          }
+         },
+         {
+          "input": 1
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "op": "log",
+    "args": [
+     {
+      "const": {
+       "num": 2,
+       "den": 1
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "bandwidth",
+   "lo": {
+    "num": 19900000,
+    "den": 1
+   },
+   "hi": {
+    "num": 20100000,
+    "den": 1
+   }
+  },
+  {
+   "name": "SNR",
+   "lo": {
+    "num": 100,
+    "den": 1
+   },
+   "hi": {
+    "num": 200,
+    "den": 1
+   }
+  }
+ ],
+ "low": {
+  "num": 120000000,
+  "den": 1
+ }
+}

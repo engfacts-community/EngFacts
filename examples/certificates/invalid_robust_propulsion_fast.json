@@ -1,0 +1,97 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "op": "mul",
+      "args": [
+       {
+        "op": "mul",
+        "args": [
+         {
+          "input": 0
+         },
+         {
+          "input": 1
+         }
+        ]
+       },
+       {
+        "input": 2
+       }
+      ]
+     },
+     {
+      "op": "pow",
+      "args": [
+       {
+        "input": 3
+       }
+      ],
+      "n": 3
+     }
+    ]
+   },
+   {
+    "const": {
+     "num": 2,
+     "den": 1
+    }
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "density",
+   "lo": {
+    "num": 1025,
+    "den": 1
+   },
+   "hi": {
+    "num": 1028,
+    "den": 1
+   }
+  },
+  {
+   "name": "coefficient",
+   "lo": {
+    "num": 1,
+    "den": 400
+   },
+   "hi": {
+    "num": 3,
+    "den": 1000
+   }
+  },
+  {
+   "name": "area",
+   "lo": {
+    "num": 1800,
+    "den": 1
+   },
+   "hi": {
+    "num": 1850,
+    "den": 1
+   }
+  },
+  {
+   "name": "speed",
+   "lo": {
+    "num": 15,
+    "den": 2
+   },
+   "hi": {
+    "num": 17,
+    "den": 2
+   }
+  }
+ ],
+ "high": {
+  "num": 1500000,
+  "den": 1
+ }
+}
