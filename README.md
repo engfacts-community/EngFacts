@@ -112,6 +112,9 @@ checkers. Domains never import each other (checked in CI); see
 |---|---|---|
 | `Aerospace.Flight` | rockets, orbits, level flight | **rocket equation**; orbit speed; least drag |
 | `Aerospace.Transfer` | changing orbit | speeds on the way |
+| `Aerospace.Range` | how far an aircraft flies (Breguet) | **more fuel, more range**; the fuel needed for a given range |
+| `Aerospace.ThinWall` | twisting a closed thin-walled tube | **the shear stress is safe exactly when `T ≤ 2 A t τa`** |
+| `Aerospace.LightTie` | choosing the lightest material | **the material with the higher strength per weight gives the lighter part** |
 
 ### Automotive engineering (4002)
 
@@ -120,6 +123,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Automotive.Braking` | stopping a car | **stops in time** |
 | `Automotive.Electric` | range of an electric car | **faster, shorter range** |
 | `Automotive.Cornering` | cars in a curve | **slides before it tips** |
+| `Automotive.FuelUse` | engine efficiency and fuel use | **efficiency × consumption × heating value = 3600** |
+| `Automotive.Following` | keeping a safe gap to the car ahead | **a gap of one reaction distance is enough** if you brake at least as hard |
 
 ### Biomedical engineering (4003)
 
@@ -130,6 +135,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Biomedical.Imaging` | X-rays, ultrasound, tracers | best matching layer; two energies separate two materials |
 | `Biomedical.Pharmacokinetics` | repeated intravenous dosing, first-order elimination (not medical advice) | peaks increase and stay below the **steady-state peak** `d / (1 − r)` |
 | `Biomedical.Biomechanics` | forces in the body | muscle and joint |
+| `Biomedical.Infusion` | setting an infusion pump | **the pump rate found gives exactly the prescribed dose** |
 
 ### Chemical engineering (4004)
 
@@ -190,6 +196,10 @@ checkers. Domains never import each other (checked in CI); see
 | `Communications.Signal.Digital` | rounding and error correction | **few errors are corrected** |
 | `Communications.Radio` | radio links | range; twice as far, a quarter of the power |
 | `Communications.Routing` | shortest routes | **no route is shorter** |
+| `Communications.FibreLink` | power budget of an optical fibre link | **the link works exactly when it is no longer than `maxLength`** |
+| `Communications.Window` | keeping a data link busy | **a window of `1 + 2a` frames keeps the link fully busy** |
+| `Communications.Orbit` | orbits of communication satellites | **gravity holds a satellite on a circle exactly when `r³ = μ T² / (4π²)`** |
+| `Communications.Antenna` | antenna size and radiated power | twice the frequency, half the dipole; **EIRP adds in decibels** |
 
 ### Control engineering, mechatronics and robotics (4007)
 
@@ -201,6 +211,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Control.Delay` | sampled-data loop with a one-sample computation delay | augmented-state model, stability of the delayed loop |
 | `Control.PID` | controllers with three actions | **stable for every plant within limits** |
 | `Control.Kalman` | mixing prediction and measurement | **no mix is better** |
+| `Control.PurePursuit` | steering a robot or car to a point | **the arc chosen passes exactly through the goal** |
 
 ### Electrical engineering (4008)
 
@@ -236,6 +247,9 @@ checkers. Domains never import each other (checked in CI); see
 | `Electronics.Quantizer` | analogue-to-digital converters | **the error is less than one step**; one more bit halves the step |
 | `Electronics.Switching` | power of digital chips | half the voltage, a quarter of the power |
 | `Electronics.CurrentLoop` | industrial 4–20 mA signals | reading back the value is exact; **a broken wire reads below the range** |
+| `Electronics.Photodiode` | light sensors | **same efficiency, longer wavelength, more current per watt** |
+| `Electronics.SolarCell` | efficiency of a solar cell | **efficiency = fill factor × Voc × Isc / (G A)**; the fill factor is at most 1 |
+| `Electronics.TestCoverage` | chips that pass the test but are bad | **full test coverage, no bad chip shipped**; more coverage, fewer escapes |
 
 ### Engineering practice and education (4010)
 
@@ -244,6 +258,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Practice.Risk` | accidents with several causes | **bound of the chance** |
 | `Practice.Tolerance` | stacks of tolerances | statistical stack ≤ worst case |
 | `Practice.Pareto` | choosing between designs | **best for weights is never beaten everywhere** |
+| `Practice.Margin` | factor of safety and margin | **margin ≥ 0 exactly when the demand is within the capacity**; partial factors multiply |
+| `Practice.WaterSupply` | water for a camp or a village | **the taps planned are enough**; the tank lasts the days computed |
 
 ### Environmental engineering (4011)
 
@@ -277,6 +293,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Geomatic.Position` | position from distances | **three points fix it** |
 | `Geomatic.Levelling` | closing a levelling loop | **the loop closes exactly** |
 | `Geomatic.Satellite` | satellite positioning | clock error cancels in differences |
+| `Geomatic.Photogrammetry` | aerial photos and drones | **the flying height found gives the pixel size asked** |
+| `Geomatic.Mercator` | how maps stretch | **a Mercator map never shrinks**: it enlarges away from the equator, areas by the square |
 
 ### Manufacturing engineering (4014)
 
@@ -298,6 +316,8 @@ checkers. Domains never import each other (checked in CI); see
 |---|---|---|
 | `Maritime.Floating` | floating boxes | **a checked barge comes back** after a tilt |
 | `Maritime.Waves` | sea waves | energy at half the speed of the crests |
+| `Maritime.Propulsion` | engine power for a ship | **10 % more speed costs 33 % more power** |
+| `Maritime.HullGirder` | bending of a ship hull | **the hull is safe exactly when still-water plus wave moment is within `σa Z`** |
 
 ### Materials engineering (4016)
 
@@ -309,6 +329,10 @@ checkers. Domains never import each other (checked in CI); see
 | `Materials.Composites` | Voigt (rule of mixtures) and Reuss estimates | `min Eᵢ ≤ E_Reuss ≤ E_Voigt ≤ max Eᵢ` |
 | `Materials.Semiconductor` | semiconductors | number of carriers |
 | `Materials.Ceramics` | brittle materials | larger parts are weaker |
+| `Materials.GrainSize` | stronger metals with smaller grains | **smaller grains, stronger metal**; a quarter of the size doubles the gain |
+| `Materials.Viscoelastic` | plastics that creep and relax | **creep never exceeds the elastic strain of the spring**; relaxed stress halves every `τ log 2` |
+| `Materials.ThermalShock` | glass under sudden temperature change | **a plate survives a jump exactly up to `σf (1 − ν) / (E α)`** |
+| `Materials.WoodMoisture` | wood that shrinks as it dries | **no shrinkage above the fibre saturation point**; drying never makes it grow |
 
 ### Mechanical engineering (4017)
 
@@ -388,6 +412,7 @@ checkers. Domains never import each other (checked in CI); see
 |---|---|---|
 | `IndustrialBiotech.Growth` | growth of cells | logistic curve; **largest harvest** |
 | `IndustrialBiotech.EnzymeKinetics` | Michaelis–Menten kinetics, competitive inhibition | `v < V_max`, `v(K_m) = V_max / 2`, substrate for a given fraction, **Lineweaver–Burk**, inhibition never increases the rate |
+| `IndustrialBiotech.Aeration` | oxygen for cells in a fermenter | **the cells get enough oxygen exactly when their demand is below `kLa C*`** |
 
 ### Building (3302)
 
@@ -403,6 +428,8 @@ checkers. Domains never import each other (checked in CI); see
 |---|---|---|
 | `Finance.Loan` | loans, levelised cost | **the payment repays exactly the loan** |
 | `Finance.DiscountedCashFlow` | NPV, IRR, conventional cash flows | IRR in a certified bracket (intermediate value theorem), **unique** and decisive for conventional cash flows |
+| `Finance.Bond` | bond prices | **a bond paying its yield is worth its face value**; higher yields, lower prices |
+| `Finance.Insurance` | premiums and pooling of risks | **more policies, less spread of the average loss** |
 
 ### Environmental biotechnology (4103)
 
@@ -455,7 +482,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Finance.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-1071 theorems in about 34,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+1125 theorems in about 36,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages

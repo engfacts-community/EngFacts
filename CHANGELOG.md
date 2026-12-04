@@ -7,6 +7,12 @@ All notable changes to Englib are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Third batch of everyday models: `Aerospace.Range`, `ThinWall`, `LightTie`;
+  `Automotive.FuelUse`, `Following`; `Maritime.Propulsion`, `HullGirder`; `Materials.GrainSize`,
+  `Viscoelastic`, `ThermalShock`, `WoodMoisture`; `Geomatic.Photogrammetry`, `Mercator`;
+  `Control.PurePursuit`; `Biomedical.Infusion`; `IndustrialBiotech.Aeration`; `Finance.Bond`,
+  `Insurance`; `Practice.Margin`, `WaterSupply`; `Communications.FibreLink`, `Window`, `Orbit`,
+  `Antenna`; `Electronics.Photodiode`, `SolarCell`, `TestCoverage`.
 - More everyday models in empty fields: `Civil.Construction.Earthwork`, `Civil.Fire.SteelHeating`,
   `Civil.Dynamics.Spectrum`, `Civil.Asset.Depreciation`, `Chemical.Combustion`,
   `Chemical.BatteryPack`, `Chemical.PackedBed`, `Chemical.Sludge`, `Chemical.FirstOrder`,

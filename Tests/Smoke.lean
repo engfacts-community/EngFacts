@@ -1381,3 +1381,13 @@ example : Combustion.oxygen (1 : ℚ) 4 0 = 2 := by norm_num [Combustion.oxygen]
 
 -- The prismoidal formula and the integral agree for a cut with areas 10, 14, 22 m² over 20 m.
 example : Earthwork.prismoidal (20 : ℚ) 10 14 22 = 20 * (10 + 4 * 14 + 22) / 6 := rfl
+
+-- A camp of 1000 people with 250 people per tap needs 4 taps.
+example : WaterSupply.taps 1000 250 = 4 := by decide +kernel
+
+-- A 20-year bond paying 5 % at a 5 % yield is worth its face value.
+example : Bond.price ((5 / 100) * 1000 : ℚ) 1000 (5 / 100) 20 = 1000 :=
+  Bond.price_par (by norm_num) 20
+
+-- A window of 21 frames keeps a link with a = 10 fully busy.
+example : Window.utilization (21 : ℚ) 10 = 1 := by norm_num [Window.utilization]

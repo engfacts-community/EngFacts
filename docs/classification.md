@@ -12,42 +12,42 @@ The names and codes come from Australian and New Zealand Standard Research Class
 
 [Official page](https://www.abs.gov.au/statistics/classifications/australian-and-new-zealand-standard-research-classification-anzsrc/2020). A model that fits several fields has the closest one.
 
-**105 of 229 fields have a model so far.** The empty ones are ideas for your next contribution.
+**132 of 229 fields have a model so far.** The empty ones are ideas for your next contribution.
 
 | Group | Folder | Fields with a model | Models |
 |---|---|---|---|
-| 4001 Aerospace engineering | `Englib/Aerospace/` | 2 of 8 | 2 |
-| 4002 Automotive engineering | `Englib/Automotive/` | 2 of 6 | 3 |
-| 4003 Biomedical engineering | `Englib/Biomedical/` | 3 of 12 | 5 |
+| 4001 Aerospace engineering | `Englib/Aerospace/` | 5 of 8 | 5 |
+| 4002 Automotive engineering | `Englib/Automotive/` | 4 of 6 | 5 |
+| 4003 Biomedical engineering | `Englib/Biomedical/` | 4 of 12 | 6 |
 | 4004 Chemical engineering | `Englib/Chemical/` | 9 of 12 | 13 |
 | 4005 Civil engineering | `Englib/Civil/` | 9 of 14 | 29 |
-| 4006 Communications engineering | `Englib/Communications/` | 3 of 9 | 3 |
-| 4007 Control engineering, mechatronics and robotics | `Englib/Control/` | 2 of 12 | 6 |
+| 4006 Communications engineering | `Englib/Communications/` | 7 of 9 | 7 |
+| 4007 Control engineering, mechatronics and robotics | `Englib/Control/` | 3 of 12 | 7 |
 | 4008 Electrical engineering | `Englib/Electrical/` | 8 of 9 | 14 |
-| 4009 Electronics, sensors and digital hardware | `Englib/Electronics/` | 9 of 14 | 11 |
-| 4010 Engineering practice and education | `Englib/Practice/` | 3 of 7 | 3 |
+| 4009 Electronics, sensors and digital hardware | `Englib/Electronics/` | 12 of 14 | 14 |
+| 4010 Engineering practice and education | `Englib/Practice/` | 5 of 7 | 5 |
 | 4011 Environmental engineering | `Englib/Environmental/` | 4 of 7 | 4 |
 | 4012 Fluid mechanics and thermal engineering | `Englib/FluidThermal/` | 8 of 14 | 11 |
-| 4013 Geomatic engineering | `Englib/Geomatic/` | 3 of 7 | 3 |
+| 4013 Geomatic engineering | `Englib/Geomatic/` | 5 of 7 | 5 |
 | 4014 Manufacturing engineering | `Englib/Manufacturing/` | 7 of 14 | 9 |
-| 4015 Maritime engineering | `Englib/Maritime/` | 2 of 6 | 2 |
-| 4016 Materials engineering | `Englib/Materials/` | 4 of 12 | 6 |
+| 4015 Maritime engineering | `Englib/Maritime/` | 4 of 6 | 4 |
+| 4016 Materials engineering | `Englib/Materials/` | 8 of 12 | 10 |
 | 4017 Mechanical engineering | `Englib/Mechanical/` | 7 of 9 | 18 |
 | 4018 Nanotechnology | `Englib/Nanotechnology/` | 4 of 11 | 4 |
 | 4019 Resources engineering and extractive metallurgy | `Englib/Resources/` | 6 of 9 | 27 |
 | 4099 Other engineering | `Englib/OtherEngineering/` | 3 of 4 | 3 |
-| 3106 Industrial biotechnology | `Englib/IndustrialBiotech/` | 2 of 8 | 2 |
+| 3106 Industrial biotechnology | `Englib/IndustrialBiotech/` | 3 of 8 | 3 |
 | 3302 Building | `Englib/Building/` | 3 of 8 | 3 |
-| 3502 Banking, finance and investment | `Englib/Finance/` | 1 of 10 | 2 |
+| 3502 Banking, finance and investment | `Englib/Finance/` | 3 of 10 | 4 |
 | 4103 Environmental biotechnology | `Englib/EnvironmentalBiotech/` | 1 of 7 | 1 |
 
 ## 4001 Aerospace engineering
 
 | Field | Models |
 |---|---|
-| 400101 Aerospace materials | – |
-| 400102 Aerospace structures | – |
-| 400103 Aircraft performance and flight control systems | – |
+| 400101 Aerospace materials | `Aerospace.LightTie` |
+| 400102 Aerospace structures | `Aerospace.ThinWall` |
+| 400103 Aircraft performance and flight control systems | `Aerospace.Range` |
 | 400104 Avionics | – |
 | 400105 Flight dynamics | `Aerospace.Flight` |
 | 400106 Hypersonic propulsion and hypersonic aerothermodynamics | – |
@@ -58,9 +58,9 @@ The names and codes come from Australian and New Zealand Standard Research Class
 
 | Field | Models |
 |---|---|
-| 400201 Automotive combustion and fuel engineering | – |
+| 400201 Automotive combustion and fuel engineering | `Automotive.FuelUse` |
 | 400202 Automotive engineering materials | – |
-| 400203 Automotive mechatronics and autonomous systems | – |
+| 400203 Automotive mechatronics and autonomous systems | `Automotive.Following` |
 | 400204 Automotive safety engineering | `Automotive.Braking`, `Automotive.Cornering` |
 | 400205 Hybrid and electric vehicles and powertrains | `Automotive.Electric` |
 | 400299 Automotive engineering not elsewhere classified | – |
@@ -76,7 +76,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 400305 Biomedical instrumentation | – |
 | 400306 Computational physiology | `Biomedical.BloodFlow`, `Biomedical.Dosing`, `Biomedical.Pharmacokinetics` |
 | 400307 Mechanobiology | – |
-| 400308 Medical devices | – |
+| 400308 Medical devices | `Biomedical.Infusion` |
 | 400309 Neural engineering | – |
 | 400310 Rehabilitation engineering | – |
 | 400311 Tissue engineering | – |
@@ -122,12 +122,12 @@ The names and codes come from Australian and New Zealand Standard Research Class
 
 | Field | Models |
 |---|---|
-| 400601 Antennas and propagation | – |
-| 400602 Data communications | – |
+| 400601 Antennas and propagation | `Communications.Antenna` |
+| 400602 Data communications | `Communications.Window` |
 | 400603 Molecular, biological, and multi-scale communications | – |
 | 400604 Network engineering | `Communications.Routing` |
-| 400605 Optical fibre communication systems and technologies | – |
-| 400606 Satellite communications | – |
+| 400605 Optical fibre communication systems and technologies | `Communications.FibreLink` |
+| 400606 Satellite communications | `Communications.Orbit` |
 | 400607 Signal processing | `Communications.Signal.Digital` |
 | 400608 Wireless communication systems and technologies (incl. microwave and millimetrewave) | `Communications.Radio` |
 | 400699 Communications engineering not elsewhere classified | – |
@@ -138,7 +138,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 |---|---|
 | 400701 Assistive robots and technology | – |
 | 400702 Automation engineering | – |
-| 400703 Autonomous vehicle systems | – |
+| 400703 Autonomous vehicle systems | `Control.PurePursuit` |
 | 400704 Biomechatronics | – |
 | 400705 Control engineering | `Control.Delay`, `Control.Drift`, `Control.Feedback`, `Control.Kalman`, `Control.PID` |
 | 400706 Field robotics | – |
@@ -170,13 +170,13 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 400901 Analog electronics and interfaces | `Electronics.Amplifier`, `Electronics.Diode`, `Electronics.Filter` |
 | 400902 Digital electronic devices | `Electronics.Logic` |
 | 400903 Digital processor architectures | `Electronics.Parallel` |
-| 400904 Electronic device and system performance evaluation, testing and simulation | – |
+| 400904 Electronic device and system performance evaluation, testing and simulation | `Electronics.TestCoverage` |
 | 400905 Electronic instrumentation | `Electronics.Quantizer` |
 | 400906 Electronic sensors | `Electronics.Sensor` |
 | 400907 Industrial electronics | `Electronics.CurrentLoop` |
 | 400908 Microelectronics | `Electronics.Switching` |
-| 400909 Photonic and electro-optical devices, sensors and systems (excl. communications) | – |
-| 400910 Photovoltaic devices (solar cells) | – |
+| 400909 Photonic and electro-optical devices, sensors and systems (excl. communications) | `Electronics.Photodiode` |
+| 400910 Photovoltaic devices (solar cells) | `Electronics.SolarCell` |
 | 400911 Power electronics | `Electronics.Converter` |
 | 400912 Quantum engineering systems (incl. computing and communications) | – |
 | 400913 Radio frequency engineering | `Electronics.Matching` |
@@ -188,8 +188,8 @@ The names and codes come from Australian and New Zealand Standard Research Class
 |---|---|
 | 401001 Engineering design | `Practice.Tolerance` |
 | 401002 Engineering education | – |
-| 401003 Engineering practice | – |
-| 401004 Humanitarian engineering | – |
+| 401003 Engineering practice | `Practice.Margin` |
+| 401004 Humanitarian engineering | `Practice.WaterSupply` |
 | 401005 Risk engineering | `Practice.Risk` |
 | 401006 Systems engineering | `Practice.Pareto` |
 | 401099 Engineering practice and education not elsewhere classified | – |
@@ -229,10 +229,10 @@ The names and codes come from Australian and New Zealand Standard Research Class
 
 | Field | Models |
 |---|---|
-| 401301 Cartography and digital mapping | – |
+| 401301 Cartography and digital mapping | `Geomatic.Mercator` |
 | 401302 Geospatial information systems and geospatial data modelling | – |
 | 401303 Navigation and position fixing | `Geomatic.Position` |
-| 401304 Photogrammetry and remote sensing | – |
+| 401304 Photogrammetry and remote sensing | `Geomatic.Photogrammetry` |
 | 401305 Satellite-based positioning | `Geomatic.Satellite` |
 | 401306 Surveying (incl. hydrographic surveying) | `Geomatic.Levelling` |
 | 401399 Geomatic engineering not elsewhere classified | – |
@@ -260,10 +260,10 @@ The names and codes come from Australian and New Zealand Standard Research Class
 
 | Field | Models |
 |---|---|
-| 401501 Marine engineering | – |
+| 401501 Marine engineering | `Maritime.Propulsion` |
 | 401502 Naval architecture | `Maritime.Floating` |
 | 401503 Ocean engineering | `Maritime.Waves` |
-| 401504 Ship and platform structures (incl. maritime hydrodynamics) | – |
+| 401504 Ship and platform structures (incl. maritime hydrodynamics) | `Maritime.HullGirder` |
 | 401505 Special vehicles | – |
 | 401599 Maritime engineering not elsewhere classified | – |
 
@@ -276,11 +276,11 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 401603 Compound semiconductors | – |
 | 401604 Elemental semiconductors | `Materials.Semiconductor` |
 | 401605 Functional materials | – |
-| 401606 Glass | – |
-| 401607 Metals and alloy materials | – |
+| 401606 Glass | `Materials.ThermalShock` |
+| 401607 Metals and alloy materials | `Materials.GrainSize` |
 | 401608 Organic semiconductors | – |
-| 401609 Polymers and plastics | – |
-| 401610 Timber, pulp and paper | – |
+| 401609 Polymers and plastics | `Materials.Viscoelastic` |
+| 401610 Timber, pulp and paper | `Materials.WoodMoisture` |
 | 401611 Wearable materials | – |
 | 401699 Materials engineering not elsewhere classified | `Materials.Elasticity`, `Materials.Fatigue`, `Materials.Fracture` |
 
@@ -342,7 +342,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | Field | Models |
 |---|---|
 | 310601 Biocatalysis and enzyme technology | `IndustrialBiotech.EnzymeKinetics` |
-| 310602 Bioprocessing, bioproduction and bioproducts | – |
+| 310602 Bioprocessing, bioproduction and bioproducts | `IndustrialBiotech.Aeration` |
 | 310603 Fermentation | `IndustrialBiotech.Growth` |
 | 310604 Industrial biotechnology diagnostics (incl. biosensors) | – |
 | 310605 Industrial microbiology (incl. biofeedstocks) | – |
@@ -368,11 +368,11 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | Field | Models |
 |---|---|
 | 350201 Environment and climate finance | – |
-| 350202 Finance | – |
+| 350202 Finance | `Finance.Bond` |
 | 350203 Financial econometrics | – |
 | 350204 Financial institutions (incl. banking) | – |
 | 350205 Household finance and financial literacy | – |
-| 350206 Insurance studies | – |
+| 350206 Insurance studies | `Finance.Insurance` |
 | 350207 International finance | – |
 | 350208 Investment and risk management | `Finance.DiscountedCashFlow`, `Finance.Loan` |
 | 350209 Not-for-profit finance and risk | – |
