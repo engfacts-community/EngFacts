@@ -1928,8 +1928,8 @@ def combinations_certificate(*, effects, low, high, capacity) -> dict:
 
 
 class Formula:
-    """A formula for ``robust`` certificates: build it with ``inp(i)``, numbers, + - * / ** -
-    and ``sqrt``."""
+    """A formula for ``robust`` certificates: build it with ``inp(i)``, numbers, + - * / ** -,
+    ``sqrt``, ``exp`` and ``log``."""
 
     def __init__(self, tree: dict) -> None:
         self.tree = tree
@@ -1958,6 +1958,16 @@ class Formula:
 def sqrt(f) -> Formula:
     """Square root in a ``robust`` formula."""
     return Formula({"op": "sqrt", "args": [Formula._w(f).tree]})
+
+
+def exp(f) -> Formula:
+    """Exponential in a ``robust`` formula."""
+    return Formula({"op": "exp", "args": [Formula._w(f).tree]})
+
+
+def log(f) -> Formula:
+    """Natural logarithm in a ``robust`` formula."""
+    return Formula({"op": "log", "args": [Formula._w(f).tree]})
 
 
 def inp(i: int) -> Formula:

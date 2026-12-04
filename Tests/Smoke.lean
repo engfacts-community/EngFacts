@@ -1515,3 +1515,8 @@ example : Stability.LDLCert (!![2, 1; 1, 2] : Matrix (Fin 2) (Fin 2) ℚ) !![1, 
 example (box : Array (Interval ℚ)) (x : ℕ → ℝ) (hx : Formula.InBox box x) (I : Interval ℚ)
     (h : Formula.enclose box (.sqrt (.var 0)) = some I) : Real.sqrt (x 0) ≤ I.hi :=
   (Formula.mem_enclose hx _ h).2
+
+-- e lies between the two computed fractions.
+example : (ExpBounds.expLo 1 : ℝ) ≤ Real.exp ((1 : ℚ) : ℝ) ∧
+    Real.exp ((1 : ℚ) : ℝ) ≤ ExpBounds.expHi 1 :=
+  ⟨ExpBounds.expLo_le 1, ExpBounds.le_expHi 1⟩

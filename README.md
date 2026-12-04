@@ -102,7 +102,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Core.LimitAnalysis` | plastic collapse of structures | **every static load factor is at most every kinematic one** |
 | `Core.Envelope` | load combinations with factor ranges; superposition | **every combination gives at most `worst`**, and one reaches it |
 | `Core.Interval` | interval arithmetic over any ordered field | **`+ − × ÷` keep every value inside the result** |
-| `Core.Formula` | formulas with uncertain inputs | **every value lies in the interval the checker computes** |
+| `Core.Formula` | formulas with uncertain inputs (`+ − × ÷`, powers, `√`, `exp`, `log`) | **every value lies in the interval the checker computes** |
+| `Core.ExpBounds` | exact bounds for `exp` and `log` | **`expLo q ≤ eᑫ ≤ expHi q`, within about 10⁻¹⁵** |
 | `Core.Stability` | stability under load (energy criterion) | **stable at 0 and at `λ` ⇒ stable between; a trial shape bounds the critical factor from above** |
 | `Core.SteamEntropy` | entropy of water, steam and wet steam; second law for turbines | **a turbine that lowers the entropy is refused** |
 | `Core.Potential` | potential, ranking and Lyapunov functions on any step map | **amortised cost bound**, **ranking (iteration) bound**, geometric contraction |
@@ -631,7 +632,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Finance.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-1525 theorems in about 51,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+1541 theorems in about 52,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages

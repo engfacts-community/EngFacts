@@ -1,0 +1,82 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "mul",
+  "args": [
+   {
+    "input": 0
+   },
+   {
+    "op": "exp",
+    "args": [
+     {
+      "op": "div",
+      "args": [
+       {
+        "op": "neg",
+        "args": [
+         {
+          "input": 1
+         }
+        ]
+       },
+       {
+        "op": "mul",
+        "args": [
+         {
+          "const": {
+           "num": 4157,
+           "den": 500
+          }
+         },
+         {
+          "input": 2
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "prefactor",
+   "lo": {
+    "num": 100000000,
+    "den": 1
+   },
+   "hi": {
+    "num": 200000000,
+    "den": 1
+   }
+  },
+  {
+   "name": "energy",
+   "lo": {
+    "num": 65000,
+    "den": 1
+   },
+   "hi": {
+    "num": 70000,
+    "den": 1
+   }
+  },
+  {
+   "name": "temperature",
+   "lo": {
+    "num": 370,
+    "den": 1
+   },
+   "hi": {
+    "num": 380,
+    "den": 1
+   }
+  }
+ ],
+ "low": {
+  "num": 1,
+  "den": 100
+ }
+}

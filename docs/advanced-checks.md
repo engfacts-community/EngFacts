@@ -27,6 +27,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Biomedical | Does a drug infusion stay in the safe window for every patient clearance? | `robust` | [`robust_infusion.py`](../examples/python/robust_infusion.py) |
 | Building | Does a wall meet a U-value limit for every conductivity in its range? | `robust` | [`robust_uvalue.py`](../examples/python/robust_uvalue.py) |
 | Building | Does a wall with a thermal bridge stay above the dew point inside? | `potential-network` | [`network_wall.py`](../examples/python/network_wall.py) |
+| Chemical | Is a reaction fast enough for every temperature and activation energy? | `robust` | [`robust_arrhenius.py`](../examples/python/robust_arrhenius.py) |
 | Chemical | Does a stirred tank reactor reach its conversion for every rate and residence time? | `robust` | [`robust_reactor.py`](../examples/python/robust_reactor.py) |
 | Civil | Does a two-span beam hold under every combination? | `combinations` | [`combinations.py`](../examples/python/combinations.py) |
 | Civil | Is a two-link column stable under its load? | `buckling` | [`buckling.py`](../examples/python/buckling.py) |
@@ -37,9 +38,11 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Control | Does a control loop keep its steady error small for every plant gain? | `robust` | [`robust_servo.py`](../examples/python/robust_servo.py) |
 | Electrical | Does a resistor ladder stay within its current ratings? | `potential-network` | [`potential_network.py`](../examples/python/potential_network.py) |
 | Electronics | Does a voltage divider stay in the input range for every resistor tolerance? | `robust` | [`robust_divider.py`](../examples/python/robust_divider.py) |
+| Environmental | Is the noise of a machine low enough at the fence for every source level and distance? | `robust` | [`robust_noise.py`](../examples/python/robust_noise.py) |
 | Environmental | Does a river stay below its limit downstream of a discharge for every flow? | `robust` | [`robust_discharge.py`](../examples/python/robust_discharge.py) |
 | Environmental biotechnology | Does an activated sludge plant keep its food-to-biomass ratio in range? | `robust` | [`robust_sludge.py`](../examples/python/robust_sludge.py) |
 | Finance | Is a project worth it for every rate and cash flow in their ranges? | `robust` | [`robust_npv.py`](../examples/python/robust_npv.py) |
+| Nuclear | Has a radioactive source decayed enough for every half-life in its range? | `robust` | [`robust_decay.py`](../examples/python/robust_decay.py) |
 | Fluids and heat | Does an orifice pass enough water for every pressure and discharge coefficient? | `robust` | [`robust_orifice.py`](../examples/python/robust_orifice.py) |
 | Fluids and heat | Does the pressure drop of a pipe stay below the pump head for every flow? | `robust` | [`robust_pipe.py`](../examples/python/robust_pipe.py) |
 | Geomatics | Is a surveyed parcel area within its tolerance for every measuring error? | `robust` | [`robust_parcel.py`](../examples/python/robust_parcel.py) |
@@ -64,7 +67,7 @@ Run one with `python3 examples/python/NAME.py`.
 
 - `robust` can give a range wider than the true one when an input appears more than once in the
   formula. The check stays safe, only less sharp; split the input ranges into pieces if needed.
-- `robust` handles `+ − × ÷`, whole powers and square roots. Logarithms, exponentials and
+- `robust` handles `+ − × ÷`, whole powers, square roots, `exp` and `log`. Trigonometry and
   tables are not supported yet.
 - `buckling` uses the energy criterion for loads that keep their direction. It says nothing
   about imperfections, plasticity or what happens after buckling.

@@ -19,7 +19,7 @@ dimension within its tolerance.
 ```
 
 A formula is `{"input": i}`, `{"const": q}`, `{"op": o, "args": [...]}` with `o` one of `add`,
-`sub`, `mul`, `div` (two arguments), `neg` or `sqrt` (one), or
+`sub`, `mul`, `div` (two arguments), `neg`, `sqrt`, `exp` or `log` (one), or
 `{"op": "pow", "args": [a], "n": k}`. `low`
 and `high` are optional; at least one is needed. The checker computes an interval for the formula
 with exact fractions. If it is too wide (an input appears several times), split the ranges and
@@ -86,6 +86,8 @@ partial def parseFormula (j : Json) : Except String Formula := do
   | "div" => return .div (← arg 0) (← arg 1)
   | "neg" => return .neg (← arg 0)
   | "sqrt" => return .sqrt (← arg 0)
+  | "exp" => return .exp (← arg 0)
+  | "log" => return .log (← arg 0)
   | "pow" => return .pow (← arg 0) (← j.getObjValAs? Nat "n")
   | o => throw s!"formula: unknown operation {o}"
 
@@ -126,8 +128,8 @@ def verifyRobust (c : RobustLit) : Except String VerifiedRobust := do
   if let some u := c.high then checkVector "high" #[u] 1
   let box : Array (Interval ℚ) := c.inputs.map fun inp => ⟨inp.lo.toRat, inp.hi.toRat⟩
   match hI : Formula.enclose box f with
-  | none => throw s!"formula: an input is missing, a divisor range contains 0, or a square root {
-      ""}range goes below 0"
+  | none => throw s!"formula: an input is missing, a divisor range contains 0, a square root {
+      ""}range goes below 0, or a logarithm range is not above 0"
   | some I =>
     if h : (∀ l ∈ low, l ≤ I.lo) ∧ ∀ u ∈ high, I.hi ≤ u then
       pure ⟨f, box, I, low, high, hI, h⟩

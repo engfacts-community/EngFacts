@@ -60,7 +60,7 @@ Choices by Englib, where several fields are possible:
 | `Core.Country` | ISO 3166 country codes, jurisdictions |
 | `Core.Compliance` | compliance with laws, regulations and standards |
 | `Core.Graph`, `Core.FlowNetwork` | finite graphs and connectivity; flows, continuity, Tellegen's theorem, walks as unit flows |
-| `Core.VerifiedSolve`, `Core.LinearProgram`, `Core.Energy`, `Core.LimitAnalysis`, `Core.Envelope`, `Core.Interval`, `Core.Formula`, `Core.Stability` | error bounds of linear solves; optimality certificates; energy theorems of structures; bounds of plastic collapse; load combinations; interval arithmetic; formulas with uncertain inputs; buckling by the energy criterion |
+| `Core.VerifiedSolve`, `Core.LinearProgram`, `Core.Energy`, `Core.LimitAnalysis`, `Core.Envelope`, `Core.Interval`, `Core.Formula`, `Core.ExpBounds`, `Core.Stability` | error bounds of linear solves; optimality certificates; energy theorems of structures; bounds of plastic collapse; load combinations; interval arithmetic; formulas with uncertain inputs; bounds for exp and log; buckling by the energy criterion |
 | `Core.QuadForm`, `Core.QuadForm.Deriv` | quadratic forms, exact positive-semidefiniteness certificates, derivatives along trajectories |
 | `Core.Potential` | potential, ranking and Lyapunov functions on any step map |
 | `Core.Saturation` | saturation (hyperbolic) kinetics `a s / (K + s)`, shared by enzyme and microbial kinetics |

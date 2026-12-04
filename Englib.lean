@@ -241,6 +241,7 @@ import Englib.Core.Dynamics.Stability
 import Englib.Core.Dynamics.StateSpace
 import Englib.Core.Energy
 import Englib.Core.Envelope
+import Englib.Core.ExpBounds
 import Englib.Core.FlowNetwork
 import Englib.Core.Formula
 import Englib.Core.Graph

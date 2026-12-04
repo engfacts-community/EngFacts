@@ -22,7 +22,8 @@ All notable changes to Englib are documented here. The format follows
   `Core.Interval` (interval arithmetic with proofs).
 - `Core.Formula` and the certificate kind `robust`: a design formula checked for every value of its
   inputs in their ranges, with examples in eight fields.
-- `robust` formulas can use square roots, and the proof covers every real input value.
+- `robust` formulas can use square roots, `exp` and `log`, and the proof covers every real input
+  value. `Core.ExpBounds` gives exact fractions just below and above `exp` and `log`.
 - `Core.Stability` (energy criterion; positive definiteness by an exact `LDLᵀ` factorisation) and
   the certificate kind `buckling`, which brackets the critical load factor.
 

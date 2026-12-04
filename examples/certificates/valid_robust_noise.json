@@ -1,0 +1,74 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "sub",
+  "args": [
+   {
+    "input": 0
+   },
+   {
+    "op": "div",
+    "args": [
+     {
+      "op": "mul",
+      "args": [
+       {
+        "const": {
+         "num": 20,
+         "den": 1
+        }
+       },
+       {
+        "op": "log",
+        "args": [
+         {
+          "input": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "op": "log",
+      "args": [
+       {
+        "const": {
+         "num": 10,
+         "den": 1
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "source",
+   "lo": {
+    "num": 88,
+    "den": 1
+   },
+   "hi": {
+    "num": 90,
+    "den": 1
+   }
+  },
+  {
+   "name": "distance",
+   "lo": {
+    "num": 50,
+    "den": 1
+   },
+   "hi": {
+    "num": 60,
+    "den": 1
+   }
+  }
+ ],
+ "high": {
+  "num": 57,
+  "den": 1
+ }
+}
