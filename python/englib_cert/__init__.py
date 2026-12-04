@@ -36,6 +36,13 @@ kind                      producer
 ``pv-string``             ``pv_string_certificate``
 ``erlang``                ``erlang_certificate``
 ``clash``                 ``clash_certificate``
+``weight-balance``        ``weight_balance_certificate``
+``hazard``                ``hazard_certificate``
+``parcel-area``           ``parcel_area_certificate``
+``ald``                   ``ald_certificate``
+``irrigation``            ``irrigation_certificate``
+``aeration``              ``aeration_certificate``
+``remediation``           ``remediation_certificate``
 ``crack``                 ``crack_certificate``
 ``bearing``               ``bearing_certificate``
 ``fibre``                 ``fibre_certificate``
@@ -1688,6 +1695,41 @@ def crack_certificate(*, shape, stress, size, toughness) -> dict:
 def bearing_certificate(*, rating, exponent, turns, load, max_damage) -> dict:
     """A ``bearing`` certificate (kN, whole exponent, millions of turns, kN, share)."""
     return {"kind": "bearing", "rating": _rat(Fraction(rating)), "exponent": int(exponent), "turns": [_rat(Fraction(x)) for x in turns], "load": [_rat(Fraction(x)) for x in load], "maxDamage": _rat(Fraction(max_damage))}
+
+
+def weight_balance_certificate(*, mass, arm, forward, aft, max_mass) -> dict:
+    """A ``weight-balance`` certificate (kg, m, m, m, kg)."""
+    return {"kind": "weight-balance", "mass": [_rat(Fraction(x)) for x in mass], "arm": [_rat(Fraction(x)) for x in arm], "forward": _rat(Fraction(forward)), "aft": _rat(Fraction(aft)), "maxMass": _rat(Fraction(max_mass))}
+
+
+def hazard_certificate(*, conc, rfd, intake, frequency, duration, body_weight, averaging) -> dict:
+    """A ``hazard`` certificate (consistent units, see the format guide)."""
+    return {"kind": "hazard", "conc": [_rat(Fraction(x)) for x in conc], "rfd": [_rat(Fraction(x)) for x in rfd], "intake": _rat(Fraction(intake)), "frequency": _rat(Fraction(frequency)), "duration": _rat(Fraction(duration)), "bodyWeight": _rat(Fraction(body_weight)), "averaging": _rat(Fraction(averaging))}
+
+
+def parcel_area_certificate(*, x, y, area) -> dict:
+    """A ``parcel-area`` certificate (m, m, m²)."""
+    return {"kind": "parcel-area", "x": [_rat(Fraction(x)) for x in x], "y": [_rat(Fraction(x)) for x in y], "area": _rat(Fraction(area))}
+
+
+def ald_certificate(*, target, growth, cycles) -> dict:
+    """A ``ald`` certificate (nm, nm per cycle, cycles)."""
+    return {"kind": "ald", "target": _rat(Fraction(target)), "growth": _rat(Fraction(growth)), "cycles": int(cycles)}
+
+
+def irrigation_certificate(*, kc, et0, rain, efficiency, applied) -> dict:
+    """A ``irrigation`` certificate (-, mm, mm, 0 to 1, mm)."""
+    return {"kind": "irrigation", "kc": _rat(Fraction(kc)), "et0": _rat(Fraction(et0)), "rain": _rat(Fraction(rain)), "efficiency": _rat(Fraction(efficiency)), "applied": _rat(Fraction(applied))}
+
+
+def aeration_certificate(*, kla, saturation, uptake, minimum) -> dict:
+    """A ``aeration`` certificate (1/h, mg/L, mg/(L h), mg/L)."""
+    return {"kind": "aeration", "kla": _rat(Fraction(kla)), "saturation": _rat(Fraction(saturation)), "uptake": _rat(Fraction(uptake)), "minimum": _rat(Fraction(minimum))}
+
+
+def remediation_certificate(*, start, target, rate, time) -> dict:
+    """A ``remediation`` certificate (mg/kg, mg/kg, 1/day, days)."""
+    return {"kind": "remediation", "start": _rat(Fraction(start)), "target": _rat(Fraction(target)), "rate": _rat(Fraction(rate)), "time": _rat(Fraction(time))}
 
 
 def boiler_certificate(*, feed_pressure, feed_temperature, steam_pressure, steam_temperature,

@@ -3,6 +3,7 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
+import Englib.Cert.Aerospace.WeightBalance
 import Englib.Cert.Automotive.Braking
 import Englib.Cert.Biomedical.Dosing
 import Englib.Cert.Building.Clash
@@ -41,10 +42,14 @@ import Englib.Cert.Electrical.Power.Photovoltaic
 import Englib.Cert.Electrical.Power.Storage
 import Englib.Cert.Electronics.Amplifier
 import Englib.Cert.Electronics.Logic
+import Englib.Cert.Environmental.HazardQuotient
+import Englib.Cert.EnvironmentalBiotech.Bioremediation
 import Englib.Cert.Finance.CashFlow
 import Englib.Cert.FluidThermal.Fluid.Pump
 import Englib.Cert.FluidThermal.Fluid.Turbulent
 import Englib.Cert.FluidThermal.Heat.HeatExchanger
+import Englib.Cert.Geomatic.Shoelace
+import Englib.Cert.IndustrialBiotech.Aeration
 import Englib.Cert.Manufacturing.Quality
 import Englib.Cert.Manufacturing.Queue
 import Englib.Cert.Manufacturing.Schedule
@@ -59,6 +64,8 @@ import Englib.Cert.Mechanical.Statics.Equilibrium
 import Englib.Cert.Mechanical.Vibration.Decay
 import Englib.Cert.Mechanical.Vibration.Forced
 import Englib.Cert.Mechanical.Vibration.Frequency
+import Englib.Cert.Nanotechnology.AtomicLayer
+import Englib.Cert.OtherEngineering.Irrigation
 import Englib.Cert.Practice.Risk
 import Englib.Cert.Resources.Nuclear.Containment
 import Englib.Cert.Resources.Nuclear.CoreCooling
@@ -92,7 +99,9 @@ Twenty certificate kinds are recognised by the `kind` field:
 `concrete-section`, `schedule`, `floating`, `cable`, `storeys`, `logic`, `amplifier`, `queue`,
 `sampling`, `dosing`, `ac-grid`, `spring`, `joint-group`, `pid`,
 `chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`, `water`, `boiler`,
-`turbine`, `wet-steam`, `wet-turbine`, `cables`, `pv-string`, `erlang`, `clash`, `crack`, `bearing`,
+`turbine`, `wet-steam`, `wet-turbine`, `cables`, `pv-string`, `erlang`, `clash`,
+`weight-balance`, `hazard`, `parcel-area`, `ald`, `irrigation`, `aeration`, `remediation`,
+`crack`, `bearing`,
 `fibre`, `joists`, `reverberation`, `vessel`, `retaining-wall`,
 `heat-exchanger` and `worker-dose` (see `Englib/Cert/Mechanical/`),
 `fatigue` (see `Englib/Cert/Materials/`), `circuit` (see `Englib/Cert/Electrical/`),
@@ -824,6 +833,84 @@ def main (args : List String) : IO UInt32 := do
         report true [("kind", kind), ("verdict", "within-life"),
             ("evidenceNeeded", toJson evidence)]
           (s!"  ({V.n} loads; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "weight-balance" then
+      match verifyWeightBalanceJson contents with
+      | .ok V =>
+        let evidence := ["weighing report of the aircraft", "limits from the flight manual"]
+        report true [("kind", kind), ("verdict", "within-limits"),
+            ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.n} items; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "hazard" then
+      match verifyHazardJson contents with
+      | .ok V =>
+        let evidence := ["measured concentrations",
+          "reference doses and exposure values from the method followed"]
+        report true [("kind", kind), ("verdict", "index-below-one"),
+            ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.n} chemicals; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "parcel-area" then
+      match verifyParcelJson contents with
+      | .ok V =>
+        let evidence := ["surveyed coordinates"]
+        report true [("kind", kind), ("verdict", "area-exact"),
+            ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.n} corners, {V.A} m²; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "ald" then
+      match verifyAldJson contents with
+      | .ok V =>
+        let evidence := ["growth per cycle measured on the tool"]
+        report true [("kind", kind), ("verdict", "target-reached"),
+            ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.n} cycles; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "irrigation" then
+      match verifyIrrigationJson contents with
+      | .ok V =>
+        let evidence := ["reference evapotranspiration", "crop coefficient", "effective rain"]
+        report true [("kind", kind), ("verdict", "need-covered"),
+            ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.W} mm applied; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "aeration" then
+      match verifyAerationJson contents with
+      | .ok V =>
+        let evidence := ["kLa measured in the tank", "largest uptake of the culture"]
+        report true [("kind", kind), ("verdict", "enough-oxygen"),
+            ("evidenceNeeded", toJson evidence)]
+          (s!"  (kLa {V.kLa} per hour; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "remediation" then
+      match verifyRemediationJson contents with
+      | .ok V =>
+        let evidence := ["decay rate measured on the site", "start level"]
+        report true [("kind", kind), ("verdict", "target-reached"),
+            ("evidenceNeeded", toJson evidence)]
+          (s!"  (at {V.t} days; " ++
             s!"evidence still needed: {evidence})")
       | .error e =>
         failed := true

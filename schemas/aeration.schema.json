@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/aeration.schema.json",
+  "title": "Englib aeration certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "kla",
+    "saturation",
+    "uptake",
+    "minimum"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "aeration"
+    },
+    "kla": {
+      "$ref": "#/$defs/rat"
+    },
+    "saturation": {
+      "$ref": "#/$defs/rat"
+    },
+    "uptake": {
+      "$ref": "#/$defs/rat"
+    },
+    "minimum": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

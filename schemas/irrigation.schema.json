@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/irrigation.schema.json",
+  "title": "Englib irrigation certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "kc",
+    "et0",
+    "rain",
+    "efficiency",
+    "applied"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "irrigation"
+    },
+    "kc": {
+      "$ref": "#/$defs/rat"
+    },
+    "et0": {
+      "$ref": "#/$defs/rat"
+    },
+    "rain": {
+      "$ref": "#/$defs/rat"
+    },
+    "efficiency": {
+      "$ref": "#/$defs/rat"
+    },
+    "applied": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

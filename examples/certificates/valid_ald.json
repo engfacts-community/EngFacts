@@ -1,0 +1,12 @@
+{
+ "kind": "ald",
+ "target": {
+  "num": 10,
+  "den": 1
+ },
+ "growth": {
+  "num": 1,
+  "den": 10
+ },
+ "cycles": 100
+}

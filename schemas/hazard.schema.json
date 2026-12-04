@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/hazard.schema.json",
+  "title": "Englib hazard certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "conc",
+    "rfd",
+    "intake",
+    "frequency",
+    "duration",
+    "bodyWeight",
+    "averaging"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "hazard"
+    },
+    "conc": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "rfd": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "intake": {
+      "$ref": "#/$defs/rat"
+    },
+    "frequency": {
+      "$ref": "#/$defs/rat"
+    },
+    "duration": {
+      "$ref": "#/$defs/rat"
+    },
+    "bodyWeight": {
+      "$ref": "#/$defs/rat"
+    },
+    "averaging": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads sixty-nine kinds of certificates, distinguished by the `kind` field:
+Englib reads seventy-six kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -66,6 +66,13 @@ Englib reads sixty-nine kinds of certificates, distinguished by the `kind` field
 | `"retaining-wall"` | a gravity retaining wall neither slides nor tips over | [Retaining wall certificates](#retaining-wall-certificates) |
 | `"crack"` | a crack is too small to grow suddenly (fracture mechanics) | [Crack certificates](#crack-certificates) |
 | `"bearing"` | a rolling bearing survives its mix of loads | [Bearing certificates](#bearing-certificates) |
+| `"weight-balance"` | a loaded aircraft is within its mass and centre of gravity limits | [Weight and balance certificates](#weight-and-balance-certificates) |
+| `"hazard"` | the hazard index of several chemicals at a site is at most 1 | [Hazard certificates](#hazard-certificates) |
+| `"parcel-area"` | the area of a land parcel is exactly the one claimed | [Parcel area certificates](#parcel-area-certificates) |
+| `"ald"` | enough deposition cycles to reach a film thickness | [ALD certificates](#ald-certificates) |
+| `"irrigation"` | the water applied plus the rain covers the need of a crop | [Irrigation certificates](#irrigation-certificates) |
+| `"aeration"` | a tank supplies enough oxygen to its microbes | [Aeration certificates](#aeration-certificates) |
+| `"remediation"` | a decaying pollutant falls below a target by a given time | [Remediation certificates](#remediation-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
@@ -1150,6 +1157,55 @@ A `bearing` certificate gives `rating` (`C`), `exponent` (a whole number, 3 for 
 [`schemas/bearing.schema.json`](../schemas/bearing.schema.json).
 
 **What it proves**: the share of the rated life used by the whole duty is at most `maxDamage`, also for any smaller loads. The rated life is statistical: some bearings fail earlier.
+
+# Weight and balance certificates
+
+A `weight-balance` certificate gives one `mass` (kg) and one `arm` (m from the datum) per item, the `forward` and `aft` limits (m) and `maxMass` (kg). Schema:
+[`schemas/weight-balance.schema.json`](../schemas/weight-balance.schema.json).
+
+**What it proves**: the total mass is at most `maxMass` and the centre of gravity lies between the limits.
+
+# Hazard certificates
+
+A `hazard` certificate gives one `conc` and one `rfd` (reference dose) per chemical, and the exposure: `intake`, `frequency`, `duration`, `bodyWeight`, `averaging`. Schema:
+[`schemas/hazard.schema.json`](../schemas/hazard.schema.json).
+
+**What it proves**: the sum of the hazard quotients is at most 1, also for any lower concentrations. It screens a site; it does not prove that the site is safe.
+
+# Parcel area certificates
+
+A `parcel-area` certificate gives the corners `x`, `y` (m, in order around the parcel) and the `area` claimed (m²). Schema:
+[`schemas/parcel-area.schema.json`](../schemas/parcel-area.schema.json).
+
+**What it proves**: the area is exactly half the shoelace sum, wherever the origin of the grid is.
+
+# ALD certificates
+
+An `ald` certificate gives `target` (nm), `growth` (nm per cycle) and `cycles`. Schema:
+[`schemas/ald.schema.json`](../schemas/ald.schema.json).
+
+**What it proves**: the film is at least the target, and the recipe uses at least the fewest cycles that work.
+
+# Irrigation certificates
+
+An `irrigation` certificate gives `kc`, `et0` (mm), `rain` (mm, effective), `efficiency` (0 to 1) and `applied` (mm). Schema:
+[`schemas/irrigation.schema.json`](../schemas/irrigation.schema.json).
+
+**What it proves**: the water reaching the crop plus the rain covers its need; the water applied is at least the gross need.
+
+# Aeration certificates
+
+An `aeration` certificate gives `kla` (1/h), `saturation` (mg/L), `uptake` (mg/(L h)) and `minimum` (mg/L). Schema:
+[`schemas/aeration.schema.json`](../schemas/aeration.schema.json).
+
+**What it proves**: the steady oxygen level is at least the minimum, also for any lower demand. When it fails, the checker gives the `kLa` needed.
+
+# Remediation certificates
+
+A `remediation` certificate gives `start` and `target` levels (same unit), `rate` (1/day) and `time` (days). Schema:
+[`schemas/remediation.schema.json`](../schemas/remediation.schema.json).
+
+**What it proves**: at that time, and at any later time, `start e^(-rate time) ≤ target`. The logarithm is bounded exactly, so no floating point is used.
 
 # Bill certificates
 

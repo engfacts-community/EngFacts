@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/remediation.schema.json",
+  "title": "Englib remediation certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "start",
+    "target",
+    "rate",
+    "time"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "remediation"
+    },
+    "start": {
+      "$ref": "#/$defs/rat"
+    },
+    "target": {
+      "$ref": "#/$defs/rat"
+    },
+    "rate": {
+      "$ref": "#/$defs/rat"
+    },
+    "time": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

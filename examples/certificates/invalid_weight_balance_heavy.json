@@ -1,0 +1,51 @@
+{
+ "kind": "weight-balance",
+ "mass": [
+  {
+   "num": 600,
+   "den": 1
+  },
+  {
+   "num": 160,
+   "den": 1
+  },
+  {
+   "num": 100,
+   "den": 1
+  },
+  {
+   "num": 150,
+   "den": 1
+  }
+ ],
+ "arm": [
+  {
+   "num": 11,
+   "den": 5
+  },
+  {
+   "num": 2,
+   "den": 1
+  },
+  {
+   "num": 12,
+   "den": 5
+  },
+  {
+   "num": 16,
+   "den": 5
+  }
+ ],
+ "forward": {
+  "num": 21,
+  "den": 10
+ },
+ "aft": {
+  "num": 12,
+  "den": 5
+ },
+ "maxMass": {
+  "num": 1000,
+  "den": 1
+ }
+}

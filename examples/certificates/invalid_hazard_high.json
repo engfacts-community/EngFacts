@@ -1,0 +1,43 @@
+{
+ "kind": "hazard",
+ "conc": [
+  {
+   "num": 100,
+   "den": 1
+  },
+  {
+   "num": 20,
+   "den": 1
+  }
+ ],
+ "rfd": [
+  {
+   "num": 3,
+   "den": 1000
+  },
+  {
+   "num": 3,
+   "den": 10000
+  }
+ ],
+ "intake": {
+  "num": 1,
+  "den": 5000
+ },
+ "frequency": {
+  "num": 350,
+  "den": 1
+ },
+ "duration": {
+  "num": 6,
+  "den": 1
+ },
+ "bodyWeight": {
+  "num": 15,
+  "den": 1
+ },
+ "averaging": {
+  "num": 2190,
+  "den": 1
+ }
+}
