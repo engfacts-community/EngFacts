@@ -7,6 +7,10 @@ All notable changes to Englib are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- 24 more models fill the last empty fields: nanotechnology, biosensors, PCR, lighting, bank capital,
+  break-even, ore blending, molecular junctions and more. Every field of the classification now has a model.
+- 26 models in empty fields: weight and balance, tyres, stairs, ramps, resilience, OEE, yarn,
+  lithography, bioprinting, heart rate and more.
 - Certificate kinds `crack` (crack size), `bearing` (bearing life).
 - Certificate kinds `fibre` (fibre link budget), `joists` (joist deflection), `reverberation` (room reverberation), `vessel` (thin pressure vessel), `retaining-wall` (retaining wall).
 - Certificate kinds `cables` (voltage drop of each circuit), `pv-string` (solar string on the

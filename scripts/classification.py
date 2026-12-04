@@ -31,8 +31,10 @@ def render() -> str:
            "3. **field**: six digits, one for each model.", "",
            f"The names and codes come from {data['source']}", "",
            f"[Official page]({data['url']}). A model that fits several fields has the closest one.",
-           "", f"**{len(by_field)} of {total} fields have a model so far.** "
-           "The empty ones are ideas for your next contribution.", "",
+           "", (f"**All {total} fields have a model.** Fields with few models are good places for "
+                "your next contribution." if len(by_field) == total else
+                f"**{len(by_field)} of {total} fields have a model so far.** "
+                "The empty ones are ideas for your next contribution."), "",
            "| Group | Folder | Fields with a model | Models |", "|---|---|---|---|"]
     for code, g in groups.items():
         used = [c for c in g["fields"] if c in by_field]

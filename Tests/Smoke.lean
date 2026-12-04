@@ -1409,3 +1409,18 @@ example : Shoelace.twiceArea (n := 4) (![0, 1, 1, 0] : Fin 4 → ℚ) ![0, 0, 1,
 
 -- The guard opens while the motor runs: the next scan stops it.
 example : (Interlock.step ⟨true, true⟩ ⟨false, false, false⟩).running = false := rfl
+
+-- A 3 m floor-to-floor height with risers of at most 18 cm needs 17 risers.
+example : Stair.risers 3 (18 / 100) = 17 := by
+  unfold Stair.risers
+  rw [Nat.ceil_eq_iff (by norm_num)]
+  norm_num
+
+-- 40 % availability, 90 % performance, 95 % quality: OEE is 34.2 %.
+example : OEE.oee (4 / 10 : ℚ) (9 / 10) (95 / 100) = 342 / 1000 := by norm_num [OEE.oee]
+
+-- Fixed cost 12000, price 50, variable cost 20: break-even at 400 units.
+example : BreakEven.quantity (50 : ℚ) 20 12000 = 400 := by norm_num [BreakEven.quantity]
+
+-- 20 tex yarn is 180 denier.
+example : Yarn.denier (20 : ℚ) 1000 = 9 * Yarn.tex 20 1000 := Yarn.denier_eq _ _
