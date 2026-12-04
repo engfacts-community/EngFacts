@@ -1,0 +1,76 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "input": 0
+     },
+     {
+      "input": 1
+     }
+    ]
+   },
+   {
+    "op": "mul",
+    "args": [
+     {
+      "const": {
+       "num": 1000,
+       "den": 1
+      }
+     },
+     {
+      "input": 2
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "flow",
+   "lo": {
+    "num": 900,
+    "den": 1
+   },
+   "hi": {
+    "num": 1100,
+    "den": 1
+   }
+  },
+  {
+   "name": "BOD",
+   "lo": {
+    "num": 200,
+    "den": 1
+   },
+   "hi": {
+    "num": 250,
+    "den": 1
+   }
+  },
+  {
+   "name": "biomass",
+   "lo": {
+    "num": 2500,
+    "den": 1
+   },
+   "hi": {
+    "num": 4000,
+    "den": 1
+   }
+  }
+ ],
+ "low": {
+  "num": 1,
+  "den": 20
+ },
+ "high": {
+  "num": 1,
+  "den": 2
+ }
+}

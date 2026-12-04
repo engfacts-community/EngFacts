@@ -1,0 +1,64 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "const": {
+     "num": 1,
+     "den": 1
+    }
+   },
+   {
+    "op": "add",
+    "args": [
+     {
+      "const": {
+       "num": 1,
+       "den": 1
+      }
+     },
+     {
+      "op": "mul",
+      "args": [
+       {
+        "input": 0
+       },
+       {
+        "input": 1
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "Kp",
+   "lo": {
+    "num": 5,
+    "den": 1
+   },
+   "hi": {
+    "num": 10,
+    "den": 1
+   }
+  },
+  {
+   "name": "plant",
+   "lo": {
+    "num": 2,
+    "den": 1
+   },
+   "hi": {
+    "num": 5,
+    "den": 2
+   }
+  }
+ ],
+ "high": {
+  "num": 3,
+  "den": 50
+ }
+}

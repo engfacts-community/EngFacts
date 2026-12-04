@@ -1,0 +1,108 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "op": "mul",
+      "args": [
+       {
+        "op": "mul",
+        "args": [
+         {
+          "input": 0
+         },
+         {
+          "op": "div",
+          "args": [
+           {
+            "const": {
+             "num": 100,
+             "den": 1
+            }
+           },
+           {
+            "input": 1
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "input": 2
+       }
+      ]
+     },
+     {
+      "op": "pow",
+      "args": [
+       {
+        "input": 3
+       }
+      ],
+      "n": 2
+     }
+    ]
+   },
+   {
+    "const": {
+     "num": 2,
+     "den": 1
+    }
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "friction",
+   "lo": {
+    "num": 9,
+    "den": 500
+   },
+   "hi": {
+    "num": 11,
+    "den": 500
+   }
+  },
+  {
+   "name": "diameter",
+   "lo": {
+    "num": 99,
+    "den": 1000
+   },
+   "hi": {
+    "num": 101,
+    "den": 1000
+   }
+  },
+  {
+   "name": "density",
+   "lo": {
+    "num": 995,
+    "den": 1
+   },
+   "hi": {
+    "num": 1000,
+    "den": 1
+   }
+  },
+  {
+   "name": "speed",
+   "lo": {
+    "num": 9,
+    "den": 5
+   },
+   "hi": {
+    "num": 5,
+    "den": 2
+   }
+  }
+ ],
+ "high": {
+  "num": 50000,
+  "den": 1
+ }
+}

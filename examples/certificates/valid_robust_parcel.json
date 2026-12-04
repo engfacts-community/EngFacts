@@ -1,0 +1,46 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "mul",
+  "args": [
+   {
+    "input": 0
+   },
+   {
+    "input": 1
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "side a",
+   "lo": {
+    "num": 4999,
+    "den": 50
+   },
+   "hi": {
+    "num": 5001,
+    "den": 50
+   }
+  },
+  {
+   "name": "side b",
+   "lo": {
+    "num": 4999,
+    "den": 100
+   },
+   "hi": {
+    "num": 5001,
+    "den": 100
+   }
+  }
+ ],
+ "low": {
+  "num": 4997,
+  "den": 1
+ },
+ "high": {
+  "num": 5003,
+  "den": 1
+ }
+}

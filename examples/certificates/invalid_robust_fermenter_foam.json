@@ -1,0 +1,61 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "mul",
+  "args": [
+   {
+    "input": 0
+   },
+   {
+    "op": "sub",
+    "args": [
+     {
+      "input": 1
+     },
+     {
+      "input": 2
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "kLa",
+   "lo": {
+    "num": 3,
+    "den": 100
+   },
+   "hi": {
+    "num": 3,
+    "den": 50
+   }
+  },
+  {
+   "name": "saturation",
+   "lo": {
+    "num": 7,
+    "den": 1
+   },
+   "hi": {
+    "num": 15,
+    "den": 2
+   }
+  },
+  {
+   "name": "set point",
+   "lo": {
+    "num": 9,
+    "den": 5
+   },
+   "hi": {
+    "num": 11,
+    "den": 5
+   }
+  }
+ ],
+ "low": {
+  "num": 1,
+  "den": 5
+ }
+}

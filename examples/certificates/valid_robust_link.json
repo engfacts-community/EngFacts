@@ -1,0 +1,127 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "mul",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "op": "mul",
+      "args": [
+       {
+        "input": 0
+       },
+       {
+        "input": 1
+       }
+      ]
+     },
+     {
+      "input": 2
+     }
+    ]
+   },
+   {
+    "op": "pow",
+    "args": [
+     {
+      "op": "div",
+      "args": [
+       {
+        "const": {
+         "num": 1,
+         "den": 8
+        }
+       },
+       {
+        "op": "mul",
+        "args": [
+         {
+          "op": "mul",
+          "args": [
+           {
+            "const": {
+             "num": 4,
+             "den": 1
+            }
+           },
+           {
+            "input": 4
+           }
+          ]
+         },
+         {
+          "input": 3
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "n": 2
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "power",
+   "lo": {
+    "num": 9,
+    "den": 10
+   },
+   "hi": {
+    "num": 11,
+    "den": 10
+   }
+  },
+  {
+   "name": "gain tx",
+   "lo": {
+    "num": 10,
+    "den": 1
+   },
+   "hi": {
+    "num": 12,
+    "den": 1
+   }
+  },
+  {
+   "name": "gain rx",
+   "lo": {
+    "num": 10,
+    "den": 1
+   },
+   "hi": {
+    "num": 12,
+    "den": 1
+   }
+  },
+  {
+   "name": "distance",
+   "lo": {
+    "num": 900,
+    "den": 1
+   },
+   "hi": {
+    "num": 1000,
+    "den": 1
+   }
+  },
+  {
+   "name": "pi",
+   "lo": {
+    "num": 6283,
+    "den": 2000
+   },
+   "hi": {
+    "num": 3927,
+    "den": 1250
+   }
+  }
+ ],
+ "low": {
+  "num": 1,
+  "den": 100000000000
+ }
+}

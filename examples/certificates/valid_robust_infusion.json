@@ -1,0 +1,46 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "input": 0
+   },
+   {
+    "input": 1
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "rate",
+   "lo": {
+    "num": 40,
+    "den": 1
+   },
+   "hi": {
+    "num": 45,
+    "den": 1
+   }
+  },
+  {
+   "name": "clearance",
+   "lo": {
+    "num": 4,
+    "den": 1
+   },
+   "hi": {
+    "num": 6,
+    "den": 1
+   }
+  }
+ ],
+ "low": {
+  "num": 5,
+  "den": 1
+ },
+ "high": {
+  "num": 15,
+  "den": 1
+ }
+}

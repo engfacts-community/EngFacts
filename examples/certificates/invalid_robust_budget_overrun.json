@@ -1,0 +1,42 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "input": 0
+   },
+   {
+    "input": 1
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "budget",
+   "lo": {
+    "num": 1000000,
+    "den": 1
+   },
+   "hi": {
+    "num": 1000000,
+    "den": 1
+   }
+  },
+  {
+   "name": "CPI",
+   "lo": {
+    "num": 17,
+    "den": 20
+   },
+   "hi": {
+    "num": 21,
+    "den": 20
+   }
+  }
+ ],
+ "high": {
+  "num": 1100000,
+  "den": 1
+ }
+}

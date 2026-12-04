@@ -1,0 +1,84 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "sub",
+  "args": [
+   {
+    "input": 0
+   },
+   {
+    "op": "add",
+    "args": [
+     {
+      "op": "add",
+      "args": [
+       {
+        "input": 1
+       },
+       {
+        "input": 2
+       }
+      ]
+     },
+     {
+      "input": 3
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "housing",
+   "lo": {
+    "num": 50,
+    "den": 1
+   },
+   "hi": {
+    "num": 501,
+    "den": 10
+   }
+  },
+  {
+   "name": "part 1",
+   "lo": {
+    "num": 399,
+    "den": 20
+   },
+   "hi": {
+    "num": 20,
+    "den": 1
+   }
+  },
+  {
+   "name": "part 2",
+   "lo": {
+    "num": 299,
+    "den": 20
+   },
+   "hi": {
+    "num": 15,
+    "den": 1
+   }
+  },
+  {
+   "name": "part 3",
+   "lo": {
+    "num": 149,
+    "den": 10
+   },
+   "hi": {
+    "num": 299,
+    "den": 20
+   }
+  }
+ ],
+ "low": {
+  "num": 1,
+  "den": 20
+ },
+ "high": {
+  "num": 1,
+  "den": 2
+ }
+}

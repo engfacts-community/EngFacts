@@ -1,0 +1,80 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "sub",
+  "args": [
+   {
+    "op": "add",
+    "args": [
+     {
+      "input": 0
+     },
+     {
+      "op": "div",
+      "args": [
+       {
+        "input": 1
+       },
+       {
+        "input": 2
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "input": 3
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "KB",
+   "lo": {
+    "num": 9,
+    "den": 5
+   },
+   "hi": {
+    "num": 19,
+    "den": 10
+   }
+  },
+  {
+   "name": "inertia",
+   "lo": {
+    "num": 4000,
+    "den": 1
+   },
+   "hi": {
+    "num": 4200,
+    "den": 1
+   }
+  },
+  {
+   "name": "volume",
+   "lo": {
+    "num": 2400,
+    "den": 1
+   },
+   "hi": {
+    "num": 2500,
+    "den": 1
+   }
+  },
+  {
+   "name": "KG",
+   "lo": {
+    "num": 29,
+    "den": 10
+   },
+   "hi": {
+    "num": 16,
+    "den": 5
+   }
+  }
+ ],
+ "low": {
+  "num": 3,
+  "den": 20
+ }
+}

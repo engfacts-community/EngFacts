@@ -1,0 +1,75 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "sub",
+  "args": [
+   {
+    "const": {
+     "num": 1,
+     "den": 1
+    }
+   },
+   {
+    "op": "div",
+    "args": [
+     {
+      "const": {
+       "num": 1,
+       "den": 1
+      }
+     },
+     {
+      "op": "add",
+      "args": [
+       {
+        "const": {
+         "num": 1,
+         "den": 1
+        }
+       },
+       {
+        "op": "mul",
+        "args": [
+         {
+          "input": 0
+         },
+         {
+          "input": 1
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "rate",
+   "lo": {
+    "num": 2,
+    "den": 25
+   },
+   "hi": {
+    "num": 1,
+    "den": 10
+   }
+  },
+  {
+   "name": "residence",
+   "lo": {
+    "num": 40,
+    "den": 1
+   },
+   "hi": {
+    "num": 50,
+    "den": 1
+   }
+  }
+ ],
+ "low": {
+  "num": 3,
+  "den": 4
+ }
+}

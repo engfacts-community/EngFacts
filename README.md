@@ -935,6 +935,7 @@ Details: [docs/architecture.md](docs/architecture.md), [DISCLAIMER.md](DISCLAIME
 * [Beginner's guide](docs/beginners-guide.md): your first contribution, from zero
 * [Tutorial](docs/tutorial.md): first certificate, first theorem
 * [Certificate format](docs/certificate-format.md)
+* [Advanced checks by field](docs/advanced-checks.md)
 * [Architecture](docs/architecture.md) · [Roadmap](docs/roadmap.md)
 * [State of the art and related projects](docs/state-of-the-art.md)
 * [Examples](examples/README.md)

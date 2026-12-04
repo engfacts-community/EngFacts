@@ -1,0 +1,61 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "mul",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "input": 0
+     },
+     {
+      "input": 1
+     }
+    ]
+   },
+   {
+    "input": 2
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "ore",
+   "lo": {
+    "num": 9800,
+    "den": 1
+   },
+   "hi": {
+    "num": 10200,
+    "den": 1
+   }
+  },
+  {
+   "name": "grade",
+   "lo": {
+    "num": 1,
+    "den": 100
+   },
+   "hi": {
+    "num": 7,
+    "den": 500
+   }
+  },
+  {
+   "name": "recovery",
+   "lo": {
+    "num": 17,
+    "den": 20
+   },
+   "hi": {
+    "num": 9,
+    "den": 10
+   }
+  }
+ ],
+ "low": {
+  "num": 95,
+  "den": 1
+ }
+}

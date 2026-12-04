@@ -1,0 +1,91 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "input": 0
+     },
+     {
+      "input": 1
+     }
+    ]
+   },
+   {
+    "op": "mul",
+    "args": [
+     {
+      "op": "mul",
+      "args": [
+       {
+        "const": {
+         "num": 4,
+         "den": 1
+        }
+       },
+       {
+        "input": 2
+       }
+      ]
+     },
+     {
+      "input": 3
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "density",
+   "lo": {
+    "num": 8,
+    "den": 1
+   },
+   "hi": {
+    "num": 9,
+    "den": 1
+   }
+  },
+  {
+   "name": "diameter",
+   "lo": {
+    "num": 6,
+    "den": 1
+   },
+   "hi": {
+    "num": 6,
+    "den": 1
+   }
+  },
+  {
+   "name": "friction",
+   "lo": {
+    "num": 7,
+    "den": 20
+   },
+   "hi": {
+    "num": 9,
+    "den": 20
+   }
+  },
+  {
+   "name": "ratio",
+   "lo": {
+    "num": 9,
+    "den": 20
+   },
+   "hi": {
+    "num": 11,
+    "den": 20
+   }
+  }
+ ],
+ "high": {
+  "num": 90,
+  "den": 1
+ }
+}

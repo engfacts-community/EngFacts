@@ -1,0 +1,61 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "add",
+  "args": [
+   {
+    "input": 0
+   },
+   {
+    "op": "div",
+    "args": [
+     {
+      "input": 1
+     },
+     {
+      "input": 2
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "background",
+   "lo": {
+    "num": 1,
+    "den": 2
+   },
+   "hi": {
+    "num": 4,
+    "den": 5
+   }
+  },
+  {
+   "name": "load",
+   "lo": {
+    "num": 40,
+    "den": 1
+   },
+   "hi": {
+    "num": 50,
+    "den": 1
+   }
+  },
+  {
+   "name": "flow",
+   "lo": {
+    "num": 20,
+    "den": 1
+   },
+   "hi": {
+    "num": 25,
+    "den": 1
+   }
+  }
+ ],
+ "high": {
+  "num": 4,
+  "den": 1
+ }
+}
