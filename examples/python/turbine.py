@@ -25,7 +25,8 @@ def hp(power="95641", out_t="623.15", out_p=4):
 
 GOOD = {"turbine": hp()}
 BAD = {"turbine_power": hp(power="110000"), "turbine_wet": hp(out_t="520"),
-       "turbine_up": hp(out_p=20, out_t="900")}
+       "turbine_up": hp(out_p=20, out_t="900"),
+       "turbine_impossible": hp(power="152771", out_t="553.15")}
 
 
 def main() -> int:

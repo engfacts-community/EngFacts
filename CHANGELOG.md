@@ -53,6 +53,10 @@ All notable changes to Englib are documented here. The format follows
   with exact bounds although the saturation pressure is irrational (a proved Lipschitz bound of the
   formulas). Turbines with a wet outlet (`SteamBalance.WetTurbine`). Certificate kinds `wet-steam`
   and `wet-turbine`.
+- **Entropy and the second law** (`Core.SteamEntropy`, `Core.LogBounds`): entropy of water, steam
+  and wet steam with exact bounds (the logarithm in the steam formula is bounded by proved
+  rationals). The `turbine` and `wet-turbine` checks now also refuse a turbine whose steam would
+  lose entropy: such a machine cannot exist.
 - Certificate kinds `braking`, `route` and `risk`.
 - Second and third models in the thin groups: `Automotive.Electric` and `Cornering`,
   `Geomatic.Levelling` and `Satellite`, `Practice.Tolerance` and `Pareto`, `Nanotechnology.Box`,

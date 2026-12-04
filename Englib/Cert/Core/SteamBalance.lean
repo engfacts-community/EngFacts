@@ -5,7 +5,7 @@ Authors: Luca Dall'Olio
 -/
 import Englib.Cert.Core.Water
 import Englib.Cert.Core.WetSteam
-import Englib.Core.SteamBalance
+import Englib.Core.SteamEntropy
 
 /-!
 # Boiler and turbine certificates (JSON)
@@ -36,6 +36,8 @@ Units: MPa, K, kg/s, kW. The tolerance is relative.
 
 * `Cert.VerifiedBoiler.balance`, `Cert.VerifiedTurbine.balance`, `Cert.VerifiedWetTurbine.balance`:
   what is proved.
+* `Cert.VerifiedTurbine.entropy_le`, `Cert.VerifiedWetTurbine.entropy_le`: **the second law** holds:
+  a turbine that would lower the entropy of the steam is refused.
 
 ## Implementation notes
 
@@ -148,6 +150,18 @@ structure VerifiedTurbine where
   tol : ℚ
   /-- **Proof** of the check. -/
   ok : data.Check bi bo tol
+  /-- Hint for the logarithm at the inlet. -/
+  ki : ℤ
+  /-- Hint for the logarithm at the outlet. -/
+  ko : ℤ
+  /-- **Proof** of the second law. -/
+  law : data.SecondLaw ki ko 40
+
+/-- **The entropy of the steam does not fall**: the turbine is physically possible. -/
+theorem VerifiedTurbine.entropy_le (V : VerifiedTurbine) :
+    IF97.entropy2 V.data.inPressure V.data.inTemperature ≤
+      IF97.entropy2 V.data.outPressure V.data.outTemperature :=
+  V.law.le
 
 /-- **The power matches the steam flow**, with the enthalpies of IAPWS-IF97. -/
 theorem VerifiedTurbine.balance (V : VerifiedTurbine) :
@@ -165,12 +179,17 @@ def verifyTurbine (c : TurbineLit) : Except String VerifiedTurbine := do
   let tol := c.tolerance.toRat
   let bi := (fourthRoot U.inPressure 60).2
   let bo := (fourthRoot U.outPressure 60).2
-  if h : U.Check bi bo tol then pure ⟨U, bi, bo, tol, h⟩
+  let ki := LogBounds.choose U.inPressure
+  let ko := LogBounds.choose U.outPressure
+  if h : U.Check bi bo tol then
+    if hl : U.SecondLaw ki ko 40 then pure ⟨U, bi, bo, tol, h, ki, ko, hl⟩
+    else throw "second law: the entropy of the steam would fall (or is too close to call): \
+      no turbine can give this outlet without exchanging heat"
   else
     unless decide (IF97.Steam.Check U.inPressure U.inTemperature bi) do
       throw "inlet: not steam of region 2 of IAPWS-IF97"
     unless decide (IF97.Steam.Check U.outPressure U.outTemperature bo) do
-      throw "outlet: not steam of region 2 of IAPWS-IF97 (wet steam is not covered)"
+      throw "outlet: not steam of region 2 of IAPWS-IF97 (for wet steam, use the kind wet-turbine)"
     unless decide (U.outPressure < U.inPressure ∧ 0 ≤ U.flow ∧ 0 ≤ tol) do
       throw "data: the pressure must fall, the flow and tolerance must not be negative"
     throw s!"power: the steam gives {(U.flow * U.drop).floor} kW, not within the tolerance \
@@ -220,6 +239,20 @@ structure VerifiedWetTurbine where
   tol : ℚ
   /-- **Proof** of the check. -/
   ok : data.Check bi lo hi pc w tol
+  /-- Hints for the logarithms. -/
+  ki : ℤ
+  /-- Hints for the logarithms. -/
+  k1 : ℤ
+  /-- Hints for the logarithms. -/
+  k2 : ℤ
+  /-- **Proof** of the second law. -/
+  law : data.SecondLaw lo hi pc w ki k1 k2 40
+
+/-- **The entropy of the steam does not fall**: the turbine is physically possible. -/
+theorem VerifiedWetTurbine.entropy_le (V : VerifiedWetTurbine) :
+    IF97.entropy2 V.data.inPressure V.data.inTemperature ≤
+      IF97.wetEntropy V.data.outTemperature V.data.outDryness :=
+  V.law.le
 
 /-- **The power matches the steam flow**, with wet steam at the outlet. -/
 theorem VerifiedWetTurbine.balance (V : VerifiedWetTurbine) :
@@ -238,7 +271,14 @@ def verifyWetTurbine (c : WetTurbineLit) : Except String VerifiedWetTurbine := d
   let tol := c.tolerance.toRat
   let bi := (fourthRoot U.inPressure 60).2
   let (lo, hi, pc, w) := wetHints U.outTemperature
-  if h : U.Check bi lo hi pc w tol then pure ⟨U, bi, lo, hi, pc, w, tol, h⟩
+  let ki := LogBounds.choose U.inPressure
+  let k1 := LogBounds.choose (pc - w)
+  let k2 := LogBounds.choose (pc + w)
+  if h : U.Check bi lo hi pc w tol then
+    if hl : U.SecondLaw lo hi pc w ki k1 k2 40 then
+      pure ⟨U, bi, lo, hi, pc, w, tol, h, ki, k1, k2, hl⟩
+    else throw "second law: the entropy of the steam would fall (or is too close to call): \
+      no turbine can give this outlet without exchanging heat"
   else
     unless decide (IF97.Steam.Check U.inPressure U.inTemperature bi) do
       throw "inlet: not steam of region 2 of IAPWS-IF97"

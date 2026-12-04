@@ -1085,7 +1085,9 @@ and `tolerance`. Schemas: [`schemas/boiler.schema.json`](../schemas/boiler.schem
 
 **What it proves**: the water states are in range (liquid feed water in region 1, steam in region 2
 of IAPWS-IF97), and flow times enthalpy difference is within the tolerance of the heat or power.
-Wet steam (the last stages of a turbine) is refused. Heat losses are not modelled.
+A `turbine` must also pass the **second law**: the entropy of the steam may not fall (Englib
+bounds it exactly; see `Core.SteamEntropy`). Wet steam is handled by `wet-turbine`. Heat losses
+are not modelled.
 
 # Wet steam certificates
 
@@ -1099,7 +1101,8 @@ A `wet-steam` certificate gives `temperature` (K), `dryness` (share of steam by 
 **What it proves**: the enthalpy (or the power) agrees with IAPWS-IF97 within the tolerance. The
 saturation pressure is not a rational number; it is bounded between two rationals, and a proved
 Lipschitz bound turns that into exact bounds of the enthalpy (about 10⁻¹² kJ/kg wide). Covered from
-273.15 K to 623.15 K.
+273.15 K to 623.15 K. A `wet-turbine` must also pass the second law: the entropy of the steam
+may not fall.
 
 # Steam generator certificates
 

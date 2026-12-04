@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
 import Englib.Cert.Core.WetSteam
-import Englib.Core.SteamBalance
+import Englib.Core.SteamEntropy
 
 /-!
 # Tests of water and steam (IAPWS-IF97)
@@ -84,5 +84,24 @@ example : ¬ IF97.Liquid.Check 101 300 3 ∧ ¬ IF97.Liquid.Check 1 273 1 := by 
     decide (IF97.Wet.err (37315 / 100) 1 pc w ≤ 1 / 10 ^ 9) &&
     decide (|IF97.Wet.center (37315 / 100) 0 pc - 4191 / 10| ≤ 1 / 10) &&
     decide (|IF97.Wet.center (37315 / 100) 1 pc - 26756 / 10| ≤ 1 / 10)
+
+/-! ## Entropy, Tables 5 and 15 -/
+
+#guard close (IF97.rawEntropy1 3 300) (392294792 / 10 ^ 9)
+#guard close (IF97.rawEntropy1 80 300) (368563852 / 10 ^ 9)
+#guard close (IF97.rawEntropy1 3 500) (258041912 / 10 ^ 8)
+
+/-- The proved bounds of the steam entropy contain the value of the release and are narrower than
+`10⁻⁸`. -/
+def brackets (p T ref : ℚ) : Bool :=
+  let k := LogBounds.choose p
+  let lo := IF97.entropy2Lo p T k 40
+  let hi := IF97.entropy2Hi p T k 40
+  decide (LogBounds.Ok p k) && decide (lo ≤ ref * (1 + 6 / 10 ^ 9)) &&
+    decide (ref * (1 - 6 / 10 ^ 9) ≤ hi) && decide (hi - lo ≤ 1 / 10 ^ 8)
+
+#guard brackets (35 / 10000) 300 (852238967 / 10 ^ 8)
+#guard brackets (35 / 10000) 700 (101749996 / 10 ^ 7)
+#guard brackets 30 700 (517540298 / 10 ^ 8)
 
 end Englib

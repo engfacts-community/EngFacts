@@ -24,7 +24,8 @@ def lp(power="353728", x="0.8"):
 
 
 GOOD = {"wet_turbine": lp()}
-BAD = {"wet_turbine_power": lp(power="400000"), "wet_turbine_dry": lp(x="1")}
+BAD = {"wet_turbine_power": lp(power="400000"), "wet_turbine_dry": lp(x="1"),
+       "wet_turbine_impossible": lp(power="594328", x="0.6")}
 
 
 def main() -> int:

@@ -95,6 +95,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Core.Water` | water and steam (IAPWS-IF97, regions 1, 2, 4) | **values only with a proof that the point is in range**; exact saturation side |
 | `Core.SteamBalance` | energy balances of boilers and turbines | **heat matches the steam flow**, with water states proved in range |
 | `Core.WetSteam` | wet steam: boiling water, dry steam and their mix | **exact bounds** although the saturation pressure is irrational |
+| `Core.LogBounds` | exact bounds of logarithms | **`lo ≤ log q ≤ hi`** for any positive rational |
+| `Core.SteamEntropy` | entropy of water, steam and wet steam; second law for turbines | **a turbine that lowers the entropy is refused** |
 | `Core.Potential` | potential, ranking and Lyapunov functions on any step map | **amortised cost bound**, **ranking (iteration) bound**, geometric contraction |
 | `Core.Saturation` | saturation kinetics `a s / (K + s)` | bounds, monotonicity, half-saturation, inverse, double-reciprocal form |
 | `Core.QuadForm`, `Core.QuadForm.Deriv` | quadratic forms, exact positive-semidefiniteness certificates (`LDLᵀ`), derivatives along trajectories | transfer from `ℚ` to `ℝ` |
@@ -417,7 +419,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Finance.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-964 theorems in about 31,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+973 theorems in about 32,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages

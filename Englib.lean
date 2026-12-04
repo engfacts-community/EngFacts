@@ -125,6 +125,7 @@ import Englib.Core.Dynamics.StateSpace
 import Englib.Core.FlowNetwork
 import Englib.Core.Graph
 import Englib.Core.HeatCycle
+import Englib.Core.LogBounds
 import Englib.Core.Potential
 import Englib.Core.QuadForm
 import Englib.Core.QuadForm.Deriv
@@ -132,6 +133,7 @@ import Englib.Core.Redundancy
 import Englib.Core.Reliability
 import Englib.Core.Saturation
 import Englib.Core.SteamBalance
+import Englib.Core.SteamEntropy
 import Englib.Core.Uncertainty
 import Englib.Core.Units
 import Englib.Core.Validity

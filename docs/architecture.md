@@ -7,7 +7,7 @@ Module paths below are relative to `Englib/`; see
 
 ```
 Core (foundations)
-  Compliance (Init)   Units (Physlib)   Bounds   Graph (Init) ── FlowNetwork   Potential   Saturation   Reliability   Water (IAPWS-IF97) ── WetSteam ── SteamBalance
+  Compliance (Init)   Units (Physlib)   Bounds   Graph (Init) ── FlowNetwork   Potential   Saturation   Reliability   Water (IAPWS-IF97) ── WetSteam ── SteamBalance ── SteamEntropy (+ LogBounds)
   QuadForm ── QuadForm.Deriv
   Dynamics: StateSpace ── Stability ── Lyapunov.{Discrete, Continuous, Disturbance}
                 │                │                              │
