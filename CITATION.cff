@@ -8,8 +8,8 @@ authors:
   - given-names: Luca
     family-names: "Dall'Olio"
     affiliation: "Alter Ego Engineering"
-version: 0.5.0
-date-released: "2026-12-03"
+version: 0.6.0
+date-released: "2026-12-04"
 license: Apache-2.0
 repository-code: "https://github.com/englib-community/Englib"
 keywords:

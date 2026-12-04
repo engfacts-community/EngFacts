@@ -6,6 +6,59 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-04
+
+Every field of engineering in the ANZSRC 2020 classification (229 fields) now has at least one
+model. Each of the 24 groups has at least ten models and three certificate kinds. In all: 1460
+theorems (522 in 0.5.0) and 103 certificate kinds (25 in 0.5.0). **No independent engineer has
+reviewed the new models.**
+
+### Changed
+- The folders now follow ANZSRC 2020 instead of OECD FORD. 42 modules moved: change their
+  `import` lines. The names inside them are the same, and certificates for 0.5.0 still work.
+  - `Englib.Medical.Pharmacokinetics` → `Englib.Biomedical.Pharmacokinetics`
+  - `Englib.Cert.Economics.CashFlow` → `Englib.Cert.Finance.CashFlow`
+  - `Englib.Cert.Mechanical.Fluid.Pump` → `Englib.Cert.FluidThermal.Fluid.Pump`
+  - `Englib.Cert.Mechanical.Thermal.HeatExchanger` → `Englib.Cert.FluidThermal.Heat.HeatExchanger`
+  - `Englib.Cert.Mechanical.Nuclear.Containment` → `Englib.Cert.Resources.Nuclear.Containment`
+  - `Englib.Cert.Mechanical.Nuclear.CoreCooling` → `Englib.Cert.Resources.Nuclear.CoreCooling`
+  - `Englib.Cert.Mechanical.Nuclear.KEff` → `Englib.Cert.Resources.Nuclear.KEff`
+  - `Englib.Cert.Mechanical.Nuclear.PressureEquipment` → `Englib.Cert.Resources.Nuclear.PressureEquipment`
+  - `Englib.Cert.Mechanical.Nuclear.SteamGenerator` → `Englib.Cert.Resources.Nuclear.SteamGenerator`
+  - `Englib.Cert.Mechanical.Nuclear.Validation` → `Englib.Cert.Resources.Nuclear.Validation`
+  - `Englib.Cert.Mechanical.Nuclear.WorkerDose` → `Englib.Cert.Resources.Nuclear.WorkerDose`
+  - `Englib.Other.Food.ThermalProcessing` → `Englib.Chemical.Food.ThermalProcessing`
+  - `Englib.Environmental.Treatment` → `Englib.Chemical.WaterTreatment`
+  - `Englib.Electrical.Control.Delay` → `Englib.Control.Delay`
+  - `Englib.Electrical.Control.Feedback` → `Englib.Control.Feedback`
+  - `Englib.Mechanical.Thermal.HeatCycle` → `Englib.Core.HeatCycle`
+  - `Englib.Economics.DiscountedCashFlow` → `Englib.Finance.DiscountedCashFlow`
+  - `Englib.Mechanical.Fluid.Pipe` → `Englib.FluidThermal.Fluid.Pipe`
+  - `Englib.Mechanical.Fluid.Pump` → `Englib.FluidThermal.Fluid.Pump`
+  - `Englib.Mechanical.Thermal.HeatExchanger` → `Englib.FluidThermal.Heat.HeatExchanger`
+  - `Englib.Mechanical.Nuclear.Containment` → `Englib.Resources.Nuclear.Containment`
+  - `Englib.Mechanical.Nuclear.ContainmentTests` → `Englib.Resources.Nuclear.ContainmentTests`
+  - `Englib.Mechanical.Nuclear.CoreCooling` → `Englib.Resources.Nuclear.CoreCooling`
+  - `Englib.Mechanical.Nuclear.CoreDesign` → `Englib.Resources.Nuclear.CoreDesign`
+  - `Englib.Mechanical.Nuclear.CriticalitySafety` → `Englib.Resources.Nuclear.CriticalitySafety`
+  - `Englib.Mechanical.Nuclear.DecayHeat` → `Englib.Resources.Nuclear.DecayHeat`
+  - `Englib.Mechanical.Nuclear.DoseLimits` → `Englib.Resources.Nuclear.DoseLimits`
+  - `Englib.Mechanical.Nuclear.FuelRod` → `Englib.Resources.Nuclear.FuelRod`
+  - `Englib.Mechanical.Nuclear.FuelUse` → `Englib.Resources.Nuclear.FuelUse`
+  - `Englib.Mechanical.Nuclear.KEff` → `Englib.Resources.Nuclear.KEff`
+  - `Englib.Mechanical.Nuclear.LatticeBenchmarks` → `Englib.Resources.Nuclear.LatticeBenchmarks`
+  - `Englib.Mechanical.Nuclear.Multiplication` → `Englib.Resources.Nuclear.Multiplication`
+  - `Englib.Mechanical.Nuclear.Plant` → `Englib.Resources.Nuclear.Plant`
+  - `Englib.Mechanical.Nuclear.PointKinetics` → `Englib.Resources.Nuclear.PointKinetics`
+  - `Englib.Mechanical.Nuclear.PressureEquipment` → `Englib.Resources.Nuclear.PressureEquipment`
+  - `Englib.Mechanical.Nuclear.PublishedBenchmarks` → `Englib.Resources.Nuclear.PublishedBenchmarks`
+  - `Englib.Mechanical.Nuclear.RodBenchmarks` → `Englib.Resources.Nuclear.RodBenchmarks`
+  - `Englib.Mechanical.Nuclear.Shielding` → `Englib.Resources.Nuclear.Shielding`
+  - `Englib.Mechanical.Nuclear.SteamGenerator` → `Englib.Resources.Nuclear.SteamGenerator`
+  - `Englib.Mechanical.Nuclear.ThermalBenchmarks` → `Englib.Resources.Nuclear.ThermalBenchmarks`
+  - `Englib.Mechanical.Nuclear.Validation` → `Englib.Resources.Nuclear.Validation`
+  - `Englib.Mechanical.Nuclear.Xenon` → `Englib.Resources.Nuclear.Xenon`
+
 ### Added
 - Certificate kinds `sprayer` (sprayer application rate), `stall` (stall speed), `sterilization` (sterilization), `deadweight` (deadweight and cargo), `grade` (climbing a grade), `biogas` (biogas energy), `contour` (height by interpolation), `break-even` (break-even quantity), `scaffold` (oxygen in a tissue scaffold), `thermal-shock` (thermal shock), `motion-profile` (trapezoidal move), `divider` (voltage divider tolerance), `recycling` (recycling rate), `risk-reserve` (risk contingency), `landauer` (quantum conductance).
 - 17 models so that every group has at least ten: `OtherEngineering.Sprayer`, `Calibration`, `Packing`; `Aerospace.StallSpeed`, `Glide`; `IndustrialBiotech.Recovery`, `Sterilization`; `Maritime.Deadweight`, `Passage`; `Building.Ventilation`, `Egress`; `Automotive.Grade`; `Environmental.Recycling`; `EnvironmentalBiotech.Biogas`; `Geomatic.Scale`; `Practice.Contingency`; `Communications.Nyquist`.
@@ -435,7 +488,8 @@ with the API reference of every module, and producers in four languages.
 - Examples in Python (incl. Jupyter notebook), C++, Java and Rust.
 - Documentation, disclaimer, citation metadata and paper draft.
 
-[Unreleased]: https://github.com/englib-community/Englib/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/englib-community/Englib/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/englib-community/Englib/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/englib-community/Englib/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/englib-community/Englib/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/englib-community/Englib/compare/v0.2.0...v0.3.0

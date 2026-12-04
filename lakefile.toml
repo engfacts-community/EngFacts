@@ -1,5 +1,5 @@
 name = "englib"
-version = "0.5.0"
+version = "0.6.0"
 # Read by Reservoir (https://reservoir.lean-lang.org).
 description = "Machine-checked engineering models and proof-carrying certificate checkers"
 keywords = ["engineering", "formal-verification", "certificates", "control-theory",
