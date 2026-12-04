@@ -24,6 +24,8 @@ All notable changes to Englib are documented here. The format follows
   inputs in their ranges, with examples in eight fields.
 - `robust` formulas can use square roots, `exp` and `log`, and the proof covers every real input
   value. `Core.ExpBounds` gives exact fractions just below and above `exp` and `log`.
+- `robust` cuts the input ranges into smaller pieces when the first range is too wide (optional
+  `split`, default 12 levels, at most 4096 pieces), with a proof that this is sound.
 - `Core.Stability` (energy criterion; positive definiteness by an exact `LDLᵀ` factorisation) and
   the certificate kind `buckling`, which brackets the critical load factor.
 

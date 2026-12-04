@@ -1460,10 +1460,20 @@ A `combinations` certificate gives, for each check point, the `effects` of each 
 
 # Robust check certificates
 
-A `robust` certificate gives a `formula` (a tree of inputs, constants and `add`, `sub`, `mul`, `div`, `neg`, `pow`), the `inputs` with their ranges `lo`–`hi`, and the limits `low` and/or `high`. In Python, build the formula with `inp(i)` and the usual operators. Schema:
+A `robust` certificate gives:
+
+- a `formula`: a tree of inputs, numbers and the operations `add`, `sub`, `mul`, `div`, `neg`,
+  `pow`, `sqrt`, `exp` and `log`;
+- the `inputs`, each with its range `lo` to `hi`;
+- the limits `low`, `high` or both;
+- optionally `split`: how many times the checker may cut the ranges in half (default 12).
+
+In Python, build the formula with `inp(i)`, the usual operators, `sqrt`, `exp` and `log`. Schema:
 [`schemas/robust.schema.json`](../schemas/robust.schema.json).
 
-**What it proves**: an interval computed with exact fractions contains the formula for every choice of inputs, and it lies within the limits. If the interval is too wide, split the ranges and send one certificate per piece.
+**What it proves**: for every real value of the inputs in their ranges, the formula stays within
+the limits. The checker works out a range for the formula with exact fractions. If that range is
+too wide, it cuts the input ranges in half and checks each piece, up to 4096 pieces.
 
 # Potential network certificates
 

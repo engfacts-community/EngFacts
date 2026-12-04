@@ -501,7 +501,9 @@ def simpleKindsB (kind contents : String) :
   else if kind == "robust" then some <| do
     let V ← verifyRobustJson contents
     pure ("within-limits-for-all-inputs",
-      s!"  (formula in [{showDec V.I.lo 4}, {showDecUp V.I.hi 4}]; ",
+      s!"  ({match V.I with
+        | some I => s!"formula in [{showDec I.lo 4}, {showDecUp I.hi 4}] on the whole box"
+        | none => "checked piece by piece"}; ",
       ["the formula is the right model", "the input ranges cover the real values"])
   else if kind == "potential-network" then some <| do
     let V ← verifyPotentialNetworkJson contents

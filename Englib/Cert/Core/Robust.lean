@@ -21,9 +21,10 @@ dimension within its tolerance.
 A formula is `{"input": i}`, `{"const": q}`, `{"op": o, "args": [...]}` with `o` one of `add`,
 `sub`, `mul`, `div` (two arguments), `neg`, `sqrt`, `exp` or `log` (one), or
 `{"op": "pow", "args": [a], "n": k}`. `low`
-and `high` are optional; at least one is needed. The checker computes an interval for the formula
-with exact fractions. If it is too wide (an input appears several times), split the ranges and
-send one certificate per piece.
+and `high` are optional; at least one is needed. The checker computes a range for the formula
+with exact fractions. If that range is too wide (an input appears several times), the checker
+cuts the widest input range in two and checks each half, up to `split` times deep (default 12, so
+at most 4096 pieces).
 
 ## Main definitions
 
@@ -65,6 +66,8 @@ structure RobustLit where
   low : Option RatLit := none
   /-- Highest value allowed (optional). -/
   high : Option RatLit := none
+  /-- How many times the ranges may be cut in two (default 12). -/
+  split : Option Nat := none
   deriving FromJson, ToJson
 
 /-- Read a formula from its JSON tree (the result is checked by the proof, not trusted). -/
@@ -91,28 +94,30 @@ partial def parseFormula (j : Json) : Except String Formula := do
   | "pow" => return .pow (← arg 0) (← j.getObjValAs? Nat "n")
   | o => throw s!"formula: unknown operation {o}"
 
+/-- Largest splitting depth a certificate may ask for (`2²⁰` pieces at most, to bound the time). -/
+def maxSplit : ℕ := 20
+
 /-- A verified robust check. -/
 structure VerifiedRobust where
   /-- The formula. -/
   f : Formula
   /-- Ranges of the inputs. -/
   box : Array (Interval ℚ)
-  /-- Enclosure of the formula. -/
-  I : Interval ℚ
   /-- Lowest value allowed. -/
   low : Option ℚ
   /-- Highest value allowed. -/
   high : Option ℚ
-  /-- **Proof** that `I` encloses the formula. -/
-  hI : Formula.enclose box f = some I
-  /-- **Proof** of the limits. -/
-  ok : (∀ l ∈ low, l ≤ I.lo) ∧ ∀ u ∈ high, I.hi ≤ u
+  /-- Splitting depth used. -/
+  depth : ℕ
+  /-- Range of the formula on the whole box (for messages; `none` if not computable). -/
+  I : Option (Interval ℚ)
+  /-- **Proof** of the check. -/
+  ok : Formula.checkSplit f low high depth box = true
 
 /-- **For every real input in its range, the formula is within the limits.** -/
 theorem VerifiedRobust.holds (V : VerifiedRobust) {x : ℕ → ℝ} (hx : Formula.InBox V.box x) :
     (∀ l ∈ V.low, (l : ℝ) ≤ V.f.eval x) ∧ ∀ u ∈ V.high, V.f.eval x ≤ u :=
-  ⟨fun l hl => Formula.ge_of_enclose hx V.hI (V.ok.1 l hl),
-    fun u hu => Formula.le_of_enclose hx V.hI (V.ok.2 u hu)⟩
+  Formula.holds_of_checkSplit V.depth V.ok hx
 
 /-- Validate a raw `robust` certificate. -/
 def verifyRobust (c : RobustLit) : Except String VerifiedRobust := do
@@ -127,16 +132,20 @@ def verifyRobust (c : RobustLit) : Except String VerifiedRobust := do
   if let some l := c.low then checkVector "low" #[l] 1
   if let some u := c.high then checkVector "high" #[u] 1
   let box : Array (Interval ℚ) := c.inputs.map fun inp => ⟨inp.lo.toRat, inp.hi.toRat⟩
-  match hI : Formula.enclose box f with
-  | none => throw s!"formula: an input is missing, a divisor range contains 0, a square root {
-      ""}range goes below 0, or a logarithm range is not above 0"
-  | some I =>
-    if h : (∀ l ∈ low, l ≤ I.lo) ∧ ∀ u ∈ high, I.hi ≤ u then
-      pure ⟨f, box, I, low, high, hI, h⟩
-    else
-      let hint := "if this range is too wide, split the input ranges"
+  let depth := c.split.getD 12
+  if maxSplit < depth then throw s!"split: at most {maxSplit}"
+  let I := Formula.enclose box f
+  if h : Formula.checkSplit f low high depth box = true then
+    pure ⟨f, box, low, high, depth, I, h⟩
+  else
+    match I with
+    | none => throw s!"formula: an input is missing, a divisor range contains 0, a square root {
+        ""}range goes below 0, or a logarithm range is not above 0"
+    | some I =>
+      let tried := if depth = 0 then "cutting the input ranges was not allowed (split = 0)"
+        else s!"cutting the input ranges into up to {2 ^ depth} pieces did not help"
       throw s!"the formula ranges over [{showDec I.lo 6}, {showDecUp I.hi 6}], beyond the limits; {
-        hint}"
+        tried}"
 
 /-- Parse a JSON string and `verifyRobust` it. -/
 def verifyRobustJson (s : String) : Except String VerifiedRobust := do

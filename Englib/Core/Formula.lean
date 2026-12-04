@@ -28,12 +28,16 @@ and high value, a load between its bounds, a dimension within its tolerance).
 * `Formula.enclose box f`: an interval, or `none` when a divisor interval contains 0, a square
   root has a negative argument, a logarithm a non-positive one, or an input is missing.
 * `Formula.toR I`: the same interval seen in `ℝ`.
+* `Formula.checkSplit f low high d box`: checks the limits on the whole box, and if that fails,
+  cuts the widest range in two and checks both halves, up to `d` times deep.
 
 ## Main statements
 
 * `Formula.mem_enclose`: **every value lies in the enclosure**.
 * `Formula.le_of_enclose`, `Formula.ge_of_enclose`: so the bounds of the enclosure bound every
   value.
+* `Formula.holds_of_checkSplit`: **if every piece of a split passes, every value is within the
+  limits**.
 
 ## Implementation notes
 
@@ -334,6 +338,88 @@ theorem le_of_enclose {box : Array (Interval ℚ)} {x : ℕ → ℝ} (hx : InBox
 theorem ge_of_enclose {box : Array (Interval ℚ)} {x : ℕ → ℝ} (hx : InBox box x) {f : Formula}
     {I : Interval ℚ} (h : enclose box f = some I) {c : ℚ} (hc : c ≤ I.lo) : (c : ℝ) ≤ eval x f :=
   (by exact_mod_cast hc : (c : ℝ) ≤ I.lo).trans (mem_enclose hx f h).1
+
+/-- The value `v` is within the limits (`none` means no limit). -/
+def Holds (low high : Option ℚ) (v : ℝ) : Prop := (∀ l ∈ low, (l : ℝ) ≤ v) ∧ ∀ u ∈ high, v ≤ u
+
+/-- The range `I` is within the limits. -/
+def Within (low high : Option ℚ) (I : Interval ℚ) : Prop :=
+  (∀ l ∈ low, l ≤ I.lo) ∧ ∀ u ∈ high, I.hi ≤ u
+
+instance (low high : Option ℚ) (I : Interval ℚ) : Decidable (Within low high I) := by
+  unfold Within
+  infer_instance
+
+/-- The range of `f` on the box is within the limits. -/
+def encloseOk (f : Formula) (low high : Option ℚ) (box : Array (Interval ℚ)) : Bool :=
+  match enclose box f with
+  | some I => decide (Within low high I)
+  | none => false
+
+/-- The two halves of a range. -/
+def halves (I : Interval ℚ) : Interval ℚ × Interval ℚ :=
+  (⟨I.lo, (I.lo + I.hi) / 2⟩, ⟨(I.lo + I.hi) / 2, I.hi⟩)
+
+/-- The input with the widest range (a choice only; any choice is correct). -/
+def widest (box : Array (Interval ℚ)) : ℕ :=
+  ((List.range box.size).foldl (fun (best : ℕ × ℚ) i =>
+    let w := (box.getD i ⟨0, 0⟩).hi - (box.getD i ⟨0, 0⟩).lo
+    if best.2 < w then (i, w) else best) (0, -1)).1
+
+/-- Check the limits on the box; if that fails, split the widest range and check both halves,
+up to `d` levels deep (at most `2ᵈ` pieces). -/
+def checkSplit (f : Formula) (low high : Option ℚ) : ℕ → Array (Interval ℚ) → Bool
+  | 0, box => encloseOk f low high box
+  | d + 1, box =>
+    encloseOk f low high box ||
+      (if h : widest box < box.size then
+        checkSplit f low high d (box.set (widest box) (halves box[widest box]).1 h) &&
+          checkSplit f low high d (box.set (widest box) (halves box[widest box]).2 h)
+      else false)
+
+/-- A box check that passes bounds every value in the box. -/
+theorem holds_of_encloseOk {f : Formula} {low high : Option ℚ} {box : Array (Interval ℚ)}
+    (h : encloseOk f low high box = true) {x : ℕ → ℝ} (hx : InBox box x) :
+    Holds low high (eval x f) := by
+  unfold encloseOk at h
+  split at h
+  · rename_i I hI
+    have hw := of_decide_eq_true h
+    exact ⟨fun l hl => ge_of_enclose hx hI (hw.1 l hl), fun u hu => le_of_enclose hx hI (hw.2 u hu)⟩
+  · exact absurd h (by simp)
+
+/-- Changing one range to a range that still holds `x i` keeps `x` in the box. -/
+lemma inBox_set {box : Array (Interval ℚ)} {x : ℕ → ℝ} (hx : InBox box x) {i : ℕ}
+    (hi : i < box.size) {J : Interval ℚ} (hJ : Interval.Mem (x i) (toR J)) :
+    InBox (box.set i J hi) x := by
+  intro j hj
+  rw [Array.getElem_set]
+  split_ifs with hij
+  · subst hij
+    exact hJ
+  · exact hx j (by simpa using hj)
+
+/-- Each value of a range lies in one of its halves. -/
+lemma mem_halves {y : ℝ} {I : Interval ℚ} (hy : Interval.Mem y (toR I)) :
+    Interval.Mem y (toR (halves I).1) ∨ Interval.Mem y (toR (halves I).2) := by
+  rcases le_total y (((I.lo + I.hi) / 2 : ℚ) : ℝ) with h | h
+  · exact Or.inl ⟨hy.1, h⟩
+  · exact Or.inr ⟨h, hy.2⟩
+
+/-- **If every piece of a split passes, every value in the box is within the limits.** -/
+theorem holds_of_checkSplit {f : Formula} {low high : Option ℚ} :
+    ∀ (d : ℕ) {box : Array (Interval ℚ)}, checkSplit f low high d box = true →
+      ∀ {x : ℕ → ℝ}, InBox box x → Holds low high (eval x f)
+  | 0, box, h, x, hx => holds_of_encloseOk h hx
+  | d + 1, box, h, x, hx => by
+    simp only [checkSplit, Bool.or_eq_true] at h
+    rcases h with h | h
+    · exact holds_of_encloseOk h hx
+    · split_ifs at h with hw
+      · simp only [Bool.and_eq_true] at h
+        rcases mem_halves (hx _ hw) with hm | hm
+        · exact holds_of_checkSplit d h.1 (inBox_set hx hw hm)
+        · exact holds_of_checkSplit d h.2 (inBox_set hx hw hm)
 
 end Formula
 

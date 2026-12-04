@@ -36,6 +36,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Civil | Does the water pressure under a dam stay below its limit? | `potential-network` | [`network_seepage.py`](../examples/python/network_seepage.py) |
 | Communications | Does a radio link receive enough power for every distance and gain? | `robust` | [`robust_link.py`](../examples/python/robust_link.py) |
 | Control | Does a control loop keep its steady error small for every plant gain? | `robust` | [`robust_servo.py`](../examples/python/robust_servo.py) |
+| Electrical | Does a battery deliver no more power than a load can take, for every resistance? | `robust` | [`robust_split.py`](../examples/python/robust_split.py) |
 | Electrical | Does a resistor ladder stay within its current ratings? | `potential-network` | [`potential_network.py`](../examples/python/potential_network.py) |
 | Electronics | Does a voltage divider stay in the input range for every resistor tolerance? | `robust` | [`robust_divider.py`](../examples/python/robust_divider.py) |
 | Environmental | Is the noise of a machine low enough at the fence for every source level and distance? | `robust` | [`robust_noise.py`](../examples/python/robust_noise.py) |
@@ -66,7 +67,8 @@ Run one with `python3 examples/python/NAME.py`.
 ## Limits
 
 - `robust` can give a range wider than the true one when an input appears more than once in the
-  formula. The check stays safe, only less sharp; split the input ranges into pieces if needed.
+  formula. The checker then cuts the input ranges in half, again and again, up to 4096 pieces
+  (`split` sets this), and checks each piece. This is safe, but it can be slow for many inputs.
 - `robust` handles `+ − × ÷`, whole powers, square roots, `exp` and `log`. Trigonometry and
   tables are not supported yet.
 - `buckling` uses the energy criterion for loads that keep their direction. It says nothing

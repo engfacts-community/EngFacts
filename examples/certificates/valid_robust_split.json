@@ -1,0 +1,81 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "op": "pow",
+      "args": [
+       {
+        "input": 0
+       }
+      ],
+      "n": 2
+     },
+     {
+      "input": 2
+     }
+    ]
+   },
+   {
+    "op": "pow",
+    "args": [
+     {
+      "op": "add",
+      "args": [
+       {
+        "input": 1
+       },
+       {
+        "input": 2
+       }
+      ]
+     }
+    ],
+    "n": 2
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "battery",
+   "lo": {
+    "num": 119,
+    "den": 10
+   },
+   "hi": {
+    "num": 121,
+    "den": 10
+   }
+  },
+  {
+   "name": "internal",
+   "lo": {
+    "num": 9,
+    "den": 10
+   },
+   "hi": {
+    "num": 11,
+    "den": 10
+   }
+  },
+  {
+   "name": "load",
+   "lo": {
+    "num": 7,
+    "den": 2
+   },
+   "hi": {
+    "num": 9,
+    "den": 2
+   }
+  }
+ ],
+ "high": {
+  "num": 28,
+  "den": 1
+ }
+}
