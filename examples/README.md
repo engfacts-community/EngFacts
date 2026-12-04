@@ -283,7 +283,7 @@ each, and wrong variants, refused. All data are invented.
 
 ## Cars, routes, risk
 
-`python/braking.py`, `route.py`, `risk.py`, `bill.py`, `water.py`, `boiler.py` and `turbine.py`: one accepted file each, and wrong variants, refused.
+`python/braking.py`, `route.py`, `risk.py`, `bill.py`, `water.py`, `boiler.py`, `turbine.py`, `wet_steam.py` and `wet_turbine.py`: one accepted file each, and wrong variants, refused.
 All data are invented.
 
 ## Steam generator, containment and pressure equipment (nuclear)

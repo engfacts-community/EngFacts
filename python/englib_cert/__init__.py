@@ -34,6 +34,8 @@ kind                      producer
 ``bill``                  ``bill_certificate``
 ``boiler``                ``boiler_certificate``
 ``turbine``               ``turbine_certificate``
+``wet-steam``             ``wet_steam_certificate``
+``wet-turbine``           ``wet_turbine_certificate``
 ``water``                 ``water_certificate``
 ``braking``               ``braking_certificate``
 ``route``                 ``route_certificate``
@@ -1630,6 +1632,22 @@ def turbine_certificate(*, in_pressure, in_temperature, out_pressure, out_temper
             "outPressure": out_pressure, "outTemperature": out_temperature, "flow": flow,
             "power": power, "tolerance": tolerance}
     return {"kind": "turbine", **{k: _rat(Fraction(x)) for k, x in data.items()}}
+
+
+def wet_steam_certificate(*, temperature, dryness, enthalpy, tolerance) -> dict:
+    """A ``wet-steam`` certificate: K, dryness from 0 to 1, kJ/kg, absolute tolerance in kJ/kg."""
+    data = {"temperature": temperature, "dryness": dryness, "enthalpy": enthalpy,
+            "tolerance": tolerance}
+    return {"kind": "wet-steam", **{k: _rat(Fraction(x)) for k, x in data.items()}}
+
+
+def wet_turbine_certificate(*, in_pressure, in_temperature, out_temperature, out_dryness, flow,
+                            power, tolerance) -> dict:
+    """A ``wet-turbine`` certificate: MPa, K, dryness, kg/s, kW, relative tolerance."""
+    data = {"inPressure": in_pressure, "inTemperature": in_temperature,
+            "outTemperature": out_temperature, "outDryness": out_dryness, "flow": flow,
+            "power": power, "tolerance": tolerance}
+    return {"kind": "wet-turbine", **{k: _rat(Fraction(x)) for k, x in data.items()}}
 
 
 def water_certificate(phase: str, *, pressure, temperature, enthalpy, volume,

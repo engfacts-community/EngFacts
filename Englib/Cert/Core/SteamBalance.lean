@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
 import Englib.Cert.Core.Water
+import Englib.Cert.Core.WetSteam
 import Englib.Core.SteamBalance
 
 /-!
@@ -18,6 +19,8 @@ expanding between two states gives a shaft power.
   "steamTemperature": {}, "flow": {}, "heat": {}, "tolerance": {} }
 { "kind": "turbine", "inPressure": {}, "inTemperature": {}, "outPressure": {},
   "outTemperature": {}, "flow": {}, "power": {}, "tolerance": {} }
+{ "kind": "wet-turbine", "inPressure": {}, "inTemperature": {}, "outTemperature": {},
+  "outDryness": {}, "flow": {}, "power": {}, "tolerance": {} }
 ```
 
 Units: MPa, K, kg/s, kW. The tolerance is relative.
@@ -26,10 +29,13 @@ Units: MPa, K, kg/s, kW. The tolerance is relative.
 
 * `Cert.BoilerLit`, `Cert.VerifiedBoiler`, `Cert.verifyBoilerJson`.
 * `Cert.TurbineLit`, `Cert.VerifiedTurbine`, `Cert.verifyTurbineJson`.
+* `Cert.WetTurbineLit`, `Cert.VerifiedWetTurbine`, `Cert.verifyWetTurbineJson`: wet steam at the
+  outlet.
 
 ## Main statements
 
-* `Cert.VerifiedBoiler.balance`, `Cert.VerifiedTurbine.balance`: what is proved.
+* `Cert.VerifiedBoiler.balance`, `Cert.VerifiedTurbine.balance`, `Cert.VerifiedWetTurbine.balance`:
+  what is proved.
 
 ## Implementation notes
 
@@ -175,5 +181,79 @@ def verifyTurbineJson (s : String) : Except String VerifiedTurbine := do
   let j ← Json.parse s
   let c ← fromJson? (α := TurbineLit) j
   verifyTurbine c
+
+/-- Raw (untrusted) wet turbine certificate. -/
+structure WetTurbineLit where
+  /-- Must be `"wet-turbine"`. -/
+  kind : String
+  /-- Inlet pressure, MPa. -/
+  inPressure : RatLit
+  /-- Inlet temperature, K. -/
+  inTemperature : RatLit
+  /-- Outlet temperature, K (wet steam). -/
+  outTemperature : RatLit
+  /-- Outlet dryness, from 0 to 1. -/
+  outDryness : RatLit
+  /-- Steam flow, kg/s. -/
+  flow : RatLit
+  /-- Shaft power, kW. -/
+  power : RatLit
+  /-- Relative tolerance. -/
+  tolerance : RatLit
+  deriving FromJson, ToJson, Repr
+
+/-- A verified wet turbine certificate. -/
+structure VerifiedWetTurbine where
+  /-- The turbine. -/
+  data : SteamBalance.WetTurbine
+  /-- Hint for the inlet. -/
+  bi : ℚ
+  /-- Hints for the outlet. -/
+  lo : ℚ
+  /-- Hints for the outlet. -/
+  hi : ℚ
+  /-- Hints for the outlet. -/
+  pc : ℚ
+  /-- Hints for the outlet. -/
+  w : ℚ
+  /-- Relative tolerance. -/
+  tol : ℚ
+  /-- **Proof** of the check. -/
+  ok : data.Check bi lo hi pc w tol
+
+/-- **The power matches the steam flow**, with wet steam at the outlet. -/
+theorem VerifiedWetTurbine.balance (V : VerifiedWetTurbine) :
+    |(V.data.flow : ℝ) * (IF97.enthalpy2 _ _ V.ok.inlet -
+      IF97.wetEnthalpy V.data.outTemperature V.data.outDryness) - V.data.power| ≤
+      V.tol * V.data.power :=
+  V.ok.balance
+
+/-- Validate a raw `wet-turbine` certificate. -/
+def verifyWetTurbine (c : WetTurbineLit) : Except String VerifiedWetTurbine := do
+  unless c.kind = "wet-turbine" do throw s!"kind: expected \"wet-turbine\", got \"{c.kind}\""
+  checkVector "data" #[c.inPressure, c.inTemperature, c.outTemperature, c.outDryness, c.flow,
+    c.power, c.tolerance] 7
+  let U : SteamBalance.WetTurbine := ⟨c.inPressure.toRat, c.inTemperature.toRat,
+    c.outTemperature.toRat, c.outDryness.toRat, c.flow.toRat, c.power.toRat⟩
+  let tol := c.tolerance.toRat
+  let bi := (fourthRoot U.inPressure 60).2
+  let (lo, hi, pc, w) := wetHints U.outTemperature
+  if h : U.Check bi lo hi pc w tol then pure ⟨U, bi, lo, hi, pc, w, tol, h⟩
+  else
+    unless decide (IF97.Steam.Check U.inPressure U.inTemperature bi) do
+      throw "inlet: not steam of region 2 of IAPWS-IF97"
+    unless decide (IF97.Wet.Box U.outTemperature U.outDryness lo hi pc w) do
+      throw "outlet: wet steam needs 273.15 K to 623.15 K and a dryness from 0 to 1"
+    unless decide (pc + w < U.inPressure ∧ 0 ≤ U.flow ∧ 0 ≤ tol) do
+      throw "data: the pressure must fall, the flow and tolerance must not be negative"
+    let e := IF97.Wet.center U.outTemperature U.outDryness pc
+    throw s!"power: the steam gives about {(U.powerAt e).floor} kW, not within the tolerance \
+      of {U.power}"
+
+/-- Parse a JSON string and `verifyWetTurbine` it. -/
+def verifyWetTurbineJson (s : String) : Except String VerifiedWetTurbine := do
+  let j ← Json.parse s
+  let c ← fromJson? (α := WetTurbineLit) j
+  verifyWetTurbine c
 
 end Englib.Cert

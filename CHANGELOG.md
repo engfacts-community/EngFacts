@@ -49,6 +49,10 @@ All notable changes to Englib are documented here. The format follows
 - **Energy balances with real water values** (`Core.SteamBalance`): boilers and turbines, with
   water states proved in range; the nuclear steam generator gets `steamFlowWater` and
   `SteamGenerator.covers`. Certificate kinds `boiler` and `turbine`.
+- **Wet steam** (`Core.WetSteam`): boiling water, dry steam and their mix on the saturation line,
+  with exact bounds although the saturation pressure is irrational (a proved Lipschitz bound of the
+  formulas). Turbines with a wet outlet (`SteamBalance.WetTurbine`). Certificate kinds `wet-steam`
+  and `wet-turbine`.
 - Certificate kinds `braking`, `route` and `risk`.
 - Second and third models in the thin groups: `Automotive.Electric` and `Cornering`,
   `Geomatic.Levelling` and `Satellite`, `Practice.Tolerance` and `Pareto`, `Nanotechnology.Box`,

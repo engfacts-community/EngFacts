@@ -3,7 +3,7 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Water
+import Englib.Core.WetSteam
 
 /-!
 # Energy balances with water and steam
@@ -17,6 +17,8 @@ feed water in region 1, steam in region 2.
 * `SteamBalance.Boiler`, `SteamBalance.Boiler.Check`: feed water heated into steam by a heat power.
 * `SteamBalance.Turbine`, `SteamBalance.Turbine.Check`: steam expanded from a high to a low
   pressure, giving a power.
+* `SteamBalance.WetTurbine`, `SteamBalance.WetTurbine.Check`: the same, with wet steam at the
+  outlet (the last stages of most turbines).
 
 ## Main statements
 
@@ -25,12 +27,13 @@ feed water in region 1, steam in region 2.
 * `SteamBalance.Boiler.Check.flow_le`: largest steam flow for this heat.
 * `SteamBalance.Turbine.Check.balance`, `SteamBalance.Turbine.Check.power_bounds`: the same for a
   turbine.
+* `SteamBalance.WetTurbine.Check.balance`: the same with wet steam at the outlet.
 
 ## Implementation notes
 
 Units: MPa, K, kg/s, kW (kJ/kg times kg/s). Steady state; no heat lost to the surroundings and no
-change of speed or height of the water. Steam that is still wet (a mix of water and steam) is not in
-region 2 and is refused: the last stages of a turbine are not covered.
+change of speed or height of the water. Wet steam (a mix of water and steam) is handled by
+`WetTurbine`, from 273.15 K to 623.15 K (`Core.WetSteam`).
 
 ## Tags
 
@@ -164,6 +167,76 @@ theorem Check.power_bounds (h : U.Check bi bo tol) :
   constructor <;> linarith [this.1, this.2]
 
 end Turbine
+
+/-- A turbine whose outlet is wet steam at the temperature `outTemperature` with the dryness
+`outDryness`; its pressure is the saturation pressure. -/
+structure WetTurbine where
+  /-- Inlet pressure, MPa. -/
+  inPressure : ℚ
+  /-- Inlet temperature, K. -/
+  inTemperature : ℚ
+  /-- Outlet temperature, K (on the saturation line). -/
+  outTemperature : ℚ
+  /-- Outlet dryness (share of steam by mass). -/
+  outDryness : ℚ
+  /-- Steam flow, kg/s. -/
+  flow : ℚ
+  /-- Power given to the shaft, kW. -/
+  power : ℚ
+
+namespace WetTurbine
+
+variable (U : WetTurbine)
+
+/-- Power that the steam gives if the outlet enthalpy is `h`. -/
+def powerAt (h : ℚ) : ℚ := U.flow * (rawEnthalpy2 U.inPressure U.inTemperature - h)
+
+/-- **Exact check**: the inlet is steam of region 2; the outlet is wet steam bounded by
+`Wet.Box` (hints `lo`, `hi`, `pc`, `w`), at a lower pressure; the power matches at both ends of
+the bounds. -/
+def Check (bi lo hi pc w tol : ℚ) : Prop :=
+  Steam.Check U.inPressure U.inTemperature bi ∧
+    Wet.Box U.outTemperature U.outDryness lo hi pc w ∧ pc + w < U.inPressure ∧ 0 ≤ U.flow ∧
+    0 ≤ tol ∧
+    |U.powerAt (Wet.center U.outTemperature U.outDryness pc -
+      Wet.err U.outTemperature U.outDryness pc w) - U.power| ≤ tol * U.power ∧
+    |U.powerAt (Wet.center U.outTemperature U.outDryness pc +
+      Wet.err U.outTemperature U.outDryness pc w) - U.power| ≤ tol * U.power
+
+instance decidableCheck (bi lo hi pc w tol : ℚ) : Decidable (U.Check bi lo hi pc w tol) := by
+  unfold Check; infer_instance
+
+variable {U} {bi lo hi pc w tol : ℚ}
+
+/-- The inlet is steam of region 2. -/
+theorem Check.inlet (h : U.Check bi lo hi pc w tol) : Steam U.inPressure U.inTemperature :=
+  h.1.valid
+
+/-- **The power matches the steam flow**, with the inlet enthalpy of IAPWS-IF97 and the wet steam
+enthalpy at the outlet. -/
+theorem Check.balance (h : U.Check bi lo hi pc w tol) :
+    |(U.flow : ℝ) * (enthalpy2 _ _ h.inlet - wetEnthalpy U.outTemperature U.outDryness) - U.power| ≤
+      tol * U.power := by
+  obtain ⟨-, hb, -, hf, -, h1, h2⟩ := h
+  have hw := hb.abs_sub_le
+  unfold powerAt at h1 h2
+  rw [enthalpy2]
+  generalize Wet.center U.outTemperature U.outDryness pc = c at h1 h2 hw
+  generalize Wet.err U.outTemperature U.outDryness pc w = e at h1 h2 hw
+  generalize rawEnthalpy2 U.inPressure U.inTemperature = H at h1 h2 ⊢
+  generalize wetEnthalpy U.outTemperature U.outDryness = y at hw ⊢
+  have r1 : |(U.flow : ℝ) * (H - (c - e)) - U.power| ≤ tol * U.power := by exact_mod_cast h1
+  have r2 : |(U.flow : ℝ) * (H - (c + e)) - U.power| ≤ tol * U.power := by exact_mod_cast h2
+  have hf' : (0 : ℝ) ≤ U.flow := by exact_mod_cast hf
+  have hy := abs_le.mp hw
+  have g1 := abs_le.mp r1
+  have g2 := abs_le.mp r2
+  have m1 := mul_le_mul_of_nonneg_left (show (c : ℝ) - e ≤ y by linarith [hy.1]) hf'
+  have m2 := mul_le_mul_of_nonneg_left (show y ≤ (c : ℝ) + e by linarith [hy.2]) hf'
+  rw [abs_le]
+  constructor <;> nlinarith
+
+end WetTurbine
 
 end SteamBalance
 

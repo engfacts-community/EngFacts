@@ -26,6 +26,7 @@ import Englib.Cert.Core.Dynamics.Lyapunov
 import Englib.Cert.Core.SteamBalance
 import Englib.Cert.Core.Uncertainty
 import Englib.Cert.Core.Water
+import Englib.Cert.Core.WetSteam
 import Englib.Cert.Electrical.Circuits.Network
 import Englib.Cert.Electrical.Power.ACGrid
 import Englib.Cert.Electrical.Power.DCPowerFlow
@@ -79,7 +80,8 @@ Twenty certificate kinds are recognised by the `kind` field:
 `drift`, `footing`, `heat-loss`, `flash`, `storage`, `tolerance`,
 `concrete-section`, `schedule`, `floating`, `cable`, `storeys`, `logic`, `amplifier`, `queue`,
 `sampling`, `dosing`, `ac-grid`, `spring`, `joint-group`, `pid`,
-`chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`, `water`, `boiler`, `turbine`,
+`chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`, `water`, `boiler`,
+`turbine`, `wet-steam`, `wet-turbine`,
 `heat-exchanger` and `worker-dose` (see `Englib/Cert/Mechanical/`),
 `fatigue` (see `Englib/Cert/Materials/`), `circuit` (see `Englib/Cert/Electrical/`),
 `beam` and `frame` (see `Englib/Cert/Civil/`), and `cash-flow` (see
@@ -666,6 +668,28 @@ def main (args : List String) : IO UInt32 := do
         report true [("kind", kind), ("verdict", "power-balance"),
             ("evidenceNeeded", toJson evidence)]
           (s!"  ({V.data.flow} kg/s, {V.data.power} kW; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "wet-steam" then
+      match verifyWetSteamJson contents with
+      | .ok V =>
+        let evidence := ["the measured temperature and dryness"]
+        report true [("kind", kind), ("verdict", "iapws-if97"),
+            ("evidenceNeeded", toJson evidence)]
+          (s!"  (wet steam at {V.T} K, dryness {V.x}; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "wet-turbine" then
+      match verifyWetTurbineJson contents with
+      | .ok V =>
+        let evidence := ["measured pressures, temperatures, flow, outlet dryness"]
+        report true [("kind", kind), ("verdict", "power-balance"),
+            ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.data.flow} kg/s, {V.data.power} kW, wet outlet; " ++
             s!"evidence still needed: {evidence})")
       | .error e =>
         failed := true

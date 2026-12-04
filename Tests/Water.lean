@@ -3,6 +3,7 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
+import Englib.Cert.Core.WetSteam
 import Englib.Core.SteamBalance
 
 /-!
@@ -71,5 +72,17 @@ example : ¬ IF97.Liquid.Check 101 300 3 ∧ ¬ IF97.Liquid.Check 1 273 1 := by 
   55286 / 100, 1000000⟩ (162 / 100) (163 / 100) (1 / 1000))
 #guard !decide (SteamBalance.Boiler.Check ⟨69 / 10, 50315 / 100, 69 / 10, 56315 / 100,
   600, 1000000⟩ (162 / 100) (163 / 100) (1 / 1000))
+
+/-! ## Wet steam -/
+
+-- At 100 °C (373.15 K) the saturation pressure is bounded within 10⁻¹² MPa, the bounds of the
+-- wet steam enthalpy are narrower than 10⁻⁹ kJ/kg, and the centre is the usual table value
+-- (about 419.1 kJ/kg for boiling water, 2675.6 kJ/kg for dry steam).
+#guard
+  let (lo, hi, pc, w) := Cert.wetHints (37315 / 100)
+  decide (IF97.Wet.Box (37315 / 100) (1 / 2) lo hi pc w) &&
+    decide (IF97.Wet.err (37315 / 100) 1 pc w ≤ 1 / 10 ^ 9) &&
+    decide (|IF97.Wet.center (37315 / 100) 0 pc - 4191 / 10| ≤ 1 / 10) &&
+    decide (|IF97.Wet.center (37315 / 100) 1 pc - 26756 / 10| ≤ 1 / 10)
 
 end Englib

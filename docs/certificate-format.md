@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads fifty-six kinds of certificates, distinguished by the `kind` field:
+Englib reads fifty-eight kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -53,6 +53,8 @@ Englib reads fifty-six kinds of certificates, distinguished by the `kind` field:
 | `"water"` | a water or steam state agrees with IAPWS-IF97, inside its range | [Water certificates](#water-certificates) |
 | `"boiler"` | a heat power turns a steam flow of feed water into steam (IAPWS-IF97 values) | [Boiler and turbine certificates](#boiler-and-turbine-certificates) |
 | `"turbine"` | a steam flow through a turbine gives a shaft power (IAPWS-IF97 values) | [Boiler and turbine certificates](#boiler-and-turbine-certificates) |
+| `"wet-steam"` | the enthalpy of wet steam (IAPWS-IF97 on the saturation line) | [Wet steam certificates](#wet-steam-certificates) |
+| `"wet-turbine"` | a steam flow through a turbine with a wet outlet gives a shaft power | [Wet steam certificates](#wet-steam-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
@@ -1084,6 +1086,20 @@ and `tolerance`. Schemas: [`schemas/boiler.schema.json`](../schemas/boiler.schem
 **What it proves**: the water states are in range (liquid feed water in region 1, steam in region 2
 of IAPWS-IF97), and flow times enthalpy difference is within the tolerance of the heat or power.
 Wet steam (the last stages of a turbine) is refused. Heat losses are not modelled.
+
+# Wet steam certificates
+
+A `wet-steam` certificate gives `temperature` (K), `dryness` (share of steam by mass, 0 to 1),
+`enthalpy` (kJ/kg) and an absolute `tolerance` (kJ/kg). A `wet-turbine` certificate gives
+`inPressure`, `inTemperature`, `outTemperature`, `outDryness`, `flow`, `power` and a relative
+`tolerance`. Schemas: [`schemas/wet-steam.schema.json`](../schemas/wet-steam.schema.json),
+[`schemas/wet-turbine.schema.json`](../schemas/wet-turbine.schema.json); definitions:
+`Englib/Core/WetSteam.lean`, `Englib/Core/SteamBalance.lean`, and their `Cert` files.
+
+**What it proves**: the enthalpy (or the power) agrees with IAPWS-IF97 within the tolerance. The
+saturation pressure is not a rational number; it is bounded between two rationals, and a proved
+Lipschitz bound turns that into exact bounds of the enthalpy (about 10⁻¹² kJ/kg wide). Covered from
+273.15 K to 623.15 K.
 
 # Steam generator certificates
 

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/wet-turbine.schema.json",
+  "title": "Englib wet-turbine certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "inPressure",
+    "inTemperature",
+    "outTemperature",
+    "outDryness",
+    "flow",
+    "power",
+    "tolerance"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "wet-turbine"
+    },
+    "inPressure": {
+      "$ref": "#/$defs/rat"
+    },
+    "inTemperature": {
+      "$ref": "#/$defs/rat"
+    },
+    "outTemperature": {
+      "$ref": "#/$defs/rat"
+    },
+    "outDryness": {
+      "$ref": "#/$defs/rat"
+    },
+    "flow": {
+      "$ref": "#/$defs/rat"
+    },
+    "power": {
+      "$ref": "#/$defs/rat"
+    },
+    "tolerance": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}
