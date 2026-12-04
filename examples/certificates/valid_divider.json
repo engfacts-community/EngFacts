@@ -1,0 +1,31 @@
+{
+ "kind": "divider",
+ "supply": {
+  "num": 5,
+  "den": 1
+ },
+ "r1Low": {
+  "num": 9900,
+  "den": 1
+ },
+ "r1High": {
+  "num": 10100,
+  "den": 1
+ },
+ "r2Low": {
+  "num": 4950,
+  "den": 1
+ },
+ "r2High": {
+  "num": 5050,
+  "den": 1
+ },
+ "low": {
+  "num": 8,
+  "den": 5
+ },
+ "high": {
+  "num": 43,
+  "den": 25
+ }
+}

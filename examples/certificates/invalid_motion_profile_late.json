@@ -1,0 +1,19 @@
+{
+ "kind": "motion-profile",
+ "distance": {
+  "num": 1,
+  "den": 1
+ },
+ "speed": {
+  "num": 1,
+  "den": 2
+ },
+ "acceleration": {
+  "num": 2,
+  "den": 1
+ },
+ "time": {
+  "num": 2,
+  "den": 1
+ }
+}

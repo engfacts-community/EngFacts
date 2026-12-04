@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/biogas.schema.json",
+  "title": "Englib biogas certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "solids",
+    "methaneYield",
+    "heatingValue",
+    "energy"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "biogas"
+    },
+    "solids": {
+      "$ref": "#/$defs/rat"
+    },
+    "methaneYield": {
+      "$ref": "#/$defs/rat"
+    },
+    "heatingValue": {
+      "$ref": "#/$defs/rat"
+    },
+    "energy": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

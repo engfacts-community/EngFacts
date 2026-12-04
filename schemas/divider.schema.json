@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/divider.schema.json",
+  "title": "Englib divider certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "supply",
+    "r1Low",
+    "r1High",
+    "r2Low",
+    "r2High",
+    "low",
+    "high"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "divider"
+    },
+    "supply": {
+      "$ref": "#/$defs/rat"
+    },
+    "r1Low": {
+      "$ref": "#/$defs/rat"
+    },
+    "r1High": {
+      "$ref": "#/$defs/rat"
+    },
+    "r2Low": {
+      "$ref": "#/$defs/rat"
+    },
+    "r2High": {
+      "$ref": "#/$defs/rat"
+    },
+    "low": {
+      "$ref": "#/$defs/rat"
+    },
+    "high": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

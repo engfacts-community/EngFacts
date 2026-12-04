@@ -1,0 +1,23 @@
+{
+ "kind": "grade",
+ "mass": {
+  "num": 1500,
+  "den": 1
+ },
+ "gravity": {
+  "num": 981,
+  "den": 100
+ },
+ "rolling": {
+  "num": 3,
+  "den": 200
+ },
+ "grade": {
+  "num": 3,
+  "den": 25
+ },
+ "force": {
+  "num": 2500,
+  "den": 1
+ }
+}

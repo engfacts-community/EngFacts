@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads eighty-eight kinds of certificates, distinguished by the `kind` field:
+Englib reads one hundred and three kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -85,6 +85,21 @@ Englib reads eighty-eight kinds of certificates, distinguished by the `kind` fie
 | `"torsion-box"` | the shear stress in a closed thin-walled section under torque is within an allowed stress | [Torsion box certificates](#torsion-box-certificates) |
 | `"pcr"` | a PCR run gives at least a target number of copies | [PCR certificates](#pcr-certificates) |
 | `"bragg"` | every layer of a mirror is a quarter-wave layer | [Bragg mirror certificates](#bragg-mirror-certificates) |
+| `"sprayer"` | a sprayer applies no more than the largest rate allowed | [Sprayer certificates](#sprayer-certificates) |
+| `"stall"` | a speed is above the stall speed | [Stall certificates](#stall-certificates) |
+| `"sterilization"` | a number of decimal reductions leaves at most a target number of survivors | [Sterilization certificates](#sterilization-certificates) |
+| `"deadweight"` | a cargo fits within the deadweight of a ship | [Deadweight certificates](#deadweight-certificates) |
+| `"grade"` | a vehicle can climb a grade | [Grade certificates](#grade-certificates) |
+| `"biogas"` | a digester feed gives at least the energy needed | [Biogas certificates](#biogas-certificates) |
+| `"contour"` | the height of a point between two surveyed points is the interpolated one | [Contour certificates](#contour-certificates) |
+| `"break-even"` | a planned quantity makes no loss | [Break-even certificates](#break-even-certificates) |
+| `"scaffold"` | oxygen reaches every cell of a scaffold fed from one face | [Scaffold certificates](#scaffold-certificates) |
+| `"thermal-shock"` | a restrained plate survives a sudden temperature change | [Thermal shock certificates](#thermal-shock-certificates) |
+| `"motion-profile"` | a trapezoidal move covers a distance within a time limit | [Motion profile certificates](#motion-profile-certificates) |
+| `"divider"` | the output of a voltage divider stays in a window for every resistor value within tolerance | [Divider certificates](#divider-certificates) |
+| `"recycling"` | several waste streams together reach a recycling target | [Recycling certificates](#recycling-certificates) |
+| `"risk-reserve"` | a reserve covers the expected cost of the risks of a project | [Risk reserve certificates](#risk-reserve-certificates) |
+| `"landauer"` | a nanoscale conductor conducts at least a required conductance | [Landauer certificates](#landauer-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
@@ -1302,6 +1317,111 @@ A `bragg` certificate gives the design `wavelength` (nm), and one `index` and on
 [`schemas/bragg.schema.json`](../schemas/bragg.schema.json).
 
 **What it proves**: each thickness is exactly `w / (4 n)`, so each optical thickness is `w / 4`.
+
+# Sprayer certificates
+
+A `sprayer` certificate gives the total nozzle `flow` (m³/s), the `speed` (m/s), the swath `width` (m) and the `maxRate` (m³ per m²; 1 L/ha is 10⁻⁷ m³/m²). Schema:
+[`schemas/sprayer.schema.json`](../schemas/sprayer.schema.json).
+
+**What it proves**: the rate `q / (v w)` is at most `maxRate`.
+
+# Stall certificates
+
+A `stall` certificate gives the `weight` (N), the air `density` (kg/m³), the wing `area` (m²), the largest `liftCoefficient` and the `speed` (m/s). Schema:
+[`schemas/stall.schema.json`](../schemas/stall.schema.json).
+
+**What it proves**: the lift `½ ρ V² S C_L` is at least the weight, so `V² ≥ 2 W / (ρ S C_L)`.
+
+# Sterilization certificates
+
+A `sterilization` certificate gives the `initial` number alive, the number of decimal `reductions` and the `target`. Schema:
+[`schemas/sterilization.schema.json`](../schemas/sterilization.schema.json).
+
+**What it proves**: `N₀ / 10ⁿ` is at most the target, also with more reductions.
+
+# Deadweight certificates
+
+A `deadweight` certificate gives the `displacement` at the load line, the `lightship`, the `consumables` and the `cargo` (all in t). Schema:
+[`schemas/deadweight.schema.json`](../schemas/deadweight.schema.json).
+
+**What it proves**: lightship, consumables and cargo weigh at most the displacement. Strength and stability are separate checks.
+
+# Grade certificates
+
+A `grade` certificate gives the `mass` (kg), `gravity` (m/s²), the `rolling` coefficient, the `grade` (rise over run) and the `force` at the wheels (N). Schema:
+[`schemas/grade.schema.json`](../schemas/grade.schema.json).
+
+**What it proves**: `m g (f + s)` is at most the force, so `s ≤ F / (m g) − f` (small grades).
+
+# Biogas certificates
+
+A `biogas` certificate gives the volatile `solids` fed (kg), the `methaneYield` (m³/kg), the `heatingValue` (MJ/m³) and the `energy` needed (MJ). Schema:
+[`schemas/biogas.schema.json`](../schemas/biogas.schema.json).
+
+**What it proves**: `VS B H` is at least the energy needed.
+
+# Contour certificates
+
+A `contour` certificate gives the heights `z1` and `z2` (m), the `fraction` of the way and the `height` claimed. Schema:
+[`schemas/contour.schema.json`](../schemas/contour.schema.json).
+
+**What it proves**: the height is exactly `z1 + (z2 − z1) t` with `0 ≤ t ≤ 1`, so it lies between `z1` and `z2`.
+
+# Break-even certificates
+
+A `break-even` certificate gives the `price` and `variableCost` per unit, the `fixedCost` and the planned `quantity`. Schema:
+[`schemas/break-even.schema.json`](../schemas/break-even.schema.json).
+
+**What it proves**: the quantity is at least `F / (p − v)`, so the profit is not negative.
+
+# Scaffold certificates
+
+A `scaffold` certificate gives the oxygen level at the open face, the `consumption` rate, the `diffusivity` and the `thickness`, in consistent units. Schema:
+[`schemas/scaffold.schema.json`](../schemas/scaffold.schema.json).
+
+**What it proves**: `L² ≤ 2 D C₀ / Q`, so the oxygen level is not negative at any depth (steady state, far face sealed).
+
+# Thermal shock certificates
+
+A `thermal-shock` certificate gives the Young `modulus` (Pa), the thermal `expansion` (1/K), the `poisson` ratio, the temperature `jump` (K) and the `strength` (Pa). Schema:
+[`schemas/thermal-shock.schema.json`](../schemas/thermal-shock.schema.json).
+
+**What it proves**: the stress `E α ΔT / (1 − ν)` is at most the strength.
+
+# Motion profile certificates
+
+A `motion-profile` certificate gives the `distance` (m), the cruise `speed` (m/s), the `acceleration` (m/s²) and the `time` allowed (s). Schema:
+[`schemas/motion-profile.schema.json`](../schemas/motion-profile.schema.json).
+
+**What it proves**: the move reaches the cruise speed (`v²/a ≤ d`) and ends by `d / v + v / a ≤ T`.
+
+# Divider certificates
+
+A `divider` certificate gives the `supply` (V), the ranges `r1Low`–`r1High` and `r2Low`–`r2High` of the two resistors (Ω) and the output window `low`–`high` (V). Schema:
+[`schemas/divider.schema.json`](../schemas/divider.schema.json).
+
+**What it proves**: for any resistances in their ranges the output `V R₂ / (R₁ + R₂)` lies in the window (worst case).
+
+# Recycling certificates
+
+A `recycling` certificate gives one `recycled` and one `generated` mass per stream, and the `target` rate. Schema:
+[`schemas/recycling.schema.json`](../schemas/recycling.schema.json).
+
+**What it proves**: the total recycled is at least the target times the total generated.
+
+# Risk reserve certificates
+
+A `risk-reserve` certificate gives one `probability` and one `cost` per risk, and the `reserve`. Schema:
+[`schemas/risk-reserve.schema.json`](../schemas/risk-reserve.schema.json).
+
+**What it proves**: the expected cost `∑ pᵢ cᵢ` is at most the reserve. This is a common basis, not a bound on what can happen.
+
+# Landauer certificates
+
+A `landauer` certificate gives the conductance quantum `G₀` (S), one `transmission` per channel and the `required` conductance (S). Schema:
+[`schemas/landauer.schema.json`](../schemas/landauer.schema.json).
+
+**What it proves**: `G₀ ∑ Tᵢ` is at least the requirement, and the requirement is at most `N G₀`.
 
 # Bill certificates
 

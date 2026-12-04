@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/contour.schema.json",
+  "title": "Englib contour certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "z1",
+    "z2",
+    "fraction",
+    "height"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "contour"
+    },
+    "z1": {
+      "$ref": "#/$defs/rat"
+    },
+    "z2": {
+      "$ref": "#/$defs/rat"
+    },
+    "fraction": {
+      "$ref": "#/$defs/rat"
+    },
+    "height": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

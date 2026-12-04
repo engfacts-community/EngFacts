@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/sterilization.schema.json",
+  "title": "Englib sterilization certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "initial",
+    "reductions",
+    "target"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "sterilization"
+    },
+    "initial": {
+      "$ref": "#/$defs/rat"
+    },
+    "reductions": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "target": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

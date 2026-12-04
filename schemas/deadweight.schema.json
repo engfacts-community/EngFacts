@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/deadweight.schema.json",
+  "title": "Englib deadweight certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "displacement",
+    "lightship",
+    "consumables",
+    "cargo"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "deadweight"
+    },
+    "displacement": {
+      "$ref": "#/$defs/rat"
+    },
+    "lightship": {
+      "$ref": "#/$defs/rat"
+    },
+    "consumables": {
+      "$ref": "#/$defs/rat"
+    },
+    "cargo": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

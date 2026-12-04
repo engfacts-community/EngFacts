@@ -699,6 +699,23 @@
   "Automotive.Gearing": "400299",
   "Automotive.RoadLoad": "400205",
   "Practice.Estimate": "401003",
-  "Practice.Decision": "401006"
+  "Practice.Decision": "401006",
+  "OtherEngineering.Sprayer": "409901",
+  "OtherEngineering.Calibration": "409902",
+  "OtherEngineering.Packing": "409903",
+  "Aerospace.StallSpeed": "400103",
+  "Aerospace.Glide": "400105",
+  "IndustrialBiotech.Recovery": "310602",
+  "IndustrialBiotech.Sterilization": "310699",
+  "Maritime.Deadweight": "401502",
+  "Maritime.Passage": "401599",
+  "Building.Ventilation": "330206",
+  "Building.Egress": "330299",
+  "Automotive.Grade": "400299",
+  "Environmental.Recycling": "401106",
+  "EnvironmentalBiotech.Biogas": "410303",
+  "Geomatic.Scale": "401301",
+  "Practice.Contingency": "401005",
+  "Communications.Nyquist": "400602"
  }
 }

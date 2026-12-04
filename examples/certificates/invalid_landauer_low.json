@@ -1,0 +1,25 @@
+{
+ "kind": "landauer",
+ "quantum": {
+  "num": 7748091729,
+  "den": 100000000000000
+ },
+ "transmission": [
+  {
+   "num": 1,
+   "den": 1
+  },
+  {
+   "num": 1,
+   "den": 1
+  },
+  {
+   "num": 1,
+   "den": 2
+  }
+ ],
+ "required": {
+  "num": 1,
+  "den": 5000
+ }
+}

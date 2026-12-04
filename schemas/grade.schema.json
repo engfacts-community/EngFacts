@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/grade.schema.json",
+  "title": "Englib grade certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "mass",
+    "gravity",
+    "rolling",
+    "grade",
+    "force"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "grade"
+    },
+    "mass": {
+      "$ref": "#/$defs/rat"
+    },
+    "gravity": {
+      "$ref": "#/$defs/rat"
+    },
+    "rolling": {
+      "$ref": "#/$defs/rat"
+    },
+    "grade": {
+      "$ref": "#/$defs/rat"
+    },
+    "force": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

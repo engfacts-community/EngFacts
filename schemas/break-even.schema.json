@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/break-even.schema.json",
+  "title": "Englib break-even certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "price",
+    "variableCost",
+    "fixedCost",
+    "quantity"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "break-even"
+    },
+    "price": {
+      "$ref": "#/$defs/rat"
+    },
+    "variableCost": {
+      "$ref": "#/$defs/rat"
+    },
+    "fixedCost": {
+      "$ref": "#/$defs/rat"
+    },
+    "quantity": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

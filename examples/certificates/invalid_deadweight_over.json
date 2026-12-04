@@ -1,0 +1,19 @@
+{
+ "kind": "deadweight",
+ "displacement": {
+  "num": 12000,
+  "den": 1
+ },
+ "lightship": {
+  "num": 4000,
+  "den": 1
+ },
+ "consumables": {
+  "num": 600,
+  "den": 1
+ },
+ "cargo": {
+  "num": 7600,
+  "den": 1
+ }
+}

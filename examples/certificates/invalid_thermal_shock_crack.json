@@ -1,0 +1,23 @@
+{
+ "kind": "thermal-shock",
+ "modulus": {
+  "num": 300000000000,
+  "den": 1
+ },
+ "expansion": {
+  "num": 1,
+  "den": 125000
+ },
+ "poisson": {
+  "num": 11,
+  "den": 50
+ },
+ "jump": {
+  "num": 120,
+  "den": 1
+ },
+ "strength": {
+  "num": 300000000,
+  "den": 1
+ }
+}

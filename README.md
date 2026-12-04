@@ -118,6 +118,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Aerospace.AirData` | airspeed from the pitot tube | **up high, the true airspeed is above the indicated one**; both give the same dynamic pressure |
 | `Aerospace.Stagnation` | heating of very fast flight | **at Mach 5 the air stopped on the nose is six times hotter** (in kelvin) |
 | `Aerospace.WeightBalance` | weight and balance of a loaded aircraft | **if every item sits within the limits, so does the centre of gravity** |
+| `Aerospace.StallSpeed` | lift and stall speed | **the wing carries the weight exactly when `V² ≥ 2 W / (ρ S C_L)`** |
+| `Aerospace.Glide` | gliding distance | **from height `h` with glide ratio `E` an aircraft reaches `d` exactly when `h ≥ d / E`** |
 
 ### Automotive engineering (4002)
 
@@ -132,6 +134,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Automotive.Tyre` | tyre size and speedometer error | **bigger tyres than the original ones: the car goes faster than the speedometer shows** |
 | `Automotive.Gearing` | gears, road speed and tractive force | **tractive force × road speed = efficiency × engine power, in every gear** |
 | `Automotive.RoadLoad` | road load and power at the wheels | **road load and power at the wheels grow with speed** |
+| `Automotive.Grade` | climbing a grade | **a vehicle climbs a grade `s` exactly when `s ≤ F / (m g) − f`** |
 
 ### Biomedical engineering (4003)
 
@@ -225,6 +228,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Communications.Antenna` | antenna size and radiated power | twice the frequency, half the dipole; **EIRP adds in decibels** |
 | `Communications.ErlangB` | how many lines a telephone exchange or call centre needs | **more lines, fewer blocked calls**; the blocking stays between 0 and 1 |
 | `Communications.Diffusion` | molecules as messengers (diffusion) | **twice the distance, four times the time** |
+| `Communications.Nyquist` | Nyquist bit rate | **a noiseless channel of bandwidth `B` with `2ᵏ` levels carries up to `2 B k` bit/s** |
 
 ### Control engineering, mechatronics and robotics (4007)
 
@@ -301,6 +305,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Practice.Rounding` | rounding to a step | **rounding to a step `h` moves a value by at most `h / 2`** |
 | `Practice.Estimate` | three-point (PERT) estimate | **the PERT mean lies between the optimistic and pessimistic values, and adds over tasks** |
 | `Practice.Decision` | weighted decision matrix | **an option at least as good on every criterion scores at least as high** |
+| `Practice.Contingency` | risk contingency | **the expected cost of risks is at most the cost if all of them happen** |
 
 ### Environmental engineering (4011)
 
@@ -315,6 +320,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Environmental.HazardQuotient` | health risk of a contaminant | **the hazard quotient is at most 1 exactly below the computed safe concentration** |
 | `Environmental.Runoff` | composite runoff coefficient | **the area-weighted runoff coefficient lies between the smallest and the largest** |
 | `Environmental.Combustion` | CO₂ from burning fuel | **burning `m` of fuel stays within an emission cap `E` exactly when `m ≤ E M_C / (c M_CO₂)`** |
+| `Environmental.Recycling` | recycling rate | **if every stream recycles at least a rate `t`, so does the whole** |
 
 ### Fluid mechanics and thermal engineering (4012)
 
@@ -351,6 +357,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Geomatic.Helmert` | moving coordinates between two systems (Helmert) | **the transformation multiplies every distance by the same scale**: shapes are kept |
 | `Geomatic.Traverse` | closing a traverse (Bowditch rule) | **after the Bowditch correction, the legs of a traverse sum to zero** |
 | `Geomatic.Contour` | height between two points (contours) | **a height interpolated between two points lies between their heights** |
+| `Geomatic.Scale` | map scale | **at scale 1 : `S`, lengths grow by `S` and areas by `S²`** |
 
 ### Manufacturing engineering (4014)
 
@@ -385,6 +392,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Maritime.FreshWater` | draught in fresh and in sea water | **a ship sinks deeper when it sails from the sea into fresh water** |
 | `Maritime.SlowSteaming` | fuel of a voyage with the cube law | **with fuel per hour `k V³`, a voyage uses `k V² d`: slower is cheaper** |
 | `Maritime.Trim` | trim from moving weights | **the ship stays on even keel exactly when the moments `∑ wᵢ dᵢ` cancel** |
+| `Maritime.Deadweight` | deadweight and cargo capacity | **a cargo fits exactly when lightship + consumables + cargo ≤ displacement** |
+| `Maritime.Passage` | passage time with a current | **a ship arrives on time exactly when its speed is at least `d / T − c`** |
 
 ### Materials engineering (4016)
 
@@ -492,6 +501,9 @@ checkers. Domains never import each other (checked in CI); see
 | `OtherEngineering.Conveyor` | belt conveyor capacity | **a belt carries at least `Q` exactly when its speed is at least `Q / (ρ A)`** |
 | `OtherEngineering.Drying` | grain drying mass balance | **drying from moisture `w₁` to `w₂` removes `m (w₁ − w₂) / (1 − w₂)` of water** |
 | `OtherEngineering.Wheatstone` | Wheatstone bridge | **the bridge reads zero exactly when `R₁ R₃ = R₂ R₄`** |
+| `OtherEngineering.Sprayer` | sprayer application rate | **a sprayer applies at most `R` exactly when its flow is at most `R v w`** |
+| `OtherEngineering.Calibration` | two-point calibration of a sensor | **a two-point calibration line passes through both points and keeps the order of readings** |
+| `OtherEngineering.Packing` | porosity, void ratio and bulk density | **porosity and void ratio are two views of the same packing: `n = e / (1 + e)`** |
 
 ### Industrial biotechnology (3106)
 
@@ -505,6 +517,8 @@ checkers. Domains never import each other (checked in CI); see
 | `IndustrialBiotech.PCR` | copies made by PCR | **at full efficiency each cycle doubles the DNA** |
 | `IndustrialBiotech.Nanocarrier` | drug loading of nanocarriers | **the drug content is always below 1** |
 | `IndustrialBiotech.Fermenter` | productivity of batch fermenters | **a shorter turnaround between batches raises the productivity** |
+| `IndustrialBiotech.Recovery` | overall yield of a purification train | **the overall yield of a train of steps is at most the yield of any one step** |
+| `IndustrialBiotech.Sterilization` | decimal reductions in sterilization | **after `n` decimal reductions `N₀ / 10ⁿ` survive; more reductions, fewer survivors** |
 
 ### Building (3302)
 
@@ -518,6 +532,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Building.Lighting` | number of luminaires (lumen method) | **`⌈E A / (Φ U M)⌉` luminaires give at least the illuminance `E`** |
 | `Building.CostIndex` | updating costs with a price index | **updating in two steps is the same as in one** |
 | `Building.Crew` | duration of work for a crew | **twice the crew, half the time (when the work can be shared)** |
+| `Building.Ventilation` | ventilation rate of a room | **a fresh air flow meets both the air change and the per-person rate exactly when it meets each** |
+| `Building.Egress` | width of exits | **exits let `P` people out exactly when `P w ≤ W`** |
 
 ### Banking, finance and investment (3502)
 
@@ -548,6 +564,7 @@ checkers. Domains never import each other (checked in CI); see
 | `EnvironmentalBiotech.NanoDiffusion` | diffusion of nanoparticles (Stokes–Einstein) | **half the size, twice the diffusion** |
 | `EnvironmentalBiotech.Compost` | C:N ratio of a compost mix | **a mix has C:N at most `r` exactly when `∑ mᵢ (cᵢ − r nᵢ) ≤ 0`** |
 | `EnvironmentalBiotech.Lagoon` | treatment lagoon (one mixed tank) | **a lagoon meets the target `Cₜ` exactly when the detention time `τ ≥ (C₀ / Cₜ − 1) / k`** |
+| `EnvironmentalBiotech.Biogas` | biogas from a digester | **a digester gives the energy `E` exactly when the volatile solids fed are at least `E / (B H)`** |
 
 ### Certificate checkers (mirroring the modules above)
 
@@ -596,11 +613,12 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Aerospace.WeightBalance`, `Cert.Environmental.HazardQuotient`, `Cert.Geomatic.Shoelace`, `Cert.Nanotechnology.AtomicLayer`, `Cert.OtherEngineering.Irrigation`, `Cert.IndustrialBiotech.Aeration`, `Cert.EnvironmentalBiotech.Bioremediation` | JSON aircraft weight and balance, hazard index, parcel area, atomic layer deposition, irrigation, aeration, remediation time certificates | soundness by construction |
 | `Cert.Automotive.Following`, `Cert.Biomedical.Ramp`, `Cert.Practice.Margin`, `Cert.Maritime.FreshWater`, `Cert.Finance.Loan` | JSON following distance, wheelchair ramp, capacity and demand, draught in fresh water, loan repayment certificates | soundness by construction |
 | `Cert.Geomatic.Traverse`, `Cert.Environmental.Runoff`, `Cert.EnvironmentalBiotech.Compost`, `Cert.OtherEngineering.Conveyor`, `Cert.Aerospace.ThinWall`, `Cert.IndustrialBiotech.PCR`, `Cert.Nanotechnology.Bragg` | JSON traverse closure, runoff coefficient, compost C:N ratio, belt conveyor, torsion of a thin-walled box, PCR amplification, Bragg mirror layers certificates | soundness by construction |
+| `Cert.OtherEngineering.Sprayer`, `Cert.Aerospace.StallSpeed`, `Cert.IndustrialBiotech.Sterilization`, `Cert.Maritime.Deadweight`, `Cert.Automotive.Grade`, `Cert.EnvironmentalBiotech.Biogas`, `Cert.Geomatic.Contour`, `Cert.Finance.BreakEven`, `Cert.Biomedical.ScaffoldOxygen`, `Cert.Materials.ThermalShock`, `Cert.Control.MotionProfile`, `Cert.Electronics.Divider`, `Cert.Environmental.Recycling`, `Cert.Practice.Contingency`, `Cert.Nanotechnology.Landauer` | JSON sprayer application rate, stall speed, sterilization, deadweight and cargo, climbing a grade, biogas energy, height by interpolation, break-even quantity, oxygen in a tissue scaffold, thermal shock, trapezoidal move, voltage divider tolerance, recycling rate, risk contingency, quantum conductance certificates | soundness by construction |
 | `Cert.Materials.Fatigue` | JSON fatigue certificates | soundness by construction |
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Finance.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-1407 theorems in about 47,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+1460 theorems in about 49,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -614,7 +632,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-Eighty-eight certificate kinds:
+One hundred and three certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -699,6 +717,21 @@ Eighty-eight certificate kinds:
 | `torsion-box` | the shear stress in a closed thin-walled section under torque is within an allowed stress | [`torsion_box.py`](examples/python/torsion_box.py) |
 | `pcr` | a PCR run gives at least a target number of copies | [`pcr.py`](examples/python/pcr.py) |
 | `bragg` | every layer of a mirror is a quarter-wave layer | [`bragg.py`](examples/python/bragg.py) |
+| `sprayer` | a sprayer applies no more than the largest rate allowed | [`sprayer.py`](examples/python/sprayer.py) |
+| `stall` | a speed is above the stall speed | [`stall.py`](examples/python/stall.py) |
+| `sterilization` | a number of decimal reductions leaves at most a target number of survivors | [`sterilization.py`](examples/python/sterilization.py) |
+| `deadweight` | a cargo fits within the deadweight of a ship | [`deadweight.py`](examples/python/deadweight.py) |
+| `grade` | a vehicle can climb a grade | [`grade.py`](examples/python/grade.py) |
+| `biogas` | a digester feed gives at least the energy needed | [`biogas.py`](examples/python/biogas.py) |
+| `contour` | the height of a point between two surveyed points is the interpolated one | [`contour.py`](examples/python/contour.py) |
+| `break-even` | a planned quantity makes no loss | [`break_even.py`](examples/python/break_even.py) |
+| `scaffold` | oxygen reaches every cell of a scaffold fed from one face | [`scaffold.py`](examples/python/scaffold.py) |
+| `thermal-shock` | a restrained plate survives a sudden temperature change | [`thermal_shock.py`](examples/python/thermal_shock.py) |
+| `motion-profile` | a trapezoidal move covers a distance within a time limit | [`motion_profile.py`](examples/python/motion_profile.py) |
+| `divider` | the output of a voltage divider stays in a window for every resistor value within tolerance | [`divider.py`](examples/python/divider.py) |
+| `recycling` | several waste streams together reach a recycling target | [`recycling.py`](examples/python/recycling.py) |
+| `risk-reserve` | a reserve covers the expected cost of the risks of a project | [`risk_reserve.py`](examples/python/risk_reserve.py) |
+| `landauer` | a nanoscale conductor conducts at least a required conductance | [`landauer.py`](examples/python/landauer.py) |
 | `steam-generator` | enough heat is transferred; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `containment` | pressure within the design one; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `nuclear-steel` | a steel respects the rule of a country (France so far) | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
@@ -742,6 +775,21 @@ Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [pv-string](schemas/pv-string.schema.json),
 [erlang](schemas/erlang.schema.json),
 [clash](schemas/clash.schema.json),
+[sprayer](schemas/sprayer.schema.json),
+[stall](schemas/stall.schema.json),
+[sterilization](schemas/sterilization.schema.json),
+[deadweight](schemas/deadweight.schema.json),
+[grade](schemas/grade.schema.json),
+[biogas](schemas/biogas.schema.json),
+[contour](schemas/contour.schema.json),
+[break-even](schemas/break-even.schema.json),
+[scaffold](schemas/scaffold.schema.json),
+[thermal-shock](schemas/thermal-shock.schema.json),
+[motion-profile](schemas/motion-profile.schema.json),
+[divider](schemas/divider.schema.json),
+[recycling](schemas/recycling.schema.json),
+[contingency](schemas/risk-reserve.schema.json),
+[landauer](schemas/landauer.schema.json),
 [traverse](schemas/traverse.schema.json),
 [runoff](schemas/runoff.schema.json),
 [compost](schemas/compost.schema.json),

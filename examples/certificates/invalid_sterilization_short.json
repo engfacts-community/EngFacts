@@ -1,0 +1,12 @@
+{
+ "kind": "sterilization",
+ "initial": {
+  "num": 1000000,
+  "den": 1
+ },
+ "reductions": 10,
+ "target": {
+  "num": 1,
+  "den": 1000000
+ }
+}

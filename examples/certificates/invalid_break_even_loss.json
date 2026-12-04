@@ -1,0 +1,19 @@
+{
+ "kind": "break-even",
+ "price": {
+  "num": 50,
+  "den": 1
+ },
+ "variableCost": {
+  "num": 20,
+  "den": 1
+ },
+ "fixedCost": {
+  "num": 12000,
+  "den": 1
+ },
+ "quantity": {
+  "num": 350,
+  "den": 1
+ }
+}

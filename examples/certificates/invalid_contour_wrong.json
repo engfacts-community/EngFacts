@@ -1,0 +1,19 @@
+{
+ "kind": "contour",
+ "z1": {
+  "num": 102,
+  "den": 1
+ },
+ "z2": {
+  "num": 107,
+  "den": 1
+ },
+ "fraction": {
+  "num": 3,
+  "den": 5
+ },
+ "height": {
+  "num": 104,
+  "den": 1
+ }
+}

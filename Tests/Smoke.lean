@@ -1437,3 +1437,15 @@ example : Lagoon.out (90 : ℚ) (2 / 10) 10 = 30 := by norm_num [Lagoon.out]
 
 -- A bridge of 120, 120, 350, 350 Ω is balanced.
 example : Wheatstone.out (5 : ℚ) 120 120 350 350 = 0 := by norm_num [Wheatstone.out]
+
+-- 6 decimal reductions leave 1 of a million spores.
+example : Sterilization.survivors (1000000 : ℚ) 6 = 1 := by norm_num [Sterilization.survivors]
+
+-- A sensor reads 4 at 0 °C and 20 at 100 °C: a reading of 12 is 50 °C.
+example : Calibration.value (4 : ℚ) 0 20 100 12 = 50 := by norm_num [Calibration.value]
+
+-- Porosity 0.4 gives the void ratio 2/3.
+example : Packing.voidRatio (4 / 10 : ℚ) = 2 / 3 := by norm_num [Packing.voidRatio]
+
+-- 20 km at 10 km/h against a current of 2 km/h takes 2.5 h.
+example : Passage.time (20 : ℚ) 10 (-2) = 5 / 2 := by norm_num [Passage.time]

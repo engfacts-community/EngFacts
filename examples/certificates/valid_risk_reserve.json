@@ -1,0 +1,35 @@
+{
+ "kind": "risk-reserve",
+ "probability": [
+  {
+   "num": 1,
+   "den": 10
+  },
+  {
+   "num": 3,
+   "den": 10
+  },
+  {
+   "num": 1,
+   "den": 20
+  }
+ ],
+ "cost": [
+  {
+   "num": 50000,
+   "den": 1
+  },
+  {
+   "num": 20000,
+   "den": 1
+  },
+  {
+   "num": 200000,
+   "den": 1
+  }
+ ],
+ "reserve": {
+  "num": 25000,
+  "den": 1
+ }
+}

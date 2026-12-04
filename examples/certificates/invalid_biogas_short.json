@@ -1,0 +1,19 @@
+{
+ "kind": "biogas",
+ "solids": {
+  "num": 900,
+  "den": 1
+ },
+ "methaneYield": {
+  "num": 3,
+  "den": 10
+ },
+ "heatingValue": {
+  "num": 36,
+  "den": 1
+ },
+ "energy": {
+  "num": 10000,
+  "den": 1
+ }
+}

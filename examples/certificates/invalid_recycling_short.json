@@ -1,0 +1,35 @@
+{
+ "kind": "recycling",
+ "recycled": [
+  {
+   "num": 300,
+   "den": 1
+  },
+  {
+   "num": 120,
+   "den": 1
+  },
+  {
+   "num": 50,
+   "den": 1
+  }
+ ],
+ "generated": [
+  {
+   "num": 400,
+   "den": 1
+  },
+  {
+   "num": 200,
+   "den": 1
+  },
+  {
+   "num": 250,
+   "den": 1
+  }
+ ],
+ "target": {
+  "num": 3,
+  "den": 5
+ }
+}

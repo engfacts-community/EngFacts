@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/sprayer.schema.json",
+  "title": "Englib sprayer certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "flow",
+    "speed",
+    "width",
+    "maxRate"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "sprayer"
+    },
+    "flow": {
+      "$ref": "#/$defs/rat"
+    },
+    "speed": {
+      "$ref": "#/$defs/rat"
+    },
+    "width": {
+      "$ref": "#/$defs/rat"
+    },
+    "maxRate": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

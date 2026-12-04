@@ -7,6 +7,8 @@ All notable changes to Englib are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Certificate kinds `sprayer` (sprayer application rate), `stall` (stall speed), `sterilization` (sterilization), `deadweight` (deadweight and cargo), `grade` (climbing a grade), `biogas` (biogas energy), `contour` (height by interpolation), `break-even` (break-even quantity), `scaffold` (oxygen in a tissue scaffold), `thermal-shock` (thermal shock), `motion-profile` (trapezoidal move), `divider` (voltage divider tolerance), `recycling` (recycling rate), `risk-reserve` (risk contingency), `landauer` (quantum conductance).
+- 17 models so that every group has at least ten: `OtherEngineering.Sprayer`, `Calibration`, `Packing`; `Aerospace.StallSpeed`, `Glide`; `IndustrialBiotech.Recovery`, `Sterilization`; `Maritime.Deadweight`, `Passage`; `Building.Ventilation`, `Egress`; `Automotive.Grade`; `Environmental.Recycling`; `EnvironmentalBiotech.Biogas`; `Geomatic.Scale`; `Practice.Contingency`; `Communications.Nyquist`.
 - Certificate kinds `traverse` (traverse closure), `runoff` (runoff coefficient), `compost` (compost C:N ratio), `conveyor` (belt conveyor), `torsion-box` (torsion of a thin-walled box), `pcr` (PCR amplification), `bragg` (Bragg mirror layers).
 - 15 models for the thinnest groups: `OtherEngineering.Conveyor`, `Drying`, `Wheatstone`; `Maritime.SlowSteaming`, `Trim`; `Environmental.Runoff`, `Combustion`; `EnvironmentalBiotech.Compost`, `Lagoon`; `Geomatic.Traverse`, `Contour`; `Automotive.Gearing`, `RoadLoad`; `Practice.Estimate`, `Decision`.
 - Certificate kinds `following` (following distance), `ramp` (wheelchair ramp), `capacity` (capacity and demand), `draught` (draught in fresh water), `loan` (loan repayment).

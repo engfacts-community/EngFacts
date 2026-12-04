@@ -3,12 +3,15 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
+import Englib.Cert.Aerospace.StallSpeed
 import Englib.Cert.Aerospace.ThinWall
 import Englib.Cert.Aerospace.WeightBalance
 import Englib.Cert.Automotive.Braking
 import Englib.Cert.Automotive.Following
+import Englib.Cert.Automotive.Grade
 import Englib.Cert.Biomedical.Dosing
 import Englib.Cert.Biomedical.Ramp
+import Englib.Cert.Biomedical.ScaffoldOxygen
 import Englib.Cert.Building.Clash
 import Englib.Cert.Building.HeatLoss
 import Englib.Cert.Building.Quantities
@@ -31,6 +34,7 @@ import Englib.Cert.Communications.ErlangB
 import Englib.Cert.Communications.FibreLink
 import Englib.Cert.Communications.Routing
 import Englib.Cert.Control.Drift
+import Englib.Cert.Control.MotionProfile
 import Englib.Cert.Control.PID
 import Englib.Cert.Core.Dynamics.Lyapunov
 import Englib.Cert.Core.SteamBalance
@@ -44,27 +48,35 @@ import Englib.Cert.Electrical.Power.DCPowerFlow
 import Englib.Cert.Electrical.Power.Photovoltaic
 import Englib.Cert.Electrical.Power.Storage
 import Englib.Cert.Electronics.Amplifier
+import Englib.Cert.Electronics.Divider
 import Englib.Cert.Electronics.Logic
 import Englib.Cert.Environmental.HazardQuotient
+import Englib.Cert.Environmental.Recycling
 import Englib.Cert.Environmental.Runoff
+import Englib.Cert.EnvironmentalBiotech.Biogas
 import Englib.Cert.EnvironmentalBiotech.Bioremediation
 import Englib.Cert.EnvironmentalBiotech.Compost
+import Englib.Cert.Finance.BreakEven
 import Englib.Cert.Finance.CashFlow
 import Englib.Cert.Finance.Loan
 import Englib.Cert.FluidThermal.Fluid.Pump
 import Englib.Cert.FluidThermal.Fluid.Turbulent
 import Englib.Cert.FluidThermal.Heat.HeatExchanger
+import Englib.Cert.Geomatic.Contour
 import Englib.Cert.Geomatic.Shoelace
 import Englib.Cert.Geomatic.Traverse
 import Englib.Cert.IndustrialBiotech.Aeration
 import Englib.Cert.IndustrialBiotech.PCR
+import Englib.Cert.IndustrialBiotech.Sterilization
 import Englib.Cert.Manufacturing.Quality
 import Englib.Cert.Manufacturing.Queue
 import Englib.Cert.Manufacturing.Schedule
+import Englib.Cert.Maritime.Deadweight
 import Englib.Cert.Maritime.Floating
 import Englib.Cert.Maritime.FreshWater
 import Englib.Cert.Materials.Fatigue
 import Englib.Cert.Materials.Fracture
+import Englib.Cert.Materials.ThermalShock
 import Englib.Cert.Mechanical.Machine.Bearing
 import Englib.Cert.Mechanical.Machine.Group
 import Englib.Cert.Mechanical.Machine.Spring
@@ -75,8 +87,11 @@ import Englib.Cert.Mechanical.Vibration.Forced
 import Englib.Cert.Mechanical.Vibration.Frequency
 import Englib.Cert.Nanotechnology.AtomicLayer
 import Englib.Cert.Nanotechnology.Bragg
+import Englib.Cert.Nanotechnology.Landauer
 import Englib.Cert.OtherEngineering.Conveyor
 import Englib.Cert.OtherEngineering.Irrigation
+import Englib.Cert.OtherEngineering.Sprayer
+import Englib.Cert.Practice.Contingency
 import Englib.Cert.Practice.Margin
 import Englib.Cert.Practice.Risk
 import Englib.Cert.Resources.Nuclear.Containment
@@ -112,6 +127,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `sampling`, `dosing`, `ac-grid`, `spring`, `joint-group`, `pid`,
 `chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`, `water`, `boiler`,
 `turbine`, `wet-steam`, `wet-turbine`, `cables`, `pv-string`, `erlang`, `clash`,
+`sprayer`, `stall`, `sterilization`, `deadweight`, `grade`, `biogas`, `contour`, `break-even`, `scaffold`, `thermal-shock`, `motion-profile`, `divider`, `recycling`, `risk-reserve`, `landauer`,
 `traverse`, `runoff`, `compost`, `conveyor`, `torsion-box`, `pcr`, `bragg`,
 `following`, `ramp`, `capacity`, `draught`, `loan`,
 `weight-balance`, `hazard`, `parcel-area`, `ald`, `irrigation`, `aeration`, `remediation`,
@@ -372,6 +388,81 @@ def simpleKindsB (kind contents : String) :
     pure ("quarter-wave",
       s!"  ({V.k} layers; ",
       ["refractive indices measured at the wavelength"])
+  else if kind == "sprayer" then some <| do
+    let V ← verifySprayerJson contents
+    pure ("within-rate",
+      s!"  ({V.v} m/s; ",
+      ["nozzle flow measured on the sprayer", "largest rate from the product label"])
+  else if kind == "stall" then some <| do
+    let V ← verifyStallJson contents
+    pure ("above-stall",
+      s!"  ({V.v} m/s; ",
+      ["largest lift coefficient from tests", "weight from the weighing report"])
+  else if kind == "sterilization" then some <| do
+    let V ← verifySterilizationJson contents
+    pure ("target-reached",
+      s!"  ({V.n} reductions; ",
+      ["D-value measured for the organism and the conditions"])
+  else if kind == "deadweight" then some <| do
+    let V ← verifyDeadweightJson contents
+    pure ("cargo-fits",
+      s!"  ({V.x} t of cargo; ",
+      ["displacement from the hydrostatic tables", "lightship from the inclining test"])
+  else if kind == "grade" then some <| do
+    let V ← verifyGradeJson contents
+    pure ("climbs",
+      s!"  (grade {V.s}; ",
+      ["force at the wheels from the powertrain data", "rolling coefficient of the tyres"])
+  else if kind == "biogas" then some <| do
+    let V ← verifyBiogasJson contents
+    pure ("enough-energy",
+      s!"  ({V.VS} kg fed; ",
+      ["methane yield measured on the feed"])
+  else if kind == "contour" then some <| do
+    let V ← verifyContourJson contents
+    pure ("height-exact",
+      s!"  ({V.z} m; ",
+      ["surveyed heights of the two points"])
+  else if kind == "break-even" then some <| do
+    let V ← verifyBreakEvenJson contents
+    pure ("no-loss",
+      s!"  ({V.q} units; ",
+      ["prices and costs from the business plan"])
+  else if kind == "scaffold" then some <| do
+    let V ← verifyScaffoldJson contents
+    pure ("oxygen-everywhere",
+      s!"  ({V.L} m thick; ",
+      ["oxygen consumption of the cells", "diffusivity in the scaffold"])
+  else if kind == "thermal-shock" then some <| do
+    let V ← verifyThermalShockJson contents
+    pure ("survives",
+      s!"  (jump {V.ΔT} K; ",
+      ["strength from tests of the material", "elastic and thermal data of the material"])
+  else if kind == "motion-profile" then some <| do
+    let V ← verifyMotionProfileJson contents
+    pure ("within-time",
+      s!"  ({V.d} m; ",
+      ["speed and acceleration limits of the axis"])
+  else if kind == "divider" then some <| do
+    let V ← verifyDividerJson contents
+    pure ("within-window",
+      s!"  ({V.Vs} V supply; ",
+      ["tolerances from the resistor datasheets"])
+  else if kind == "recycling" then some <| do
+    let V ← verifyRecyclingJson contents
+    pure ("target-reached",
+      s!"  ({V.n} streams; ",
+      ["weighbridge records of the streams"])
+  else if kind == "risk-reserve" then some <| do
+    let V ← verifyRiskReserveJson contents
+    pure ("covered",
+      s!"  ({V.n} risks; ",
+      ["risk register with probabilities and costs"])
+  else if kind == "landauer" then some <| do
+    let V ← verifyLandauerJson contents
+    pure ("enough-conductance",
+      s!"  ({V.N} channels; ",
+      ["transmissions measured or computed for the device"])
   else none
 
 /-- Kinds reported by a verdict, a message and the evidence still needed. -/

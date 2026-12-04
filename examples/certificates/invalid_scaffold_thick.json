@@ -1,0 +1,19 @@
+{
+ "kind": "scaffold",
+ "surface": {
+  "num": 1,
+  "den": 5
+ },
+ "consumption": {
+  "num": 1,
+  "den": 10000
+ },
+ "diffusivity": {
+  "num": 1,
+  "den": 500000000
+ },
+ "thickness": {
+  "num": 1,
+  "den": 250
+ }
+}
