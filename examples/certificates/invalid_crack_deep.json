@@ -1,0 +1,19 @@
+{
+ "kind": "crack",
+ "shape": {
+  "num": 28,
+  "den": 25
+ },
+ "stress": {
+  "num": 200,
+  "den": 1
+ },
+ "size": {
+  "num": 1,
+  "den": 50
+ },
+ "toughness": {
+  "num": 50,
+  "den": 1
+ }
+}

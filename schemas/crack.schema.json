@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/crack.schema.json",
+  "title": "Englib crack certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "shape",
+    "stress",
+    "size",
+    "toughness"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "crack"
+    },
+    "shape": {
+      "$ref": "#/$defs/rat"
+    },
+    "stress": {
+      "$ref": "#/$defs/rat"
+    },
+    "size": {
+      "$ref": "#/$defs/rat"
+    },
+    "toughness": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

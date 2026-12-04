@@ -527,11 +527,12 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Core.WetSteam` | JSON wet steam certificates | soundness by construction |
 | `Cert.Electrical.Cable.VoltageDrop`, `Cert.Electrical.Power.Photovoltaic`, `Cert.Communications.ErlangB`, `Cert.Building.Clash` | JSON cables, solar string, Erlang and clash certificates | soundness by construction |
 | `Cert.Communications.FibreLink`, `Cert.Civil.Timber.Joist`, `Cert.Building.Reverberation`, `Cert.Mechanical.Pressure.ThinVessel`, `Cert.Civil.Geotech.EarthPressure` | JSON fibre link budget, joist deflection, room reverberation, thin pressure vessel, retaining wall certificates | soundness by construction |
+| `Cert.Materials.Fracture`, `Cert.Mechanical.Machine.Bearing` | JSON crack size, bearing life certificates | soundness by construction |
 | `Cert.Materials.Fatigue` | JSON fatigue certificates | soundness by construction |
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Finance.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-1242 theorems in about 40,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+1244 theorems in about 41,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -545,7 +546,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-Sixty-seven certificate kinds:
+Sixty-nine certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -609,6 +610,8 @@ Sixty-seven certificate kinds:
 | `reverberation` | a room's echo dies away fast enough (Sabine) | [`reverberation.py`](examples/python/reverberation.py) |
 | `vessel` | the wall of a thin tank or pipe is thick enough for its pressure | [`vessel.py`](examples/python/vessel.py) |
 | `retaining-wall` | a gravity retaining wall neither slides nor tips over | [`retaining_wall.py`](examples/python/retaining_wall.py) |
+| `crack` | a crack is too small to grow suddenly (fracture mechanics) | [`crack.py`](examples/python/crack.py) |
+| `bearing` | a rolling bearing survives its mix of loads | [`bearing.py`](examples/python/bearing.py) |
 | `steam-generator` | enough heat is transferred; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `containment` | pressure within the design one; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `nuclear-steel` | a steel respects the rule of a country (France so far) | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
@@ -652,6 +655,8 @@ Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [pv-string](schemas/pv-string.schema.json),
 [erlang](schemas/erlang.schema.json),
 [clash](schemas/clash.schema.json),
+[crack](schemas/crack.schema.json),
+[bearing](schemas/bearing.schema.json),
 [fibre](schemas/fibre.schema.json),
 [joists](schemas/joists.schema.json),
 [reverberation](schemas/reverberation.schema.json),

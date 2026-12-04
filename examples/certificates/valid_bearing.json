@@ -1,0 +1,40 @@
+{
+ "kind": "bearing",
+ "rating": {
+  "num": 30,
+  "den": 1
+ },
+ "exponent": 3,
+ "turns": [
+  {
+   "num": 100,
+   "den": 1
+  },
+  {
+   "num": 50,
+   "den": 1
+  },
+  {
+   "num": 10,
+   "den": 1
+  }
+ ],
+ "load": [
+  {
+   "num": 3,
+   "den": 1
+  },
+  {
+   "num": 5,
+   "den": 1
+  },
+  {
+   "num": 8,
+   "den": 1
+  }
+ ],
+ "maxDamage": {
+  "num": 1,
+  "den": 1
+ }
+}

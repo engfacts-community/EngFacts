@@ -36,6 +36,8 @@ kind                      producer
 ``pv-string``             ``pv_string_certificate``
 ``erlang``                ``erlang_certificate``
 ``clash``                 ``clash_certificate``
+``crack``                 ``crack_certificate``
+``bearing``               ``bearing_certificate``
 ``fibre``                 ``fibre_certificate``
 ``joists``                ``joists_certificate``
 ``reverberation``         ``reverberation_certificate``
@@ -1676,6 +1678,16 @@ def vessel_certificate(*, pressure, radius, thickness, ratio, allowable) -> dict
 def retaining_wall_certificate(*, k, soil, height, weight, arm, friction, factor) -> dict:
     """A ``retaining-wall`` certificate (-, kN/m³, m, kN, m, -, -)."""
     return {"kind": "retaining-wall", "k": _rat(Fraction(k)), "soil": _rat(Fraction(soil)), "height": _rat(Fraction(height)), "weight": _rat(Fraction(weight)), "arm": _rat(Fraction(arm)), "friction": _rat(Fraction(friction)), "factor": _rat(Fraction(factor))}
+
+
+def crack_certificate(*, shape, stress, size, toughness) -> dict:
+    """A ``crack`` certificate (-, MPa, m, MPa √m)."""
+    return {"kind": "crack", "shape": _rat(Fraction(shape)), "stress": _rat(Fraction(stress)), "size": _rat(Fraction(size)), "toughness": _rat(Fraction(toughness))}
+
+
+def bearing_certificate(*, rating, exponent, turns, load, max_damage) -> dict:
+    """A ``bearing`` certificate (kN, whole exponent, millions of turns, kN, share)."""
+    return {"kind": "bearing", "rating": _rat(Fraction(rating)), "exponent": int(exponent), "turns": [_rat(Fraction(x)) for x in turns], "load": [_rat(Fraction(x)) for x in load], "maxDamage": _rat(Fraction(max_damage))}
 
 
 def boiler_certificate(*, feed_pressure, feed_temperature, steam_pressure, steam_temperature,

@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads sixty-seven kinds of certificates, distinguished by the `kind` field:
+Englib reads sixty-nine kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -64,6 +64,8 @@ Englib reads sixty-seven kinds of certificates, distinguished by the `kind` fiel
 | `"reverberation"` | a room's echo dies away fast enough (Sabine) | [Reverberation certificates](#reverberation-certificates) |
 | `"vessel"` | the wall of a thin tank or pipe is thick enough for its pressure | [Vessel certificates](#vessel-certificates) |
 | `"retaining-wall"` | a gravity retaining wall neither slides nor tips over | [Retaining wall certificates](#retaining-wall-certificates) |
+| `"crack"` | a crack is too small to grow suddenly (fracture mechanics) | [Crack certificates](#crack-certificates) |
+| `"bearing"` | a rolling bearing survives its mix of loads | [Bearing certificates](#bearing-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
@@ -1134,6 +1136,20 @@ A `retaining-wall` certificate gives, for one metre of wall, `k` (largest earth 
 [`schemas/retaining-wall.schema.json`](../schemas/retaining-wall.schema.json).
 
 **What it proves**: with the factor, the wall neither slides nor tips over, for any pressure coefficient up to `k`. Bearing, water and earthquakes are not checked.
+
+# Crack certificates
+
+A `crack` certificate gives `shape` (factor `Y`), `stress` (MPa), `size` (crack depth, m) and `toughness` (`K_IC`, MPa √m). Schema:
+[`schemas/crack.schema.json`](../schemas/crack.schema.json).
+
+**What it proves**: `Y σ √(π a) ≤ K_IC`, also for any smaller stress or crack. When it fails, the checker gives the largest crack allowed at that stress.
+
+# Bearing certificates
+
+A `bearing` certificate gives `rating` (`C`), `exponent` (a whole number, 3 for balls), one `turns` (millions) and one `load` per part of the duty, and `maxDamage` (usually 1). Schema:
+[`schemas/bearing.schema.json`](../schemas/bearing.schema.json).
+
+**What it proves**: the share of the rated life used by the whole duty is at most `maxDamage`, also for any smaller loads. The rated life is statistical: some bearings fail earlier.
 
 # Bill certificates
 

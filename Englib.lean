@@ -78,6 +78,8 @@ import Englib.Cert.Manufacturing.Queue
 import Englib.Cert.Manufacturing.Schedule
 import Englib.Cert.Maritime.Floating
 import Englib.Cert.Materials.Fatigue
+import Englib.Cert.Materials.Fracture
+import Englib.Cert.Mechanical.Machine.Bearing
 import Englib.Cert.Mechanical.Machine.Group
 import Englib.Cert.Mechanical.Machine.Spring
 import Englib.Cert.Mechanical.Pressure.ThinVessel

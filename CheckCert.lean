@@ -50,6 +50,8 @@ import Englib.Cert.Manufacturing.Queue
 import Englib.Cert.Manufacturing.Schedule
 import Englib.Cert.Maritime.Floating
 import Englib.Cert.Materials.Fatigue
+import Englib.Cert.Materials.Fracture
+import Englib.Cert.Mechanical.Machine.Bearing
 import Englib.Cert.Mechanical.Machine.Group
 import Englib.Cert.Mechanical.Machine.Spring
 import Englib.Cert.Mechanical.Pressure.ThinVessel
@@ -90,7 +92,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `concrete-section`, `schedule`, `floating`, `cable`, `storeys`, `logic`, `amplifier`, `queue`,
 `sampling`, `dosing`, `ac-grid`, `spring`, `joint-group`, `pid`,
 `chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`, `water`, `boiler`,
-`turbine`, `wet-steam`, `wet-turbine`, `cables`, `pv-string`, `erlang`, `clash`,
+`turbine`, `wet-steam`, `wet-turbine`, `cables`, `pv-string`, `erlang`, `clash`, `crack`, `bearing`,
 `fibre`, `joists`, `reverberation`, `vessel`, `retaining-wall`,
 `heat-exchanger` and `worker-dose` (see `Englib/Cert/Mechanical/`),
 `fatigue` (see `Englib/Cert/Materials/`), `circuit` (see `Englib/Cert/Electrical/`),
@@ -799,6 +801,29 @@ def main (args : List String) : IO UInt32 := do
         report true [("kind", kind), ("verdict", "stable"),
             ("evidenceNeeded", toJson evidence)]
           (s!"  (factor {V.w.factor}; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "crack" then
+      match verifyCrackJson contents with
+      | .ok V =>
+        let evidence :=
+          ["toughness test of the material", "inspection that finds cracks of this size"]
+        report true [("kind", kind), ("verdict", "below-critical"),
+            ("evidenceNeeded", toJson evidence)]
+          (s!"  (crack {V.c.size} m; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "bearing" then
+      match verifyBearingJson contents with
+      | .ok V =>
+        let evidence := ["catalogue rating", "measured duty"]
+        report true [("kind", kind), ("verdict", "within-life"),
+            ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.n} loads; " ++
             s!"evidence still needed: {evidence})")
       | .error e =>
         failed := true

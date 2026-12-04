@@ -7,6 +7,7 @@ All notable changes to Englib are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Certificate kinds `crack` (crack size), `bearing` (bearing life).
 - Certificate kinds `fibre` (fibre link budget), `joists` (joist deflection), `reverberation` (room reverberation), `vessel` (thin pressure vessel), `retaining-wall` (retaining wall).
 - Certificate kinds `cables` (voltage drop of each circuit), `pv-string` (solar string on the
   coldest day), `erlang` (enough telephone lines) and `clash` (the clash list of a building model is
