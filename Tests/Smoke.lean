@@ -1391,3 +1391,21 @@ example : Bond.price ((5 / 100) * 1000 : ℚ) 1000 (5 / 100) 20 = 1000 :=
 
 -- A window of 21 frames keeps a link with a = 10 fully busy.
 example : Window.utilization (21 : ℚ) 10 = 1 := by norm_num [Window.utilization]
+
+-- One erlang of traffic on two lines: one call in five is blocked (Erlang B tables: 0.2).
+example : ErlangB.blocking (1 : ℚ) 2 = 1 / 5 := by norm_num [ErlangB.blocking]
+
+-- A duct box and a beam box that touch on all three axes clash; moved 1 m up, they do not.
+example :
+    let duct : Clash.Box ℚ := ⟨![0, 0, 3], ![10, 1/2, 7/2]⟩
+    let beam : Clash.Box ℚ := ⟨![4, 0, 13/4], ![5, 8, 4]⟩
+    let beamUp : Clash.Box ℚ := ⟨![4, 0, 17/4], ![5, 8, 5]⟩
+    Clash.Overlap duct beam ∧ ¬ Clash.Overlap duct beamUp := by
+  decide +kernel
+
+-- A 1 m square has twice its area equal to 2 by the shoelace formula.
+example : Shoelace.twiceArea (n := 4) (![0, 1, 1, 0] : Fin 4 → ℚ) ![0, 0, 1, 1] = 2 := by
+  decide +kernel
+
+-- The guard opens while the motor runs: the next scan stops it.
+example : (Interlock.step ⟨true, true⟩ ⟨false, false, false⟩).running = false := rfl

@@ -7,6 +7,19 @@ All notable changes to Englib are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Fifth batch: `FluidThermal.Fluid.Murray`, `Osmosis`, `Venturi`, `VortexShedding`, `LapseRate`,
+  `FluidThermal.Numerics.Upwind`, `Chemical.CostScaling`, `CarbonCapture`, `Mixing`,
+  `Environmental.EnergyPayback`, `PlanetBalance`, `HazardQuotient`, `Geomatic.Shoelace`, `Helmert`,
+  `Materials.Piezo`, `Vegard`, `Nanotechnology.Scherrer`, `Resources.Washing`, `Ellingham`,
+  `Building.Clash`, `Finance.Savings`, `Parity`, `CarbonPrice`, `Communications.ErlangB`,
+  `Diffusion`, `Aerospace.AirData`, `Stagnation`, `OtherEngineering.Similitude`,
+  `EnvironmentalBiotech.Bioremediation`.
+- Fourth batch, practical tools in empty fields: `Civil.Materials.ConcreteMix`,
+  `Civil.Timber.Joist`, `Building.Reverberation`, `Mechanical.Numerics.Quadrature`,
+  `Mechanical.Flywheel`, `Manufacturing.Turning`, `Casting`, `Bezier`,
+  `Electrical.Cable.VoltageDrop`, `Electronics.Divider`, `QuantumGates`, `Control.Interlock`,
+  `MotionProfile`, `GearRatio`, `DiffDrive`, `Biomedical.StressShielding`, `ScaffoldOxygen`,
+  `StrengthDuration`.
 - Third batch of everyday models: `Aerospace.Range`, `ThinWall`, `LightTie`;
   `Automotive.FuelUse`, `Following`; `Maritime.Propulsion`, `HullGirder`; `Materials.GrainSize`,
   `Viscoelastic`, `ThermalShock`, `WoodMoisture`; `Geomatic.Photogrammetry`, `Mercator`;

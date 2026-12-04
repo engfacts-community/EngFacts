@@ -115,6 +115,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Aerospace.Range` | how far an aircraft flies (Breguet) | **more fuel, more range**; the fuel needed for a given range |
 | `Aerospace.ThinWall` | twisting a closed thin-walled tube | **the shear stress is safe exactly when `T ≤ 2 A t τa`** |
 | `Aerospace.LightTie` | choosing the lightest material | **the material with the higher strength per weight gives the lighter part** |
+| `Aerospace.AirData` | airspeed from the pitot tube | **up high, the true airspeed is above the indicated one**; both give the same dynamic pressure |
+| `Aerospace.Stagnation` | heating of very fast flight | **at Mach 5 the air stopped on the nose is six times hotter** (in kelvin) |
 
 ### Automotive engineering (4002)
 
@@ -136,6 +138,9 @@ checkers. Domains never import each other (checked in CI); see
 | `Biomedical.Pharmacokinetics` | repeated intravenous dosing, first-order elimination (not medical advice) | peaks increase and stay below the **steady-state peak** `d / (1 − r)` |
 | `Biomedical.Biomechanics` | forces in the body | muscle and joint |
 | `Biomedical.Infusion` | setting an infusion pump | **the pump rate found gives exactly the prescribed dose** |
+| `Biomedical.StressShielding` | implants that take load from the bone | **a stiffer implant takes more of the load** (stress shielding) |
+| `Biomedical.ScaffoldOxygen` | oxygen inside a tissue scaffold | **cells deep in the scaffold get oxygen exactly when `L² ≤ 2 D C₀ / Q`** |
+| `Biomedical.StrengthDuration` | nerve stimulation pulses | **at the chronaxie the current is twice the rheobase**; longer pulses need less current |
 
 ### Chemical engineering (4004)
 
@@ -154,6 +159,9 @@ checkers. Domains never import each other (checked in CI); see
 | `Chemical.PackedBed` | flow through a bed of particles | pressure drop never falls when the flow rises |
 | `Chemical.Sludge` | activated sludge tanks | the waste flow sets the sludge age; twice the tank, half the load |
 | `Chemical.FirstOrder` | how a process answers a step | **after one time constant, more than 63 % of the change**; never overshoots |
+| `Chemical.CostScaling` | cost of a bigger plant (six-tenths rule) | **twice the size costs less than twice as much** when the exponent is below 1 |
+| `Chemical.CarbonCapture` | carbon capture at a power plant | **capture lowers the emissions per useful MWh exactly when it captures a larger share than it costs in output** |
+| `Chemical.Mixing` | mixing streams | **a mix is never richer than its richest stream nor poorer than its poorest** |
 
 ### Civil engineering (4005)
 
@@ -188,6 +196,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Civil.Fire.SteelHeating` | steel heating in a fire | **steel never gets hotter than the gas**; thin members heat faster |
 | `Civil.Dynamics.Spectrum` | earthquake force on a simple structure | mass times spectral acceleration equals stiffness times spectral displacement |
 | `Civil.Asset.Depreciation` | value of an asset over time | straight line ends at the salvage value; **declining balance never reaches zero** |
+| `Civil.Materials.ConcreteMix` | proportions of a concrete mix | scaling a mix keeps the water–cement ratio and scales the volume |
+| `Civil.Timber.Joist` | how far a floor joist can span | **the joist bends less than `L/n` exactly when `L³ ≤ 384 E I / (5 w n)`** |
 
 ### Communications engineering (4006)
 
@@ -200,6 +210,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Communications.Window` | keeping a data link busy | **a window of `1 + 2a` frames keeps the link fully busy** |
 | `Communications.Orbit` | orbits of communication satellites | **gravity holds a satellite on a circle exactly when `r³ = μ T² / (4π²)`** |
 | `Communications.Antenna` | antenna size and radiated power | twice the frequency, half the dipole; **EIRP adds in decibels** |
+| `Communications.ErlangB` | how many lines a telephone exchange or call centre needs | **more lines, fewer blocked calls**; the blocking stays between 0 and 1 |
+| `Communications.Diffusion` | molecules as messengers (diffusion) | **twice the distance, four times the time** |
 
 ### Control engineering, mechatronics and robotics (4007)
 
@@ -212,6 +224,10 @@ checkers. Domains never import each other (checked in CI); see
 | `Control.PID` | controllers with three actions | **stable for every plant within limits** |
 | `Control.Kalman` | mixing prediction and measurement | **no mix is better** |
 | `Control.PurePursuit` | steering a robot or car to a point | **the arc chosen passes exactly through the goal** |
+| `Control.Interlock` | a guard interlock on a machine | **whatever the buttons, the machine never runs with the guard open** |
+| `Control.MotionProfile` | moving a robot axis from A to B | **the trapezoidal move covers exactly the distance**; it needs `d ≥ v²/a` |
+| `Control.GearRatio` | choosing a gear ratio for a motor | **the ratio `n` with `n² Jm = JL` gives the fastest acceleration** |
+| `Control.DiffDrive` | steering a robot with two wheels | **the wheel speeds found give the motion asked** |
 
 ### Electrical engineering (4008)
 
@@ -231,6 +247,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Electrical.Power.Photovoltaic` | solar modules in a string | **the string stays below the inverter limit on the coldest day** |
 | `Electrical.Generation.Hydro` | water turbines | **best flow: the pipe then loses a third of the head** |
 | `Electrical.Electromagnetics` | capacitors and coils | two in series hold less than either; twice the turns, four times the inductance |
+| `Electrical.Cable.VoltageDrop` | voltage drop in a cable | **the cable is within the drop limit exactly when its section is at least `minSection`** |
 
 ### Electronics, sensors and digital hardware (4009)
 
@@ -250,6 +267,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Electronics.Photodiode` | light sensors | **same efficiency, longer wavelength, more current per watt** |
 | `Electronics.SolarCell` | efficiency of a solar cell | **efficiency = fill factor × Voc × Isc / (G A)**; the fill factor is at most 1 |
 | `Electronics.TestCoverage` | chips that pass the test but are bad | **full test coverage, no bad chip shipped**; more coverage, fewer escapes |
+| `Electronics.Divider` | voltage dividers with resistor tolerances | **worst-case output bounds from the resistor tolerances** |
+| `Electronics.QuantumGates` | error budget of a quantum circuit | **`n` gates with error `p` succeed with probability at least `1 − n p`** |
 
 ### Engineering practice and education (4010)
 
@@ -269,6 +288,9 @@ checkers. Domains never import each other (checked in CI); see
 | `Environmental.LifeCycle` | life cycle, recycling | bound of all that is made |
 | `Environmental.Plume` | smoke from a chimney | **a taller stack gives less pollution on the ground**; twice the wind, half the concentration |
 | `Environmental.Landfill` | how long a landfill lasts | **recycling more makes the landfill last longer** |
+| `Environmental.EnergyPayback` | energy payback of a solar panel or a wind turbine | **the device returns more energy than it cost exactly when it lasts longer than its payback time** |
+| `Environmental.PlanetBalance` | temperature of a planet | **a brighter planet (higher albedo) is cooler** |
+| `Environmental.HazardQuotient` | health risk of a contaminant | **the hazard quotient is at most 1 exactly below the computed safe concentration** |
 
 ### Fluid mechanics and thermal engineering (4012)
 
@@ -285,6 +307,12 @@ checkers. Domains never import each other (checked in CI); see
 | `FluidThermal.Fluid.PowerLaw` | fluids like paint, blood or mud | **shear-thinning fluids get thinner when stirred faster** |
 | `FluidThermal.Fluid.Microchannel` | flow in thin tubes and channels | **half the radius, sixteen times the resistance** |
 | `FluidThermal.Heat.Radiation` | heat lost by radiation | **heat flows from hot to cold**: the net exchange is positive exactly when the body is hotter |
+| `FluidThermal.Fluid.Murray` | branching blood vessels (Murray) | **vessels that follow Murray's law all have the same wall shear stress** |
+| `FluidThermal.Fluid.Osmosis` | osmotic pressure of a solution | osmotic pressure grows with concentration; **reverse osmosis needs more pressure than that** |
+| `FluidThermal.Numerics.Upwind` | a stable step for flow simulations (CFL) | **with a Courant number between 0 and 1 the scheme creates no new highs or lows** |
+| `FluidThermal.Fluid.Venturi` | measuring flow with a venturi or an orifice | **four times the pressure difference, twice the flow** |
+| `FluidThermal.Fluid.VortexShedding` | wind making chimneys and cables vibrate | **at the critical wind speed the vortices shed exactly at the natural frequency** |
+| `FluidThermal.Fluid.LapseRate` | when the air is stable | **a lifted parcel of air falls back exactly when the air cools slower than the dry adiabatic rate** |
 
 ### Geomatic engineering (4013)
 
@@ -295,6 +323,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Geomatic.Satellite` | satellite positioning | clock error cancels in differences |
 | `Geomatic.Photogrammetry` | aerial photos and drones | **the flying height found gives the pixel size asked** |
 | `Geomatic.Mercator` | how maps stretch | **a Mercator map never shrinks**: it enlarges away from the equator, areas by the square |
+| `Geomatic.Shoelace` | area of a parcel from its corners (shoelace) | **moving the parcel does not change its area** |
+| `Geomatic.Helmert` | moving coordinates between two systems (Helmert) | **the transformation multiplies every distance by the same scale**: shapes are kept |
 
 ### Manufacturing engineering (4014)
 
@@ -309,6 +339,9 @@ checkers. Domains never import each other (checked in CI); see
 | `Manufacturing.Additive` | 3D printing in layers | **the layers cover the part**, with less than one layer to spare |
 | `Manufacturing.Precision` | measuring when it is warm | **a part and a scale of the same material read true at any temperature** |
 | `Manufacturing.Packaging` | stacking boxes | **the bottom box holds the stack**; one more box would be too many |
+| `Manufacturing.Turning` | speeds and times on a lathe | the spindle speed found gives the cutting speed asked |
+| `Manufacturing.Casting` | when a casting freezes (Chvorinov) | **a riser with a larger modulus freezes after the casting** |
+| `Manufacturing.Bezier` | curves in CAD (Bézier) | **the curve stays inside its control points**; it starts and ends on them |
 
 ### Maritime engineering (4015)
 
@@ -333,6 +366,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Materials.Viscoelastic` | plastics that creep and relax | **creep never exceeds the elastic strain of the spring**; relaxed stress halves every `τ log 2` |
 | `Materials.ThermalShock` | glass under sudden temperature change | **a plate survives a jump exactly up to `σf (1 − ν) / (E α)`** |
 | `Materials.WoodMoisture` | wood that shrinks as it dries | **no shrinkage above the fibre saturation point**; drying never makes it grow |
+| `Materials.Piezo` | piezoelectric sensors | charge proportional to force; **a stack of `n` layers moves `n` times further** |
+| `Materials.Vegard` | alloys of compound semiconductors | **the composition found matches the lattice of the substrate** |
 
 ### Mechanical engineering (4017)
 
@@ -356,6 +391,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Mechanical.MEMS` | electrostatic micro-actuators | **pull-in: no balance above `8 k g³ / (27 ε A)`**, which is reached at a third of the gap |
 | `Mechanical.Acoustics` | adding noise levels in decibels | **two equal sources: +10 log₁₀ 2 dB**; doubling the distance: −20 log₁₀ 2 dB |
 | `Mechanical.Asset` | overall equipment effectiveness | **OEE is good parts times ideal cycle over planned time** |
+| `Mechanical.Numerics.Quadrature` | numerical integration | **Simpson's rule is exact for cubics**; the trapezoid rule errs by `c (b − a)³ / 6` |
+| `Mechanical.Flywheel` | sizing a flywheel | **energy swing = I ωm² Cs**; the inertia found absorbs the swing asked |
 
 ### Nanotechnology (4018)
 
@@ -365,6 +402,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Nanotechnology.Box` | electrons in a tiny box | **half the size, four times the energy** |
 | `Nanotechnology.Cantilever` | tiny vibrating beams | smaller is faster |
 | `Nanotechnology.Tunneling` | tunnel current | each step divides the current |
+| `Nanotechnology.Scherrer` | crystal size from an X-ray peak (Scherrer) | **a broader peak means smaller crystals** |
 
 ### Resources engineering and extractive metallurgy (4019)
 
@@ -397,6 +435,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Resources.Geomechanics.Slope` | long natural slopes | **a dry sand slope stands exactly when it is no steeper than its friction** |
 | `Resources.Mining.Cutoff` | which rock is worth processing | **ore pays exactly from the cut-off grade** |
 | `Resources.Electrowinning` | metal plated by a current | Faraday: the time found gives the mass asked; **energy per kilogram does not depend on the current** |
+| `Resources.Washing` | washing a solution out of solids | **each wash leaves less**; more wash water leaves less |
+| `Resources.Ellingham` | when a metal oxide can be reduced | **the reaction runs exactly above `ΔH / ΔS`** when the entropy grows |
 
 ### Other engineering (4099)
 
@@ -405,6 +445,7 @@ checkers. Domains never import each other (checked in CI); see
 | `OtherEngineering.Silo` | grain in a silo | **pressure has a limit** |
 | `OtherEngineering.Instrument` | slow instruments | error shrinks exponentially |
 | `OtherEngineering.Irrigation` | how much water a crop needs | **the water applied plus the rain covers the crop** |
+| `OtherEngineering.Similitude` | scale models (Froude similarity) | **the model speed found gives the same Froude number as the full-size flow** |
 
 ### Industrial biotechnology (3106)
 
@@ -421,6 +462,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Building.HeatLoss` | insulation and heating of buildings | **the heating suffices** whenever it is no colder than planned; warm surfaces |
 | `Building.EarnedValue` | cost of a project | **over budget exactly when…** |
 | `Building.Quantities` | bill of quantities | **stays in the budget** |
+| `Building.Reverberation` | echo time of a room | **twice the absorption, half the reverberation time** |
+| `Building.Clash` | clash detection in building models (BIM) | **two boxes share a point exactly when they overlap on every axis** |
 
 ### Banking, finance and investment (3502)
 
@@ -430,12 +473,16 @@ checkers. Domains never import each other (checked in CI); see
 | `Finance.DiscountedCashFlow` | NPV, IRR, conventional cash flows | IRR in a certified bracket (intermediate value theorem), **unique** and decisive for conventional cash flows |
 | `Finance.Bond` | bond prices | **a bond paying its yield is worth its face value**; higher yields, lower prices |
 | `Finance.Insurance` | premiums and pooling of risks | **more policies, less spread of the average loss** |
+| `Finance.Savings` | savings with compound interest | **compound interest is never less than simple interest** |
+| `Finance.Parity` | forward exchange rates (interest rate parity) | **at the parity forward rate, investing at home or abroad gives the same** |
+| `Finance.CarbonPrice` | is cutting emissions worth it at a carbon price | **a project pays exactly when its cost per tonne is at most the carbon price** |
 
 ### Environmental biotechnology (4103)
 
 | Module | Contents | Key proved results |
 |---|---|---|
 | `EnvironmentalBiotech.Chemostat` | chemostat with Monod kinetics | steady states; biomass survives **iff** `D < μ(S_in)` (**washout** criterion) |
+| `EnvironmentalBiotech.Bioremediation` | cleaning soil with microbes | **the time found brings the pollution down to the target** |
 
 ### Certificate checkers (mirroring the modules above)
 
@@ -482,7 +529,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Finance.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-1125 theorems in about 36,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+1229 theorems in about 39,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
