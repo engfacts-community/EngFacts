@@ -24,6 +24,7 @@ import Englib.Cert.Control.Drift
 import Englib.Cert.Control.PID
 import Englib.Cert.Core.Dynamics.Lyapunov
 import Englib.Cert.Core.Uncertainty
+import Englib.Cert.Core.Water
 import Englib.Cert.Electrical.Circuits.Network
 import Englib.Cert.Electrical.Power.ACGrid
 import Englib.Cert.Electrical.Power.DCPowerFlow
@@ -77,7 +78,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `drift`, `footing`, `heat-loss`, `flash`, `storage`, `tolerance`,
 `concrete-section`, `schedule`, `floating`, `cable`, `storeys`, `logic`, `amplifier`, `queue`,
 `sampling`, `dosing`, `ac-grid`, `spring`, `joint-group`, `pid`,
-`chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`,
+`chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`, `water`,
 `heat-exchanger` and `worker-dose` (see `Englib/Cert/Mechanical/`),
 `fatigue` (see `Englib/Cert/Materials/`), `circuit` (see `Englib/Cert/Electrical/`),
 `beam` and `frame` (see `Englib/Cert/Civil/`), and `cash-flow` (see
@@ -631,6 +632,17 @@ def main (args : List String) : IO UInt32 := do
         report true [("kind", kind), ("verdict", "within-budget"),
             ("evidenceNeeded", toJson evidence)]
           (s!"  ({V.n} items, budget {V.data.budget}; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "water" then
+      match verifyWaterJson contents with
+      | .ok V =>
+        let evidence := ["the measured pressure and temperature"]
+        report true [("kind", kind), ("verdict", "iapws-if97"),
+            ("evidenceNeeded", toJson evidence)]
+          (s!"  ({if V.liquid then "liquid" else "steam"} at {V.p} MPa, {V.T} K; " ++
             s!"evidence still needed: {evidence})")
       | .error e =>
         failed := true

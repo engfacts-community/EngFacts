@@ -92,6 +92,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Core.Uncertainty` | tolerances, measurement errors | worst case of sums (**it can happen**) and products |
 | `Core.Calculus` | functions with the same derivative | same derivative and start, so equal |
 | `Core.HeatCycle` | heat cycle of any power plant | **no cycle beats Carnot**; waste heat and cooling water |
+| `Core.Water` | water and steam (IAPWS-IF97, regions 1, 2, 4) | **values only with a proof that the point is in range**; exact saturation side |
 | `Core.Potential` | potential, ranking and Lyapunov functions on any step map | **amortised cost bound**, **ranking (iteration) bound**, geometric contraction |
 | `Core.Saturation` | saturation kinetics `a s / (K + s)` | bounds, monotonicity, half-saturation, inverse, double-reciprocal form |
 | `Core.QuadForm`, `Core.QuadForm.Deriv` | quadratic forms, exact positive-semidefiniteness certificates (`LDLᵀ`), derivatives along trajectories | transfer from `ℚ` to `ℝ` |
@@ -407,11 +408,12 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Communications.Routing` | JSON route certificates | soundness by construction |
 | `Cert.Practice.Risk` | JSON risk certificates | soundness by construction |
 | `Cert.Building.Quantities` | JSON bill certificates | soundness by construction |
+| `Cert.Core.Water` | JSON water certificates | soundness by construction |
 | `Cert.Materials.Fatigue` | JSON fatigue certificates | soundness by construction |
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Finance.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-927 theorems in about 30,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+939 theorems in about 30,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -425,7 +427,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-Fifty-three certificate kinds:
+Fifty-four certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -475,6 +477,7 @@ Fifty-three certificate kinds:
 | `route` | no route between two places is shorter | [`route.py`](examples/python/route.py) |
 | `risk` | the chance of an accident is below a limit | [`risk.py`](examples/python/risk.py) |
 | `bill` | a bill of quantities stays within a budget | [`bill.py`](examples/python/bill.py) |
+| `water` | a water or steam state agrees with IAPWS-IF97, inside its range | [`water.py`](examples/python/water.py) |
 | `steam-generator` | enough heat is transferred; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `containment` | pressure within the design one; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `nuclear-steel` | a steel respects the rule of a country (France so far) | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
@@ -508,6 +511,7 @@ Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [pid](schemas/pid.schema.json),
 [chemical equilibrium](schemas/chemical-equilibrium.schema.json),
 [column](schemas/column.schema.json),
+[water](schemas/water.schema.json),
 [bill](schemas/bill.schema.json),
 [braking](schemas/braking.schema.json),
 [route](schemas/route.schema.json),

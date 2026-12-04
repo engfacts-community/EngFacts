@@ -42,6 +42,10 @@ All notable changes to Englib are documented here. The format follows
   `Sensor`, `Materials.Semiconductor` and `Ceramics`, `Mechanical.Machine.Belt`,
   `FluidThermal.Fluid.Settling`, `Manufacturing.Machining`, `Environmental.LifeCycle`,
   `Biomedical.Biomechanics`, `OtherEngineering.Silo`.
+- **Water and steam** (`Core.Water`): IAPWS-IF97 regions 1, 2 and 4, with exact rationals.
+  Volume and enthalpy are given only with a proof that the point is in its region; which side of
+  the saturation line is decided from rationals only. All test values of the release are met
+  (`Tests/Water.lean`). Certificate kind `water`.
 - Certificate kinds `braking`, `route` and `risk`.
 - Second and third models in the thin groups: `Automotive.Electric` and `Cornering`,
   `Geomatic.Levelling` and `Satellite`, `Practice.Tolerance` and `Pareto`, `Nanotechnology.Box`,

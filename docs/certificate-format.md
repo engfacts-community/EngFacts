@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads fifty-three kinds of certificates, distinguished by the `kind` field:
+Englib reads fifty-four kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -50,6 +50,7 @@ Englib reads fifty-three kinds of certificates, distinguished by the `kind` fiel
 | `"route"` | no route between two places is shorter | [Route certificates](#route-certificates) |
 | `"risk"` | the chance of an accident is below a limit | [Risk certificates](#risk-certificates) |
 | `"bill"` | a bill of quantities stays within a budget | [Bill certificates](#bill-certificates) |
+| `"water"` | a water or steam state agrees with IAPWS-IF97, inside its range | [Water certificates](#water-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
@@ -1057,6 +1058,17 @@ A certificate of kind `bill` gives `quantity` and `price` (largest values, one p
 `Englib/Building/Quantities.lean`, `Englib/Cert/Building/Quantities.lean`.
 
 **What it proves**: a bill of quantities stays within a budget, for any quantities and prices up to the largest ones.
+
+# Water certificates
+
+A certificate of kind `water` gives `phase` (`"liquid"` or `"steam"`), `pressure` (MPa),
+`temperature` (K), `enthalpy` (kJ/kg), `volume` (m³/kg) and a relative `tolerance`.
+Schema: [`schemas/water.schema.json`](../schemas/water.schema.json); definitions:
+`Englib/Core/Water.lean`, `Englib/Cert/Core/Water.lean`.
+
+**What it proves**: the point is in region 1 (liquid) or region 2 (steam) of IAPWS-IF97, and the
+two values agree with the formulas of the release within the tolerance. Points of regions 3 and 5,
+or too close to boiling, are refused.
 
 # Steam generator certificates
 

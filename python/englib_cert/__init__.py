@@ -32,6 +32,7 @@ kind                      producer
 ``chemical-equilibrium``  ``chemical_equilibrium_certificate``
 ``column``                ``column_certificate``
 ``bill``                  ``bill_certificate``
+``water``                 ``water_certificate``
 ``braking``               ``braking_certificate``
 ``route``                 ``route_certificate``
 ``risk``                  ``risk_certificate``
@@ -1609,6 +1610,15 @@ def bill_certificate(quantity, price, *, budget) -> dict:
     """A ``bill`` certificate: largest quantity and largest price of each item, and the budget."""
     return {"kind": "bill", "quantity": [_rat(Fraction(x)) for x in quantity],
             "price": [_rat(Fraction(x)) for x in price], "budget": _rat(Fraction(budget))}
+
+
+def water_certificate(phase: str, *, pressure, temperature, enthalpy, volume,
+                      tolerance) -> dict:
+    """A ``water`` certificate: ``phase`` is ``"liquid"`` or ``"steam"``; pressure in MPa,
+    temperature in K, enthalpy in kJ/kg, volume in m³/kg, relative tolerance."""
+    data = {"pressure": pressure, "temperature": temperature, "enthalpy": enthalpy,
+            "volume": volume, "tolerance": tolerance}
+    return {"kind": "water", "phase": phase, **{k: _rat(Fraction(x)) for k, x in data.items()}}
 
 
 def braking_certificate(*, speed, reaction, slowing, distance) -> dict:

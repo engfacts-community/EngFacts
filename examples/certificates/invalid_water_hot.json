@@ -1,0 +1,24 @@
+{
+ "kind": "water",
+ "phase": "steam",
+ "pressure": {
+  "num": 30,
+  "den": 1
+ },
+ "temperature": {
+  "num": 1200,
+  "den": 1
+ },
+ "enthalpy": {
+  "num": 131574737,
+  "den": 50000
+ },
+ "volume": {
+  "num": 542946619,
+  "den": 100000000000
+ },
+ "tolerance": {
+  "num": 1,
+  "den": 1000000
+ }
+}

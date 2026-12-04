@@ -39,6 +39,7 @@ import Englib.Cert.Control.Drift
 import Englib.Cert.Control.PID
 import Englib.Cert.Core.Dynamics.Lyapunov
 import Englib.Cert.Core.Uncertainty
+import Englib.Cert.Core.Water
 import Englib.Cert.Electrical.Circuits.Network
 import Englib.Cert.Electrical.Power.ACGrid
 import Englib.Cert.Electrical.Power.DCPowerFlow
@@ -131,6 +132,7 @@ import Englib.Core.Saturation
 import Englib.Core.Uncertainty
 import Englib.Core.Units
 import Englib.Core.Validity
+import Englib.Core.Water
 import Englib.Electrical.Circuits.Network
 import Englib.Electrical.Circuits.Transient
 import Englib.Electrical.Circuits.Waveform
