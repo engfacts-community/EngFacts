@@ -16,7 +16,9 @@ import Englib.Automotive.Cornering
 import Englib.Automotive.Electric
 import Englib.Automotive.Following
 import Englib.Automotive.FuelUse
+import Englib.Automotive.Gearing
 import Englib.Automotive.Lightweight
+import Englib.Automotive.RoadLoad
 import Englib.Automotive.Tyre
 import Englib.Biomedical.Biomechanics
 import Englib.Biomedical.Bioprinting
@@ -250,6 +252,7 @@ import Englib.Electronics.Sensor
 import Englib.Electronics.SolarCell
 import Englib.Electronics.Switching
 import Englib.Electronics.TestCoverage
+import Englib.Environmental.Combustion
 import Englib.Environmental.EnergyPayback
 import Englib.Environmental.HazardQuotient
 import Englib.Environmental.Landfill
@@ -257,9 +260,12 @@ import Englib.Environmental.LifeCycle
 import Englib.Environmental.PlanetBalance
 import Englib.Environmental.Plume
 import Englib.Environmental.River
+import Englib.Environmental.Runoff
 import Englib.EnvironmentalBiotech.Bioremediation
 import Englib.EnvironmentalBiotech.Chemostat
+import Englib.EnvironmentalBiotech.Compost
 import Englib.EnvironmentalBiotech.Detection
+import Englib.EnvironmentalBiotech.Lagoon
 import Englib.EnvironmentalBiotech.LightDepth
 import Englib.EnvironmentalBiotech.NanoDiffusion
 import Englib.EnvironmentalBiotech.PredatorPrey
@@ -292,6 +298,7 @@ import Englib.FluidThermal.Heat.Conduction
 import Englib.FluidThermal.Heat.HeatExchanger
 import Englib.FluidThermal.Heat.Radiation
 import Englib.FluidThermal.Numerics.Upwind
+import Englib.Geomatic.Contour
 import Englib.Geomatic.Helmert
 import Englib.Geomatic.Levelling
 import Englib.Geomatic.Mercator
@@ -299,6 +306,7 @@ import Englib.Geomatic.Photogrammetry
 import Englib.Geomatic.Position
 import Englib.Geomatic.Satellite
 import Englib.Geomatic.Shoelace
+import Englib.Geomatic.Traverse
 import Englib.IndustrialBiotech.Aeration
 import Englib.IndustrialBiotech.Biosensor
 import Englib.IndustrialBiotech.EnzymeKinetics
@@ -327,7 +335,9 @@ import Englib.Maritime.Floating
 import Englib.Maritime.FreshWater
 import Englib.Maritime.HullGirder
 import Englib.Maritime.Propulsion
+import Englib.Maritime.SlowSteaming
 import Englib.Maritime.Submersible
+import Englib.Maritime.Trim
 import Englib.Maritime.Waves
 import Englib.Materials.Ceramics
 import Englib.Materials.Composites
@@ -374,10 +384,15 @@ import Englib.Nanotechnology.Scherrer
 import Englib.Nanotechnology.SizeEffects
 import Englib.Nanotechnology.SurfaceArea
 import Englib.Nanotechnology.Tunneling
+import Englib.OtherEngineering.Conveyor
+import Englib.OtherEngineering.Drying
 import Englib.OtherEngineering.Instrument
 import Englib.OtherEngineering.Irrigation
 import Englib.OtherEngineering.Silo
 import Englib.OtherEngineering.Similitude
+import Englib.OtherEngineering.Wheatstone
+import Englib.Practice.Decision
+import Englib.Practice.Estimate
 import Englib.Practice.Grading
 import Englib.Practice.Margin
 import Englib.Practice.Pareto

@@ -684,6 +684,21 @@
   "Resources.Blending": "401999",
   "Civil.Resilience": "400503",
   "Nanotechnology.Landauer": "401802",
-  "Finance.CapitalRatio": "350204"
+  "Finance.CapitalRatio": "350204",
+  "OtherEngineering.Conveyor": "409903",
+  "OtherEngineering.Drying": "409901",
+  "OtherEngineering.Wheatstone": "409902",
+  "Maritime.SlowSteaming": "401501",
+  "Maritime.Trim": "401502",
+  "Environmental.Runoff": "401102",
+  "Environmental.Combustion": "401101",
+  "EnvironmentalBiotech.Compost": "410399",
+  "EnvironmentalBiotech.Lagoon": "410303",
+  "Geomatic.Traverse": "401306",
+  "Geomatic.Contour": "401302",
+  "Automotive.Gearing": "400299",
+  "Automotive.RoadLoad": "400205",
+  "Practice.Estimate": "401003",
+  "Practice.Decision": "401006"
  }
 }

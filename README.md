@@ -130,6 +130,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Automotive.Following` | keeping a safe gap to the car ahead | **a gap of one reaction distance is enough** if you brake at least as hard |
 | `Automotive.Lightweight` | lightest material for a given stiffness | **for the same stiffness, the lighter part is the one with the smaller `ρ / E`** |
 | `Automotive.Tyre` | tyre size and speedometer error | **bigger tyres than the original ones: the car goes faster than the speedometer shows** |
+| `Automotive.Gearing` | gears, road speed and tractive force | **tractive force × road speed = efficiency × engine power, in every gear** |
+| `Automotive.RoadLoad` | road load and power at the wheels | **road load and power at the wheels grow with speed** |
 
 ### Biomedical engineering (4003)
 
@@ -297,6 +299,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Practice.WaterSupply` | water for a camp or a village | **the taps planned are enough**; the tank lasts the days computed |
 | `Practice.Grading` | weighted marks | **the weighted mean lies between the lowest and the highest mark** |
 | `Practice.Rounding` | rounding to a step | **rounding to a step `h` moves a value by at most `h / 2`** |
+| `Practice.Estimate` | three-point (PERT) estimate | **the PERT mean lies between the optimistic and pessimistic values, and adds over tasks** |
+| `Practice.Decision` | weighted decision matrix | **an option at least as good on every criterion scores at least as high** |
 
 ### Environmental engineering (4011)
 
@@ -309,6 +313,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Environmental.EnergyPayback` | energy payback of a solar panel or a wind turbine | **the device returns more energy than it cost exactly when it lasts longer than its payback time** |
 | `Environmental.PlanetBalance` | temperature of a planet | **a brighter planet (higher albedo) is cooler** |
 | `Environmental.HazardQuotient` | health risk of a contaminant | **the hazard quotient is at most 1 exactly below the computed safe concentration** |
+| `Environmental.Runoff` | composite runoff coefficient | **the area-weighted runoff coefficient lies between the smallest and the largest** |
+| `Environmental.Combustion` | CO₂ from burning fuel | **burning `m` of fuel stays within an emission cap `E` exactly when `m ≤ E M_C / (c M_CO₂)`** |
 
 ### Fluid mechanics and thermal engineering (4012)
 
@@ -343,6 +349,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Geomatic.Mercator` | how maps stretch | **a Mercator map never shrinks**: it enlarges away from the equator, areas by the square |
 | `Geomatic.Shoelace` | area of a parcel from its corners (shoelace) | **moving the parcel does not change its area** |
 | `Geomatic.Helmert` | moving coordinates between two systems (Helmert) | **the transformation multiplies every distance by the same scale**: shapes are kept |
+| `Geomatic.Traverse` | closing a traverse (Bowditch rule) | **after the Bowditch correction, the legs of a traverse sum to zero** |
+| `Geomatic.Contour` | height between two points (contours) | **a height interpolated between two points lies between their heights** |
 
 ### Manufacturing engineering (4014)
 
@@ -375,6 +383,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Maritime.HullGirder` | bending of a ship hull | **the hull is safe exactly when still-water plus wave moment is within `σa Z`** |
 | `Maritime.Submersible` | ballast of submersibles and hovercraft cushions | **with the ballast `ρ V - m`, the craft hangs still under water** |
 | `Maritime.FreshWater` | draught in fresh and in sea water | **a ship sinks deeper when it sails from the sea into fresh water** |
+| `Maritime.SlowSteaming` | fuel of a voyage with the cube law | **with fuel per hour `k V³`, a voyage uses `k V² d`: slower is cheaper** |
+| `Maritime.Trim` | trim from moving weights | **the ship stays on even keel exactly when the moments `∑ wᵢ dᵢ` cancel** |
 
 ### Materials engineering (4016)
 
@@ -479,6 +489,9 @@ checkers. Domains never import each other (checked in CI); see
 | `OtherEngineering.Instrument` | slow instruments | error shrinks exponentially |
 | `OtherEngineering.Irrigation` | how much water a crop needs | **the water applied plus the rain covers the crop** |
 | `OtherEngineering.Similitude` | scale models (Froude similarity) | **the model speed found gives the same Froude number as the full-size flow** |
+| `OtherEngineering.Conveyor` | belt conveyor capacity | **a belt carries at least `Q` exactly when its speed is at least `Q / (ρ A)`** |
+| `OtherEngineering.Drying` | grain drying mass balance | **drying from moisture `w₁` to `w₂` removes `m (w₁ − w₂) / (1 − w₂)` of water** |
+| `OtherEngineering.Wheatstone` | Wheatstone bridge | **the bridge reads zero exactly when `R₁ R₃ = R₂ R₄`** |
 
 ### Industrial biotechnology (3106)
 
@@ -533,6 +546,8 @@ checkers. Domains never import each other (checked in CI); see
 | `EnvironmentalBiotech.Detection` | limit of detection of a test | **a signal above the blank plus `k σ` means a concentration above the limit** |
 | `EnvironmentalBiotech.LightDepth` | light for algae under water | **algae get enough light exactly down to the compensation depth** |
 | `EnvironmentalBiotech.NanoDiffusion` | diffusion of nanoparticles (Stokes–Einstein) | **half the size, twice the diffusion** |
+| `EnvironmentalBiotech.Compost` | C:N ratio of a compost mix | **a mix has C:N at most `r` exactly when `∑ mᵢ (cᵢ − r nᵢ) ≤ 0`** |
+| `EnvironmentalBiotech.Lagoon` | treatment lagoon (one mixed tank) | **a lagoon meets the target `Cₜ` exactly when the detention time `τ ≥ (C₀ / Cₜ − 1) / k`** |
 
 ### Certificate checkers (mirroring the modules above)
 
@@ -584,7 +599,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Finance.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-1366 theorems in about 45,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+1398 theorems in about 46,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages

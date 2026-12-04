@@ -1424,3 +1424,16 @@ example : BreakEven.quantity (50 : ℚ) 20 12000 = 400 := by norm_num [BreakEven
 
 -- 20 tex yarn is 180 denier.
 example : Yarn.denier (20 : ℚ) 1000 = 9 * Yarn.tex 20 1000 := Yarn.denier_eq _ _
+
+-- Grain of 1000 kg at 20 % moisture dried to 14 %: 1000 × 0.06 / 0.86 = 3000/43 kg of water.
+example : Drying.removed (1000 : ℚ) (20 / 100) (14 / 100) = 3000 / 43 := by
+  norm_num [Drying.removed, Drying.dried]
+
+-- PERT estimate of 2, 4 and 12 days: (2 + 16 + 12) / 6 = 5 days.
+example : Estimate.mean (2 : ℚ) 4 12 = 5 := by norm_num [Estimate.mean, Estimate.modeWeight]
+
+-- A lagoon with k = 0.2 per day and 10 days of detention cuts 90 mg/L to 30 mg/L.
+example : Lagoon.out (90 : ℚ) (2 / 10) 10 = 30 := by norm_num [Lagoon.out]
+
+-- A bridge of 120, 120, 350, 350 Ω is balanced.
+example : Wheatstone.out (5 : ℚ) 120 120 350 350 = 0 := by norm_num [Wheatstone.out]
