@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads sixty-two kinds of certificates, distinguished by the `kind` field:
+Englib reads sixty-seven kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -59,6 +59,11 @@ Englib reads sixty-two kinds of certificates, distinguished by the `kind` field:
 | `"pv-string"` | a solar string stays below the inverter limit on the coldest day | [Solar string certificates](#solar-string-certificates) |
 | `"erlang"` | enough lines: the share of blocked calls stays below a target | [Erlang certificates](#erlang-certificates) |
 | `"clash"` | the list of clashes of a building model is exactly right | [Clash certificates](#clash-certificates) |
+| `"fibre"` | an optical fibre link delivers enough light, with a margin | [Fibre certificates](#fibre-certificates) |
+| `"joists"` | each floor joist bends less than its limit | [Joist certificates](#joist-certificates) |
+| `"reverberation"` | a room's echo dies away fast enough (Sabine) | [Reverberation certificates](#reverberation-certificates) |
+| `"vessel"` | the wall of a thin tank or pipe is thick enough for its pressure | [Vessel certificates](#vessel-certificates) |
+| `"retaining-wall"` | a gravity retaining wall neither slides nor tips over | [Retaining wall certificates](#retaining-wall-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
@@ -1094,6 +1099,41 @@ each, and the list `clashes` of pairs of box numbers (from 0). Schema:
 
 **What it proves**: the list is exactly right: two boxes not listed share no point, and two boxes
 listed share one. Boxes are only the bounding boxes of the real elements.
+
+# Fibre certificates
+
+A `fibre` certificate gives `power` (dBm), `attenuation` (dB/km), `length` (km), `losses` (dB, splices and connectors), `sensitivity` (dBm) and `margin` (dB). Schema:
+[`schemas/fibre.schema.json`](../schemas/fibre.schema.json).
+
+**What it proves**: the received power is at least the sensitivity plus the margin, also for any shorter link. When it fails, the checker gives the longest link that works.
+
+# Joist certificates
+
+A `joists` certificate gives, for each simply supported joist, `load` (N/m), `span` (m), `modulus` (Pa), `inertia` (m⁴) and `ratio` (the limit is `span / ratio`). Schema:
+[`schemas/joists.schema.json`](../schemas/joists.schema.json).
+
+**What it proves**: each joist bends less than its limit, also under any smaller load. Only the bending is checked, not the strength.
+
+# Reverberation certificates
+
+A `reverberation` certificate gives `volume` (m³), one `coefficient` (0 to 1) and one `area` (m²) per surface, and `maxTime` (s). Schema:
+[`schemas/reverberation.schema.json`](../schemas/reverberation.schema.json).
+
+**What it proves**: the reverberation time by Sabine's formula is at most `maxTime`, also when any surface absorbs more. When it fails, the checker gives the absorption needed.
+
+# Vessel certificates
+
+A `vessel` certificate gives `pressure`, `radius` (mean), `thickness`, `ratio` (the thin-wall range: radius at least `ratio` thicknesses) and `allowable` (stress), in consistent units. Schema:
+[`schemas/vessel.schema.json`](../schemas/vessel.schema.json).
+
+**What it proves**: the hoop and axial stresses are at most the allowable one. A wall too thick for the thin-wall formulas is refused.
+
+# Retaining wall certificates
+
+A `retaining-wall` certificate gives, for one metre of wall, `k` (largest earth pressure coefficient), `soil` (kN/m³), `height` (m), `weight` (kN), `arm` (m, from the toe), `friction` and `factor` (at least 1). Schema:
+[`schemas/retaining-wall.schema.json`](../schemas/retaining-wall.schema.json).
+
+**What it proves**: with the factor, the wall neither slides nor tips over, for any pressure coefficient up to `k`. Bearing, water and earthquakes are not checked.
 
 # Bill certificates
 

@@ -1,0 +1,27 @@
+{
+ "kind": "fibre",
+ "power": {
+  "num": 0,
+  "den": 1
+ },
+ "attenuation": {
+  "num": 7,
+  "den": 20
+ },
+ "length": {
+  "num": 40,
+  "den": 1
+ },
+ "losses": {
+  "num": 2,
+  "den": 1
+ },
+ "sensitivity": {
+  "num": -28,
+  "den": 1
+ },
+ "margin": {
+  "num": 3,
+  "den": 1
+ }
+}

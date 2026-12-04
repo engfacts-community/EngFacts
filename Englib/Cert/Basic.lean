@@ -72,6 +72,13 @@ def showDec (q : ℚ) (d : ℕ) : String :=
   let pad := String.ofList (List.replicate (d - frac.length) '0')
   if d = 0 then s!"{sign}{a}" else s!"{sign}{a / s}.{pad}{frac}"
 
+/-- A rational written with `d` decimals, rounded up (for smallest values asked in messages, so
+that the value shown is always enough). -/
+def showDecUp (q : ℚ) (d : ℕ) : String := showDec (-showDecNeg q d) d
+where
+  /-- `-q` rounded down to `d` decimals, so that its negation is `q` rounded up. -/
+  showDecNeg (q : ℚ) (d : ℕ) : ℚ := ((-q) * (10 ^ d : ℕ)).floor / (10 ^ d : ℕ)
+
 /-- Fetch an entry of a vector-shaped array (length is validated separately). -/
 def vecEntry (a : Array RatLit) (i : Nat) : ℚ := (a.getD i default).toRat
 

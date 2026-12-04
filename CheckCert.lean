@@ -8,6 +8,7 @@ import Englib.Cert.Biomedical.Dosing
 import Englib.Cert.Building.Clash
 import Englib.Cert.Building.HeatLoss
 import Englib.Cert.Building.Quantities
+import Englib.Cert.Building.Reverberation
 import Englib.Cert.Chemical.Distillation
 import Englib.Cert.Chemical.Equilibrium
 import Englib.Cert.Chemical.Flash
@@ -15,12 +16,15 @@ import Englib.Cert.Civil.Beam.Design
 import Englib.Cert.Civil.Cable.Cable
 import Englib.Cert.Civil.Concrete.Section
 import Englib.Cert.Civil.Frame.Equilibrium
+import Englib.Cert.Civil.Geotech.EarthPressure
 import Englib.Cert.Civil.Geotech.Footing
 import Englib.Cert.Civil.Hydraulic.PipeNetwork
 import Englib.Cert.Civil.Seismic.Storeys
+import Englib.Cert.Civil.Timber.Joist
 import Englib.Cert.Civil.Truss.Design
 import Englib.Cert.Civil.Truss.Stability
 import Englib.Cert.Communications.ErlangB
+import Englib.Cert.Communications.FibreLink
 import Englib.Cert.Communications.Routing
 import Englib.Cert.Control.Drift
 import Englib.Cert.Control.PID
@@ -48,6 +52,7 @@ import Englib.Cert.Maritime.Floating
 import Englib.Cert.Materials.Fatigue
 import Englib.Cert.Mechanical.Machine.Group
 import Englib.Cert.Mechanical.Machine.Spring
+import Englib.Cert.Mechanical.Pressure.ThinVessel
 import Englib.Cert.Mechanical.Statics.Equilibrium
 import Englib.Cert.Mechanical.Vibration.Decay
 import Englib.Cert.Mechanical.Vibration.Forced
@@ -86,6 +91,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `sampling`, `dosing`, `ac-grid`, `spring`, `joint-group`, `pid`,
 `chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`, `water`, `boiler`,
 `turbine`, `wet-steam`, `wet-turbine`, `cables`, `pv-string`, `erlang`, `clash`,
+`fibre`, `joists`, `reverberation`, `vessel`, `retaining-wall`,
 `heat-exchanger` and `worker-dose` (see `Englib/Cert/Mechanical/`),
 `fatigue` (see `Englib/Cert/Materials/`), `circuit` (see `Englib/Cert/Electrical/`),
 `beam` and `frame` (see `Englib/Cert/Civil/`), and `cash-flow` (see
@@ -738,6 +744,61 @@ def main (args : List String) : IO UInt32 := do
         report true [("kind", kind), ("verdict", "list-exact"),
             ("evidenceNeeded", toJson evidence)]
           (s!"  ({V.n} boxes, {V.pairs.length} clashes; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "fibre" then
+      match verifyFibreJson contents with
+      | .ok V =>
+        let evidence := ["measured losses", "datasheet of the receiver"]
+        report true [("kind", kind), ("verdict", "link-works"),
+            ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.L} km; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "joists" then
+      match verifyJoistsJson contents with
+      | .ok V =>
+        let evidence := ["loads", "modulus of the timber grade", "sections"]
+        report true [("kind", kind), ("verdict", "within-limit"),
+            ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.k} joists; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "reverberation" then
+      match verifyReverbJson contents with
+      | .ok V =>
+        let evidence := ["absorption coefficients of the materials", "room geometry"]
+        report true [("kind", kind), ("verdict", "within-target"),
+            ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.n} surfaces, target {V.T} s; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "vessel" then
+      match verifyVesselJson contents with
+      | .ok V =>
+        let evidence := ["allowable stress from the design code", "measured thickness"]
+        report true [("kind", kind), ("verdict", "within-allowable"),
+            ("evidenceNeeded", toJson evidence)]
+          (s!"  (hoop stress {V.v.hoop}; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "retaining-wall" then
+      match verifyRetainingWallJson contents with
+      | .ok V =>
+        let evidence := ["soil tests", "friction under the base"]
+        report true [("kind", kind), ("verdict", "stable"),
+            ("evidenceNeeded", toJson evidence)]
+          (s!"  (factor {V.w.factor}; " ++
             s!"evidence still needed: {evidence})")
       | .error e =>
         failed := true

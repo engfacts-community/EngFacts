@@ -115,7 +115,8 @@ def verifyCables (c : CablesLit) : Except String VerifiedCables := do
         let need := VoltageDrop.minSection (ρ i) (L i) (I i) (U i)
         let d := VoltageDrop.drop (ρ i) (L i) (I i) (A i)
         throw s!"circuit {i.val + 1}: the drop is {showDec d 2} V, \
-          above the limit of {showDec (U i) 2} V; the section must be at least {showDec need 2} mm²"
+          above the limit of {showDec (U i) 2} V; the section must be at least \
+          {showDecUp need 2} mm²"
     throw "a circuit fails the check"
 
 /-- Parse a JSON string and `verifyCables` it. -/

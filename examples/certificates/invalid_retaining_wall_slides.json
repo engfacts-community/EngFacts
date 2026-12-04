@@ -1,0 +1,31 @@
+{
+ "kind": "retaining-wall",
+ "k": {
+  "num": 1,
+  "den": 3
+ },
+ "soil": {
+  "num": 18,
+  "den": 1
+ },
+ "height": {
+  "num": 3,
+  "den": 1
+ },
+ "weight": {
+  "num": 70,
+  "den": 1
+ },
+ "arm": {
+  "num": 1,
+  "den": 1
+ },
+ "friction": {
+  "num": 1,
+  "den": 2
+ },
+ "factor": {
+  "num": 3,
+  "den": 2
+ }
+}

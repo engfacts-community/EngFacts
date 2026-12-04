@@ -35,6 +35,7 @@ import Englib.Cert.Biomedical.Dosing
 import Englib.Cert.Building.Clash
 import Englib.Cert.Building.HeatLoss
 import Englib.Cert.Building.Quantities
+import Englib.Cert.Building.Reverberation
 import Englib.Cert.Chemical.Distillation
 import Englib.Cert.Chemical.Equilibrium
 import Englib.Cert.Chemical.Flash
@@ -42,13 +43,16 @@ import Englib.Cert.Civil.Beam.Design
 import Englib.Cert.Civil.Cable.Cable
 import Englib.Cert.Civil.Concrete.Section
 import Englib.Cert.Civil.Frame.Equilibrium
+import Englib.Cert.Civil.Geotech.EarthPressure
 import Englib.Cert.Civil.Geotech.Footing
 import Englib.Cert.Civil.Hydraulic.PipeNetwork
 import Englib.Cert.Civil.Seismic.Storeys
+import Englib.Cert.Civil.Timber.Joist
 import Englib.Cert.Civil.Truss.Design
 import Englib.Cert.Civil.Truss.Equilibrium
 import Englib.Cert.Civil.Truss.Stability
 import Englib.Cert.Communications.ErlangB
+import Englib.Cert.Communications.FibreLink
 import Englib.Cert.Communications.Routing
 import Englib.Cert.Control.Drift
 import Englib.Cert.Control.PID
@@ -76,6 +80,7 @@ import Englib.Cert.Maritime.Floating
 import Englib.Cert.Materials.Fatigue
 import Englib.Cert.Mechanical.Machine.Group
 import Englib.Cert.Mechanical.Machine.Spring
+import Englib.Cert.Mechanical.Pressure.ThinVessel
 import Englib.Cert.Mechanical.Statics.Equilibrium
 import Englib.Cert.Mechanical.Vibration.Decay
 import Englib.Cert.Mechanical.Vibration.Forced

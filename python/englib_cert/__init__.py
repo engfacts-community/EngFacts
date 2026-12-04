@@ -36,6 +36,11 @@ kind                      producer
 ``pv-string``             ``pv_string_certificate``
 ``erlang``                ``erlang_certificate``
 ``clash``                 ``clash_certificate``
+``fibre``                 ``fibre_certificate``
+``joists``                ``joists_certificate``
+``reverberation``         ``reverberation_certificate``
+``vessel``                ``vessel_certificate``
+``retaining-wall``        ``retaining_wall_certificate``
 ``boiler``                ``boiler_certificate``
 ``turbine``               ``turbine_certificate``
 ``wet-steam``             ``wet_steam_certificate``
@@ -1646,6 +1651,31 @@ def clash_certificate(boxes, clashes) -> dict:
     return {"kind": "clash", "lo": [[_rat(Fraction(x)) for x in lo] for lo, _ in boxes],
             "hi": [[_rat(Fraction(x)) for x in hi] for _, hi in boxes],
             "clashes": [[int(a), int(b)] for a, b in clashes]}
+
+
+def fibre_certificate(*, power, attenuation, length, losses, sensitivity, margin) -> dict:
+    """A ``fibre`` certificate (dBm, dB/km, km, dB, dBm, dB)."""
+    return {"kind": "fibre", "power": _rat(Fraction(power)), "attenuation": _rat(Fraction(attenuation)), "length": _rat(Fraction(length)), "losses": _rat(Fraction(losses)), "sensitivity": _rat(Fraction(sensitivity)), "margin": _rat(Fraction(margin))}
+
+
+def joists_certificate(*, load, span, modulus, inertia, ratio) -> dict:
+    """A ``joists`` certificate (N/m, m, Pa, m⁴, ratio)."""
+    return {"kind": "joists", "load": [_rat(Fraction(x)) for x in load], "span": [_rat(Fraction(x)) for x in span], "modulus": [_rat(Fraction(x)) for x in modulus], "inertia": [_rat(Fraction(x)) for x in inertia], "ratio": [_rat(Fraction(x)) for x in ratio]}
+
+
+def reverberation_certificate(*, volume, coefficient, area, max_time) -> dict:
+    """A ``reverberation`` certificate (m³, 0 to 1, m², s)."""
+    return {"kind": "reverberation", "volume": _rat(Fraction(volume)), "coefficient": [_rat(Fraction(x)) for x in coefficient], "area": [_rat(Fraction(x)) for x in area], "maxTime": _rat(Fraction(max_time))}
+
+
+def vessel_certificate(*, pressure, radius, thickness, ratio, allowable) -> dict:
+    """A ``vessel`` certificate (consistent units, e.g. MPa, mm, mm, ratio, MPa)."""
+    return {"kind": "vessel", "pressure": _rat(Fraction(pressure)), "radius": _rat(Fraction(radius)), "thickness": _rat(Fraction(thickness)), "ratio": _rat(Fraction(ratio)), "allowable": _rat(Fraction(allowable))}
+
+
+def retaining_wall_certificate(*, k, soil, height, weight, arm, friction, factor) -> dict:
+    """A ``retaining-wall`` certificate (-, kN/m³, m, kN, m, -, -)."""
+    return {"kind": "retaining-wall", "k": _rat(Fraction(k)), "soil": _rat(Fraction(soil)), "height": _rat(Fraction(height)), "weight": _rat(Fraction(weight)), "arm": _rat(Fraction(arm)), "friction": _rat(Fraction(friction)), "factor": _rat(Fraction(factor))}
 
 
 def boiler_certificate(*, feed_pressure, feed_temperature, steam_pressure, steam_temperature,

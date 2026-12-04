@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/fibre.schema.json",
+  "title": "Englib fibre certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "power",
+    "attenuation",
+    "length",
+    "losses",
+    "sensitivity",
+    "margin"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "fibre"
+    },
+    "power": {
+      "$ref": "#/$defs/rat"
+    },
+    "attenuation": {
+      "$ref": "#/$defs/rat"
+    },
+    "length": {
+      "$ref": "#/$defs/rat"
+    },
+    "losses": {
+      "$ref": "#/$defs/rat"
+    },
+    "sensitivity": {
+      "$ref": "#/$defs/rat"
+    },
+    "margin": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}
