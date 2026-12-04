@@ -1,0 +1,15 @@
+{
+ "kind": "ramp",
+ "rise": {
+  "num": 1,
+  "den": 2
+ },
+ "run": {
+  "num": 7,
+  "den": 1
+ },
+ "maxSlope": {
+  "num": 1,
+  "den": 12
+ }
+}

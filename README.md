@@ -579,11 +579,12 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Communications.FibreLink`, `Cert.Civil.Timber.Joist`, `Cert.Building.Reverberation`, `Cert.Mechanical.Pressure.ThinVessel`, `Cert.Civil.Geotech.EarthPressure` | JSON fibre link budget, joist deflection, room reverberation, thin pressure vessel, retaining wall certificates | soundness by construction |
 | `Cert.Materials.Fracture`, `Cert.Mechanical.Machine.Bearing` | JSON crack size, bearing life certificates | soundness by construction |
 | `Cert.Aerospace.WeightBalance`, `Cert.Environmental.HazardQuotient`, `Cert.Geomatic.Shoelace`, `Cert.Nanotechnology.AtomicLayer`, `Cert.OtherEngineering.Irrigation`, `Cert.IndustrialBiotech.Aeration`, `Cert.EnvironmentalBiotech.Bioremediation` | JSON aircraft weight and balance, hazard index, parcel area, atomic layer deposition, irrigation, aeration, remediation time certificates | soundness by construction |
+| `Cert.Automotive.Following`, `Cert.Biomedical.Ramp`, `Cert.Practice.Margin`, `Cert.Maritime.FreshWater`, `Cert.Finance.Loan` | JSON following distance, wheelchair ramp, capacity and demand, draught in fresh water, loan repayment certificates | soundness by construction |
 | `Cert.Materials.Fatigue` | JSON fatigue certificates | soundness by construction |
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Finance.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-1361 theorems in about 45,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+1366 theorems in about 45,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -597,7 +598,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-Seventy-six certificate kinds:
+Eighty-one certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -670,6 +671,11 @@ Seventy-six certificate kinds:
 | `irrigation` | the water applied plus the rain covers the need of a crop | [`irrigation.py`](examples/python/irrigation.py) |
 | `aeration` | a tank supplies enough oxygen to its microbes | [`aeration.py`](examples/python/aeration.py) |
 | `remediation` | a decaying pollutant falls below a target by a given time | [`remediation.py`](examples/python/remediation.py) |
+| `following` | a car behind stops before the car in front does | [`following.py`](examples/python/following.py) |
+| `ramp` | a ramp is no steeper than allowed | [`ramp.py`](examples/python/ramp.py) |
+| `capacity` | every item carries its demand | [`capacity.py`](examples/python/capacity.py) |
+| `draught` | a ship stays within its largest draught in less dense water | [`draught.py`](examples/python/draught.py) |
+| `loan` | equal payments repay a loan in time | [`loan.py`](examples/python/loan.py) |
 | `steam-generator` | enough heat is transferred; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `containment` | pressure within the design one; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `nuclear-steel` | a steel respects the rule of a country (France so far) | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
@@ -713,6 +719,11 @@ Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [pv-string](schemas/pv-string.schema.json),
 [erlang](schemas/erlang.schema.json),
 [clash](schemas/clash.schema.json),
+[following](schemas/following.schema.json),
+[ramp](schemas/ramp.schema.json),
+[capacity](schemas/capacity.schema.json),
+[draught](schemas/draught.schema.json),
+[loan](schemas/loan.schema.json),
 [weight-balance](schemas/weight-balance.schema.json),
 [hazard](schemas/hazard.schema.json),
 [parcel-area](schemas/parcel-area.schema.json),

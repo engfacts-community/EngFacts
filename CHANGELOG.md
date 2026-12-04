@@ -7,6 +7,7 @@ All notable changes to Englib are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Certificate kinds `following` (following distance), `ramp` (wheelchair ramp), `capacity` (capacity and demand), `draught` (draught in fresh water), `loan` (loan repayment).
 - Certificate kinds `weight-balance` (aircraft weight and balance), `hazard` (hazard index), `parcel-area` (parcel area), `ald` (atomic layer deposition), `irrigation` (irrigation), `aeration` (aeration), `remediation` (remediation time).
 - 24 more models fill the last empty fields: nanotechnology, biosensors, PCR, lighting, bank capital,
   break-even, ore blending, molecular junctions and more. Every field of the classification now has a model.

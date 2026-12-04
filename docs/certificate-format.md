@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads seventy-six kinds of certificates, distinguished by the `kind` field:
+Englib reads eighty-one kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -73,6 +73,11 @@ Englib reads seventy-six kinds of certificates, distinguished by the `kind` fiel
 | `"irrigation"` | the water applied plus the rain covers the need of a crop | [Irrigation certificates](#irrigation-certificates) |
 | `"aeration"` | a tank supplies enough oxygen to its microbes | [Aeration certificates](#aeration-certificates) |
 | `"remediation"` | a decaying pollutant falls below a target by a given time | [Remediation certificates](#remediation-certificates) |
+| `"following"` | a car behind stops before the car in front does | [Following certificates](#following-certificates) |
+| `"ramp"` | a ramp is no steeper than allowed | [Ramp certificates](#ramp-certificates) |
+| `"capacity"` | every item carries its demand | [Capacity certificates](#capacity-certificates) |
+| `"draught"` | a ship stays within its largest draught in less dense water | [Draught certificates](#draught-certificates) |
+| `"loan"` | equal payments repay a loan in time | [Loan certificates](#loan-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
@@ -1206,6 +1211,41 @@ A `remediation` certificate gives `start` and `target` levels (same unit), `rate
 [`schemas/remediation.schema.json`](../schemas/remediation.schema.json).
 
 **What it proves**: at that time, and at any later time, `start e^(-rate time) ≤ target`. The logarithm is bounded exactly, so no floating point is used.
+
+# Following certificates
+
+A `following` certificate gives `speed` (m/s), `reaction` (s), `leaderBraking` and `followerBraking` (m/s²) and `gap` (m). Schema:
+[`schemas/following.schema.json`](../schemas/following.schema.json).
+
+**What it proves**: if the car in front brakes at once, the car behind still stops before the place where the car in front stops. The car behind must brake at least as hard.
+
+# Ramp certificates
+
+A `ramp` certificate gives `rise` (m), `run` (m) and `maxSlope` (rise over run, from the rule that applies). Schema:
+[`schemas/ramp.schema.json`](../schemas/ramp.schema.json).
+
+**What it proves**: the ramp is at least as long as the shortest one allowed. When it fails, the checker gives that length.
+
+# Capacity certificates
+
+A `capacity` certificate gives one `capacity` and one `demand` per item, in the same unit for each item. Schema:
+[`schemas/capacity.schema.json`](../schemas/capacity.schema.json).
+
+**What it proves**: every utilization is at most 1 and every margin is not negative.
+
+# Draught certificates
+
+A `draught` certificate gives `draught` (m) measured in water of `density` (kg/m³), the `lowestDensity` on the route and `maxDraught` (m). Schema:
+[`schemas/draught.schema.json`](../schemas/draught.schema.json).
+
+**What it proves**: in any water at least as dense as `lowestDensity`, the draught is at most `maxDraught`. Wall-sided hull; not a load line survey.
+
+# Loan certificates
+
+A `loan` certificate gives `amount`, `rate` (per period), `periods` and `payment`. Schema:
+[`schemas/loan.schema.json`](../schemas/loan.schema.json).
+
+**What it proves**: after the last payment nothing is owed. When it fails, the checker gives the payment needed.
 
 # Bill certificates
 

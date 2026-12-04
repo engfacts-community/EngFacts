@@ -5,7 +5,9 @@ Authors: Luca Dall'Olio
 -/
 import Englib.Cert.Aerospace.WeightBalance
 import Englib.Cert.Automotive.Braking
+import Englib.Cert.Automotive.Following
 import Englib.Cert.Biomedical.Dosing
+import Englib.Cert.Biomedical.Ramp
 import Englib.Cert.Building.Clash
 import Englib.Cert.Building.HeatLoss
 import Englib.Cert.Building.Quantities
@@ -45,6 +47,7 @@ import Englib.Cert.Electronics.Logic
 import Englib.Cert.Environmental.HazardQuotient
 import Englib.Cert.EnvironmentalBiotech.Bioremediation
 import Englib.Cert.Finance.CashFlow
+import Englib.Cert.Finance.Loan
 import Englib.Cert.FluidThermal.Fluid.Pump
 import Englib.Cert.FluidThermal.Fluid.Turbulent
 import Englib.Cert.FluidThermal.Heat.HeatExchanger
@@ -54,6 +57,7 @@ import Englib.Cert.Manufacturing.Quality
 import Englib.Cert.Manufacturing.Queue
 import Englib.Cert.Manufacturing.Schedule
 import Englib.Cert.Maritime.Floating
+import Englib.Cert.Maritime.FreshWater
 import Englib.Cert.Materials.Fatigue
 import Englib.Cert.Materials.Fracture
 import Englib.Cert.Mechanical.Machine.Bearing
@@ -66,6 +70,7 @@ import Englib.Cert.Mechanical.Vibration.Forced
 import Englib.Cert.Mechanical.Vibration.Frequency
 import Englib.Cert.Nanotechnology.AtomicLayer
 import Englib.Cert.OtherEngineering.Irrigation
+import Englib.Cert.Practice.Margin
 import Englib.Cert.Practice.Risk
 import Englib.Cert.Resources.Nuclear.Containment
 import Englib.Cert.Resources.Nuclear.CoreCooling
@@ -100,6 +105,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `sampling`, `dosing`, `ac-grid`, `spring`, `joint-group`, `pid`,
 `chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`, `water`, `boiler`,
 `turbine`, `wet-steam`, `wet-turbine`, `cables`, `pv-string`, `erlang`, `clash`,
+`following`, `ramp`, `capacity`, `draught`, `loan`,
 `weight-balance`, `hazard`, `parcel-area`, `ald`, `irrigation`, `aeration`, `remediation`,
 `crack`, `bearing`,
 `fibre`, `joists`, `reverberation`, `vessel`, `retaining-wall`,
@@ -160,6 +166,178 @@ def usage : String :=
   "(first-order, pin-jointed, exact coordinates; exact linear model). " ++
   "It is NOT a statement that a real structure is safe. See DISCLAIMER.md."
 
+/-- Kinds reported by a verdict, a message and the evidence still needed (1). -/
+def simpleKindsA (kind contents : String) :
+    Option (Except String (String × String × List String)) :=
+  if kind == "route" then some <| do
+    let V ← verifyRouteJson contents
+    pure ("shortest-route",
+      s!"  (length {Englib.Routing.Network.length V.route}; ",
+      ["the links and their lengths"])
+  else if kind == "risk" then some <| do
+    let V ← verifyRiskJson contents
+    pure ("below-limit",
+      s!"  ({V.n} parts, chance at most {V.data.limit}; ",
+      ["chances of the parts", "all causes, independent parts"])
+  else if kind == "bill" then some <| do
+    let V ← verifyBillJson contents
+    pure ("within-budget",
+      s!"  ({V.n} items, budget {V.data.budget}; ",
+      ["largest quantities", "largest prices"])
+  else if kind == "water" then some <| do
+    let V ← verifyWaterJson contents
+    pure ("iapws-if97",
+      s!"  ({if V.liquid then "liquid" else "steam"} at {V.p} MPa, {V.T} K; ",
+      ["the measured pressure and temperature"])
+  else if kind == "boiler" then some <| do
+    let V ← verifyBoilerJson contents
+    pure ("heat-balance",
+      s!"  ({V.data.flow} kg/s from {V.data.heat} kW; ",
+      ["measured pressures, temperatures, flow", "heat losses"])
+  else if kind == "turbine" then some <| do
+    let V ← verifyTurbineJson contents
+    pure ("power-balance",
+      s!"  ({V.data.flow} kg/s, {V.data.power} kW; ",
+      ["measured pressures, temperatures, flow"])
+  else if kind == "wet-steam" then some <| do
+    let V ← verifyWetSteamJson contents
+    pure ("iapws-if97",
+      s!"  (wet steam at {V.T} K, dryness {V.x}; ",
+      ["the measured temperature and dryness"])
+  else if kind == "wet-turbine" then some <| do
+    let V ← verifyWetTurbineJson contents
+    pure ("power-balance",
+      s!"  ({V.data.flow} kg/s, {V.data.power} kW, wet outlet; ",
+      ["measured pressures, temperatures, flow, outlet dryness"])
+  else if kind == "cables" then some <| do
+    let V ← verifyCablesJson contents
+    pure ("within-limit",
+      s!"  ({V.n} circuits; ",
+      ["resistivity at the working temperature", "lengths", "largest currents"])
+  else if kind == "pv-string" then some <| do
+    let V ← verifyPVStringJson contents
+    pure ("within-limit",
+      s!"  ({V.n} modules, limit {V.vmax} V; ",
+      ["datasheet values", "coldest cell temperature on site"])
+  else if kind == "erlang" then some <| do
+    let V ← verifyErlangJson contents
+    pure ("enough-lines",
+      s!"  ({V.n} lines; ",
+      ["measured traffic in the busy hour"])
+  else if kind == "clash" then some <| do
+    let V ← verifyClashJson contents
+    pure ("list-exact",
+      s!"  ({V.n} boxes, {V.pairs.length} clashes; ",
+      ["boxes taken from the model"])
+  else if kind == "fibre" then some <| do
+    let V ← verifyFibreJson contents
+    pure ("link-works",
+      s!"  ({V.L} km; ",
+      ["measured losses", "datasheet of the receiver"])
+  else if kind == "joists" then some <| do
+    let V ← verifyJoistsJson contents
+    pure ("within-limit",
+      s!"  ({V.k} joists; ",
+      ["loads", "modulus of the timber grade", "sections"])
+  else if kind == "reverberation" then some <| do
+    let V ← verifyReverbJson contents
+    pure ("within-target",
+      s!"  ({V.n} surfaces, target {V.T} s; ",
+      ["absorption coefficients of the materials", "room geometry"])
+  else if kind == "vessel" then some <| do
+    let V ← verifyVesselJson contents
+    pure ("within-allowable",
+      s!"  (hoop stress {V.v.hoop}; ",
+      ["allowable stress from the design code", "measured thickness"])
+  else none
+
+/-- Kinds reported by a verdict, a message and the evidence still needed (2). -/
+def simpleKindsB (kind contents : String) :
+    Option (Except String (String × String × List String)) :=
+  if kind == "retaining-wall" then some <| do
+    let V ← verifyRetainingWallJson contents
+    pure ("stable",
+      s!"  (factor {V.w.factor}; ",
+      ["soil tests", "friction under the base"])
+  else if kind == "crack" then some <| do
+    let V ← verifyCrackJson contents
+    pure ("below-critical",
+      s!"  (crack {V.c.size} m; ",
+      ["toughness test of the material", "inspection that finds cracks of this size"])
+  else if kind == "bearing" then some <| do
+    let V ← verifyBearingJson contents
+    pure ("within-life",
+      s!"  ({V.n} loads; ",
+      ["catalogue rating", "measured duty"])
+  else if kind == "weight-balance" then some <| do
+    let V ← verifyWeightBalanceJson contents
+    pure ("within-limits",
+      s!"  ({V.n} items; ",
+      ["weighing report of the aircraft", "limits from the flight manual"])
+  else if kind == "hazard" then some <| do
+    let V ← verifyHazardJson contents
+    pure ("index-below-one",
+      s!"  ({V.n} chemicals; ",
+      ["measured concentrations", "reference doses and exposure values from the method followed"])
+  else if kind == "parcel-area" then some <| do
+    let V ← verifyParcelJson contents
+    pure ("area-exact",
+      s!"  ({V.n} corners, {V.A} m²; ",
+      ["surveyed coordinates"])
+  else if kind == "ald" then some <| do
+    let V ← verifyAldJson contents
+    pure ("target-reached",
+      s!"  ({V.n} cycles; ",
+      ["growth per cycle measured on the tool"])
+  else if kind == "irrigation" then some <| do
+    let V ← verifyIrrigationJson contents
+    pure ("need-covered",
+      s!"  ({V.W} mm applied; ",
+      ["reference evapotranspiration", "crop coefficient", "effective rain"])
+  else if kind == "aeration" then some <| do
+    let V ← verifyAerationJson contents
+    pure ("enough-oxygen",
+      s!"  (kLa {V.kLa} per hour; ",
+      ["kLa measured in the tank", "largest uptake of the culture"])
+  else if kind == "remediation" then some <| do
+    let V ← verifyRemediationJson contents
+    pure ("target-reached",
+      s!"  (at {V.t} days; ",
+      ["decay rate measured on the site", "start level"])
+  else if kind == "following" then some <| do
+    let V ← verifyFollowingJson contents
+    pure ("no-collision",
+      s!"  (gap {V.g} m; ",
+      ["braking of both cars on this road", "reaction time of the driver"])
+  else if kind == "ramp" then some <| do
+    let V ← verifyRampJson contents
+    pure ("within-slope",
+      s!"  ({V.L} m long; ",
+      ["largest slope from the accessibility rule that applies"])
+  else if kind == "capacity" then some <| do
+    let V ← verifyCapacityJson contents
+    pure ("within-capacity",
+      s!"  ({V.n} items; ",
+      ["capacities from the design", "demands from the loads"])
+  else if kind == "draught" then some <| do
+    let V ← verifyDraughtJson contents
+    pure ("within-draught",
+      s!"  ({V.T} m measured; ",
+      ["draught read at the marks", "density of the water"])
+  else if kind == "loan" then some <| do
+    let V ← verifyLoanJson contents
+    pure ("repaid",
+      s!"  ({V.n} payments; ",
+      ["loan contract"])
+  else none
+
+/-- Kinds reported by a verdict, a message and the evidence still needed. -/
+def simpleKind (kind contents : String) :
+    Option (Except String (String × String × List String)) :=
+  match simpleKindsA kind contents with
+  | some r => some r
+  | none => simpleKindsB kind contents
+
 def main (args : List String) : IO UInt32 := do
   if args.isEmpty || args.contains "--help" || args.contains "-h" then
     IO.eprintln usage
@@ -181,7 +359,15 @@ def main (args : List String) : IO UInt32 := do
       else
         IO.println s!"{if ok then "OK  " else "FAIL"} {path}{text}"
     let kind := (certKind contents).toOption.getD "truss-equilibrium"
-    if kind == "dlti-lyapunov" then
+    if let some r := simpleKind kind contents then
+      match r with
+      | .ok (verdict, msg, evidence) =>
+        report true [("kind", kind), ("verdict", verdict), ("evidenceNeeded", toJson evidence)]
+          (msg ++ s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "dlti-lyapunov" then
       match verifyLyapunovJson contents with
       | .ok V =>
         let rho := toString V.cert.rho
@@ -623,294 +809,6 @@ def main (args : List String) : IO UInt32 := do
         let evidence := ["grip, reaction time and speed"]
         report true [("kind", kind), ("verdict", "stops"), ("evidenceNeeded", toJson evidence)]
           (s!"  (stops within {V.data.distance}; " ++
-            s!"evidence still needed: {evidence})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "route" then
-      match verifyRouteJson contents with
-      | .ok V =>
-        let evidence := ["the links and their lengths"]
-        report true [("kind", kind), ("verdict", "shortest-route"),
-            ("evidenceNeeded", toJson evidence)]
-          (s!"  (length {Englib.Routing.Network.length V.route}; " ++
-            s!"evidence still needed: {evidence})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "risk" then
-      match verifyRiskJson contents with
-      | .ok V =>
-        let evidence := ["chances of the parts", "all causes, independent parts"]
-        report true [("kind", kind), ("verdict", "below-limit"),
-            ("evidenceNeeded", toJson evidence)]
-          (s!"  ({V.n} parts, chance at most {V.data.limit}; " ++
-            s!"evidence still needed: {evidence})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "bill" then
-      match verifyBillJson contents with
-      | .ok V =>
-        let evidence := ["largest quantities", "largest prices"]
-        report true [("kind", kind), ("verdict", "within-budget"),
-            ("evidenceNeeded", toJson evidence)]
-          (s!"  ({V.n} items, budget {V.data.budget}; " ++
-            s!"evidence still needed: {evidence})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "water" then
-      match verifyWaterJson contents with
-      | .ok V =>
-        let evidence := ["the measured pressure and temperature"]
-        report true [("kind", kind), ("verdict", "iapws-if97"),
-            ("evidenceNeeded", toJson evidence)]
-          (s!"  ({if V.liquid then "liquid" else "steam"} at {V.p} MPa, {V.T} K; " ++
-            s!"evidence still needed: {evidence})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "boiler" then
-      match verifyBoilerJson contents with
-      | .ok V =>
-        let evidence := ["measured pressures, temperatures, flow", "heat losses"]
-        report true [("kind", kind), ("verdict", "heat-balance"),
-            ("evidenceNeeded", toJson evidence)]
-          (s!"  ({V.data.flow} kg/s from {V.data.heat} kW; " ++
-            s!"evidence still needed: {evidence})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "turbine" then
-      match verifyTurbineJson contents with
-      | .ok V =>
-        let evidence := ["measured pressures, temperatures, flow"]
-        report true [("kind", kind), ("verdict", "power-balance"),
-            ("evidenceNeeded", toJson evidence)]
-          (s!"  ({V.data.flow} kg/s, {V.data.power} kW; " ++
-            s!"evidence still needed: {evidence})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "wet-steam" then
-      match verifyWetSteamJson contents with
-      | .ok V =>
-        let evidence := ["the measured temperature and dryness"]
-        report true [("kind", kind), ("verdict", "iapws-if97"),
-            ("evidenceNeeded", toJson evidence)]
-          (s!"  (wet steam at {V.T} K, dryness {V.x}; " ++
-            s!"evidence still needed: {evidence})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "wet-turbine" then
-      match verifyWetTurbineJson contents with
-      | .ok V =>
-        let evidence := ["measured pressures, temperatures, flow, outlet dryness"]
-        report true [("kind", kind), ("verdict", "power-balance"),
-            ("evidenceNeeded", toJson evidence)]
-          (s!"  ({V.data.flow} kg/s, {V.data.power} kW, wet outlet; " ++
-            s!"evidence still needed: {evidence})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "cables" then
-      match verifyCablesJson contents with
-      | .ok V =>
-        let evidence := ["resistivity at the working temperature", "lengths", "largest currents"]
-        report true [("kind", kind), ("verdict", "within-limit"),
-            ("evidenceNeeded", toJson evidence)]
-          (s!"  ({V.n} circuits; " ++
-            s!"evidence still needed: {evidence})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "pv-string" then
-      match verifyPVStringJson contents with
-      | .ok V =>
-        let evidence := ["datasheet values", "coldest cell temperature on site"]
-        report true [("kind", kind), ("verdict", "within-limit"),
-            ("evidenceNeeded", toJson evidence)]
-          (s!"  ({V.n} modules, limit {V.vmax} V; " ++
-            s!"evidence still needed: {evidence})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "erlang" then
-      match verifyErlangJson contents with
-      | .ok V =>
-        let evidence := ["measured traffic in the busy hour"]
-        report true [("kind", kind), ("verdict", "enough-lines"),
-            ("evidenceNeeded", toJson evidence)]
-          (s!"  ({V.n} lines; " ++
-            s!"evidence still needed: {evidence})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "clash" then
-      match verifyClashJson contents with
-      | .ok V =>
-        let evidence := ["boxes taken from the model"]
-        report true [("kind", kind), ("verdict", "list-exact"),
-            ("evidenceNeeded", toJson evidence)]
-          (s!"  ({V.n} boxes, {V.pairs.length} clashes; " ++
-            s!"evidence still needed: {evidence})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "fibre" then
-      match verifyFibreJson contents with
-      | .ok V =>
-        let evidence := ["measured losses", "datasheet of the receiver"]
-        report true [("kind", kind), ("verdict", "link-works"),
-            ("evidenceNeeded", toJson evidence)]
-          (s!"  ({V.L} km; " ++
-            s!"evidence still needed: {evidence})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "joists" then
-      match verifyJoistsJson contents with
-      | .ok V =>
-        let evidence := ["loads", "modulus of the timber grade", "sections"]
-        report true [("kind", kind), ("verdict", "within-limit"),
-            ("evidenceNeeded", toJson evidence)]
-          (s!"  ({V.k} joists; " ++
-            s!"evidence still needed: {evidence})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "reverberation" then
-      match verifyReverbJson contents with
-      | .ok V =>
-        let evidence := ["absorption coefficients of the materials", "room geometry"]
-        report true [("kind", kind), ("verdict", "within-target"),
-            ("evidenceNeeded", toJson evidence)]
-          (s!"  ({V.n} surfaces, target {V.T} s; " ++
-            s!"evidence still needed: {evidence})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "vessel" then
-      match verifyVesselJson contents with
-      | .ok V =>
-        let evidence := ["allowable stress from the design code", "measured thickness"]
-        report true [("kind", kind), ("verdict", "within-allowable"),
-            ("evidenceNeeded", toJson evidence)]
-          (s!"  (hoop stress {V.v.hoop}; " ++
-            s!"evidence still needed: {evidence})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "retaining-wall" then
-      match verifyRetainingWallJson contents with
-      | .ok V =>
-        let evidence := ["soil tests", "friction under the base"]
-        report true [("kind", kind), ("verdict", "stable"),
-            ("evidenceNeeded", toJson evidence)]
-          (s!"  (factor {V.w.factor}; " ++
-            s!"evidence still needed: {evidence})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "crack" then
-      match verifyCrackJson contents with
-      | .ok V =>
-        let evidence :=
-          ["toughness test of the material", "inspection that finds cracks of this size"]
-        report true [("kind", kind), ("verdict", "below-critical"),
-            ("evidenceNeeded", toJson evidence)]
-          (s!"  (crack {V.c.size} m; " ++
-            s!"evidence still needed: {evidence})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "bearing" then
-      match verifyBearingJson contents with
-      | .ok V =>
-        let evidence := ["catalogue rating", "measured duty"]
-        report true [("kind", kind), ("verdict", "within-life"),
-            ("evidenceNeeded", toJson evidence)]
-          (s!"  ({V.n} loads; " ++
-            s!"evidence still needed: {evidence})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "weight-balance" then
-      match verifyWeightBalanceJson contents with
-      | .ok V =>
-        let evidence := ["weighing report of the aircraft", "limits from the flight manual"]
-        report true [("kind", kind), ("verdict", "within-limits"),
-            ("evidenceNeeded", toJson evidence)]
-          (s!"  ({V.n} items; " ++
-            s!"evidence still needed: {evidence})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "hazard" then
-      match verifyHazardJson contents with
-      | .ok V =>
-        let evidence := ["measured concentrations",
-          "reference doses and exposure values from the method followed"]
-        report true [("kind", kind), ("verdict", "index-below-one"),
-            ("evidenceNeeded", toJson evidence)]
-          (s!"  ({V.n} chemicals; " ++
-            s!"evidence still needed: {evidence})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "parcel-area" then
-      match verifyParcelJson contents with
-      | .ok V =>
-        let evidence := ["surveyed coordinates"]
-        report true [("kind", kind), ("verdict", "area-exact"),
-            ("evidenceNeeded", toJson evidence)]
-          (s!"  ({V.n} corners, {V.A} m²; " ++
-            s!"evidence still needed: {evidence})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "ald" then
-      match verifyAldJson contents with
-      | .ok V =>
-        let evidence := ["growth per cycle measured on the tool"]
-        report true [("kind", kind), ("verdict", "target-reached"),
-            ("evidenceNeeded", toJson evidence)]
-          (s!"  ({V.n} cycles; " ++
-            s!"evidence still needed: {evidence})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "irrigation" then
-      match verifyIrrigationJson contents with
-      | .ok V =>
-        let evidence := ["reference evapotranspiration", "crop coefficient", "effective rain"]
-        report true [("kind", kind), ("verdict", "need-covered"),
-            ("evidenceNeeded", toJson evidence)]
-          (s!"  ({V.W} mm applied; " ++
-            s!"evidence still needed: {evidence})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "aeration" then
-      match verifyAerationJson contents with
-      | .ok V =>
-        let evidence := ["kLa measured in the tank", "largest uptake of the culture"]
-        report true [("kind", kind), ("verdict", "enough-oxygen"),
-            ("evidenceNeeded", toJson evidence)]
-          (s!"  (kLa {V.kLa} per hour; " ++
-            s!"evidence still needed: {evidence})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "remediation" then
-      match verifyRemediationJson contents with
-      | .ok V =>
-        let evidence := ["decay rate measured on the site", "start level"]
-        report true [("kind", kind), ("verdict", "target-reached"),
-            ("evidenceNeeded", toJson evidence)]
-          (s!"  (at {V.t} days; " ++
             s!"evidence still needed: {evidence})")
       | .error e =>
         failed := true

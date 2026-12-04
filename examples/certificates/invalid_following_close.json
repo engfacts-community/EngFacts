@@ -1,0 +1,23 @@
+{
+ "kind": "following",
+ "speed": {
+  "num": 25,
+  "den": 1
+ },
+ "reaction": {
+  "num": 3,
+  "den": 2
+ },
+ "leaderBraking": {
+  "num": 8,
+  "den": 1
+ },
+ "followerBraking": {
+  "num": 8,
+  "den": 1
+ },
+ "gap": {
+  "num": 30,
+  "den": 1
+ }
+}

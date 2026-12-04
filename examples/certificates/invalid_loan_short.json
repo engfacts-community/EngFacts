@@ -1,0 +1,16 @@
+{
+ "kind": "loan",
+ "amount": {
+  "num": 200000,
+  "den": 1
+ },
+ "rate": {
+  "num": 1,
+  "den": 300
+ },
+ "periods": 240,
+ "payment": {
+  "num": 1100,
+  "den": 1
+ }
+}

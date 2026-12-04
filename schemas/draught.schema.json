@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/draught.schema.json",
+  "title": "Englib draught certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "draught",
+    "density",
+    "lowestDensity",
+    "maxDraught"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "draught"
+    },
+    "draught": {
+      "$ref": "#/$defs/rat"
+    },
+    "density": {
+      "$ref": "#/$defs/rat"
+    },
+    "lowestDensity": {
+      "$ref": "#/$defs/rat"
+    },
+    "maxDraught": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

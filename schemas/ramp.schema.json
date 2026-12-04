@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/ramp.schema.json",
+  "title": "Englib ramp certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "rise",
+    "run",
+    "maxSlope"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "ramp"
+    },
+    "rise": {
+      "$ref": "#/$defs/rat"
+    },
+    "run": {
+      "$ref": "#/$defs/rat"
+    },
+    "maxSlope": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

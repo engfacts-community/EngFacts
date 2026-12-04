@@ -1,0 +1,31 @@
+{
+ "kind": "capacity",
+ "capacity": [
+  {
+   "num": 100,
+   "den": 1
+  },
+  {
+   "num": 25,
+   "den": 1
+  },
+  {
+   "num": 3,
+   "den": 1
+  }
+ ],
+ "demand": [
+  {
+   "num": 80,
+   "den": 1
+  },
+  {
+   "num": 20,
+   "den": 1
+  },
+  {
+   "num": 4,
+   "den": 1
+  }
+ ]
+}

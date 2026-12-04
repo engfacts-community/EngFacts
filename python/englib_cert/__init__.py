@@ -36,6 +36,11 @@ kind                      producer
 ``pv-string``             ``pv_string_certificate``
 ``erlang``                ``erlang_certificate``
 ``clash``                 ``clash_certificate``
+``following``             ``following_certificate``
+``ramp``                  ``ramp_certificate``
+``capacity``              ``capacity_certificate``
+``draught``               ``draught_certificate``
+``loan``                  ``loan_certificate``
 ``weight-balance``        ``weight_balance_certificate``
 ``hazard``                ``hazard_certificate``
 ``parcel-area``           ``parcel_area_certificate``
@@ -1730,6 +1735,31 @@ def aeration_certificate(*, kla, saturation, uptake, minimum) -> dict:
 def remediation_certificate(*, start, target, rate, time) -> dict:
     """A ``remediation`` certificate (mg/kg, mg/kg, 1/day, days)."""
     return {"kind": "remediation", "start": _rat(Fraction(start)), "target": _rat(Fraction(target)), "rate": _rat(Fraction(rate)), "time": _rat(Fraction(time))}
+
+
+def following_certificate(*, speed, reaction, leader_braking, follower_braking, gap) -> dict:
+    """A ``following`` certificate (m/s, s, m/s², m/s², m)."""
+    return {"kind": "following", "speed": _rat(Fraction(speed)), "reaction": _rat(Fraction(reaction)), "leaderBraking": _rat(Fraction(leader_braking)), "followerBraking": _rat(Fraction(follower_braking)), "gap": _rat(Fraction(gap))}
+
+
+def ramp_certificate(*, rise, run, max_slope) -> dict:
+    """A ``ramp`` certificate (m, m, rise over run)."""
+    return {"kind": "ramp", "rise": _rat(Fraction(rise)), "run": _rat(Fraction(run)), "maxSlope": _rat(Fraction(max_slope))}
+
+
+def capacity_certificate(*, capacity, demand) -> dict:
+    """A ``capacity`` certificate (any unit, the same for capacity and demand of an item)."""
+    return {"kind": "capacity", "capacity": [_rat(Fraction(x)) for x in capacity], "demand": [_rat(Fraction(x)) for x in demand]}
+
+
+def draught_certificate(*, draught, density, lowest_density, max_draught) -> dict:
+    """A ``draught`` certificate (m, kg/m³, kg/m³, m)."""
+    return {"kind": "draught", "draught": _rat(Fraction(draught)), "density": _rat(Fraction(density)), "lowestDensity": _rat(Fraction(lowest_density)), "maxDraught": _rat(Fraction(max_draught))}
+
+
+def loan_certificate(*, amount, rate, periods, payment) -> dict:
+    """A ``loan`` certificate (money, rate per period, periods, money)."""
+    return {"kind": "loan", "amount": _rat(Fraction(amount)), "rate": _rat(Fraction(rate)), "periods": int(periods), "payment": _rat(Fraction(payment))}
 
 
 def boiler_certificate(*, feed_pressure, feed_temperature, steam_pressure, steam_temperature,
