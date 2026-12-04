@@ -1,0 +1,179 @@
+/-
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Luca Dall'Olio
+-/
+import Englib.Cert.Core.Water
+import Englib.Core.SteamBalance
+
+/-!
+# Boiler and turbine certificates (JSON)
+
+A `boiler` certificate claims that a heat power turns a steam flow of feed water into steam, with
+the water and steam values of IAPWS-IF97. A `turbine` certificate claims that a steam flow
+expanding between two states gives a shaft power.
+
+```json
+{ "kind": "boiler", "feedPressure": {}, "feedTemperature": {}, "steamPressure": {},
+  "steamTemperature": {}, "flow": {}, "heat": {}, "tolerance": {} }
+{ "kind": "turbine", "inPressure": {}, "inTemperature": {}, "outPressure": {},
+  "outTemperature": {}, "flow": {}, "power": {}, "tolerance": {} }
+```
+
+Units: MPa, K, kg/s, kW. The tolerance is relative.
+
+## Main definitions
+
+* `Cert.BoilerLit`, `Cert.VerifiedBoiler`, `Cert.verifyBoilerJson`.
+* `Cert.TurbineLit`, `Cert.VerifiedTurbine`, `Cert.verifyTurbineJson`.
+
+## Main statements
+
+* `Cert.VerifiedBoiler.balance`, `Cert.VerifiedTurbine.balance`: what is proved.
+
+## Implementation notes
+
+The hints for `p ^ (1/4)` are found by `Cert.fourthRoot`; the checks of `Core.Water` decide.
+
+## Tags
+
+certificate, JSON, boiler, steam generator, turbine, IAPWS-IF97
+-/
+
+open Lean
+
+namespace Englib.Cert
+
+/-- Raw (untrusted) boiler certificate. -/
+structure BoilerLit where
+  /-- Must be `"boiler"`. -/
+  kind : String
+  /-- Pressure of the feed water, MPa. -/
+  feedPressure : RatLit
+  /-- Temperature of the feed water, K. -/
+  feedTemperature : RatLit
+  /-- Pressure of the steam, MPa. -/
+  steamPressure : RatLit
+  /-- Temperature of the steam, K. -/
+  steamTemperature : RatLit
+  /-- Steam flow, kg/s. -/
+  flow : RatLit
+  /-- Heat power, kW. -/
+  heat : RatLit
+  /-- Relative tolerance. -/
+  tolerance : RatLit
+  deriving FromJson, ToJson, Repr
+
+/-- A verified boiler certificate. -/
+structure VerifiedBoiler where
+  /-- The boiler. -/
+  data : SteamBalance.Boiler
+  /-- Hint for the feed water. -/
+  bf : ℚ
+  /-- Hint for the steam. -/
+  bs : ℚ
+  /-- Relative tolerance. -/
+  tol : ℚ
+  /-- **Proof** of the check. -/
+  ok : data.Check bf bs tol
+
+/-- **The heat matches the steam flow**, with the enthalpies of IAPWS-IF97. -/
+theorem VerifiedBoiler.balance (V : VerifiedBoiler) :
+    |V.data.flow * (IF97.enthalpy2 _ _ V.ok.steam - IF97.enthalpy1 _ _ V.ok.feed) - V.data.heat| ≤
+      V.tol * V.data.heat :=
+  V.ok.balance
+
+/-- Validate a raw `boiler` certificate. -/
+def verifyBoiler (c : BoilerLit) : Except String VerifiedBoiler := do
+  unless c.kind = "boiler" do throw s!"kind: expected \"boiler\", got \"{c.kind}\""
+  checkVector "data" #[c.feedPressure, c.feedTemperature, c.steamPressure, c.steamTemperature,
+    c.flow, c.heat, c.tolerance] 7
+  let B : SteamBalance.Boiler := ⟨c.feedPressure.toRat, c.feedTemperature.toRat,
+    c.steamPressure.toRat, c.steamTemperature.toRat, c.flow.toRat, c.heat.toRat⟩
+  let tol := c.tolerance.toRat
+  let bf := (fourthRoot B.feedPressure 60).1
+  let bs := (fourthRoot B.steamPressure 60).2
+  if h : B.Check bf bs tol then pure ⟨B, bf, bs, tol, h⟩
+  else
+    unless decide (IF97.Liquid.Check B.feedPressure B.feedTemperature bf) do
+      throw "feed water: not liquid water of region 1 of IAPWS-IF97"
+    unless decide (IF97.Steam.Check B.steamPressure B.steamTemperature bs) do
+      throw "steam: not steam of region 2 of IAPWS-IF97"
+    unless decide (0 < B.gain ∧ 0 < B.heat ∧ 0 ≤ tol) do
+      throw "data: the steam must hold more energy than the feed water, and the heat be positive"
+    throw s!"heat: the steam flow needs {(B.flow * B.gain).floor} kW, not within the tolerance \
+      of {B.heat}"
+
+/-- Parse a JSON string and `verifyBoiler` it. -/
+def verifyBoilerJson (s : String) : Except String VerifiedBoiler := do
+  let j ← Json.parse s
+  let c ← fromJson? (α := BoilerLit) j
+  verifyBoiler c
+
+/-- Raw (untrusted) turbine certificate. -/
+structure TurbineLit where
+  /-- Must be `"turbine"`. -/
+  kind : String
+  /-- Inlet pressure, MPa. -/
+  inPressure : RatLit
+  /-- Inlet temperature, K. -/
+  inTemperature : RatLit
+  /-- Outlet pressure, MPa. -/
+  outPressure : RatLit
+  /-- Outlet temperature, K. -/
+  outTemperature : RatLit
+  /-- Steam flow, kg/s. -/
+  flow : RatLit
+  /-- Shaft power, kW. -/
+  power : RatLit
+  /-- Relative tolerance. -/
+  tolerance : RatLit
+  deriving FromJson, ToJson, Repr
+
+/-- A verified turbine certificate. -/
+structure VerifiedTurbine where
+  /-- The turbine. -/
+  data : SteamBalance.Turbine
+  /-- Hint for the inlet. -/
+  bi : ℚ
+  /-- Hint for the outlet. -/
+  bo : ℚ
+  /-- Relative tolerance. -/
+  tol : ℚ
+  /-- **Proof** of the check. -/
+  ok : data.Check bi bo tol
+
+/-- **The power matches the steam flow**, with the enthalpies of IAPWS-IF97. -/
+theorem VerifiedTurbine.balance (V : VerifiedTurbine) :
+    |V.data.flow * (IF97.enthalpy2 _ _ V.ok.inlet - IF97.enthalpy2 _ _ V.ok.outlet) -
+      V.data.power| ≤ V.tol * V.data.power :=
+  V.ok.balance
+
+/-- Validate a raw `turbine` certificate. -/
+def verifyTurbine (c : TurbineLit) : Except String VerifiedTurbine := do
+  unless c.kind = "turbine" do throw s!"kind: expected \"turbine\", got \"{c.kind}\""
+  checkVector "data" #[c.inPressure, c.inTemperature, c.outPressure, c.outTemperature, c.flow,
+    c.power, c.tolerance] 7
+  let U : SteamBalance.Turbine := ⟨c.inPressure.toRat, c.inTemperature.toRat,
+    c.outPressure.toRat, c.outTemperature.toRat, c.flow.toRat, c.power.toRat⟩
+  let tol := c.tolerance.toRat
+  let bi := (fourthRoot U.inPressure 60).2
+  let bo := (fourthRoot U.outPressure 60).2
+  if h : U.Check bi bo tol then pure ⟨U, bi, bo, tol, h⟩
+  else
+    unless decide (IF97.Steam.Check U.inPressure U.inTemperature bi) do
+      throw "inlet: not steam of region 2 of IAPWS-IF97"
+    unless decide (IF97.Steam.Check U.outPressure U.outTemperature bo) do
+      throw "outlet: not steam of region 2 of IAPWS-IF97 (wet steam is not covered)"
+    unless decide (U.outPressure < U.inPressure ∧ 0 ≤ U.flow ∧ 0 ≤ tol) do
+      throw "data: the pressure must fall, the flow and tolerance must not be negative"
+    throw s!"power: the steam gives {(U.flow * U.drop).floor} kW, not within the tolerance \
+      of {U.power}"
+
+/-- Parse a JSON string and `verifyTurbine` it. -/
+def verifyTurbineJson (s : String) : Except String VerifiedTurbine := do
+  let j ← Json.parse s
+  let c ← fromJson? (α := TurbineLit) j
+  verifyTurbine c
+
+end Englib.Cert

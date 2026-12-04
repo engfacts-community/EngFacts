@@ -3,7 +3,7 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Water
+import Englib.Core.SteamBalance
 
 /-!
 # Tests of water and steam (IAPWS-IF97)
@@ -63,5 +63,13 @@ example : IF97.Liquid.Check (1 / 10) (29315 / 100) (56 / 100) ∧
 
 /-- Outside the release: refused above 100 MPa and below 273.15 K. -/
 example : ¬ IF97.Liquid.Check 101 300 3 ∧ ¬ IF97.Liquid.Check 1 273 1 := by decide +kernel
+
+/-! ## Energy balances -/
+
+-- Steam generator: 552.86 kg/s from 1000 MW is accepted; 600 kg/s is refused.
+#guard decide (SteamBalance.Boiler.Check ⟨69 / 10, 50315 / 100, 69 / 10, 56315 / 100,
+  55286 / 100, 1000000⟩ (162 / 100) (163 / 100) (1 / 1000))
+#guard !decide (SteamBalance.Boiler.Check ⟨69 / 10, 50315 / 100, 69 / 10, 56315 / 100,
+  600, 1000000⟩ (162 / 100) (163 / 100) (1 / 1000))
 
 end Englib

@@ -32,6 +32,8 @@ kind                      producer
 ``chemical-equilibrium``  ``chemical_equilibrium_certificate``
 ``column``                ``column_certificate``
 ``bill``                  ``bill_certificate``
+``boiler``                ``boiler_certificate``
+``turbine``               ``turbine_certificate``
 ``water``                 ``water_certificate``
 ``braking``               ``braking_certificate``
 ``route``                 ``route_certificate``
@@ -1610,6 +1612,24 @@ def bill_certificate(quantity, price, *, budget) -> dict:
     """A ``bill`` certificate: largest quantity and largest price of each item, and the budget."""
     return {"kind": "bill", "quantity": [_rat(Fraction(x)) for x in quantity],
             "price": [_rat(Fraction(x)) for x in price], "budget": _rat(Fraction(budget))}
+
+
+def boiler_certificate(*, feed_pressure, feed_temperature, steam_pressure, steam_temperature,
+                       flow, heat, tolerance) -> dict:
+    """A ``boiler`` certificate: MPa, K, kg/s, kW, relative tolerance."""
+    data = {"feedPressure": feed_pressure, "feedTemperature": feed_temperature,
+            "steamPressure": steam_pressure, "steamTemperature": steam_temperature,
+            "flow": flow, "heat": heat, "tolerance": tolerance}
+    return {"kind": "boiler", **{k: _rat(Fraction(x)) for k, x in data.items()}}
+
+
+def turbine_certificate(*, in_pressure, in_temperature, out_pressure, out_temperature, flow,
+                        power, tolerance) -> dict:
+    """A ``turbine`` certificate: MPa, K, kg/s, kW, relative tolerance."""
+    data = {"inPressure": in_pressure, "inTemperature": in_temperature,
+            "outPressure": out_pressure, "outTemperature": out_temperature, "flow": flow,
+            "power": power, "tolerance": tolerance}
+    return {"kind": "turbine", **{k: _rat(Fraction(x)) for k, x in data.items()}}
 
 
 def water_certificate(phase: str, *, pressure, temperature, enthalpy, volume,

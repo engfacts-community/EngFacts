@@ -38,6 +38,7 @@ import Englib.Cert.Communications.Routing
 import Englib.Cert.Control.Drift
 import Englib.Cert.Control.PID
 import Englib.Cert.Core.Dynamics.Lyapunov
+import Englib.Cert.Core.SteamBalance
 import Englib.Cert.Core.Uncertainty
 import Englib.Cert.Core.Water
 import Englib.Cert.Electrical.Circuits.Network
@@ -129,6 +130,7 @@ import Englib.Core.QuadForm.Deriv
 import Englib.Core.Redundancy
 import Englib.Core.Reliability
 import Englib.Core.Saturation
+import Englib.Core.SteamBalance
 import Englib.Core.Uncertainty
 import Englib.Core.Units
 import Englib.Core.Validity

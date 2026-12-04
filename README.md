@@ -93,6 +93,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Core.Calculus` | functions with the same derivative | same derivative and start, so equal |
 | `Core.HeatCycle` | heat cycle of any power plant | **no cycle beats Carnot**; waste heat and cooling water |
 | `Core.Water` | water and steam (IAPWS-IF97, regions 1, 2, 4) | **values only with a proof that the point is in range**; exact saturation side |
+| `Core.SteamBalance` | energy balances of boilers and turbines | **heat matches the steam flow**, with water states proved in range |
 | `Core.Potential` | potential, ranking and Lyapunov functions on any step map | **amortised cost bound**, **ranking (iteration) bound**, geometric contraction |
 | `Core.Saturation` | saturation kinetics `a s / (K + s)` | bounds, monotonicity, half-saturation, inverse, double-reciprocal form |
 | `Core.QuadForm`, `Core.QuadForm.Deriv` | quadratic forms, exact positive-semidefiniteness certificates (`LDLᵀ`), derivatives along trajectories | transfer from `ℚ` to `ℝ` |
@@ -409,11 +410,12 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Practice.Risk` | JSON risk certificates | soundness by construction |
 | `Cert.Building.Quantities` | JSON bill certificates | soundness by construction |
 | `Cert.Core.Water` | JSON water certificates | soundness by construction |
+| `Cert.Core.SteamBalance` | JSON boiler and turbine certificates | soundness by construction |
 | `Cert.Materials.Fatigue` | JSON fatigue certificates | soundness by construction |
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Finance.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-939 theorems in about 30,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+952 theorems in about 31,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -427,7 +429,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-Fifty-four certificate kinds:
+Fifty-six certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -478,6 +480,8 @@ Fifty-four certificate kinds:
 | `risk` | the chance of an accident is below a limit | [`risk.py`](examples/python/risk.py) |
 | `bill` | a bill of quantities stays within a budget | [`bill.py`](examples/python/bill.py) |
 | `water` | a water or steam state agrees with IAPWS-IF97, inside its range | [`water.py`](examples/python/water.py) |
+| `boiler` | a heat power turns a steam flow of feed water into steam (IAPWS-IF97 values) | [`boiler.py`](examples/python/boiler.py) |
+| `turbine` | a steam flow through a turbine gives a shaft power (IAPWS-IF97 values) | [`turbine.py`](examples/python/turbine.py) |
 | `steam-generator` | enough heat is transferred; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `containment` | pressure within the design one; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `nuclear-steel` | a steel respects the rule of a country (France so far) | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
@@ -511,6 +515,8 @@ Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [pid](schemas/pid.schema.json),
 [chemical equilibrium](schemas/chemical-equilibrium.schema.json),
 [column](schemas/column.schema.json),
+[boiler](schemas/boiler.schema.json),
+[turbine](schemas/turbine.schema.json),
 [water](schemas/water.schema.json),
 [bill](schemas/bill.schema.json),
 [braking](schemas/braking.schema.json),

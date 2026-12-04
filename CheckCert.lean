@@ -23,6 +23,7 @@ import Englib.Cert.Communications.Routing
 import Englib.Cert.Control.Drift
 import Englib.Cert.Control.PID
 import Englib.Cert.Core.Dynamics.Lyapunov
+import Englib.Cert.Core.SteamBalance
 import Englib.Cert.Core.Uncertainty
 import Englib.Cert.Core.Water
 import Englib.Cert.Electrical.Circuits.Network
@@ -78,7 +79,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `drift`, `footing`, `heat-loss`, `flash`, `storage`, `tolerance`,
 `concrete-section`, `schedule`, `floating`, `cable`, `storeys`, `logic`, `amplifier`, `queue`,
 `sampling`, `dosing`, `ac-grid`, `spring`, `joint-group`, `pid`,
-`chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`, `water`,
+`chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`, `water`, `boiler`, `turbine`,
 `heat-exchanger` and `worker-dose` (see `Englib/Cert/Mechanical/`),
 `fatigue` (see `Englib/Cert/Materials/`), `circuit` (see `Englib/Cert/Electrical/`),
 `beam` and `frame` (see `Englib/Cert/Civil/`), and `cash-flow` (see
@@ -643,6 +644,28 @@ def main (args : List String) : IO UInt32 := do
         report true [("kind", kind), ("verdict", "iapws-if97"),
             ("evidenceNeeded", toJson evidence)]
           (s!"  ({if V.liquid then "liquid" else "steam"} at {V.p} MPa, {V.T} K; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "boiler" then
+      match verifyBoilerJson contents with
+      | .ok V =>
+        let evidence := ["measured pressures, temperatures, flow", "heat losses"]
+        report true [("kind", kind), ("verdict", "heat-balance"),
+            ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.data.flow} kg/s from {V.data.heat} kW; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "turbine" then
+      match verifyTurbineJson contents with
+      | .ok V =>
+        let evidence := ["measured pressures, temperatures, flow"]
+        report true [("kind", kind), ("verdict", "power-balance"),
+            ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.data.flow} kg/s, {V.data.power} kW; " ++
             s!"evidence still needed: {evidence})")
       | .error e =>
         failed := true

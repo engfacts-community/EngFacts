@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/turbine.schema.json",
+  "title": "Englib turbine certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "inPressure",
+    "inTemperature",
+    "outPressure",
+    "outTemperature",
+    "flow",
+    "power",
+    "tolerance"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "turbine"
+    },
+    "inPressure": {
+      "$ref": "#/$defs/rat"
+    },
+    "inTemperature": {
+      "$ref": "#/$defs/rat"
+    },
+    "outPressure": {
+      "$ref": "#/$defs/rat"
+    },
+    "outTemperature": {
+      "$ref": "#/$defs/rat"
+    },
+    "flow": {
+      "$ref": "#/$defs/rat"
+    },
+    "power": {
+      "$ref": "#/$defs/rat"
+    },
+    "tolerance": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

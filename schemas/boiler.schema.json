@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/boiler.schema.json",
+  "title": "Englib boiler certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "feedPressure",
+    "feedTemperature",
+    "steamPressure",
+    "steamTemperature",
+    "flow",
+    "heat",
+    "tolerance"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "boiler"
+    },
+    "feedPressure": {
+      "$ref": "#/$defs/rat"
+    },
+    "feedTemperature": {
+      "$ref": "#/$defs/rat"
+    },
+    "steamPressure": {
+      "$ref": "#/$defs/rat"
+    },
+    "steamTemperature": {
+      "$ref": "#/$defs/rat"
+    },
+    "flow": {
+      "$ref": "#/$defs/rat"
+    },
+    "heat": {
+      "$ref": "#/$defs/rat"
+    },
+    "tolerance": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

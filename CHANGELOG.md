@@ -46,6 +46,9 @@ All notable changes to Englib are documented here. The format follows
   Volume and enthalpy are given only with a proof that the point is in its region; which side of
   the saturation line is decided from rationals only. All test values of the release are met
   (`Tests/Water.lean`). Certificate kind `water`.
+- **Energy balances with real water values** (`Core.SteamBalance`): boilers and turbines, with
+  water states proved in range; the nuclear steam generator gets `steamFlowWater` and
+  `SteamGenerator.covers`. Certificate kinds `boiler` and `turbine`.
 - Certificate kinds `braking`, `route` and `risk`.
 - Second and third models in the thin groups: `Automotive.Electric` and `Cornering`,
   `Geomatic.Levelling` and `Satellite`, `Practice.Tolerance` and `Pareto`, `Nanotechnology.Box`,

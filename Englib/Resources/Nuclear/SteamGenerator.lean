@@ -3,6 +3,7 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
+import Englib.Core.SteamBalance
 import Englib.Core.Validity
 import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Tactic.FieldSimp
@@ -27,7 +28,9 @@ Hot water in tubes boils water outside, which stays at its boiling temperature.
 * `Nuclear.SteamGenerator.heat_mono`: **fewer tubes never transfer more heat**.
 * `Nuclear.SteamGenerator.heat_lt`, `heat_le_area`: limits from flow and area.
 * `Nuclear.SteamGenerator.le_heat_of_check`: the check proves the heat.
-* `Nuclear.steamFlow_balance`: steam made by a heat power.
+* `Nuclear.steamFlow_balance`: steam made by a heat power; `Nuclear.steamFlowWater_balance`: the
+  same with the water and steam values of IAPWS-IF97, only for states in range.
+* `Nuclear.SteamGenerator.covers`: a checked steam generator covers a water-side heat balance.
 
 ## Implementation notes
 
@@ -173,6 +176,24 @@ def steamFlow (Q gain : ℚ) : ℚ := Q / gain
 /-- This flow takes exactly the heat. -/
 theorem steamFlow_balance {Q gain : ℚ} (h : gain ≠ 0) : steamFlow Q gain * gain = Q :=
   div_mul_cancel₀ Q h
+
+/-- Steam flow made by the heat `Q` from feed water at `(pf, Tf)` into steam at `(ps, Ts)`, with the
+enthalpies of IAPWS-IF97. **Needs proofs that both water states are in range.** -/
+def steamFlowWater (Q pf Tf ps Ts : ℚ) (hf : IF97.Liquid pf Tf) (hs : IF97.Steam ps Ts) : ℚ :=
+  steamFlow Q (IF97.enthalpy2 ps Ts hs - IF97.enthalpy1 pf Tf hf)
+
+/-- This flow takes exactly the heat. -/
+theorem steamFlowWater_balance {Q pf Tf ps Ts : ℚ} (hf : IF97.Liquid pf Tf) (hs : IF97.Steam ps Ts)
+    (h : IF97.enthalpy2 ps Ts hs - IF97.enthalpy1 pf Tf hf ≠ 0) :
+    steamFlowWater Q pf Tf ps Ts hf hs * (IF97.enthalpy2 ps Ts hs - IF97.enthalpy1 pf Tf hf) = Q :=
+  steamFlow_balance h
+
+/-- **A steam generator that passes its check can feed a boiler balance** that needs no more than
+the checked heat: the real heat covers the heat of the water side. -/
+theorem SteamGenerator.covers {g : SteamGenerator} {tests : List Validity.Point}
+    {use : Validity.Point} {needed : ℚ} (hg : g.Check tests use needed)
+    {B : SteamBalance.Boiler} (hQ : B.heat ≤ needed) : (B.heat : ℝ) ≤ g.heat :=
+  le_trans (by exact_mod_cast hQ) (SteamGenerator.le_heat_of_check hg)
 
 end Nuclear
 

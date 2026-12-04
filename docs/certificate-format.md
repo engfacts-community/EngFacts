@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads fifty-four kinds of certificates, distinguished by the `kind` field:
+Englib reads fifty-six kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -51,6 +51,8 @@ Englib reads fifty-four kinds of certificates, distinguished by the `kind` field
 | `"risk"` | the chance of an accident is below a limit | [Risk certificates](#risk-certificates) |
 | `"bill"` | a bill of quantities stays within a budget | [Bill certificates](#bill-certificates) |
 | `"water"` | a water or steam state agrees with IAPWS-IF97, inside its range | [Water certificates](#water-certificates) |
+| `"boiler"` | a heat power turns a steam flow of feed water into steam (IAPWS-IF97 values) | [Boiler and turbine certificates](#boiler-and-turbine-certificates) |
+| `"turbine"` | a steam flow through a turbine gives a shaft power (IAPWS-IF97 values) | [Boiler and turbine certificates](#boiler-and-turbine-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](#pressure-equipment-certificates) |
@@ -1069,6 +1071,19 @@ Schema: [`schemas/water.schema.json`](../schemas/water.schema.json); definitions
 **What it proves**: the point is in region 1 (liquid) or region 2 (steam) of IAPWS-IF97, and the
 two values agree with the formulas of the release within the tolerance. Points of regions 3 and 5,
 or too close to boiling, are refused.
+
+# Boiler and turbine certificates
+
+A `boiler` certificate gives `feedPressure`, `feedTemperature`, `steamPressure`,
+`steamTemperature` (MPa, K), `flow` (kg/s), `heat` (kW) and a relative `tolerance`. A `turbine`
+certificate gives `inPressure`, `inTemperature`, `outPressure`, `outTemperature`, `flow`, `power`
+and `tolerance`. Schemas: [`schemas/boiler.schema.json`](../schemas/boiler.schema.json),
+[`schemas/turbine.schema.json`](../schemas/turbine.schema.json); definitions:
+`Englib/Core/SteamBalance.lean`, `Englib/Cert/Core/SteamBalance.lean`.
+
+**What it proves**: the water states are in range (liquid feed water in region 1, steam in region 2
+of IAPWS-IF97), and flow times enthalpy difference is within the tolerance of the heat or power.
+Wet steam (the last stages of a turbine) is refused. Heat losses are not modelled.
 
 # Steam generator certificates
 
