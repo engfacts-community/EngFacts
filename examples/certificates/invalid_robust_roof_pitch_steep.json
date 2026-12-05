@@ -1,0 +1,70 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "op": "atan",
+      "args": [
+       {
+        "op": "div",
+        "args": [
+         {
+          "input": 0
+         },
+         {
+          "input": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "const": {
+       "num": 180,
+       "den": 1
+      }
+     }
+    ]
+   },
+   {
+    "op": "pi"
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "rise m",
+   "lo": {
+    "num": 12,
+    "den": 5
+   },
+   "hi": {
+    "num": 13,
+    "den": 5
+   }
+  },
+  {
+   "name": "run m",
+   "lo": {
+    "num": 5,
+    "den": 1
+   },
+   "hi": {
+    "num": 51,
+    "den": 10
+   }
+  }
+ ],
+ "low": {
+  "num": 26,
+  "den": 1
+ },
+ "high": {
+  "num": 30,
+  "den": 1
+ }
+}

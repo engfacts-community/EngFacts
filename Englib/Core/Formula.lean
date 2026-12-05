@@ -15,8 +15,8 @@ import Mathlib.Data.Rat.Floor
 # Formulas with uncertain inputs
 
 A small language of formulas: inputs, fractions, `π`, `+`, `−`, `×`, `÷`, whole powers, square
-roots, `exp`, `log`, `sin` and `cos` (angles in radians), and tables read by linear
-interpolation.
+roots, `exp`, `log`, `sin`, `cos`, `arctan` and `arcsin` (angles in radians), and tables read
+by linear interpolation.
 Each formula has an exact real value (`Formula.eval`). It also has a range
 (`Formula.enclose`), computed from a range for each input. The value lies in that range for
 every choice of real inputs in their ranges.
@@ -92,6 +92,10 @@ inductive Formula where
   | cos (a : Formula)
   /-- A table of points `(x, y)` read at `a` by linear interpolation. -/
   | table (a : Formula) (pts : List (ℚ × ℚ))
+  /-- Arctangent (radians). -/
+  | atan (a : Formula)
+  /-- Arcsine (radians), for an argument in `[−1, 1]`. -/
+  | asin (a : Formula)
   deriving Repr, Inhabited
 
 namespace Formula
@@ -113,6 +117,8 @@ noncomputable def eval (x : ℕ → ℝ) : Formula → ℝ
   | sin a => Real.sin (eval x a)
   | cos a => Real.cos (eval x a)
   | table a pts => Table.interp pts (eval x a)
+  | atan a => Real.arctan (eval x a)
+  | asin a => Real.arcsin (eval x a)
 
 /-- A rational interval seen in `ℝ`. -/
 def toR (I : Interval ℚ) : Interval ℝ := ⟨I.lo, I.hi⟩
@@ -145,7 +151,7 @@ def expI (I : Interval ℚ) : Interval ℚ := ⟨ExpBounds.expLo I.lo, ExpBounds
 
 /-- A fraction near `log q`, found in floating point (a guess; it is checked afterwards). -/
 def logGuess (q : ℚ) (shift : Float) : ℚ :=
-  let f := Float.log (Float.ofInt q.num / Float.ofNat q.den) + shift
+  let f := Float.log (TrigBounds.toFloat q) + shift
   ((f * 1e12).floor.toInt64.toInt : ℚ) / 10 ^ 12
 
 /-- Interval of a logarithm, for a positive interval. The ends are guessed in floating point and
@@ -166,6 +172,40 @@ def trigAt (p : ℚ × ℚ) (e : ℚ) : Interval ℚ := ⟨max (-1) (p.1 - (p.2 
 ends (both functions change by at most the change of the angle), cut to `[−1, 1]`. -/
 def trigI (approx : ℚ → ℚ × ℚ) (I : Interval ℚ) : Interval ℚ :=
   trigAt (approx (center I)) (max (I.hi - center I) (center I - I.lo))
+
+/-- Largest distance from the centre to an end. -/
+def radius (I : Interval ℚ) : ℚ := max (I.hi - center I) (center I - I.lo)
+
+/-- The interval `value ± error`. -/
+def ball (p : ℚ × ℚ) : Interval ℚ := ⟨p.1 - p.2, p.1 + p.2⟩
+
+/-- Range of `cos h` for `|h| ≤ r`: `[1 − r²/2, 1]`. -/
+def hcos (r : ℚ) : Interval ℚ := ⟨1 - r ^ 2 / 2, 1⟩
+
+/-- Range of `sin h` for `|h| ≤ r`: `[−r, r]`. -/
+def hsin (r : ℚ) : Interval ℚ := ⟨-r, r⟩
+
+/-- Interval of `sin (c + h)` for `|h| ≤ r`, by `sin c cos h + cos c sin h`. It is tight near
+the top and bottom of the sine wave, where the bound by the change of angle is loose. -/
+def sinAt (c r : ℚ) : Interval ℚ :=
+  Interval.add (Interval.mul (ball (TrigBounds.sinApprox c)) (hcos r))
+    (Interval.mul (ball (TrigBounds.cosApprox c)) (hsin r))
+
+/-- Interval of `cos (c + h)` for `|h| ≤ r`, by `cos c cos h − sin c sin h`. -/
+def cosAt (c r : ℚ) : Interval ℚ :=
+  Interval.sub (Interval.mul (ball (TrigBounds.cosApprox c)) (hcos r))
+    (Interval.mul (ball (TrigBounds.sinApprox c)) (hsin r))
+
+/-- The overlap of two intervals. -/
+def meet (I J : Interval ℚ) : Interval ℚ := ⟨max I.lo J.lo, min I.hi J.hi⟩
+
+/-- Interval of `arctan` (it grows, so the ends give the bounds). -/
+def atanI (I : Interval ℚ) : Interval ℚ := ⟨TrigBounds.atanLo I.lo, TrigBounds.atanHi I.hi⟩
+
+/-- Interval of `arcsin`, for a range within `[−1, 1]` (it grows, so the ends give the
+bounds). -/
+def asinI (I : Interval ℚ) : Option (Interval ℚ) :=
+  if -1 ≤ I.lo ∧ I.hi ≤ 1 then some ⟨TrigBounds.asinLo I.lo, TrigBounds.asinHi I.hi⟩ else none
 
 /-- Interval of a table read on `I`: needs sorted points that cover `I` (no reading outside the
 table). -/
@@ -217,15 +257,23 @@ def enclose (box : Array (Interval ℚ)) : Formula → Option (Interval ℚ)
   | pi => some ⟨TrigBounds.piLo, TrigBounds.piHi⟩
   | sin a =>
     match enclose box a with
-    | some I => some (trigI TrigBounds.sinApprox I)
+    | some I => some (meet (trigI TrigBounds.sinApprox I) (sinAt (center I) (radius I)))
     | none => none
   | cos a =>
     match enclose box a with
-    | some I => some (trigI TrigBounds.cosApprox I)
+    | some I => some (meet (trigI TrigBounds.cosApprox I) (cosAt (center I) (radius I)))
     | none => none
   | table a pts =>
     match enclose box a with
     | some I => tableI pts I
+    | none => none
+  | atan a =>
+    match enclose box a with
+    | some I => some (atanI I)
+    | none => none
+  | asin a =>
+    match enclose box a with
+    | some I => asinI I
     | none => none
 
 /-- The inputs `x` lie in the box. -/
@@ -348,6 +396,109 @@ lemma mem_trigI {g : ℝ → ℝ} (hL : ∀ a b, |g a - g b| ≤ |a - b|) (h1 : 
     push_cast at hd' ⊢
     exact le_min (by linarith) (by linarith)
 
+/-- A point of an interval is within `radius` of its centre. -/
+lemma abs_sub_center {y : ℝ} {I : Interval ℚ} (hy : Interval.Mem y (toR I)) :
+    |y - center I| ≤ (radius I : ℝ) := by
+  have hlo : ((I.lo : ℚ) : ℝ) ≤ y := hy.1
+  have hhi : y ≤ ((I.hi : ℚ) : ℝ) := hy.2
+  simp only [radius]
+  push_cast
+  rw [abs_le]
+  constructor
+  · have := le_max_right ((I.hi : ℝ) - center I) ((center I : ℝ) - I.lo)
+    linarith
+  · have := le_max_left ((I.hi : ℝ) - center I) ((center I : ℝ) - I.lo)
+    linarith
+
+/-- A value in both intervals is in their overlap. -/
+lemma mem_meet {y : ℝ} {I J : Interval ℚ} (h1 : Interval.Mem y (toR I))
+    (h2 : Interval.Mem y (toR J)) : Interval.Mem y (toR (meet I J)) := by
+  have a1 : ((I.lo : ℚ) : ℝ) ≤ y := h1.1
+  have a2 : y ≤ ((I.hi : ℚ) : ℝ) := h1.2
+  have b1 : ((J.lo : ℚ) : ℝ) ≤ y := h2.1
+  have b2 : y ≤ ((J.hi : ℚ) : ℝ) := h2.2
+  constructor
+  · change ((max I.lo J.lo : ℚ) : ℝ) ≤ y
+    push_cast
+    exact max_le a1 b1
+  · change y ≤ ((min I.hi J.hi : ℚ) : ℝ)
+    push_cast
+    exact le_min a2 b2
+
+/-- A value within its error of `p.1` is in `ball p`. -/
+lemma mem_ball {v : ℝ} {p : ℚ × ℚ} (h : |v - p.1| ≤ p.2) : Interval.Mem v (toR (ball p)) := by
+  have := abs_le.1 h
+  constructor
+  · change ((p.1 - p.2 : ℚ) : ℝ) ≤ v
+    push_cast
+    linarith
+  · change v ≤ ((p.1 + p.2 : ℚ) : ℝ)
+    push_cast
+    linarith
+
+/-- `cos h` lies in `hcos r` when `|h| ≤ r`. -/
+lemma mem_hcos {h : ℝ} {r : ℚ} (hr : |h| ≤ r) : Interval.Mem (Real.cos h) (toR (hcos r)) := by
+  have h2 : h ^ 2 ≤ (r : ℝ) ^ 2 := by
+    rw [← sq_abs]
+    exact pow_le_pow_left₀ (abs_nonneg h) hr 2
+  constructor
+  · change ((1 - r ^ 2 / 2 : ℚ) : ℝ) ≤ Real.cos h
+    push_cast
+    linarith [Real.one_sub_sq_div_two_le_cos (x := h)]
+  · change Real.cos h ≤ ((1 : ℚ) : ℝ)
+    push_cast
+    exact Real.cos_le_one h
+
+/-- `sin h` lies in `hsin r` when `|h| ≤ r`. -/
+lemma mem_hsin {h : ℝ} {r : ℚ} (hr : |h| ≤ r) : Interval.Mem (Real.sin h) (toR (hsin r)) := by
+  have := abs_le.1 ((Real.abs_sin_le_abs (x := h)).trans hr)
+  constructor
+  · change ((-r : ℚ) : ℝ) ≤ Real.sin h
+    push_cast
+    linarith
+  · exact this.2
+
+/-- **`sin y` lies in `sinAt c r` when `|y − c| ≤ r`.** -/
+lemma mem_sinAt {y : ℝ} {c r : ℚ} (hr : |y - c| ≤ r) :
+    Interval.Mem (Real.sin y) (toR (sinAt c r)) := by
+  have e : Real.sin y = Real.sin c * Real.cos (y - c) + Real.cos c * Real.sin (y - c) := by
+    rw [← Real.sin_add]; ring_nf
+  rw [e, sinAt, toR_add, toR_mul, toR_mul]
+  exact Interval.mem_add
+    (Interval.mem_mul (mem_ball (TrigBounds.abs_sin_sub_le c)) (mem_hcos hr))
+    (Interval.mem_mul (mem_ball (TrigBounds.abs_cos_sub_le c)) (mem_hsin hr))
+
+/-- **`cos y` lies in `cosAt c r` when `|y − c| ≤ r`.** -/
+lemma mem_cosAt {y : ℝ} {c r : ℚ} (hr : |y - c| ≤ r) :
+    Interval.Mem (Real.cos y) (toR (cosAt c r)) := by
+  have e : Real.cos y = Real.cos c * Real.cos (y - c) - Real.sin c * Real.sin (y - c) := by
+    rw [← Real.cos_add]; ring_nf
+  rw [e, cosAt, toR_sub, toR_mul, toR_mul]
+  exact Interval.mem_sub
+    (Interval.mem_mul (mem_ball (TrigBounds.abs_cos_sub_le c)) (mem_hcos hr))
+    (Interval.mem_mul (mem_ball (TrigBounds.abs_sin_sub_le c)) (mem_hsin hr))
+
+/-- Arctangents stay in the arctangent interval. -/
+lemma mem_atanI {y : ℝ} {I : Interval ℚ} (hy : Interval.Mem y (toR I)) :
+    Interval.Mem (Real.arctan y) (toR (atanI I)) :=
+  ⟨(TrigBounds.atanLo_le I.lo).trans (Real.arctan_strictMono.monotone hy.1),
+    (Real.arctan_strictMono.monotone hy.2).trans (TrigBounds.le_atanHi I.hi)⟩
+
+/-- Arcsines stay in the arcsine interval. -/
+lemma mem_asinI {y : ℝ} {I K : Interval ℚ} (hy : Interval.Mem y (toR I))
+    (h : asinI I = some K) : Interval.Mem (Real.arcsin y) (toR K) := by
+  unfold asinI at h
+  split_ifs at h
+  cases h
+  exact ⟨(TrigBounds.asinLo_le I.lo).trans (Real.arcsin_le_arcsin hy.1),
+    (Real.arcsin_le_arcsin hy.2).trans (TrigBounds.le_asinHi I.hi)⟩
+
+/-- An arcsine range lies within `[−1, 1]`. -/
+lemma asinI_range {I K : Interval ℚ} (h : asinI I = some K) : -1 ≤ I.lo ∧ I.hi ≤ 1 := by
+  unfold asinI at h
+  split_ifs at h with hc
+  exact hc
+
 /-- The points of a table that passes `tableI` are sorted. -/
 lemma sorted_of_tableI {pts : List (ℚ × ℚ)} {I K : Interval ℚ} (h : tableI pts I = some K) :
     Table.Sorted pts := by
@@ -439,18 +590,29 @@ theorem mem_enclose {box : Array (Interval ℚ)} {x : ℕ → ℝ} (hx : InBox b
     simp only [enclose] at h
     cases ha : enclose box a <;> rw [ha] at h <;> simp only [reduceCtorEq, Option.some.injEq] at h
     subst h
-    exact mem_trigI Real.abs_sin_sub_sin_le Real.abs_sin_le_one TrigBounds.abs_sin_sub_le
-      (mem_enclose hx a ha)
+    have hm := mem_enclose hx a ha
+    exact mem_meet (mem_trigI Real.abs_sin_sub_sin_le Real.abs_sin_le_one
+      TrigBounds.abs_sin_sub_le hm) (mem_sinAt (abs_sub_center hm))
   | cos a, I, h => by
     simp only [enclose] at h
     cases ha : enclose box a <;> rw [ha] at h <;> simp only [reduceCtorEq, Option.some.injEq] at h
     subst h
-    exact mem_trigI Real.abs_cos_sub_cos_le Real.abs_cos_le_one TrigBounds.abs_cos_sub_le
-      (mem_enclose hx a ha)
+    have hm := mem_enclose hx a ha
+    exact mem_meet (mem_trigI Real.abs_cos_sub_cos_le Real.abs_cos_le_one
+      TrigBounds.abs_cos_sub_le hm) (mem_cosAt (abs_sub_center hm))
   | table a pts, I, h => by
     simp only [enclose] at h
     cases ha : enclose box a <;> rw [ha] at h <;> simp only [reduceCtorEq] at h
     exact mem_tableI (mem_enclose hx a ha) h
+  | atan a, I, h => by
+    simp only [enclose] at h
+    cases ha : enclose box a <;> rw [ha] at h <;> simp only [reduceCtorEq, Option.some.injEq] at h
+    subst h
+    exact mem_atanI (mem_enclose hx a ha)
+  | asin a, I, h => by
+    simp only [enclose] at h
+    cases ha : enclose box a <;> rw [ha] at h <;> simp only [reduceCtorEq] at h
+    exact mem_asinI (mem_enclose hx a ha) h
 
 /-- **The upper end of the enclosure bounds every value.** -/
 theorem le_of_enclose {box : Array (Interval ℚ)} {x : ℕ → ℝ} (hx : InBox box x) {f : Formula}

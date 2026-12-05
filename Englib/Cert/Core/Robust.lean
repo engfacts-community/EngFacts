@@ -19,8 +19,9 @@ dimension within its tolerance.
 ```
 
 A formula is `{"input": i}`, `{"const": q}`, `{"op": o, "args": [...]}` with `o` one of `add`,
-`sub`, `mul`, `div` (two arguments), `neg`, `sqrt`, `exp`, `log`, `sin` or `cos` (one; angles in
-radians), or `{"op": "pow", "args": [a], "n": k}`, or `{"op": "pi"}`, or
+`sub`, `mul`, `div` (two arguments), `neg`, `sqrt`, `exp`, `log`, `sin`, `cos`, `atan` or `asin`
+(one; angles in radians; `asin` needs an argument range within `[−1, 1]`), or
+`{"op": "pow", "args": [a], "n": k}`, or `{"op": "pi"}`, or
 `{"op": "table", "args": [a], "points": [[x, y], ...]}` (linear interpolation; the `x` must
 increase and cover the range of `a`).
 `low` and `high` are optional; at least one is needed. The checker computes a range for the formula
@@ -96,6 +97,8 @@ partial def parseFormula (j : Json) : Except String Formula := do
   | "log" => return .log (← arg 0)
   | "sin" => return .sin (← arg 0)
   | "cos" => return .cos (← arg 0)
+  | "atan" => return .atan (← arg 0)
+  | "asin" => return .asin (← arg 0)
   | "table" =>
     let pts ← j.getObjValAs? (Array (Array RatLit)) "points"
     let mut out : List (ℚ × ℚ) := []

@@ -1,0 +1,153 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "op": "sub",
+      "args": [
+       {
+        "op": "div",
+        "args": [
+         {
+          "op": "pi"
+         },
+         {
+          "const": {
+           "num": 2,
+           "den": 1
+          }
+         }
+        ]
+       },
+       {
+        "op": "asin",
+        "args": [
+         {
+          "op": "div",
+          "args": [
+           {
+            "op": "sub",
+            "args": [
+             {
+              "op": "add",
+              "args": [
+               {
+                "op": "pow",
+                "args": [
+                 {
+                  "input": 0
+                 }
+                ],
+                "n": 2
+               },
+               {
+                "op": "pow",
+                "args": [
+                 {
+                  "input": 1
+                 }
+                ],
+                "n": 2
+               }
+              ]
+             },
+             {
+              "op": "pow",
+              "args": [
+               {
+                "input": 2
+               }
+              ],
+              "n": 2
+             }
+            ]
+           },
+           {
+            "op": "mul",
+            "args": [
+             {
+              "op": "mul",
+              "args": [
+               {
+                "const": {
+                 "num": 2,
+                 "den": 1
+                }
+               },
+               {
+                "input": 0
+               }
+              ]
+             },
+             {
+              "input": 1
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "const": {
+       "num": 180,
+       "den": 1
+      }
+     }
+    ]
+   },
+   {
+    "op": "pi"
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "a m",
+   "lo": {
+    "num": 9999,
+    "den": 100
+   },
+   "hi": {
+    "num": 10001,
+    "den": 100
+   }
+  },
+  {
+   "name": "b m",
+   "lo": {
+    "num": 9999,
+    "den": 100
+   },
+   "hi": {
+    "num": 10001,
+    "den": 100
+   }
+  },
+  {
+   "name": "c m",
+   "lo": {
+    "num": 9999,
+    "den": 100
+   },
+   "hi": {
+    "num": 10001,
+    "den": 100
+   }
+  }
+ ],
+ "low": {
+  "num": 5999,
+  "den": 100
+ },
+ "high": {
+  "num": 6001,
+  "den": 100
+ }
+}

@@ -6,6 +6,8 @@ Authors: Luca Dall'Olio
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.Data.Rat.Floor
 
 /-!
@@ -21,6 +23,8 @@ the phase of an alternating current, the position of a crank.
 * `TrigBounds.sinSum r`, `TrigBounds.cosSum r`: Taylor sums of `sin r` and `cos r`.
 * `TrigBounds.reduce c`: `c` minus a whole number of turns `2 piLo`, to keep the sums small.
 * `TrigBounds.sinApprox c`, `TrigBounds.cosApprox c`: a value and an error bound.
+* `TrigBounds.atanLo c`, `TrigBounds.atanHi c`, `TrigBounds.asinLo c`, `TrigBounds.asinHi c`:
+  fractions below and above `arctan c` and `arcsin c`.
 
 ## Main statements
 
@@ -28,6 +32,8 @@ the phase of an alternating current, the position of a crank.
 * `TrigBounds.abs_sin_sub_le`, `TrigBounds.abs_cos_sub_le`: **`|sin c − value| ≤ error`** and the
   same for `cos`, for every fraction `c` whose reduced angle is small enough (else the bound is
   the trivial one, `1`).
+* `TrigBounds.atanLo_le`, `TrigBounds.le_atanHi`, `TrigBounds.asinLo_le`, `TrigBounds.le_asinHi`:
+  **the bounds of `arctan` and `arcsin` are right**.
 
 ## Implementation notes
 
@@ -35,6 +41,11 @@ Both sums come from the series of `exp (r i)` with 40 terms, and its error bound
 `Complex.exp_bound'` (valid when `|r| ≤ 20.5`). The angle is first reduced by whole turns, using
 `piLo`; the error of `piLo` (at most `10⁻²⁰`) is added for each turn. For an angle of a few turns
 the error is about `10⁻¹⁹`.
+
+For `arctan c` and `arcsin c` a guess `g` is found in floating point, then checked: `g` is below
+`arctan c` when `tan g ≤ c` (as `arctan` grows and undoes `tan` on `(−π/2, π/2)`), and `tan g ≤ c`
+is checked with the bounds of `sin g` and `cos g`. When a check fails, the bound falls back to
+`±piHi / 2`, which is always right. So the bounds are within about `10⁻⁹` when the check passes.
 
 ## Tags
 
@@ -246,6 +257,184 @@ theorem abs_cos_sub_le (c : ℚ) : |Real.cos c - ((cosApprox c).1 : ℝ)| ≤ (c
           |Real.cos (reduce c) - (cosSum (reduce c) : ℝ)| := abs_sub_le _ _ _
       _ ≤ _ := by linarith
   · simpa using Real.abs_cos_le_one c
+
+/-- A fraction below `sin g`. -/
+def sinLo (g : ℚ) : ℚ := (sinApprox g).1 - (sinApprox g).2
+
+/-- A fraction above `sin g`. -/
+def sinHi (g : ℚ) : ℚ := (sinApprox g).1 + (sinApprox g).2
+
+/-- A fraction below `cos g`. -/
+def cosLo (g : ℚ) : ℚ := (cosApprox g).1 - (cosApprox g).2
+
+/-- A fraction above `cos g`. -/
+def cosHi (g : ℚ) : ℚ := (cosApprox g).1 + (cosApprox g).2
+
+lemma sinLo_le (g : ℚ) : (sinLo g : ℝ) ≤ Real.sin g := by
+  have := abs_le.1 (abs_sin_sub_le g); simp only [sinLo]; push_cast; linarith
+
+lemma le_sinHi (g : ℚ) : Real.sin g ≤ (sinHi g : ℝ) := by
+  have := abs_le.1 (abs_sin_sub_le g); simp only [sinHi]; push_cast; linarith
+
+lemma cosLo_le (g : ℚ) : (cosLo g : ℝ) ≤ Real.cos g := by
+  have := abs_le.1 (abs_cos_sub_le g); simp only [cosLo]; push_cast; linarith
+
+lemma le_cosHi (g : ℚ) : Real.cos g ≤ (cosHi g : ℝ) := by
+  have := abs_le.1 (abs_cos_sub_le g); simp only [cosHi]; push_cast; linarith
+
+/-- `|g| < π / 2` from `|g| < piLo / 2`. -/
+lemma mem_half {g : ℚ} (h : |g| < piLo / 2) : -(Real.pi / 2) < g ∧ (g : ℝ) < Real.pi / 2 := by
+  have h1 := piLo_lt
+  have h2 : |(g : ℝ)| < (piLo : ℝ) / 2 := by exact_mod_cast h
+  have := abs_lt.1 h2
+  constructor <;> linarith [this.1, this.2]
+
+/-- `|g| ≤ π / 2` from `|g| ≤ piLo / 2`. -/
+lemma mem_half_le {g : ℚ} (h : |g| ≤ piLo / 2) : -(Real.pi / 2) ≤ g ∧ (g : ℝ) ≤ Real.pi / 2 := by
+  have h1 := piLo_lt
+  have h2 : |(g : ℝ)| ≤ (piLo : ℝ) / 2 := by exact_mod_cast h
+  have := abs_le.1 h2
+  constructor <;> linarith [this.1, this.2]
+
+/-- `g` is shown below `arctan c`. -/
+def tanBelow (g c : ℚ) : Prop := |g| < piLo / 2 ∧ sinHi g ≤ c * (if 0 ≤ c then cosLo g else cosHi g)
+
+/-- `g` is shown above `arctan c`. -/
+def tanAbove (g c : ℚ) : Prop := |g| < piLo / 2 ∧ c * (if 0 ≤ c then cosHi g else cosLo g) ≤ sinLo g
+
+instance (g c : ℚ) : Decidable (tanBelow g c) := by unfold tanBelow; infer_instance
+
+instance (g c : ℚ) : Decidable (tanAbove g c) := by unfold tanAbove; infer_instance
+
+lemma le_arctan {g c : ℚ} (h : tanBelow g c) : (g : ℝ) ≤ Real.arctan c := by
+  obtain ⟨h1, h2⟩ := mem_half h.1
+  have hc : 0 < Real.cos g := Real.cos_pos_of_mem_Ioo ⟨h1, h2⟩
+  have hs : Real.sin g ≤ c * Real.cos g := by
+    refine (le_sinHi g).trans ?_
+    have h3 : ((sinHi g : ℚ) : ℝ) ≤ ((c * (if 0 ≤ c then cosLo g else cosHi g) : ℚ) : ℝ) := by
+      exact_mod_cast h.2
+    refine h3.trans ?_
+    split_ifs with h0
+    · push_cast
+      exact mul_le_mul_of_nonneg_left (cosLo_le g) (by exact_mod_cast h0)
+    · push_cast
+      exact mul_le_mul_of_nonpos_left (le_cosHi g) (by exact_mod_cast (not_le.1 h0).le)
+  have ht : Real.tan g ≤ c := by
+    rw [Real.tan_eq_sin_div_cos, div_le_iff₀ hc]
+    exact hs
+  calc (g : ℝ) = Real.arctan (Real.tan g) := (Real.arctan_tan h1 h2).symm
+    _ ≤ Real.arctan c := Real.arctan_strictMono.monotone ht
+
+lemma arctan_le {g c : ℚ} (h : tanAbove g c) : Real.arctan c ≤ g := by
+  obtain ⟨h1, h2⟩ := mem_half h.1
+  have hc : 0 < Real.cos g := Real.cos_pos_of_mem_Ioo ⟨h1, h2⟩
+  have hs : c * Real.cos g ≤ Real.sin g := by
+    refine le_trans ?_ (sinLo_le g)
+    have h3 : ((c * (if 0 ≤ c then cosHi g else cosLo g) : ℚ) : ℝ) ≤ ((sinLo g : ℚ) : ℝ) := by
+      exact_mod_cast h.2
+    refine le_trans ?_ h3
+    split_ifs with h0
+    · push_cast
+      exact mul_le_mul_of_nonneg_left (le_cosHi g) (by exact_mod_cast h0)
+    · push_cast
+      exact mul_le_mul_of_nonpos_left (cosLo_le g) (by exact_mod_cast (not_le.1 h0).le)
+  have ht : (c : ℝ) ≤ Real.tan g := by
+    rw [Real.tan_eq_sin_div_cos, le_div_iff₀ hc]
+    exact hs
+  calc Real.arctan c ≤ Real.arctan (Real.tan g) := Real.arctan_strictMono.monotone ht
+    _ = g := Real.arctan_tan h1 h2
+
+/-- A fraction near `x` (a floating-point guess), shifted by `shift` and kept to 12 decimals. -/
+def guess (x shift : Float) : ℚ := (((x + shift) * 1e12).floor.toInt64.toInt : ℚ) / 10 ^ 12
+
+/-- `c` as a floating-point number (for guesses only). The numerator and denominator are first cut
+to about 60 bits, so that fractions with huge numbers do not overflow. -/
+def toFloat (c : ℚ) : Float :=
+  let n := c.num.natAbs
+  let sn := n.log2 - 60
+  let sd := c.den.log2 - 60
+  let f := (Float.ofNat (n >>> sn) / Float.ofNat (c.den >>> sd)).scaleB ((sn : Int) - sd)
+  if c.num < 0 then -f else f
+
+/-- A guess below `arctan c`. -/
+def atanGuessLo (c : ℚ) : ℚ := guess (Float.atan (toFloat c)) (-1e-9)
+
+/-- A guess above `arctan c`. -/
+def atanGuessHi (c : ℚ) : ℚ := guess (Float.atan (toFloat c)) 1e-9
+
+/-- A fraction below `arctan c` (checked; `−piHi / 2` when the check fails). -/
+def atanLo (c : ℚ) : ℚ := if tanBelow (atanGuessLo c) c then atanGuessLo c else -(piHi / 2)
+
+/-- A fraction above `arctan c` (checked; `piHi / 2` when the check fails). -/
+def atanHi (c : ℚ) : ℚ := if tanAbove (atanGuessHi c) c then atanGuessHi c else piHi / 2
+
+/-- **`atanLo c ≤ arctan c`.** -/
+theorem atanLo_le (c : ℚ) : (atanLo c : ℝ) ≤ Real.arctan c := by
+  unfold atanLo
+  split_ifs with h
+  · exact le_arctan h
+  · have := Real.neg_pi_div_two_lt_arctan c
+    have := lt_piHi
+    push_cast
+    linarith
+
+/-- **`arctan c ≤ atanHi c`.** -/
+theorem le_atanHi (c : ℚ) : Real.arctan c ≤ (atanHi c : ℝ) := by
+  unfold atanHi
+  split_ifs with h
+  · exact arctan_le h
+  · have := Real.arctan_lt_pi_div_two c
+    have := lt_piHi
+    push_cast
+    linarith
+
+/-- `g` is shown below `arcsin c`. -/
+def sinBelow (g c : ℚ) : Prop := |g| ≤ piLo / 2 ∧ sinHi g ≤ c
+
+/-- `g` is shown above `arcsin c`. -/
+def sinAbove (g c : ℚ) : Prop := |g| ≤ piLo / 2 ∧ c ≤ sinLo g
+
+instance (g c : ℚ) : Decidable (sinBelow g c) := by unfold sinBelow; infer_instance
+
+instance (g c : ℚ) : Decidable (sinAbove g c) := by unfold sinAbove; infer_instance
+
+/-- A guess below `arcsin c`. -/
+def asinGuessLo (c : ℚ) : ℚ := guess (Float.asin (toFloat c)) (-1e-9)
+
+/-- A guess above `arcsin c`. -/
+def asinGuessHi (c : ℚ) : ℚ := guess (Float.asin (toFloat c)) 1e-9
+
+/-- A fraction below `arcsin c` (checked; `−piHi / 2` when the check fails). -/
+def asinLo (c : ℚ) : ℚ := if sinBelow (asinGuessLo c) c then asinGuessLo c else -(piHi / 2)
+
+/-- A fraction above `arcsin c` (checked; `piHi / 2` when the check fails). -/
+def asinHi (c : ℚ) : ℚ := if sinAbove (asinGuessHi c) c then asinGuessHi c else piHi / 2
+
+/-- **`asinLo c ≤ arcsin c`.** -/
+theorem asinLo_le (c : ℚ) : (asinLo c : ℝ) ≤ Real.arcsin c := by
+  unfold asinLo
+  split_ifs with h
+  · obtain ⟨h1, h2⟩ := mem_half_le h.1
+    calc ((asinGuessLo c : ℚ) : ℝ) = Real.arcsin (Real.sin (asinGuessLo c)) :=
+          (Real.arcsin_sin h1 h2).symm
+      _ ≤ Real.arcsin c := Real.arcsin_le_arcsin ((le_sinHi _).trans (by exact_mod_cast h.2))
+  · have := Real.neg_pi_div_two_le_arcsin c
+    have := lt_piHi
+    push_cast
+    linarith
+
+/-- **`arcsin c ≤ asinHi c`.** -/
+theorem le_asinHi (c : ℚ) : Real.arcsin c ≤ (asinHi c : ℝ) := by
+  unfold asinHi
+  split_ifs with h
+  · obtain ⟨h1, h2⟩ := mem_half_le h.1
+    calc Real.arcsin c ≤ Real.arcsin (Real.sin (asinGuessHi c)) :=
+          Real.arcsin_le_arcsin ((by exact_mod_cast h.2 : (c : ℝ) ≤ sinLo _).trans (sinLo_le _))
+      _ = asinGuessHi c := Real.arcsin_sin h1 h2
+  · have := Real.arcsin_le_pi_div_two c
+    have := lt_piHi
+    push_cast
+    linarith
 
 end TrigBounds
 

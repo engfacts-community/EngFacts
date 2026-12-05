@@ -8,6 +8,8 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 
 /-!
 # Derivatives of formulas
@@ -66,6 +68,27 @@ def diff (k : ℕ) : Formula → Formula
   | sin a => mul (cos a) (diff k a)
   | cos a => mul (neg (sin a)) (diff k a)
   | table _ _ => div (const 1) (const 0)
+  | atan a => mul (div (const 1) (add (const 1) (pow a 2))) (diff k a)
+  | asin a => mul (div (const 1) (sqrt (sub (const 1) (pow a 2)))) (diff k a)
+
+/-- The parts of a product have ranges when the product has one. -/
+lemma mul_parts {box : Array (Interval ℚ)} {p q : Formula} {J : Interval ℚ}
+    (h : enclose box (mul p q) = some J) :
+    ∃ P Q, enclose box p = some P ∧ enclose box q = some Q := by
+  simp only [enclose] at h
+  cases hp : enclose box p <;> cases hq : enclose box q <;> rw [hp, hq] at h <;>
+    simp only [reduceCtorEq] at h
+  exact ⟨_, _, rfl, rfl⟩
+
+/-- The parts of a quotient have ranges when the quotient has one, and the divisor range passes
+`divI`. -/
+lemma div_parts {box : Array (Interval ℚ)} {p q : Formula} {J : Interval ℚ}
+    (h : enclose box (div p q) = some J) :
+    ∃ P Q, enclose box p = some P ∧ enclose box q = some Q ∧ divI P Q = some J := by
+  simp only [enclose] at h
+  cases hp : enclose box p <;> cases hq : enclose box q <;> rw [hp, hq] at h <;>
+    simp only [reduceCtorEq] at h
+  exact ⟨_, _, rfl, rfl, h⟩
 
 /-- **Where the range of `diff k f` exists, `diff k f` is the derivative of `f` with respect to
 input `k`** (the other inputs fixed at `x0`). -/
@@ -170,6 +193,25 @@ theorem hasDerivAt_eval {box : Array (Interval ℚ)} {x0 : ℕ → ℝ} {k : ℕ
     all_goals rfl
   | table a pts, J, h => by
     simp [diff, enclose, divI, Interval.const] at h
+  | atan a, J, h => by
+    obtain ⟨_, Q, -, hQ⟩ := mul_parts h
+    convert (hasDerivAt_eval hx a hQ).arctan using 1
+    all_goals rfl
+  | asin a, J, h => by
+    obtain ⟨P, Q, hP, hQ⟩ := mul_parts h
+    obtain ⟨_, D, -, hD, hdiv⟩ := div_parts hP
+    have hne : Real.sqrt (1 - eval (Function.update x0 k t) a ^ 2) ≠ 0 := by
+      have := divI_ne_zero hdiv (mem_enclose hx _ hD)
+      simpa [eval] using this
+    have hpos : 0 < 1 - eval (Function.update x0 k t) a ^ 2 := by
+      by_contra hc
+      exact hne (Real.sqrt_eq_zero'.2 (not_lt.1 hc))
+    have h1 : eval (Function.update x0 k t) a ≠ -1 := by
+      intro e; rw [e] at hpos; norm_num at hpos
+    have h2 : eval (Function.update x0 k t) a ≠ 1 := by
+      intro e; rw [e] at hpos; norm_num at hpos
+    convert (Real.hasDerivAt_arcsin h1 h2).comp t (hasDerivAt_eval hx a hQ) using 1
+    all_goals rfl
 
 /-- **A slope range above 0 on `[a, b]` means the formula strictly grows on `[a, b]`** (in input
 `k`, the other inputs fixed). -/

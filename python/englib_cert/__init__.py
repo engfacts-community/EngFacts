@@ -1930,7 +1930,8 @@ def combinations_certificate(*, effects, low, high, capacity) -> dict:
 
 class Formula:
     """A formula for ``robust`` certificates: build it with ``inp(i)``, numbers, + - * / ** -,
-    ``sqrt``, ``exp``, ``log``, ``sin``, ``cos`` (radians), ``PI`` and ``table``."""
+    ``sqrt``, ``exp``, ``log``, ``sin``, ``cos``, ``tan``, ``atan``, ``asin``, ``acos`` (radians),
+    ``PI`` and ``table``."""
 
     def __init__(self, tree: dict) -> None:
         self.tree = tree
@@ -1986,6 +1987,27 @@ def table(f, points) -> Formula:
     The ``x`` must increase; the checker refuses a range of ``f`` outside the table."""
     pts = [[_rat(Fraction(x)), _rat(Fraction(y))] for x, y in points]
     return Formula({"op": "table", "args": [Formula._w(f).tree], "points": pts})
+
+
+def atan(f) -> Formula:
+    """Arctangent (radians) in a ``robust`` formula."""
+    return Formula({"op": "atan", "args": [Formula._w(f).tree]})
+
+
+def asin(f) -> Formula:
+    """Arcsine (radians) in a ``robust`` formula; the checker needs the range of ``f`` within
+    [-1, 1]."""
+    return Formula({"op": "asin", "args": [Formula._w(f).tree]})
+
+
+def tan(f) -> Formula:
+    """Tangent (radians) in a ``robust`` formula, written as ``sin(f) / cos(f)``."""
+    return sin(f) / cos(f)
+
+
+def acos(f) -> Formula:
+    """Arccosine (radians) in a ``robust`` formula, written as ``pi / 2 - asin(f)``."""
+    return PI / 2 - asin(f)
 
 
 PI = Formula({"op": "pi"})

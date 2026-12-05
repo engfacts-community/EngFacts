@@ -1,0 +1,101 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "op": "asin",
+      "args": [
+       {
+        "op": "mul",
+        "args": [
+         {
+          "op": "div",
+          "args": [
+           {
+            "const": {
+             "num": 133,
+             "den": 100
+            }
+           },
+           {
+            "input": 0
+           }
+          ]
+         },
+         {
+          "op": "sin",
+          "args": [
+           {
+            "op": "div",
+            "args": [
+             {
+              "op": "mul",
+              "args": [
+               {
+                "input": 1
+               },
+               {
+                "op": "pi"
+               }
+              ]
+             },
+             {
+              "const": {
+               "num": 180,
+               "den": 1
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "const": {
+       "num": 180,
+       "den": 1
+      }
+     }
+    ]
+   },
+   {
+    "op": "pi"
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "glass index",
+   "lo": {
+    "num": 3,
+    "den": 2
+   },
+   "hi": {
+    "num": 38,
+    "den": 25
+   }
+  },
+  {
+   "name": "angle in deg",
+   "lo": {
+    "num": 30,
+    "den": 1
+   },
+   "hi": {
+    "num": 40,
+    "den": 1
+   }
+  }
+ ],
+ "high": {
+  "num": 36,
+  "den": 1
+ }
+}
