@@ -255,6 +255,8 @@ import Englib.Core.LinearProgram
 import Englib.Core.LogBounds
 import Englib.Core.ODE
 import Englib.Core.ODECheck
+import Englib.Core.ODECoord
+import Englib.Core.ODEEuclid
 import Englib.Core.Potential
 import Englib.Core.QuadForm
 import Englib.Core.QuadForm.Deriv

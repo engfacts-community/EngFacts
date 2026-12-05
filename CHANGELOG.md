@@ -52,9 +52,12 @@ All notable changes to Englib are documented here. The format follows
   Grönwall bound of a solver's path. Two versions: a Lipschitz bound for any norm, and a one-sided
   rate for the largest-component norm, which lets errors shrink in systems that damp them. The
   defect and the rate of each step come from formula ranges and slope ranges.
+- `Core.ODEEuclid`, `Core.ODECoord`: trajectories measured as one length (Pythagoras), in new
+  coordinates `x = P w` given by the solver and checked (`P Q = I`); formulas can be rewritten in
+  them (`Formula.subst`). Errors of systems that swing now shrink when the swing dies out.
 - Certificate kind `trajectory`: a solver's path checked for a whole range of parameters, with
-  limits on the state (examples: a draining tank, a spent-fuel pool heating up, a house cooling
-  at night).
+  limits on the state, and optional new coordinates for systems that swing (examples: a draining
+  tank, a spent-fuel pool heating up, a house cooling at night, a damped spring).
 - Fifteen new examples (angles, inverse angles, unique roots, sway, tables).
 
 ## [0.6.0] - 2026-12-04

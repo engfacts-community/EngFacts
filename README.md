@@ -108,7 +108,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Core.Root` | roots of nonlinear equations | **formulas are continuous where their range exists; a sign change means a root** |
 | `Core.TrigBounds` | exact bounds for `sin`, `cos` and `π` | **`sin c` and `cos c` within a proved error, about 10⁻¹⁹; `piLo < π < piHi`** |
 | `Core.Table` | tables read by linear interpolation | **the value on `[a, b]` lies between the computed ends; the interpolation is continuous** |
-| `Core.ODE`, `Core.ODECheck` | trajectories of differential equations | **every true solution stays within the Grönwall bound of a solver's path; errors shrink when the system damps them; one path covers a range of parameters** |
+| `Core.ODE`, `Core.ODECheck`, `Core.ODEEuclid`, `Core.ODECoord` | trajectories of differential equations | **every true solution stays within the Grönwall bound of a solver's path; errors shrink when the system damps them, also when it swings (in new coordinates); one path covers a range of parameters** |
 | `Core.Slope` | slopes of formulas between two points | **the change is the slope range times the change of input; a range above 0 means only one root, also with tables** |
 | `Core.Derivative` | derivatives of formulas | **the rules give the true derivative; a slope above 0 means only one root** |
 | `Core.SteamEntropy` | entropy of water, steam and wet steam; second law for turbines | **a turbine that lowers the entropy is refused** |
@@ -640,7 +640,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Finance.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-1650 theorems in about 55,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+1676 theorems in about 56,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages

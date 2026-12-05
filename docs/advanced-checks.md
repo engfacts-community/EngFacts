@@ -112,6 +112,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Mechanical | Does a shaft stay below yield for every bending and torsion stress? | `robust` | [`robust_vonmises.py`](../examples/python/robust_vonmises.py) |
 | Mechanical | Is a floating-point answer close enough to the exact one? | `linear-system` | [`linear_system.py`](../examples/python/linear_system.py) |
 | Mechanical | Does a crane reach the right distance for every boom angle? | `robust` | [`robust_crane.py`](../examples/python/robust_crane.py) |
+| Mechanical | Does a damped spring stay within 12 cm while it swings? | `trajectory` | [`trajectory_spring.py`](../examples/python/trajectory_spring.py) |
 | Nanotechnology | Does a film reach its thickness for every growth per cycle in its range? | `robust` | [`robust_ald.py`](../examples/python/robust_ald.py) |
 | Nanotechnology | Is an AFM cantilever stiffness in spec for every thickness? | `robust` | [`robust_cantilever.py`](../examples/python/robust_cantilever.py) |
 | Nanotechnology | Is the Debye length short enough for a sensor for every salt level? | `robust` | [`robust_debye.py`](../examples/python/robust_debye.py) |
@@ -140,10 +141,12 @@ Run one with `python3 examples/python/NAME.py`.
 - `buckling` uses the energy criterion for loads that keep their direction. Its second-order
   check is linear: it takes imperfections as equivalent loads, and ignores yielding, cracking,
   large rotations and what happens after buckling.
-- `trajectory` lets errors shrink when each state value pulls itself back more than the others
-  push it (cooling, draining, mixing). Systems that swing (springs, control loops with
-  overshoot) do not shrink errors in this measure, so their errors grow like `e^(K t)`: only
-  short runs of them pass.
+- `trajectory` lets errors shrink when the system settles: by itself for cooling, draining and
+  mixing, and with new `coordinates` for systems that swing (springs, control loops). The solver
+  must find these coordinates (from the eigenvectors of its linearised system); the checker only
+  checks them. A system that does not settle (an undamped swing, growth) still has errors that
+  grow, so only short runs of it pass. The error bound is first order in the step size, so
+  accurate paths need many short steps.
 - `plastic-collapse` assumes ductile members (they yield and keep their strength) and ignores
   buckling. This is the plastic theory itself, not a gap: for brittle members (cast iron, glass,
   unreinforced masonry in tension), check the elastic forces instead, with `linear-system` for the

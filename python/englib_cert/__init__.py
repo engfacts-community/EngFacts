@@ -2102,7 +2102,8 @@ def _frac(x, den) -> Fraction:
 
 
 def trajectory_certificate(*, equations, state, times, states, start_error, radius,
-                           parameters=(), low=None, high=None, den=10**9) -> dict:
+                           parameters=(), low=None, high=None, coordinates=None,
+                           den=10**9) -> dict:
     """A ``trajectory`` certificate: a path computed by an ODE solver, checked by the Lean checker.
 
     ``equations`` are formulas for ``x' = F(t, x, p)``, one per name in ``state``: inputs
@@ -2111,7 +2112,11 @@ def trajectory_certificate(*, equations, state, times, states, start_error, radi
     fractions with denominator at most ``den`` (the checker proves its claim about the path it is
     given, so rounding cannot make a wrong path pass). ``start_error`` (JSON ``startError``) bounds how far the true start
     is from the first state, ``radius`` is the tube where the checker bounds how fast the equations
-    change. ``low`` and ``high`` give a limit per state value (``None`` for none)."""
+    change. ``low`` and ``high`` give a limit per state value (``None`` for none).
+
+    ``coordinates=(P, Q)`` (square matrices, rows first, with ``P Q = I``) is for systems that
+    swing: ``x = P w`` and ``w = Q x``, in coordinates where the swing is a turning. The checker
+    proves ``P Q = I`` and measures errors there as one length."""
     cert = {"kind": "trajectory", "equations": [_tree(f) for f in equations],
             "state": list(state), "parameters": _inputs(parameters),
             "times": [_rat(_frac(t, den)) for t in times],
@@ -2120,6 +2125,10 @@ def trajectory_certificate(*, equations, state, times, states, start_error, radi
     for key, lim in (("low", low), ("high", high)):
         if lim is not None:
             cert[key] = [None if v is None else _rat(Fraction(v)) for v in lim]
+    if coordinates is not None:
+        P, Q = coordinates
+        cert["coordinates"] = {name: [[_rat(Fraction(v)) for v in row] for row in M]
+                               for name, M in (("P", P), ("Q", Q))}
     return cert
 
 

@@ -1612,3 +1612,23 @@ example : (1 / 3 : ℚ) ≤ Englib.Cert.roundUp (1 / 3) := Englib.Cert.le_roundU
     [{\"num\": 3679, \"den\": 10000}]],
     \"startError\": {\"num\": 0, \"den\": 1}, \"radius\": {\"num\": 1, \"den\": 2},
     \"low\": [{\"num\": 0, \"den\": 1}]}").isOk
+
+-- Substituting into a formula: x² with x replaced by 2y is 4y² (at y = 3: 36).
+example : Formula.eval (fun _ => 3) ((Formula.pow (.var 0) 2).subst fun _ => .mul (.const 2) (.var 0))
+    = 36 := by
+  rw [Formula.eval_subst]; norm_num [Formula.eval]
+
+-- The checker refuses coordinates whose product is not the identity.
+#guard !(Englib.Cert.verifyTrajectoryJson
+  "{\"kind\": \"trajectory\", \"equations\": [{\"const\": {\"num\": 1, \"den\": 1}}],
+    \"state\": [\"x\"], \"times\": [{\"num\": 0, \"den\": 1}, {\"num\": 1, \"den\": 1}],
+    \"states\": [[{\"num\": 0, \"den\": 1}], [{\"num\": 1, \"den\": 1}]],
+    \"startError\": {\"num\": 0, \"den\": 1}, \"radius\": {\"num\": 1, \"den\": 1},
+    \"coordinates\": {\"P\": [[{\"num\": 2, \"den\": 1}]], \"Q\": [[{\"num\": 1, \"den\": 1}]]}}").isOk
+-- With P = 2 and Q = 1/2 the same path passes.
+#guard (Englib.Cert.verifyTrajectoryJson
+  "{\"kind\": \"trajectory\", \"equations\": [{\"const\": {\"num\": 1, \"den\": 1}}],
+    \"state\": [\"x\"], \"times\": [{\"num\": 0, \"den\": 1}, {\"num\": 1, \"den\": 1}],
+    \"states\": [[{\"num\": 0, \"den\": 1}], [{\"num\": 1, \"den\": 1}]],
+    \"startError\": {\"num\": 0, \"den\": 1}, \"radius\": {\"num\": 1, \"den\": 1},
+    \"coordinates\": {\"P\": [[{\"num\": 2, \"den\": 1}]], \"Q\": [[{\"num\": 1, \"den\": 2}]]}}").isOk

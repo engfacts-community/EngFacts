@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
 import Englib.Cert.Core.Robust
-import Englib.Core.ODECheck
+import Englib.Core.ODECoord
 
 /-!
 # Trajectory certificates (JSON)
@@ -18,7 +18,7 @@ for every value of the parameters in their ranges, and that it stays within the 
 { "kind": "trajectory", "equations": [{}], "state": ["h"],
   "parameters": [{"name": "k", "lo": {}, "hi": {}}],
   "times": [{}, {}], "states": [[{}], [{}]], "startError": {}, "radius": {},
-  "low": [{}], "high": [null] }
+  "low": [{}], "high": [null], "coordinates": {"P": [[{}]], "Q": [[{}]]} }
 ```
 
 In each equation, inputs `0, …, n − 1` are the state values (in the order of `state`), input `n` is
@@ -30,6 +30,12 @@ equations (the *defect*), how fast errors can grow within `radius` of the line (
 slope ranges; below 0 when the system damps errors), and from these the Grönwall bound on the
 distance of the true solution. The distance at the end of a step is the start distance of the next.
 
+Errors are measured by their largest value. For systems that swing (a spring, a control loop
+with overshoot), that measure grows even when the system settles. Give `coordinates` instead:
+two matrices with `x = P w` and `w = Q x`, in which the swing becomes a turning. The checker
+proves `P Q = I`, rewrites the equations in the new coordinates, and measures errors there as
+one length (Pythagoras), which shrinks in a damped swing.
+
 ## Main definitions
 
 * `Cert.TrajectoryLit`, `Cert.VerifiedTrajectory`, `Cert.verifyTrajectoryJson`.
@@ -37,8 +43,6 @@ distance of the true solution. The distance at the end of a step is the start di
 
 ## Main statements
 
-* `Cert.VerifiedTrajectory.near`: **every true solution stays within the computed distance of the
-  solver's path, on every step**.
 * `Cert.VerifiedTrajectory.holds`: **every true solution stays within the limits at every time**.
 
 ## Tags
@@ -49,6 +53,14 @@ certificate, JSON, differential equation, trajectory, Grönwall, simulation
 open Lean Set
 
 namespace Englib.Cert
+
+/-- New coordinates: two square matrices, rows first, with `P Q = I`. -/
+structure CoordLit where
+  /-- Turns new coordinates `w` into the state: `x = P w`. -/
+  P : Array (Array RatLit)
+  /-- Turns the state into new coordinates: `w = Q x`. -/
+  Q : Array (Array RatLit)
+  deriving FromJson, ToJson
 
 /-- Raw (untrusted) certificate. -/
 structure TrajectoryLit where
@@ -72,6 +84,8 @@ structure TrajectoryLit where
   low : Option (Array (Option RatLit)) := none
   /-- Highest value allowed for each state value (optional, `null` for none). -/
   high : Option (Array (Option RatLit)) := none
+  /-- New coordinates for systems that swing (optional): `x = P w` and `w = Q x`. -/
+  coordinates : Option CoordLit := none
   deriving FromJson, ToJson
 
 /-- Errors are rounded up to whole multiples of `1 / errorScale` to keep the fractions short.
@@ -86,6 +100,25 @@ lemma le_roundUp (q : ℚ) : q ≤ roundUp q := by
   have h : (0 : ℚ) < errorScale := by unfold errorScale; positivity
   rw [le_div_iff₀ h]
   exact Int.le_ceil _
+
+/-- What a verified certificate proves, in one of two modes: without new coordinates, errors are
+measured by their largest value (`Englib.Core.ODECheck`); with new coordinates `P`, `Q`, errors are
+measured as one length in those coordinates (`Englib.Core.ODECoord`). -/
+def TrajGood {n : ℕ} (fs : Fin n → Formula) (params : Array (Interval ℚ)) (N : ℕ) (T : ℕ → ℚ)
+    (Y : ℕ → Fin n → ℚ) (δ : ℚ) (E Eps Ks : ℕ → ℚ) (R : ℚ) (low high : Fin n → Option ℚ) :
+    Option ((Fin n → Fin n → ℚ) × (Fin n → Fin n → ℚ)) → Prop
+  | none => ODECheck.TrajOk fs params N T Y E Eps Ks R ∧ ODECheck.LimitsOk N Y E low high ∧
+      δ ≤ E 0
+  | some (P, Q) => ODECoord.TrajOkE fs P Q params N T Y δ E Eps Ks R ∧
+      ODECoord.LimitsOkE P N Y E low high
+
+instance {n : ℕ} (fs : Fin n → Formula) (params : Array (Interval ℚ)) (N : ℕ) (T : ℕ → ℚ)
+    (Y : ℕ → Fin n → ℚ) (δ : ℚ) (E Eps Ks : ℕ → ℚ) (R : ℚ) (low high : Fin n → Option ℚ)
+    (c : Option ((Fin n → Fin n → ℚ) × (Fin n → Fin n → ℚ))) :
+    Decidable (TrajGood fs params N T Y δ E Eps Ks R low high c) := by
+  cases c with
+  | none => unfold TrajGood; infer_instance
+  | some PQ => unfold TrajGood; infer_instance
 
 /-- A verified trajectory certificate. -/
 structure VerifiedTrajectory where
@@ -103,7 +136,9 @@ structure VerifiedTrajectory where
   T : ℕ → ℚ
   /-- States. -/
   Y : ℕ → Fin n → ℚ
-  /-- Proved distance of the true solution at each time. -/
+  /-- Start error, in every state value. -/
+  δ : ℚ
+  /-- Proved error at each time (largest value, or length in the new coordinates). -/
   E : ℕ → ℚ
   /-- Defect on each step. -/
   Eps : ℕ → ℚ
@@ -115,69 +150,77 @@ structure VerifiedTrajectory where
   low : Fin n → Option ℚ
   /-- Highest values allowed. -/
   high : Fin n → Option ℚ
-  /-- **Proof**: every step passes its checks. -/
-  ok : ODECheck.TrajOk fs params N T Y E Eps Ks R
-  /-- **Proof**: the path, widened by the distances, stays within the limits. -/
-  lim : ODECheck.LimitsOk N Y E low high
+  /-- New coordinates, if any. -/
+  coords : Option ((Fin n → Fin n → ℚ) × (Fin n → Fin n → ℚ))
+  /-- Largest error of a state value, for messages. -/
+  worst : ℚ
+  /-- **Proof**: every step passes its checks, and the widened path stays within the limits. -/
+  ok : TrajGood fs params N T Y δ E Eps Ks R low high coords
 
-/-- **Every true solution stays within the computed distance of the solver's path, on every step**:
-for parameters in their ranges and a true start within `E 0` of the first state, on step `i` the
-largest component of the difference is at most the larger of `E i` and `E (i + 1)`. -/
-theorem VerifiedTrajectory.near (V : VerifiedTrajectory) {p : ℕ → ℝ}
-    (hp : ODECheck.ParamsIn V.params p) {x : ℝ → Fin V.n → ℝ}
-    (hc : ContinuousOn x (Icc (V.T 0 : ℝ) (V.T V.N)))
-    (hx : ∀ t ∈ Ico (V.T 0 : ℝ) (V.T V.N),
-      HasDerivWithinAt x (ODECheck.field V.fs p t (x t)) (Ici t) t)
-    (h0 : ‖x (V.T 0) - ODECheck.toRv (V.Y 0)‖ ≤ V.E 0) :
-    ∀ i < V.N, ∀ t ∈ Icc (V.T i : ℝ) (V.T (i + 1)),
-      ‖x t - ODE.line (ODECheck.toRv (V.Y i))
-        (ODECheck.toRv (ODECheck.dir (V.T i) (V.T (i + 1)) (V.Y i) (V.Y (i + 1)))) (V.T i) t‖ ≤
-        max (V.E i) (V.E (i + 1)) :=
-  ODECheck.traj_bound V.ok hp hc hx h0
-
-/-- **Every true solution stays within the limits at every time from the first to the last.** -/
+/-- **Every true solution stays within the limits at every time from the first to the last**, for
+parameters in their ranges and a true start within `δ` of the first state in every value. -/
 theorem VerifiedTrajectory.holds (V : VerifiedTrajectory) {p : ℕ → ℝ}
     (hp : ODECheck.ParamsIn V.params p) {x : ℝ → Fin V.n → ℝ}
     (hc : ContinuousOn x (Icc (V.T 0 : ℝ) (V.T V.N)))
     (hx : ∀ t ∈ Ico (V.T 0 : ℝ) (V.T V.N),
       HasDerivWithinAt x (ODECheck.field V.fs p t (x t)) (Ici t) t)
-    (h0 : ‖x (V.T 0) - ODECheck.toRv (V.Y 0)‖ ≤ V.E 0) {t : ℝ}
+    (h0 : ‖x (V.T 0) - ODECheck.toRv (V.Y 0)‖ ≤ V.δ) {t : ℝ}
     (ht : t ∈ Icc (V.T 0 : ℝ) (V.T V.N)) (j : Fin V.n) :
-    (∀ l ∈ V.low j, (l : ℝ) ≤ x t j) ∧ (∀ u ∈ V.high j, x t j ≤ u) :=
-  ODECheck.within_limits V.hN V.ok V.lim hp hc hx h0 ht j
+    (∀ l ∈ V.low j, (l : ℝ) ≤ x t j) ∧ (∀ u ∈ V.high j, x t j ≤ u) := by
+  have hok := V.ok
+  revert hok
+  cases V.coords with
+  | none =>
+    intro hok
+    obtain ⟨h1, h2, h3⟩ := hok
+    exact ODECheck.within_limits V.hN h1 h2 hp hc hx (h0.trans (by exact_mod_cast h3)) ht j
+  | some PQ =>
+    intro hok
+    obtain ⟨h1, h2⟩ := hok
+    exact ODECoord.within_limitsE V.hN h1 h2 hp hc hx h0 ht j
 
-/-- The defect, rate and end distance of one step (computed, then proved by
-`ODECheck.StepOk`). -/
-def stepNumbers {n : ℕ} (fs : Fin n → Formula) (params : Array (Interval ℚ)) (names : Array String)
-    (i : ℕ) (a b : ℚ) (y0 y1 : Fin n → ℚ) (δ R : ℚ) : Except String (ℚ × ℚ × ℚ) := do
+/-- The defect, rate and end error of one step (computed, then proved by `ODECheck.StepOk` or,
+with `euclid`, by `ODECoord.StepOkE`). -/
+def stepNumbers {n : ℕ} (euclid : Bool) (fs : Fin n → Formula) (params : Array (Interval ℚ))
+    (names : Array String) (i : ℕ) (a b : ℚ) (y0 y1 : Fin n → ℚ) (δ R : ℚ) :
+    Except String (ℚ × ℚ × ℚ) := do
   let d := ODECheck.dir a b y0 y1
   let bx0 := ODECheck.box n (ODECheck.lowOf y0 y1 0) (ODECheck.highOf y0 y1 0) ⟨a, b⟩ params
+  let what (k : Fin n) : String :=
+    if euclid then s!"equation {k} in the new coordinates" else s!"equation {names.getD k ""}"
   let mut ε : ℚ := 0
   for k in List.finRange n do
     match Formula.enclose bx0 (fs k) with
-    | none => throw s!"step {i}: equation {names.getD k ""} has no range on the step (a divisor {
-        ""}range contains 0, a square root or a logarithm has a bad range, a table is read {
-        ""}outside its points, or an input is missing)"
+    | none => throw s!"step {i}: {what k} has no range on the step (a divisor range contains 0, {
+        ""}a square root or a logarithm has a bad range, a table is read outside its points, {
+        ""}or an input is missing)"
     | some J => ε := max ε (max (J.hi - d k) (d k - J.lo))
   ε := roundUp ε
   let bxR := ODECheck.box n (ODECheck.lowOf y0 y1 R) (ODECheck.highOf y0 y1 R) ⟨a, b⟩ params
-  -- The rate: the largest, over the equations, of the sum of their rates (can be below 0).
-  let mut Kmax : Option ℚ := none
   for k in List.finRange n do
-    let mut s : ℚ := 0
     for j in List.finRange n do
-      match Formula.slope bxR j (fs k) with
-      | none => throw s!"step {i}: the slope of equation {names.getD k ""} in {
-          names.getD j ""} has no range within the radius (narrow the radius or the step)"
-      | some _ => s := s + ODECheck.rate fs bxR k j
-    Kmax := some (match Kmax with | none => s | some m => max m s)
-  let K := roundUp (Kmax.getD 0)
-  let e := roundUp (ODECheck.gbUp δ K ε (b - a))
+      if (Formula.slope bxR j (fs k)).isNone then
+        throw s!"step {i}: the slope of {what k} in value {j} has no range within the radius {
+          ""}(narrow the radius or the step)"
+  -- The rate: the largest, over the equations (can be below 0).
+  let rates := (List.finRange n).map fun k =>
+    if euclid then ODECoord.rateE fs bxR k else ∑ j, ODECheck.rate fs bxR k j
+  let K := roundUp (rates.foldl max (rates.headD 0))
+  let εe := if euclid then n * ε else ε
+  let e := roundUp (ODECheck.gbUp δ K εe (b - a))
   unless e < R do
-    throw s!"step {i}: the distance bound grows to {showDecUp e 9}, not below the radius {
-      showDec R 9} (defect {showDecUp ε 9}, rate {showDecUp K 6}); use shorter steps, {
-      ""}a more accurate solver or a larger radius"
+    throw s!"step {i}: the error bound grows to {showDecUp e 9}, not below the radius {
+      showDec R 9} (defect {showDecUp εe 9}, rate {showDecUp K 6}); use shorter steps, {
+      ""}a more accurate solver, a larger radius{
+      if euclid then "" else ", or new coordinates if the system swings"}"
   return (ε, K, e)
+
+/-- Read a square matrix. -/
+def readMatrix (name : String) (n : ℕ) (a : Array (Array RatLit)) :
+    Except String (Fin n → Fin n → ℚ) := do
+  unless a.size = n do throw s!"{name}: expected {n} rows, got {a.size}"
+  for row in a, k in [0:n] do checkVector s!"{name}[{k}]" row n
+  pure fun i k => entry a i k
 
 /-- Validate a raw `trajectory` certificate. -/
 def verifyTrajectory (c : TrajectoryLit) : Except String VerifiedTrajectory := do
@@ -204,9 +247,6 @@ def verifyTrajectory (c : TrajectoryLit) : Except String VerifiedTrajectory := d
   let δ := c.startError.toRat
   let R := c.radius.toRat
   unless 0 ≤ δ do throw "startError: must not be below 0"
-  -- The proof needs a start error above 0; a larger one is still true.
-  let δ := max δ (1 / errorScale)
-  unless δ < R do throw "startError: must be below the radius"
   let N := N1 - 1
   for i in [0:N] do
     unless T i < T (i + 1) do throw s!"times: time {i + 1} is not after time {i}"
@@ -220,12 +260,29 @@ def verifyTrajectory (c : TrajectoryLit) : Except String VerifiedTrajectory := d
       pure fun k => (a.getD k none).map RatLit.toRat
   let low ← lim c.low "low"
   let high ← lim c.high "high"
-  -- Step by step: defect, rate, distance.
-  let mut E : Array ℚ := #[δ]
+  -- New coordinates, if any.
+  let coords ← match c.coordinates with
+    | none => pure none
+    | some cl => do
+      let P ← readMatrix "coordinates.P" n cl.P
+      let Q ← readMatrix "coordinates.Q" n cl.Q
+      unless decide (ODECoord.IsInv P Q) do
+        throw "coordinates: P times Q is not the identity matrix"
+      pure (some (P, Q))
+  let euclid := coords.isSome
+  -- The system and the states that the steps check, and the start error there.
+  let (gs, Yc, E0) := match coords with
+    | none => (fs, Y, δ)
+    | some (P, Q) => (ODECoord.Gs P Q fs, fun i => ODECoord.mvQ Q (Y i), ODECoord.allAbs Q * δ)
+  -- The proof needs a start error above 0; a larger one is still true.
+  let E0 := max (roundUp E0) (1 / errorScale)
+  unless E0 < R do throw s!"startError: the start error {showDecUp E0 9} must be below the radius"
+  -- Step by step: defect, rate, error.
+  let mut E : Array ℚ := #[E0]
   let mut Eps : Array ℚ := #[]
   let mut Ks : Array ℚ := #[]
   for i in [0:N] do
-    let (ε, K, e) ← stepNumbers fs params c.state i (T i) (T (i + 1)) (Y i) (Y (i + 1))
+    let (ε, K, e) ← stepNumbers euclid gs params c.state i (T i) (T (i + 1)) (Yc i) (Yc (i + 1))
       (E.getD i 0) R
     E := E.push e
     Eps := Eps.push ε
@@ -233,27 +290,31 @@ def verifyTrajectory (c : TrajectoryLit) : Except String VerifiedTrajectory := d
   let Ef : ℕ → ℚ := fun i => E.getD i 0
   let Epsf : ℕ → ℚ := fun i => Eps.getD i 0
   let Ksf : ℕ → ℚ := fun i => Ks.getD i 0
+  -- How much each state value is widened, per unit of error.
+  let factor : Fin n → ℚ := match coords with
+    | none => fun _ => 1
+    | some (P, _) => ODECoord.rowAbs P
+  let worst := (List.finRange n).foldl (fun m k => max m (factor k * E.foldl max 0)) 0
   if hN : 0 < N then
-    if hok : ODECheck.TrajOk fs params N T Y Ef Epsf Ksf R then
-      if hl : ODECheck.LimitsOk N Y Ef low high then
-        pure ⟨n, fs, params, N, hN, T, Y, Ef, Epsf, Ksf, R, low, high, hok, hl⟩
-      else
-        -- Find the first step and value beyond a limit, for the message.
-        for i in [0:N] do
-          for k in List.finRange n do
-            let lo := ODECheck.lowOf (Y i) (Y (i + 1)) (ODECheck.stepErr Ef i) k
-            let hi := ODECheck.highOf (Y i) (Y (i + 1)) (ODECheck.stepErr Ef i) k
-            if let some l := low k then
-              unless l ≤ lo do
-                throw s!"{c.state.getD k ""} may go down to {showDec lo 6} on step {i} (from {
-                  showDec (T i) 6} to {showDecUp (T (i + 1)) 6}), below the limit {showDec l 6}"
-            if let some u := high k then
-              unless hi ≤ u do
-                throw s!"{c.state.getD k ""} may go up to {showDecUp hi 6} on step {i} (from {
-                  showDec (T i) 6} to {showDecUp (T (i + 1)) 6}), above the limit {
-                  showDecUp u 6}"
-        throw "limits: not met"
-    else throw "internal: the step checks did not repeat (please report)"
+    if hok : TrajGood fs params N T Y δ Ef Epsf Ksf R low high coords then
+      pure ⟨n, fs, params, N, hN, T, Y, δ, Ef, Epsf, Ksf, R, low, high, coords, worst, hok⟩
+    else
+      -- Find the first step and value beyond a limit, for the message.
+      for i in [0:N] do
+        for k in List.finRange n do
+          let w := factor k * ODECheck.stepErr Ef i
+          let lo := ODECheck.lowOf (Y i) (Y (i + 1)) w k
+          let hi := ODECheck.highOf (Y i) (Y (i + 1)) w k
+          if let some l := low k then
+            unless l ≤ lo do
+              throw s!"{c.state.getD k ""} may go down to {showDec lo 6} on step {i} (from {
+                showDec (T i) 6} to {showDecUp (T (i + 1)) 6}), below the limit {showDec l 6}"
+          if let some u := high k then
+            unless hi ≤ u do
+              throw s!"{c.state.getD k ""} may go up to {showDecUp hi 6} on step {i} (from {
+                showDec (T i) 6} to {showDecUp (T (i + 1)) 6}), above the limit {
+                showDecUp u 6}"
+      throw "internal: the step checks did not repeat (please report)"
   else throw "times: give at least two times"
 
 /-- Parse a JSON string and `verifyTrajectory` it. -/

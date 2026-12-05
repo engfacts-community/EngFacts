@@ -536,9 +536,9 @@ def simpleKindsB (kind contents : String) :
         else "if several roots exist, the right one was bracketed"])
   else if kind == "trajectory" then some <| do
     let V ← verifyTrajectoryJson contents
-    let last := (List.range (V.N + 1)).foldl (fun m i => max m (V.E i)) 0
     pure ("trajectory-within-limits",
-      s!"  (every true solution stays within {showDecUp last 9} of the path from {
+      s!"  (every true solution stays within {showDecUp V.worst 9} of the path in every value{
+        if V.coords.isSome then " (errors measured in the new coordinates)" else ""}, from {
         showDec (V.T 0) 6} to {showDecUp (V.T V.N) 6}, and within the limits; ",
       ["the equations are the right model",
         "the true start is within startError of the first state",
