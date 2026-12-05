@@ -1570,6 +1570,18 @@ example (t : ℝ) (ht : 0 ≤ t ∧ t ≤ 1) :
 #guard (Formula.enclose #[⟨0, 1⟩, ⟨0, 2⟩] (.table2 (.var 0) (.var 1)
     [(0, [(0, 0), (1, 2)]), (1, [(0, 4), (1, 6)])])).isNone
 
+-- x (1 − x) ≤ 0.2501 on [0, 1] (true highest value 0.25). With the plain range alone this needs
+-- about 5000 pieces; with the mean-value range 256 pieces (split 8) are enough.
+#guard (Englib.Cert.verifyRobustJson
+  "{\"kind\": \"robust\", \"formula\": {\"op\": \"mul\", \"args\": [{\"input\": 0},
+    {\"op\": \"sub\", \"args\": [{\"const\": {\"num\": 1, \"den\": 1}}, {\"input\": 0}]}]},
+    \"inputs\": [{\"name\": \"x\", \"lo\": {\"num\": 0, \"den\": 1},
+    \"hi\": {\"num\": 1, \"den\": 1}}], \"high\": {\"num\": 2501, \"den\": 10000},
+    \"split\": 8}").isOk
+-- x − x on [0, 1]: the plain range is [−1, 1], the mean-value range is exactly 0.
+#guard (Formula.mvEnclose #[⟨0, 1⟩] (.sub (.var 0) (.var 0))).map (fun I => (I.lo, I.hi)) =
+  some (0, 0)
+
 -- A formula with a slope range above 0 strictly grows: here 2 t + 1 on [0, 1].
 example (x0 : ℕ → ℝ) : StrictMonoOn
     (fun t => Formula.eval (Function.update x0 0 t) (.add (.mul (.const 2) (.var 0)) (.const 1)))

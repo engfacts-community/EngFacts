@@ -45,6 +45,10 @@ All notable changes to Englib are documented here. The format follows
 - The checker starts about six times faster (from about 15 s to about 2.5 s on a slow machine):
   its code moved from `CheckCert.lean` to `Englib/Cert/Check.lean`, compiled once by
   `lake build` instead of at every run.
+- `Core.MeanValue`: a second range for formulas, from the value at the centre of the box plus
+  each input's slope range times its distance from the centre. When an input appears twice, it is
+  much tighter: `x − x` gets exactly `0`, and `x (1 − x) ≤ 0.2501` now passes with 256 pieces
+  instead of about 5,000. `robust` keeps the overlap of both ranges.
 - `Core.Table2`: tables of two inputs (a chart with one curve per value of a second input), read
   by straight lines along each row and between rows. Proved: the value stays within the ranges of
   the rows in use, and it is continuous in both inputs. `robust` and `root` formulas can read them

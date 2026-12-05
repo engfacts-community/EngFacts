@@ -254,6 +254,7 @@ import Englib.Core.Interval
 import Englib.Core.LimitAnalysis
 import Englib.Core.LinearProgram
 import Englib.Core.LogBounds
+import Englib.Core.MeanValue
 import Englib.Core.ODE
 import Englib.Core.ODECheck
 import Englib.Core.ODECoord

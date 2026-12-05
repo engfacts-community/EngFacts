@@ -133,8 +133,10 @@ Run one with `python3 examples/python/NAME.py`.
 ## Limits
 
 - `robust` can give a range wider than the true one when an input appears more than once in the
-  formula. The checker then cuts the input ranges in half, again and again, up to 4096 pieces
-  (`split` sets this), and checks each piece. This is safe, but it can be slow for many inputs.
+  formula. The checker then also uses the slopes (the mean-value form), and cuts the input ranges
+  in half, again and again, up to 4096 pieces (`split` sets this). With slopes, each halving cuts
+  the excess by about four instead of two, so far fewer pieces are needed. It can still be slow
+  for many inputs, and formulas without slopes (two-input tables) get the plain range only.
 - `robust` handles `+ − × ÷`, whole powers, square roots, `exp`, `log`, `sin`, `cos`, `atan`,
   `asin`, `π`, and tables of one or two inputs read on straight lines (in Python also `tan` and
   `acos`). Curved interpolation is not supported yet. A table is never read outside its points.

@@ -1482,8 +1482,10 @@ In Python, build the formula with `inp(i)`, the usual operators, `sqrt`, `exp`, 
 
 **What it proves**: for every real value of the inputs in their ranges, the formula stays within
 the limits. The checker works out a range for the formula with exact fractions. If that range is
-too wide, it cuts an input range in half (the one whose cut narrows the result most) and checks
-each piece, up to 4096 pieces.
+too wide, it tries a second range: the value at the centre of the box, plus each input's slope
+range times how far that input can move from the centre (the mean-value form). It keeps the
+overlap of the two. If that is still too wide, it cuts an input range in half (the one whose cut
+narrows the result most) and checks each piece, up to 4096 pieces.
 
 # Potential network certificates
 

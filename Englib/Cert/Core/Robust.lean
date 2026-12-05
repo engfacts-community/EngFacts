@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
 import Englib.Cert.Basic
-import Englib.Core.Formula
+import Englib.Core.MeanValue
 
 /-!
 # Robust check certificates (JSON)
@@ -143,12 +143,12 @@ structure VerifiedRobust where
   /-- Range of the formula on the whole box (for messages; `none` if not computable). -/
   I : Option (Interval ℚ)
   /-- **Proof** of the check. -/
-  ok : Formula.checkSplit f low high depth box = true
+  ok : Formula.checkSplitMV f low high depth box = true
 
 /-- **For every real input in its range, the formula is within the limits.** -/
 theorem VerifiedRobust.holds (V : VerifiedRobust) {x : ℕ → ℝ} (hx : Formula.InBox V.box x) :
     (∀ l ∈ V.low, (l : ℝ) ≤ V.f.eval x) ∧ ∀ u ∈ V.high, V.f.eval x ≤ u :=
-  Formula.holds_of_checkSplit V.depth V.ok hx
+  Formula.holds_of_checkSplitMV V.depth V.ok hx
 
 /-- Validate a raw `robust` certificate. -/
 def verifyRobust (c : RobustLit) : Except String VerifiedRobust := do
@@ -166,7 +166,7 @@ def verifyRobust (c : RobustLit) : Except String VerifiedRobust := do
   let depth := c.split.getD 12
   if maxSplit < depth then throw s!"split: at most {maxSplit}"
   let I := Formula.enclose box f
-  if h : Formula.checkSplit f low high depth box = true then
+  if h : Formula.checkSplitMV f low high depth box = true then
     pure ⟨f, box, low, high, depth, I, h⟩
   else
     match I with
