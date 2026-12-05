@@ -12,7 +12,8 @@ Goal: a complete, general and useful community library. Public repository:
 - `Englib/Core/`: shared foundations. `Englib/<Field>/`: one folder per group of ANZSRC 2020
   (`docs/classification.json` gives each model its 6-digit field; `docs/classification.md` is generated).
   `Englib/Cert/`: JSON checkers, same tree as the models they check.
-- `CheckCert.lean`: the command-line checker, run through `scripts/englib-check`.
+- `CheckCert.lean`: the command-line checker, run through `scripts/englib-check`. Its code is in
+  `Englib/Cert/Check.lean`, compiled by `lake build`.
 - `Tests/`: checked when built. `examples/certificates/`: `valid_*` must pass, `invalid_*` must fail.
 - `python/englib_cert/`: Python producers. `examples/{python,cpp,fortran,java,rust}`: example producers.
 - `schemas/`: JSON Schemas. `action.yml`: the reusable GitHub Action.
@@ -62,7 +63,7 @@ Actions for full runs.
 
 - New module: run `mk_all.py`, add its field to `docs/classification.json`, add a test, update the README table, `docs/organization.md`,
   `docs/architecture.md` and `CHANGELOG.md`.
-- New certificate kind: also the dispatch in `CheckCert.lean`, schema, `docs/certificate-format.md`,
+- New certificate kind: also the dispatch in `Englib/Cert/Check.lean`, schema, `docs/certificate-format.md`,
   Python producer, valid and invalid examples.
 - Release: the version is in `lakefile.toml`, `python/pyproject.toml`, `CITATION.cff`, `README.md`
   and `CHANGELOG.md`. Tag `vX.Y.Z`; Reservoir reads these tags.

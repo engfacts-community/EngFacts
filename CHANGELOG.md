@@ -42,6 +42,9 @@ All notable changes to Englib are documented here. The format follows
 - `Core.Table`: tables read by linear interpolation, with exact ranges and a proof that the
   interpolation is continuous. `robust` and `root` formulas can read tables; a range outside the
   table is refused.
+- The checker starts about six times faster (from about 15 s to about 2.5 s on a slow machine):
+  its code moved from `CheckCert.lean` to `Englib/Cert/Check.lean`, compiled once by
+  `lake build` instead of at every run.
 - `Core.Table2`: tables of two inputs (a chart with one curve per value of a second input), read
   by straight lines along each row and between rows. Proved: the value stays within the ranges of
   the rows in use, and it is continuous in both inputs. `robust` and `root` formulas can read them

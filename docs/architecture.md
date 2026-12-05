@@ -24,7 +24,7 @@ Cert (mirrors the tree above)
            Civil.Geotech.Footing, Electrical.Control.Drift, Electrical.Power.Storage, Mechanical.Thermal.HeatExchanger,
            Finance.CashFlow
 
-CheckCert.lean (run by scripts/englib-check) imports all Cert.* checkers.
+Cert.Check imports all Cert.* checkers; CheckCert.lean (run by scripts/englib-check) calls it.
 ```
 
 The layering is checked in CI by `scripts/check_layers.py`.

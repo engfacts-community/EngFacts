@@ -61,6 +61,7 @@ import Englib.Cert.Building.Clash
 import Englib.Cert.Building.HeatLoss
 import Englib.Cert.Building.Quantities
 import Englib.Cert.Building.Reverberation
+import Englib.Cert.Check
 import Englib.Cert.Chemical.Distillation
 import Englib.Cert.Chemical.Equilibrium
 import Englib.Cert.Chemical.Flash

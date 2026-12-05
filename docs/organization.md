@@ -116,7 +116,8 @@ Checked in CI by `scripts/check_layers.py`:
 * A domain imports `Core` and its own modules only. Domains never import
   each other: shared material moves to `Core`.
 * `Cert/<path>/` checks the modules under `<path>/`; it imports `Cert.Basic`,
-  checkers of the same domain, `Core` and the domains it checks. Nothing
+  checkers of the same domain, `Core` and the domains it checks. Only
+  `Cert.Check` (the command-line checker) imports every checker. Nothing
   outside `Cert` imports `Cert`.
 * Every top-level folder is `Core`, `Cert`, or the folder of a group in
   `classification.json`; every model has a field of its group there.

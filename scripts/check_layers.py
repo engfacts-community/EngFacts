@@ -11,7 +11,8 @@ Layering (on the ``import Englib.*`` lines of every module):
 * a domain imports ``Core`` and modules of the same domain only (shared
   material moves to ``Core`` when a second domain needs it);
 * ``Cert/<path>`` checks modules under ``<path>``: it imports ``Cert.Basic``,
-  checkers of the same domain, ``Core`` and any domain;
+  checkers of the same domain, ``Core`` and any domain; ``Cert.Check`` (the
+  command-line checker) imports every checker;
 * nothing outside ``Cert`` imports ``Cert``; ``Englib.lean`` is exempt.
 
 Also checks that ``Cert/`` mirrors the source tree: each folder under
@@ -57,6 +58,7 @@ def main() -> int:
                 or (top in DOMAINS and it in ("Core", top))
                 or (top == "Cert" and (it != "Cert" or imp == "Cert.Basic"
                                        or imp.split(".")[1] == rel[1]))
+                or (mod == "Englib.Cert.Check" and it == "Cert")
             )
             if not ok:
                 errors.append(f"{mod} imports Englib.{imp}: not allowed by the layering")

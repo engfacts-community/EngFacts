@@ -930,7 +930,8 @@ are not modules yet, so their definitions stay transparent to `decide`.
 **Why no native executable.** `englib-check` runs `CheckCert.lean` in the
 Lean interpreter against prebuilt `.olean` files. A native binary would
 require compiling every imported Mathlib module to object code: hours of CPU
-for no benefit to checking.
+for no benefit to checking. The checker's code lives in `Englib/Cert/Check.lean`, which
+`lake build` compiles once; `CheckCert.lean` only calls it, so a run starts in a few seconds.
 
 ## Trust model (short version)
 
