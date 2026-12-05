@@ -108,6 +108,15 @@
           }
         }
       }
+    },
+    "midStates": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/rat"
+        }
+      }
     }
   },
   "$defs": {

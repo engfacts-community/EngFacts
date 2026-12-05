@@ -1632,3 +1632,22 @@ example : Formula.eval (fun _ => 3) ((Formula.pow (.var 0) 2).subst fun _ => .mu
     \"states\": [[{\"num\": 0, \"den\": 1}], [{\"num\": 1, \"den\": 1}]],
     \"startError\": {\"num\": 0, \"den\": 1}, \"radius\": {\"num\": 1, \"den\": 1},
     \"coordinates\": {\"P\": [[{\"num\": 2, \"den\": 1}]], \"Q\": [[{\"num\": 1, \"den\": 2}]]}}").isOk
+
+-- x' = 2t from 0 over one second (true x = t², up to 1), claimed below 1.01. Joined by a line,
+-- the path misses the equation by up to 1: refused.
+#guard !(Englib.Cert.verifyTrajectoryJson
+  "{\"kind\": \"trajectory\", \"equations\": [{\"op\": \"mul\", \"args\": [{\"const\":
+    {\"num\": 2, \"den\": 1}}, {\"input\": 1}]}],
+    \"state\": [\"x\"], \"times\": [{\"num\": 0, \"den\": 1}, {\"num\": 1, \"den\": 1}],
+    \"states\": [[{\"num\": 0, \"den\": 1}], [{\"num\": 1, \"den\": 1}]],
+    \"startError\": {\"num\": 0, \"den\": 1}, \"radius\": {\"num\": 2, \"den\": 1},
+    \"high\": [{\"num\": 101, \"den\": 100}]}").isOk
+-- With the middle state 1/4 the path is the parabola t², exact: accepted.
+#guard (Englib.Cert.verifyTrajectoryJson
+  "{\"kind\": \"trajectory\", \"equations\": [{\"op\": \"mul\", \"args\": [{\"const\":
+    {\"num\": 2, \"den\": 1}}, {\"input\": 1}]}],
+    \"state\": [\"x\"], \"times\": [{\"num\": 0, \"den\": 1}, {\"num\": 1, \"den\": 1}],
+    \"states\": [[{\"num\": 0, \"den\": 1}], [{\"num\": 1, \"den\": 1}]],
+    \"midStates\": [[{\"num\": 1, \"den\": 4}]],
+    \"startError\": {\"num\": 0, \"den\": 1}, \"radius\": {\"num\": 2, \"den\": 1},
+    \"high\": [{\"num\": 101, \"den\": 100}]}").isOk

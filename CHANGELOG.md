@@ -55,8 +55,12 @@ All notable changes to Englib are documented here. The format follows
 - `Core.ODEEuclid`, `Core.ODECoord`: trajectories measured as one length (Pythagoras), in new
   coordinates `x = P w` given by the solver and checked (`P Q = I`); formulas can be rewritten in
   them (`Formula.subst`). Errors of systems that swing now shrink when the swing dies out.
+- `Core.ODEPath`: paths drawn as parabolas through the start, middle and end of each step. The
+  miss of the path shrinks with the square of the step, so far fewer steps are needed (the damped
+  spring: 100 checked steps instead of 1,000). A parabola stays within its ends widened by a
+  quarter of its bend, on the side it bends to.
 - Certificate kind `trajectory`: a solver's path checked for a whole range of parameters, with
-  limits on the state, and optional new coordinates for systems that swing (examples: a draining
+  limits on the state, optional new coordinates for systems that swing, and optional middle states (examples: a draining
   tank, a spent-fuel pool heating up, a house cooling at night, a damped spring).
 - Fifteen new examples (angles, inverse angles, unique roots, sway, tables).
 

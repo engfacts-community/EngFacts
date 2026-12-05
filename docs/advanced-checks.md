@@ -145,8 +145,8 @@ Run one with `python3 examples/python/NAME.py`.
   mixing, and with new `coordinates` for systems that swing (springs, control loops). The solver
   must find these coordinates (from the eigenvectors of its linearised system); the checker only
   checks them. A system that does not settle (an undamped swing, growth) still has errors that
-  grow, so only short runs of it pass. The error bound is first order in the step size, so
-  accurate paths need many short steps.
+  grow, so only short runs of it pass. With middle states the path is a parabola, and halving the
+  steps divides the error by four; higher orders (cubic paths) are not checked yet.
 - `plastic-collapse` assumes ductile members (they yield and keep their strength) and ignores
   buckling. This is the plastic theory itself, not a gap: for brittle members (cast iron, glass,
   unreinforced masonry in tension), check the elastic forces instead, with `linear-system` for the

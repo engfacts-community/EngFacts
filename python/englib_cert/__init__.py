@@ -2103,7 +2103,7 @@ def _frac(x, den) -> Fraction:
 
 def trajectory_certificate(*, equations, state, times, states, start_error, radius,
                            parameters=(), low=None, high=None, coordinates=None,
-                           den=10**9) -> dict:
+                           mid_states=None, den=10**9) -> dict:
     """A ``trajectory`` certificate: a path computed by an ODE solver, checked by the Lean checker.
 
     ``equations`` are formulas for ``x' = F(t, x, p)``, one per name in ``state``: inputs
@@ -2116,7 +2116,11 @@ def trajectory_certificate(*, equations, state, times, states, start_error, radi
 
     ``coordinates=(P, Q)`` (square matrices, rows first, with ``P Q = I``) is for systems that
     swing: ``x = P w`` and ``w = Q x``, in coordinates where the swing is a turning. The checker
-    proves ``P Q = I`` and measures errors there as one length."""
+    proves ``P Q = I`` and measures errors there as one length.
+
+    ``mid_states`` (one per step) is the solver's state at the middle of each step. The checker
+    then joins the three states by a parabola, which follows a curve much better than a line, so
+    far fewer steps are needed."""
     cert = {"kind": "trajectory", "equations": [_tree(f) for f in equations],
             "state": list(state), "parameters": _inputs(parameters),
             "times": [_rat(_frac(t, den)) for t in times],
@@ -2125,6 +2129,8 @@ def trajectory_certificate(*, equations, state, times, states, start_error, radi
     for key, lim in (("low", low), ("high", high)):
         if lim is not None:
             cert[key] = [None if v is None else _rat(Fraction(v)) for v in lim]
+    if mid_states is not None:
+        cert["midStates"] = [[_rat(_frac(v, den)) for v in row] for row in mid_states]
     if coordinates is not None:
         P, Q = coordinates
         cert["coordinates"] = {name: [[_rat(Fraction(v)) for v in row] for row in M]

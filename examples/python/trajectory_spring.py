@@ -44,15 +44,21 @@ P = [[1, 0], [-A, B]]
 Q = [[1, 0], [A / B, F(1, B)]]  # the inverse of P; the checker proves P Q = I
 
 
+# Checked steps per second. With middle states the path is a parabola; a line needed 100.
+STEPS_PER_SECOND = 10
+
+
 def rate(t, y):
     k = float(STIFF[1] + STIFF[2]) / 2
     return [y[1], (-k * y[0] - DAMPING * y[1]) / MASS]
 
 
-def cert(start, seconds):
-    ts, ys = rk4(rate, 0.0, start, float(seconds), 100 * seconds)
+def cert(start, seconds, per_second=STEPS_PER_SECOND):
+    # The solver runs twice as many small steps; every other state is a middle state.
+    ts, ys = rk4(rate, 0.0, start, float(seconds), 2 * per_second * seconds)
     return trajectory_certificate(equations=EQUATIONS, state=["position m", "speed m/s"],
-                                  parameters=[STIFF], times=ts, states=ys,
+                                  parameters=[STIFF], times=ts[::2], states=ys[::2],
+                                  mid_states=ys[1::2],
                                   start_error=F(1, 10000), radius=F(1, 10),
                                   low=[F(-12, 100), None], high=[F(12, 100), None],
                                   coordinates=(P, Q))
