@@ -23,7 +23,9 @@ The formula and the inputs are written as for `robust`. The checker proves, with
 that the formula has one sign at the low end of the unknown and the opposite sign at the high end,
 and that it is continuous in between. With `"unique": true` it also computes the range of the
 slope (the derivative in the unknown) on the whole box: if it stays above 0 or below 0, the formula
-only grows or only falls, so the root is the only one in the range.
+only grows or only falls, so the root is the only one in the range. If the range of the slope is
+too wide, the checker cuts the ranges into pieces (up to `split` times in half, default 12) and
+shows the same sign on every piece.
 
 ## Main definitions
 
@@ -57,6 +59,9 @@ structure RootLit where
   unknown : Nat
   /-- Also prove that the root is the only one in the range (optional). -/
   unique : Option Bool := none
+  /-- For `unique`: how many times the checker may cut the ranges in half to show the sign of the
+  slope (optional, default 12, so at most 4096 pieces). -/
+  split : Option Nat := none
   deriving FromJson, ToJson
 
 /-- If `x` lies in the box, so does `x` with input `k` changed to `t` in its range. -/
@@ -97,9 +102,13 @@ structure VerifiedRoot where
   unique : Bool
   /-- Range of the slope in the unknown (only used when `unique`). -/
   D : Interval ℚ
-  /-- **Proof**: the derivative, or the slope between any two points, stays on one side of 0. -/
-  hD : unique = true → (Formula.enclose box (Formula.diff k f) = some D ∨
-    Formula.slope box k f = some D) ∧ (0 < D.lo ∨ D.hi < 0)
+  /-- Splitting depth used for the slope sign. -/
+  depth : ℕ
+  /-- **Proof**: the derivative, or the slope between any two points, stays on one side of 0, on
+  the whole box or on every piece of a split of it. -/
+  hD : unique = true → ((Formula.enclose box (Formula.diff k f) = some D ∨
+    Formula.slope box k f = some D) ∧ (0 < D.lo ∨ D.hi < 0)) ∨
+    Formula.monoSplit f k true depth box = true ∨ Formula.monoSplit f k false depth box = true
 
 /-- **For every value of the other inputs in their ranges, the formula is 0 for some value of the
 unknown in its range.** -/
@@ -140,7 +149,25 @@ theorem VerifiedRoot.existsUnique (V : VerifiedRoot) (hu : V.unique = true) {x :
   have hin : ∀ t ∈ Set.Icc ((V.box[V.k]'V.hk).lo : ℝ) (V.box[V.k]'V.hk).hi,
       Formula.InBox V.box (Function.update x V.k t) := fun t ht => inBox_update hx V.hk ht
   have ee := es.trans e.symm
-  rcases (V.hD hu).1 with hd | hd <;> rcases (V.hD hu).2 with hp | hn
+  rcases V.hD hu with hD | hm
+  swap
+  · by_contra hne
+    rcases lt_or_gt_of_ne hne with hlt | hlt
+    · have h1 := hin s hs
+      have h2 := hin t ht
+      rcases hm with hm | hm
+      · have := Formula.before_of_monoSplit V.depth hm h1 h2 hlt
+        simp only [Formula.Before, ite_true] at this; linarith
+      · have := Formula.before_of_monoSplit V.depth hm h1 h2 hlt
+        simp only [Formula.Before, Bool.false_eq_true, ite_false] at this; linarith
+    · have h1 := hin t ht
+      have h2 := hin s hs
+      rcases hm with hm | hm
+      · have := Formula.before_of_monoSplit V.depth hm h1 h2 hlt
+        simp only [Formula.Before, ite_true] at this; linarith
+      · have := Formula.before_of_monoSplit V.depth hm h1 h2 hlt
+        simp only [Formula.Before, Bool.false_eq_true, ite_false] at this; linarith
+  rcases hD.1 with hd | hd <;> rcases hD.2 with hp | hn
   · exact (Formula.strictMonoOn_of_diff hin V.hI hd hp).injOn hs ht ee
   · exact (Formula.strictAntiOn_of_diff hin V.hI hd hn).injOn hs ht ee
   · exact (Formula.strictMonoOn_of_slope hin hd hp).injOn hs ht ee
@@ -172,23 +199,32 @@ def verifyRoot (c : RootLit) : Except String VerifiedRoot := do
             match hD : tryD with
             | some D =>
               if hs : 0 < D.lo ∨ D.hi < 0 then
-                return ⟨f, box, k, hk, I, Ja, Jb, hI, ha, hb, h, true, D,
-                  fun _ => ⟨Or.inl hD, hs⟩⟩
+                return ⟨f, box, k, hk, I, Ja, Jb, hI, ha, hb, h, true, D, 0,
+                  fun _ => Or.inl ⟨Or.inl hD, hs⟩⟩
               else pure ()
             | none => pure ()
+            let depth := c.split.getD 12
+            if maxSplit < depth then throw s!"split: at most {maxSplit}"
             match hS : Formula.slope box k f with
             | none => throw s!"unique: neither the derivative nor the slope has a range on the box {
                 ""}(a divisor range contains 0, a square root or a logarithm has 0 in its range, {
                 ""}or a table is read outside its points)"
             | some D =>
               if hs : 0 < D.lo ∨ D.hi < 0 then
-                pure ⟨f, box, k, hk, I, Ja, Jb, hI, ha, hb, h, true, D, fun _ => ⟨Or.inr hS, hs⟩⟩
+                pure ⟨f, box, k, hk, I, Ja, Jb, hI, ha, hb, h, true, D, 0,
+                  fun _ => Or.inl ⟨Or.inr hS, hs⟩⟩
+              else if hu : Formula.monoSplit f k true depth box = true then
+                pure ⟨f, box, k, hk, I, Ja, Jb, hI, ha, hb, h, true, D, depth,
+                  fun _ => Or.inr (Or.inl hu)⟩
+              else if hd : Formula.monoSplit f k false depth box = true then
+                pure ⟨f, box, k, hk, I, Ja, Jb, hI, ha, hb, h, true, D, depth,
+                  fun _ => Or.inr (Or.inr hd)⟩
               else
                 throw s!"unique: the slope lies in [{showDec D.lo 6}, {showDecUp D.hi 6}], {
-                  ""}which contains 0, so the root is not shown to be the only one; {
-                  ""}narrow the range of the unknown or of the other inputs"
+                  ""}which contains 0, and cutting the ranges into up to {2 ^ depth} pieces {
+                  ""}did not show one sign; the root is not shown to be the only one"
           else
-            pure ⟨f, box, k, hk, I, Ja, Jb, hI, ha, hb, h, false, Interval.const 0,
+            pure ⟨f, box, k, hk, I, Ja, Jb, hI, ha, hb, h, false, Interval.const 0, 0,
               fun h => absurd h Bool.false_ne_true⟩
         else
           throw s!"no sign change shown: at the low end the formula lies in [{showDec Ja.lo 6}, {

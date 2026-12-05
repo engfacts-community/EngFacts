@@ -97,6 +97,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Geomatics | Is an angle found from three measured sides within its tolerance? | `robust` | [`robust_triangle_angle.py`](../examples/python/robust_triangle_angle.py) |
 | Industrial biotechnology | Does a fermenter supply enough oxygen for every transfer rate? | `robust` | [`robust_fermenter.py`](../examples/python/robust_fermenter.py) |
 | Industrial biotechnology | Does a sterilisation reach 12 log reductions for every temperature? | `robust` | [`robust_sterilize.py`](../examples/python/robust_sterilize.py) |
+| Industrial biotechnology | At what food level do bacteria grow fast enough (Monod curve), for every growth constant? | `root` | [`root_monod.py`](../examples/python/root_monod.py) |
 | Industrial biotechnology | Does a batch make enough product for every yield? | `robust` | [`robust_yield.py`](../examples/python/robust_yield.py) |
 | Manufacturing | Does an assembly keep its gap for every part within tolerance? | `robust` | [`robust_stackup.py`](../examples/python/robust_stackup.py) |
 | Manufacturing | Does a lathe have enough power for every cutting condition? | `robust` | [`robust_cutting.py`](../examples/python/robust_cutting.py) |
@@ -154,6 +155,7 @@ Run one with `python3 examples/python/NAME.py`.
   buckling. This is the plastic theory itself, not a gap: for brittle members (cast iron, glass,
   unreinforced masonry in tension), check the elastic forces instead, with `linear-system` for the
   analysis and `robust` or `combinations` for the strength.
-- `root` with `"unique": true` proves the root is the only one *in the range*, from the range of
-  the derivative or, for formulas with tables, of the slope between any two points. It can refuse
-  a root that is in fact unique when that range is too wide: narrow the range.
+- `root` with `"unique": true` proves the root is the only one *in the range*. It needs the
+  slope to stay above 0 (or below 0). When the slope range on the whole box is too wide, the
+  checker cuts the box into up to 4096 pieces (`split`) and checks each piece. A root that is
+  only barely unique (a slope very close to 0) can still be refused.

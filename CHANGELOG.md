@@ -45,6 +45,11 @@ All notable changes to Englib are documented here. The format follows
 - The checker starts about six times faster (from about 15 s to about 2.5 s on a slow machine):
   its code moved from `CheckCert.lean` to `Englib/Cert/Check.lean`, compiled once by
   `lake build` instead of at every run.
+- `root` with `"unique": true` no longer gives up when the slope range on the whole box contains
+  0: it cuts the box into pieces (up to `split` times in half, default 12) and shows the same sign
+  on every piece, from the slope or the derivative. Proved: the formula then only rises (or only
+  falls) across all the pieces. Example: the food level at which bacteria grow fast enough (Monod
+  curve), for wide ranges of the growth constants.
 - `Core.MeanValue`: a second range for formulas, from the value at the centre of the box plus
   each input's slope range times its distance from the centre. When an input appears twice, it is
   much tighter: `x − x` gets exactly `0`, and `x (1 − x) ≤ 0.2501` now passes with 256 pieces

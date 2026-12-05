@@ -2098,14 +2098,18 @@ def buckling_certificate(*, K, KG, factor, trial=None, required=None, level=None
     return cert
 
 
-def root_certificate(*, formula, inputs, unknown, unique=False) -> dict:
+def root_certificate(*, formula, inputs, unknown, unique=False, split=None) -> dict:
     """A ``root`` certificate (formula tree, input ranges, unknown index).
 
-    ``unique=True`` asks the checker to prove that the root is the only one in the range."""
+    ``unique=True`` asks the checker to prove that the root is the only one in the range.
+    ``split`` (default 12) is how many times the checker may cut the ranges in half to show
+    that the slope keeps one sign."""
     cert = {"kind": "root", "formula": _tree(formula), "inputs": _inputs(inputs),
             "unknown": int(unknown)}
     if unique:
         cert["unique"] = True
+    if split is not None:
+        cert["split"] = int(split)
     return cert
 
 

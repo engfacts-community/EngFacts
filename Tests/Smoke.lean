@@ -1588,6 +1588,12 @@ example (t : ℝ) (ht : 0 ≤ t ∧ t ≤ 1) :
 #guard (Formula.mvEnclose #[⟨0, 1⟩] (.sub (.var 0) (.var 0))).map (fun I => (I.lo, I.hi)) =
   some (0, 0)
 
+-- x / (x + 1) on [0, 1]: its slope 1 / (x + 1)² is above 0, but the plain slope range has 0 in
+-- it (x appears twice). Cutting the box into pieces shows the sign.
+#guard (Formula.slope #[⟨0, 1⟩] 0 (.div (.var 0) (.add (.var 0) (.const 1)))).map
+  (fun S => decide (0 < S.lo)) = some false
+#guard Formula.monoSplit (.div (.var 0) (.add (.var 0) (.const 1))) 0 true 6 #[⟨0, 1⟩]
+
 -- A formula with a slope range above 0 strictly grows: here 2 t + 1 on [0, 1].
 example (x0 : ℕ → ℝ) : StrictMonoOn
     (fun t => Formula.eval (Function.update x0 0 t) (.add (.mul (.const 2) (.var 0)) (.const 1)))

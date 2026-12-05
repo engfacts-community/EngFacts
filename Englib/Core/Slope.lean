@@ -721,6 +721,190 @@ theorem strictAntiOn_of_slope {box : Array (Interval ℚ)} {x0 : ℕ → ℝ} {k
   simp only
   linarith
 
+/-! ### Strictly rising or falling, checked piece by piece -/
+
+/-- The range `S` is above 0 (`up`) or below 0 (not `up`). -/
+def signOk (up : Bool) (S : Interval ℚ) : Bool :=
+  if up then decide (0 < S.lo) else decide (S.hi < 0)
+
+/-- On the box, the slope range or the derivative range keeps one sign: above 0 (`up`) or below 0
+(not `up`). -/
+def slopeSignOk (f : Formula) (k : ℕ) (up : Bool) (box : Array (Interval ℚ)) : Bool :=
+  (match slope box k f with
+    | some S => signOk up S
+    | none => false) ||
+  (match enclose box f, enclose box (diff k f) with
+    | some _, some J => signOk up J
+    | _, _ => false)
+
+/-- Width of the slope range of `f` in input `k` on a box (`none` when there is none). -/
+def slopeWidth (f : Formula) (k : ℕ) (box : Array (Interval ℚ)) : Option ℚ :=
+  (slope box k f).map fun S => S.hi - S.lo
+
+/-- Score of cutting input `i` in two: the larger width of the slope range on the two halves. -/
+def cutScore (f : Formula) (k : ℕ) (box : Array (Interval ℚ)) (i : ℕ) : Option ℚ :=
+  match box[i]? with
+  | some I =>
+    if I.lo < I.hi then
+      match slopeWidth f k (box.set! i (halves I).1), slopeWidth f k (box.set! i (halves I).2) with
+      | some a, some b => some (max a b)
+      | _, _ => none
+    else none
+  | none => none
+
+/-- The input to cut: the one whose cut narrows the slope range most (the widest range when no
+cut gives a range). Any choice is sound. -/
+def cutIndex (f : Formula) (k : ℕ) (box : Array (Interval ℚ)) : ℕ :=
+  let best := (List.range box.size).foldl (fun (best : Option (ℕ × ℚ)) i =>
+    match cutScore f k box i, best with
+    | some s, some (_, b) => if s < b then some (i, s) else best
+    | some s, none => some (i, s)
+    | none, _ => best) none
+  match best with
+  | some (i, _) => i
+  | none => widest box
+
+/-- Check the sign of the slope on the box; if that fails, cut the widest range in two and check
+both halves, up to `d` levels deep (at most `2ᵈ` pieces). -/
+def monoSplit (f : Formula) (k : ℕ) (up : Bool) : ℕ → Array (Interval ℚ) → Bool
+  | 0, box => slopeSignOk f k up box
+  | d + 1, box =>
+    slopeSignOk f k up box ||
+      (if h : cutIndex f k box < box.size then
+        monoSplit f k up d (box.set (cutIndex f k box) (halves box[cutIndex f k box]).1 h) &&
+          monoSplit f k up d (box.set (cutIndex f k box) (halves box[cutIndex f k box]).2 h)
+      else false)
+
+/-- `a` is below `b` when rising, above it when falling. -/
+def Before (up : Bool) (a b : ℝ) : Prop := if up then a < b else b < a
+
+lemma before_trans {up : Bool} {a b c : ℝ} (h1 : Before up a b) (h2 : Before up b c) :
+    Before up a c := by
+  cases up <;> simp only [Before, Bool.false_eq_true, ite_false, ite_true] at * <;> linarith
+
+lemma before_of_signOk {up : Bool} {S : Interval ℚ} (h : signOk up S = true) {σ d : ℝ}
+    (hσ : Interval.Mem σ (toR S)) (hd : 0 < d) : if up then 0 < σ * d else σ * d < 0 := by
+  unfold signOk at h
+  cases up
+  · have h1 : σ < 0 := lt_of_le_of_lt hσ.2
+      (show ((S.hi : ℚ) : ℝ) < 0 by exact_mod_cast of_decide_eq_true h)
+    simp only [Bool.false_eq_true, ite_false]
+    exact mul_neg_of_neg_of_pos h1 hd
+  · have h1 : 0 < σ := lt_of_lt_of_le
+      (show (0 : ℝ) < ((S.lo : ℚ) : ℝ) by exact_mod_cast of_decide_eq_true h) hσ.1
+    simp only [ite_true]
+    exact mul_pos h1 hd
+
+lemma before_of_slopeSignOk {f : Formula} {k : ℕ} {up : Bool} {box : Array (Interval ℚ)}
+    (h : slopeSignOk f k up box = true) {x0 : ℕ → ℝ} {s t : ℝ}
+    (hs : InBox box (Function.update x0 k s)) (ht : InBox box (Function.update x0 k t))
+    (hst : s < t) :
+    Before up (eval (Function.update x0 k s) f) (eval (Function.update x0 k t) f) := by
+  unfold slopeSignOk at h
+  rcases Bool.or_eq_true_iff.1 h with h | h
+  · split at h
+    · rename_i S hS
+      obtain ⟨σ, hσ, e⟩ := slope_mem hs ht f hS
+      have := before_of_signOk h hσ (sub_pos.2 hst)
+      cases up <;> simp only [Before, Bool.false_eq_true, ite_false, ite_true] at this ⊢ <;>
+        linarith
+    · exact absurd h (by simp)
+  · split at h
+    · rename_i I J hI hJ
+      have hin : ∀ u ∈ Set.Icc s t, InBox box (Function.update x0 k u) := by
+        intro u hu j hj
+        by_cases hjk : j = k
+        · subst hjk
+          have a := hs j hj
+          have b := ht j hj
+          rw [Function.update_self] at a b ⊢
+          exact ⟨a.1.trans hu.1, hu.2.trans b.2⟩
+        · have := hs j hj
+          rw [Function.update_of_ne hjk] at this ⊢
+          exact this
+      have hsI : s ∈ Set.Icc s t := ⟨le_rfl, hst.le⟩
+      have htI : t ∈ Set.Icc s t := ⟨hst.le, le_rfl⟩
+      unfold signOk at h
+      cases up
+      · simp only [Before, Bool.false_eq_true, ite_false]
+        exact strictAntiOn_of_diff hin hI hJ (of_decide_eq_true h) hsI htI hst
+      · simp only [Before, ite_true]
+        exact strictMonoOn_of_diff hin hI hJ (of_decide_eq_true h) hsI htI hst
+    · exact absurd h (by simp)
+
+lemma inBox_update_self {box : Array (Interval ℚ)} {x0 : ℕ → ℝ} {k : ℕ} {s u : ℝ}
+    (hs : InBox box (Function.update x0 k s)) (hk : k < box.size)
+    (hu : Interval.Mem u (toR box[k])) : InBox box (Function.update x0 k u) := by
+  intro j hj
+  by_cases hjk : j = k
+  · subst hjk; rw [Function.update_self]; exact hu
+  · have := hs j hj
+    rw [Function.update_of_ne hjk] at this ⊢
+    exact this
+
+/-- **If the check passes, the formula strictly rises (or falls) in input `k`** between any two
+points of the box that differ only in input `k`. -/
+theorem before_of_monoSplit {f : Formula} {k : ℕ} {up : Bool} :
+    ∀ (d : ℕ) {box : Array (Interval ℚ)}, monoSplit f k up d box = true →
+      ∀ {x0 : ℕ → ℝ} {s t : ℝ}, InBox box (Function.update x0 k s) →
+        InBox box (Function.update x0 k t) → s < t →
+        Before up (eval (Function.update x0 k s) f) (eval (Function.update x0 k t) f)
+  | 0, box, h, x0, s, t, hs, ht, hst => before_of_slopeSignOk h hs ht hst
+  | d + 1, box, h, x0, s, t, hs, ht, hst => by
+    simp only [monoSplit, Bool.or_eq_true] at h
+    rcases h with h | h
+    · exact before_of_slopeSignOk h hs ht hst
+    · split_ifs at h with hw
+      simp only [Bool.and_eq_true] at h
+      revert h hw
+      generalize cutIndex f k box = i
+      intro hw h
+      by_cases hik : i = k
+      · -- Cut in the input that moves: go through the middle when `s` and `t` are on both sides.
+        subst hik
+        set I := box[i]
+        have hsI : Interval.Mem s (toR I) := by
+          have := hs i hw; rwa [Function.update_self] at this
+        have htI : Interval.Mem t (toR I) := by
+          have := ht i hw; rwa [Function.update_self] at this
+        set m : ℝ := (((I.lo + I.hi) / 2 : ℚ) : ℝ) with hm
+        have inL : ∀ u : ℝ, Interval.Mem u (toR I) → u ≤ m →
+            InBox (box.set i (halves I).1 hw) (Function.update x0 i u) := fun u hu hum =>
+          inBox_set (inBox_update_self hs hw hu) hw
+            (by rw [Function.update_self]; exact ⟨hu.1, hum⟩)
+        have inR : ∀ u : ℝ, Interval.Mem u (toR I) → m ≤ u →
+            InBox (box.set i (halves I).2 hw) (Function.update x0 i u) := fun u hu hum =>
+          inBox_set (inBox_update_self hs hw hu) hw
+            (by rw [Function.update_self]; exact ⟨hum, hu.2⟩)
+        have hmI : Interval.Mem m (toR I) := by
+          have h1 : ((I.lo : ℚ) : ℝ) ≤ I.hi := hsI.1.trans hsI.2
+          have e : m = ((I.lo : ℚ) : ℝ) / 2 + ((I.hi : ℚ) : ℝ) / 2 := by
+            simp only [hm]; push_cast; ring
+          constructor <;> simp only [toR] <;> rw [e] <;> linarith
+        rcases le_total t m with htm | hmt
+        · exact before_of_monoSplit d h.1 (inL s hsI (hst.le.trans htm)) (inL t htI htm) hst
+        · rcases le_total m s with hms | hsm
+          · exact before_of_monoSplit d h.2 (inR s hsI hms) (inR t htI (hms.trans hst.le)) hst
+          · rcases hsm.lt_or_eq with hsm | hsm
+            · rcases hmt.lt_or_eq with hmt | hmt
+              · exact before_trans
+                  (before_of_monoSplit d h.1 (inL s hsI hsm.le) (inL m hmI le_rfl) hsm)
+                  (before_of_monoSplit d h.2 (inR m hmI le_rfl) (inR t htI hmt.le) hmt)
+              · rw [← hmt]
+                exact before_of_monoSplit d h.1 (inL s hsI hsm.le) (inL m hmI le_rfl) hsm
+            · rw [hsm]
+              exact before_of_monoSplit d h.2 (inR m hmI le_rfl) (inR t htI hmt)
+                (by rw [← hsm]; exact hst)
+      · -- Cut in another input: both points lie in the same half.
+        have hx : Interval.Mem (Function.update x0 k s i) (toR box[i]) := hs i hw
+        have hsame : Function.update x0 k t i = Function.update x0 k s i := by
+          rw [Function.update_of_ne hik, Function.update_of_ne hik]
+        rcases mem_halves hx with hm | hm
+        · exact before_of_monoSplit d h.1 (inBox_set hs hw hm)
+            (inBox_set ht hw (hsame ▸ hm)) hst
+        · exact before_of_monoSplit d h.2 (inBox_set hs hw hm)
+            (inBox_set ht hw (hsame ▸ hm)) hst
+
 end Formula
 
 end Englib
