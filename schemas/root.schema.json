@@ -20,6 +20,9 @@
     "unknown": {
       "type": "integer",
       "minimum": 0
+    },
+    "unique": {
+      "type": "boolean"
     }
   },
   "$defs": {

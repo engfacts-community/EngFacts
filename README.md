@@ -106,6 +106,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Core.ExpBounds` | exact bounds for `exp` and `log` | **`expLo q ≤ eᑫ ≤ expHi q`, within about 10⁻¹⁵** |
 | `Core.Stability` | stability under load (energy criterion) | **stable at 0 and at `λ` ⇒ stable between; a trial shape bounds the critical factor from above** |
 | `Core.Root` | roots of nonlinear equations | **formulas are continuous where their range exists; a sign change means a root** |
+| `Core.TrigBounds` | exact bounds for `sin`, `cos` and `π` | **`sin c` and `cos c` within a proved error, about 10⁻¹⁹; `piLo < π < piHi`** |
+| `Core.Derivative` | derivatives of formulas | **the rules give the true derivative; a slope above 0 means only one root** |
 | `Core.SteamEntropy` | entropy of water, steam and wet steam; second law for turbines | **a turbine that lowers the entropy is refused** |
 | `Core.Potential` | potential, ranking and Lyapunov functions on any step map | **amortised cost bound**, **ranking (iteration) bound**, geometric contraction |
 | `Core.Saturation` | saturation kinetics `a s / (K + s)` | bounds, monotonicity, half-saturation, inverse, double-reciprocal form |
@@ -634,7 +636,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Finance.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-1551 theorems in about 52,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+1571 theorems in about 53,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages

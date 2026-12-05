@@ -31,6 +31,7 @@ The proofs need no eigenvalues. A factorisation `M = L D Lᵀ` with `L` unit low
 * `Stability.stable_between`: **stable at `0` and at `λ` implies stable at every `μ` between**.
 * `Stability.not_stable_of_rayleigh`: **one trial shape `x` with `xᵀ B x > 0` shows the structure is
   not stable at its Rayleigh quotient `xᵀ K x / xᵀ B x` or above**.
+* `Stability.PosDef.eq_of_mulVec_eq`: **a positive definite matrix gives at most one solution**.
 
 So the critical load factor lies between a certified `λ` and the Rayleigh quotient of any trial
 shape.
@@ -145,6 +146,17 @@ theorem not_stable_of_rayleigh {K B : Matrix (Fin n) (Fin n) F} {μ : F} {x : Fi
   rw [quadForm_sub_smul]
   have := (div_le_iff₀ hB).1 hμ
   linarith
+
+omit [IsStrictOrderedRing F] in
+/-- **A positive definite matrix gives at most one solution**: if `M v = M u`, then `v = u`. So
+a structure that is stable at a load level has one and only one displacement under any extra load
+at that level. -/
+theorem PosDef.eq_of_mulVec_eq {M : Matrix (Fin n) (Fin n) F} (h : PosDef M) {u v : Fin n → F}
+    (e : M *ᵥ v = M *ᵥ u) : v = u := by
+  by_contra hne
+  have := h (v - u) (sub_ne_zero.2 hne)
+  rw [quadForm, Matrix.mulVec_sub, e, sub_self, dotProduct_zero] at this
+  exact lt_irrefl _ this
 
 end Stability
 

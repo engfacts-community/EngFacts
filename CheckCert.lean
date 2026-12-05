@@ -517,18 +517,22 @@ def simpleKindsB (kind contents : String) :
     pure ("stable-up-to-factor",
       s!"  (stable for every load factor up to {showDec V.factor 4}{
         if V.hasTrial then s!", not stable from {showDecUp (Englib.quadForm V.K V.x /
-          Englib.quadForm V.B V.x) 4}" else ""}; ",
+          Englib.quadForm V.B V.x) 4}" else ""}{
+        if V.hasSecond then s!"; at factor {showDec V.level 4} the only displacement is within {
+          showDec V.limit 6}" else ""}; ",
       ["K and KG are the right model of the structure",
         "loads keep their direction (no follower loads)",
-        "imperfections and plasticity are checked separately"])
+        if V.hasSecond then "the load includes the imperfections; no yielding or large rotations"
+        else "imperfections and plasticity are checked separately"])
   else if kind == "root" then some <| do
     let V ← verifyRootJson contents
-    pure ("root-in-range",
-      s!"  (a root lies in [{showDec (V.box[V.k]'V.hk).lo 9}, {
-        showDecUp (V.box[V.k]'V.hk).hi 9}]; ",
+    pure (if V.unique then "unique-root-in-range" else "root-in-range",
+      s!"  ({if V.unique then "the only root" else "a root"} lies in [{
+        showDec (V.box[V.k]'V.hk).lo 9}, {showDecUp (V.box[V.k]'V.hk).hi 9}]; ",
       ["the equation is the right model",
         "the other input ranges cover the real values",
-        "if several roots exist, the right one was bracketed"])
+        if V.unique then "a root outside the range is not ruled out"
+        else "if several roots exist, the right one was bracketed"])
   else none
 
 /-- Kinds reported by a verdict, a message and the evidence still needed. -/

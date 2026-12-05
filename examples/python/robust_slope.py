@@ -13,19 +13,18 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, check, exp, inp, log, robust_certificate, sqrt
+from englib_cert import ENGLIB_HOME, check, PI, cos, inp, robust_certificate, sin
 
-TP, TB = inp(0), inp(1)
+DEG = PI / 180  # degrees to radians (the checker bounds pi to 20 decimals)
+
+PHI, BETA = inp(0), inp(1)
+# Planar sliding with no cohesion and no water: safety factor tan(phi) / tan(beta)
+FS = (sin(PHI * DEG) * cos(BETA * DEG)) / (cos(PHI * DEG) * sin(BETA * DEG))
+INPUTS = [("friction angle deg", 32, 36), ("slope angle deg", 20, 24)]
 
 
-def slope(tb_high=F(5, 10)):
-    """Tangent of the friction angle and of the slope angle; factor of safety tan φ / tan β ≥ 1.3."""
-    return robust_certificate(formula=TP / TB, inputs=[("tan friction", F(7, 10), F(75, 100)),
-                                                       ("tan slope", F(45, 100), tb_high)], low=F(13, 10))
-
-
-GOOD = {"robust_slope": slope()}
-BAD = {"robust_slope_steep": slope(tb_high=F(6, 10))}
+GOOD = {"robust_slope": robust_certificate(formula=FS, inputs=INPUTS, low=F(13, 10))}
+BAD = {"robust_slope_steep": robust_certificate(formula=FS, inputs=INPUTS, low=F(15, 10))}
 
 
 def main() -> int:

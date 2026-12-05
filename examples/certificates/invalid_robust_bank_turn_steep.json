@@ -1,0 +1,58 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "const": {
+     "num": 1,
+     "den": 1
+    }
+   },
+   {
+    "op": "cos",
+    "args": [
+     {
+      "op": "mul",
+      "args": [
+       {
+        "input": 0
+       },
+       {
+        "op": "div",
+        "args": [
+         {
+          "op": "pi"
+         },
+         {
+          "const": {
+           "num": 180,
+           "den": 1
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "bank deg",
+   "lo": {
+    "num": 0,
+    "den": 1
+   },
+   "hi": {
+    "num": 70,
+    "den": 1
+   }
+  }
+ ],
+ "high": {
+  "num": 5,
+  "den": 2
+ }
+}

@@ -1,0 +1,72 @@
+{
+ "kind": "root",
+ "formula": {
+  "op": "sub",
+  "args": [
+   {
+    "op": "sub",
+    "args": [
+     {
+      "input": 0
+     },
+     {
+      "op": "mul",
+      "args": [
+       {
+        "input": 2
+       },
+       {
+        "op": "sin",
+        "args": [
+         {
+          "input": 0
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "input": 1
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "E",
+   "lo": {
+    "num": 815700734353,
+    "den": 633263128646
+   },
+   "hi": {
+    "num": 567091269841,
+    "den": 440257040463
+   }
+  },
+  {
+   "name": "M",
+   "lo": {
+    "num": 1,
+    "den": 1
+   },
+   "hi": {
+    "num": 1,
+    "den": 1
+   }
+  },
+  {
+   "name": "e",
+   "lo": {
+    "num": 3,
+    "den": 10
+   },
+   "hi": {
+    "num": 3,
+    "den": 10
+   }
+  }
+ ],
+ "unknown": 0,
+ "unique": true
+}

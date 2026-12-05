@@ -1930,7 +1930,7 @@ def combinations_certificate(*, effects, low, high, capacity) -> dict:
 
 class Formula:
     """A formula for ``robust`` certificates: build it with ``inp(i)``, numbers, + - * / ** -,
-    ``sqrt``, ``exp`` and ``log``."""
+    ``sqrt``, ``exp``, ``log``, ``sin``, ``cos`` (radians) and ``PI``."""
 
     def __init__(self, tree: dict) -> None:
         self.tree = tree
@@ -1969,6 +1969,20 @@ def exp(f) -> Formula:
 def log(f) -> Formula:
     """Natural logarithm in a ``robust`` formula."""
     return Formula({"op": "log", "args": [Formula._w(f).tree]})
+
+
+def sin(f) -> Formula:
+    """Sine (radians) in a ``robust`` formula."""
+    return Formula({"op": "sin", "args": [Formula._w(f).tree]})
+
+
+def cos(f) -> Formula:
+    """Cosine (radians) in a ``robust`` formula."""
+    return Formula({"op": "cos", "args": [Formula._w(f).tree]})
+
+
+PI = Formula({"op": "pi"})
+"""The number pi in a ``robust`` formula (the checker bounds it to 20 decimals)."""
 
 
 def inp(i: int) -> Formula:
@@ -2023,19 +2037,34 @@ def potential_network_certificate(*, free, fixed, branches, sources, v, R=None, 
     return cert
 
 
-def buckling_certificate(*, K, KG, factor, trial=None, required=None) -> dict:
-    """A ``buckling`` certificate (stiffness matrices, load factor)."""
+def buckling_certificate(*, K, KG, factor, trial=None, required=None, level=None, load=None,
+                         displacement=None, limit=None) -> dict:
+    """A ``buckling`` certificate (stiffness matrices, load factor).
+
+    ``level``, ``load``, ``displacement`` and ``limit`` (all four or none) add a second-order
+    check: ``(K - level KG) displacement = load`` and every ``|displacement| <= limit``."""
     cert = {"kind": "buckling", "K": [[_rat(Fraction(x)) for x in row] for row in K], "KG": [[_rat(Fraction(x)) for x in row] for row in KG], "factor": _rat(Fraction(factor))}
     if trial is not None:
         cert["trial"] = [_rat(Fraction(x)) for x in trial]
     if required is not None:
         cert["required"] = _rat(Fraction(required))
+    if level is not None:
+        cert["level"] = _rat(Fraction(level))
+        cert["load"] = [_rat(Fraction(x)) for x in load]
+        cert["displacement"] = [_rat(Fraction(x)) for x in displacement]
+        cert["limit"] = _rat(Fraction(limit))
     return cert
 
 
-def root_certificate(*, formula, inputs, unknown) -> dict:
-    """A ``root`` certificate (formula tree, input ranges, unknown index)."""
-    return {"kind": "root", "formula": _tree(formula), "inputs": _inputs(inputs), "unknown": int(unknown)}
+def root_certificate(*, formula, inputs, unknown, unique=False) -> dict:
+    """A ``root`` certificate (formula tree, input ranges, unknown index).
+
+    ``unique=True`` asks the checker to prove that the root is the only one in the range."""
+    cert = {"kind": "root", "formula": _tree(formula), "inputs": _inputs(inputs),
+            "unknown": int(unknown)}
+    if unique:
+        cert["unique"] = True
+    return cert
 
 
 def boiler_certificate(*, feed_pressure, feed_temperature, steam_pressure, steam_temperature,

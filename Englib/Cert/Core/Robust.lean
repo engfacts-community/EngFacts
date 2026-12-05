@@ -19,12 +19,12 @@ dimension within its tolerance.
 ```
 
 A formula is `{"input": i}`, `{"const": q}`, `{"op": o, "args": [...]}` with `o` one of `add`,
-`sub`, `mul`, `div` (two arguments), `neg`, `sqrt`, `exp` or `log` (one), or
-`{"op": "pow", "args": [a], "n": k}`. `low`
-and `high` are optional; at least one is needed. The checker computes a range for the formula
+`sub`, `mul`, `div` (two arguments), `neg`, `sqrt`, `exp`, `log`, `sin` or `cos` (one; angles in
+radians), or `{"op": "pow", "args": [a], "n": k}`, or `{"op": "pi"}`.
+`low` and `high` are optional; at least one is needed. The checker computes a range for the formula
 with exact fractions. If that range is too wide (an input appears several times), the checker
-cuts the widest input range in two and checks each half, up to `split` times deep (default 12, so
-at most 4096 pieces).
+cuts one input range in two (the one whose cut narrows the result most) and checks each half, up
+to `split` times deep (default 12, so at most 4096 pieces).
 
 ## Main definitions
 
@@ -77,6 +77,7 @@ partial def parseFormula (j : Json) : Except String Formula := do
     if q.den = 0 then throw "formula: zero denominator"
     return .const q.toRat
   let op ← j.getObjValAs? String "op"
+  if op = "pi" then return .pi
   let args ← j.getObjValAs? (Array Json) "args"
   let arg (k : Nat) : Except String Formula := do
     match args[k]? with
@@ -91,6 +92,8 @@ partial def parseFormula (j : Json) : Except String Formula := do
   | "sqrt" => return .sqrt (← arg 0)
   | "exp" => return .exp (← arg 0)
   | "log" => return .log (← arg 0)
+  | "sin" => return .sin (← arg 0)
+  | "cos" => return .cos (← arg 0)
   | "pow" => return .pow (← arg 0) (← j.getObjValAs? Nat "n")
   | o => throw s!"formula: unknown operation {o}"
 

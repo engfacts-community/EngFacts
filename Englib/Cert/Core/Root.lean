@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
 import Englib.Cert.Core.Robust
-import Englib.Core.Root
+import Englib.Core.Derivative
 
 /-!
 # Root certificates (JSON)
@@ -15,12 +15,15 @@ It checks the answer of a solver for an equation with no closed form (a friction
 return, a balance temperature).
 
 ```json
-{ "kind": "root", "formula": {}, "inputs": [{"name": "t", "lo": {}, "hi": {}}], "unknown": 0 }
+{ "kind": "root", "formula": {}, "inputs": [{"name": "t", "lo": {}, "hi": {}}], "unknown": 0,
+  "unique": true }
 ```
 
 The formula and the inputs are written as for `robust`. The checker proves, with exact fractions,
 that the formula has one sign at the low end of the unknown and the opposite sign at the high end,
-and that it is continuous in between.
+and that it is continuous in between. With `"unique": true` it also computes the range of the
+slope (the derivative in the unknown) on the whole box: if it stays above 0 or below 0, the formula
+only grows or only falls, so the root is the only one in the range.
 
 ## Main definitions
 
@@ -30,6 +33,8 @@ and that it is continuous in between.
 
 * `Cert.VerifiedRoot.exists_root`: **for every value of the other inputs in their ranges, the
   formula is 0 for some value of the unknown in its range**.
+* `Cert.VerifiedRoot.existsUnique`: with `"unique": true`, **that value is the only one in the
+  range**.
 
 ## Tags
 
@@ -50,6 +55,8 @@ structure RootLit where
   inputs : Array InputLit
   /-- Number of the unknown input. -/
   unknown : Nat
+  /-- Also prove that the root is the only one in the range (optional). -/
+  unique : Option Bool := none
   deriving FromJson, ToJson
 
 /-- If `x` lies in the box, so does `x` with input `k` changed to `t` in its range. -/
@@ -86,6 +93,12 @@ structure VerifiedRoot where
   hb : Formula.enclose (box.set k ⟨box[k].hi, box[k].hi⟩ hk) f = some Jb
   /-- **Proof**: opposite signs, and the ends in order. -/
   ok : box[k].lo ≤ box[k].hi ∧ ((Ja.hi ≤ 0 ∧ 0 ≤ Jb.lo) ∨ (0 ≤ Ja.lo ∧ Jb.hi ≤ 0))
+  /-- Uniqueness was asked for and checked. -/
+  unique : Bool
+  /-- Range of the slope in the unknown (only used when `unique`). -/
+  D : Interval ℚ
+  /-- **Proof**: the slope stays on one side of 0. -/
+  hD : unique = true → Formula.enclose box (Formula.diff k f) = some D ∧ (0 < D.lo ∨ D.hi < 0)
 
 /-- **For every value of the other inputs in their ranges, the formula is 0 for some value of the
 unknown in its range.** -/
@@ -115,6 +128,20 @@ theorem VerifiedRoot.exists_root (V : VerifiedRoot) {x : ℕ → ℝ} (hx : Form
     · rw [eA2]; exact_mod_cast h1
     · rw [eB1]; exact_mod_cast h2
 
+/-- **With `"unique": true`, the root is the only one in the range**, for every value of the other
+inputs in their ranges. -/
+theorem VerifiedRoot.existsUnique (V : VerifiedRoot) (hu : V.unique = true) {x : ℕ → ℝ}
+    (hx : Formula.InBox V.box x) :
+    ∃! t, t ∈ Set.Icc ((V.box[V.k]'V.hk).lo : ℝ) (V.box[V.k]'V.hk).hi ∧
+      V.f.eval (Function.update x V.k t) = 0 := by
+  obtain ⟨t, ht, e⟩ := V.exists_root hx
+  refine ⟨t, ⟨ht, e⟩, fun s ⟨hs, es⟩ => ?_⟩
+  have hin : ∀ t ∈ Set.Icc ((V.box[V.k]'V.hk).lo : ℝ) (V.box[V.k]'V.hk).hi,
+      Formula.InBox V.box (Function.update x V.k t) := fun t ht => inBox_update hx V.hk ht
+  rcases (V.hD hu).2 with hp | hn
+  · exact (Formula.strictMonoOn_of_diff hin V.hI (V.hD hu).1 hp).injOn hs ht (es.trans e.symm)
+  · exact (Formula.strictAntiOn_of_diff hin V.hI (V.hD hu).1 hn).injOn hs ht (es.trans e.symm)
+
 /-- Validate a raw `root` certificate. -/
 def verifyRoot (c : RootLit) : Except String VerifiedRoot := do
   unless c.kind = "root" do throw s!"kind: expected \"root\", got \"{c.kind}\""
@@ -135,7 +162,20 @@ def verifyRoot (c : RootLit) : Except String VerifiedRoot := do
           hb : Formula.enclose (box.set k ⟨hi, hi⟩ hk) f with
       | some Ja, some Jb =>
         if h : lo ≤ hi ∧ ((Ja.hi ≤ 0 ∧ 0 ≤ Jb.lo) ∨ (0 ≤ Ja.lo ∧ Jb.hi ≤ 0)) then
-          pure ⟨f, box, k, hk, I, Ja, Jb, hI, ha, hb, h⟩
+          if c.unique = some true then
+            match hD : Formula.enclose box (Formula.diff k f) with
+            | none => throw s!"unique: the slope has no range on the box (a divisor range {
+                ""}contains 0, or a square root or a logarithm has 0 in its range)"
+            | some D =>
+              if hs : 0 < D.lo ∨ D.hi < 0 then
+                pure ⟨f, box, k, hk, I, Ja, Jb, hI, ha, hb, h, true, D, fun _ => ⟨hD, hs⟩⟩
+              else
+                throw s!"unique: the slope lies in [{showDec D.lo 6}, {showDecUp D.hi 6}], {
+                  ""}which contains 0, so the root is not shown to be the only one; {
+                  ""}narrow the range of the unknown or of the other inputs"
+          else
+            pure ⟨f, box, k, hk, I, Ja, Jb, hI, ha, hb, h, false, Interval.const 0,
+              fun h => absurd h Bool.false_ne_true⟩
         else
           throw s!"no sign change shown: at the low end the formula lies in [{showDec Ja.lo 6}, {
             showDecUp Ja.hi 6}], at the high end in [{showDec Jb.lo 6}, {showDecUp Jb.hi 6}]; {

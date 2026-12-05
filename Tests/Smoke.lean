@@ -1533,3 +1533,23 @@ example : ∃ t ∈ Set.Icc (1 : ℝ) 2,
     norm_num
   · left
     norm_num [Formula.eval]
+
+-- π lies between the two fractions of `TrigBounds`.
+example : (TrigBounds.piLo : ℝ) < Real.pi ∧ Real.pi < TrigBounds.piHi :=
+  ⟨TrigBounds.piLo_lt, TrigBounds.lt_piHi⟩
+
+-- The sine of an input in its range lies in the computed interval.
+example (box : Array (Interval ℚ)) (x : ℕ → ℝ) (hx : Formula.InBox box x) (I : Interval ℚ)
+    (h : Formula.enclose box (.sin (.var 0)) = some I) : Real.sin (x 0) ≤ I.hi :=
+  (Formula.mem_enclose hx _ h).2
+
+-- The derivative of x² in x is 2 x (written by the rules as (1 + 1) x¹ · 1).
+example : Formula.diff 0 (.pow (.var 0) 2) =
+    .mul (.mul (.const 2) (.pow (.var 0) 1)) (.const 1) := by
+  simp [Formula.diff]
+  norm_num
+
+-- A positive definite matrix gives at most one solution.
+example (M : Matrix (Fin 2) (Fin 2) ℚ) (h : Stability.PosDef M) (u v : Fin 2 → ℚ)
+    (e : M.mulVec v = M.mulVec u) : v = u :=
+  h.eq_of_mulVec_eq e

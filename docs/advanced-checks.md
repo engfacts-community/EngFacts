@@ -9,10 +9,12 @@ Basic checks test one formula with fixed numbers. The checks below are closer to
 - **`linear-system`** and **`potential-network`**: the answer of a real solver, computed with
   rounding errors, is within a proved distance of the exact answer, and within its limits.
 - **`buckling`**: a structure is stable up to a load factor, and not stable above another one.
+  Optionally, its sway under a side load or an initial crookedness is checked at a load level
+  (second-order analysis).
 - **`plastic-collapse`**: the load a ductile frame can carry is bracketed from both sides.
 - **`lp-optimal`**: a plan (a mix, a schedule, a dispatch) is the cheapest, within a gap.
 - **`root`**: an equation with no formula for its answer (a friction factor, a rate of return)
-  has a solution in a given range, for every value of the other inputs.
+  has a solution in a given range, for every value of the other inputs, and optionally only one.
 
 Each check comes with a proof in Lean, so the checker never trusts the program that made the
 numbers. Each check still needs evidence that the model fits the real system (listed in its
@@ -27,9 +29,12 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Aerospace | Is the approach speed above the stall speed for every weight and air density? | `robust` | [`robust_stall.py`](../examples/python/robust_stall.py) |
 | Aerospace | Can an aircraft fly the route for every fuel burn and lift-to-drag ratio? | `robust` | [`robust_breguet.py`](../examples/python/robust_breguet.py) |
 | Aerospace | Does a fuselage frame hold under every mix of pressure, manoeuvre and gust? | `combinations` | [`combinations_frame.py`](../examples/python/combinations_frame.py) |
+| Aerospace | Where is a satellite on its orbit (Kepler equation)? | `root` | [`root_kepler.py`](../examples/python/root_kepler.py) |
+| Aerospace | Does a banked turn stay within the load factor limit? | `robust` | [`robust_bank_turn.py`](../examples/python/robust_bank_turn.py) |
 | Automotive | Does a car stop in time for every speed, reaction and grip in their ranges? | `robust` | [`robust_braking.py`](../examples/python/robust_braking.py) |
 | Automotive | Is a car safe from rolling over for every load height? | `robust` | [`robust_rollover.py`](../examples/python/robust_rollover.py) |
 | Automotive | Does an electric car reach 300 km for every battery and consumption? | `robust` | [`robust_ev_range.py`](../examples/python/robust_ev_range.py) |
+| Automotive | Does a piston stay inside its cylinder for every crank angle? | `robust` | [`robust_slider_crank.py`](../examples/python/robust_slider_crank.py) |
 | Biomedical | Does a drug infusion stay in the safe window for every patient clearance? | `robust` | [`robust_infusion.py`](../examples/python/robust_infusion.py) |
 | Biomedical | Does a dialysis session reach its dose for every clearance and body water? | `robust` | [`robust_dialysis.py`](../examples/python/robust_dialysis.py) |
 | Biomedical | Does a defibrillator deliver an energy within its window? | `robust` | [`robust_defibrillator.py`](../examples/python/robust_defibrillator.py) |
@@ -45,6 +50,9 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Civil | Is a three-link mast stable under its top load? | `buckling` | [`buckling_tower.py`](../examples/python/buckling_tower.py) |
 | Civil | Does a three-bar hanger carry 1.5 times its load? | `plastic-collapse` | [`plastic_collapse.py`](../examples/python/plastic_collapse.py) |
 | Civil | Does the water pressure under a dam stay below its limit? | `potential-network` | [`network_seepage.py`](../examples/python/network_seepage.py) |
+| Civil | How far does a slightly crooked column sway under its load? | `buckling` | [`buckling_sway.py`](../examples/python/buckling_sway.py) |
+| Civil | Does a crooked mast stay within its sway limit under a top load? | `buckling` | [`buckling_mast_sway.py`](../examples/python/buckling_mast_sway.py) |
+| Civil | At what angle must a water jet leave the nozzle to reach a window? | `root` | [`root_jet_angle.py`](../examples/python/root_jet_angle.py) |
 | Communications | Does a radio link receive enough power for every distance and gain? | `robust` | [`robust_link.py`](../examples/python/robust_link.py) |
 | Communications | Can a channel carry the data rate for every noise level? | `robust` | [`robust_shannon.py`](../examples/python/robust_shannon.py) |
 | Communications | Does enough light reach the end of a fibre for every loss? | `robust` | [`robust_fibre.py`](../examples/python/robust_fibre.py) |
@@ -54,6 +62,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Electrical | Does a battery deliver no more power than a load can take, for every resistance? | `robust` | [`robust_split.py`](../examples/python/robust_split.py) |
 | Electrical | Does a resistor ladder stay within its current ratings? | `potential-network` | [`potential_network.py`](../examples/python/potential_network.py) |
 | Electrical | Is the voltage drop of a cable below 3 % for every current? | `robust` | [`robust_cable_drop.py`](../examples/python/robust_cable_drop.py) |
+| Electrical | Does a single-phase load draw a real power within its range? | `robust` | [`robust_power_factor.py`](../examples/python/robust_power_factor.py) |
 | Electronics | Does a voltage divider stay in the input range for every resistor tolerance? | `robust` | [`robust_divider.py`](../examples/python/robust_divider.py) |
 | Electronics | Is a filter cut-off frequency within its band for every part tolerance? | `robust` | [`robust_rc_filter.py`](../examples/python/robust_rc_filter.py) |
 | Electronics | Does an LED get the right current for every supply and diode voltage? | `robust` | [`robust_led.py`](../examples/python/robust_led.py) |
@@ -77,6 +86,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Geomatics | Is a surveyed parcel area within its tolerance for every measuring error? | `robust` | [`robust_parcel.py`](../examples/python/robust_parcel.py) |
 | Geomatics | Is a horizontal distance within tolerance for every measuring error? | `robust` | [`robust_slope_distance.py`](../examples/python/robust_slope_distance.py) |
 | Geomatics | Is a triangular parcel area within tolerance for every side error? | `robust` | [`robust_heron.py`](../examples/python/robust_heron.py) |
+| Geomatics | Is a building height measured by angle within its tolerance? | `robust` | [`robust_survey_height.py`](../examples/python/robust_survey_height.py) |
 | Industrial biotechnology | Does a fermenter supply enough oxygen for every transfer rate? | `robust` | [`robust_fermenter.py`](../examples/python/robust_fermenter.py) |
 | Industrial biotechnology | Does a sterilisation reach 12 log reductions for every temperature? | `robust` | [`robust_sterilize.py`](../examples/python/robust_sterilize.py) |
 | Industrial biotechnology | Does a batch make enough product for every yield? | `robust` | [`robust_yield.py`](../examples/python/robust_yield.py) |
@@ -86,6 +96,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Maritime | Does a ship keep its stability margin for every loading? | `robust` | [`robust_ship.py`](../examples/python/robust_ship.py) |
 | Maritime | Is the engine strong enough for every hull resistance and speed? | `robust` | [`robust_propulsion.py`](../examples/python/robust_propulsion.py) |
 | Maritime | Do mooring lines hold a ship for every wind? | `robust` | [`robust_mooring.py`](../examples/python/robust_mooring.py) |
+| Maritime | Does a ship keep enough righting arm for every heel? | `robust` | [`robust_righting_arm.py`](../examples/python/robust_righting_arm.py) |
 | Materials | Is a cracked plate safe for every value of its uncertain inputs? | `robust` | [`robust.py`](../examples/python/robust.py) |
 | Materials | Does a restrained bar stay below yield for every temperature rise? | `robust` | [`robust_thermal_stress.py`](../examples/python/robust_thermal_stress.py) |
 | Materials | Is a fine-grained steel strong enough for every grain size? | `robust` | [`robust_hall_petch.py`](../examples/python/robust_hall_petch.py) |
@@ -93,6 +104,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Mechanical | Does a machine on springs stay clear of its running speed for every stiffness and mass? | `robust` | [`robust_frequency.py`](../examples/python/robust_frequency.py) |
 | Mechanical | Does a shaft stay below yield for every bending and torsion stress? | `robust` | [`robust_vonmises.py`](../examples/python/robust_vonmises.py) |
 | Mechanical | Is a floating-point answer close enough to the exact one? | `linear-system` | [`linear_system.py`](../examples/python/linear_system.py) |
+| Mechanical | Does a crane reach the right distance for every boom angle? | `robust` | [`robust_crane.py`](../examples/python/robust_crane.py) |
 | Nanotechnology | Does a film reach its thickness for every growth per cycle in its range? | `robust` | [`robust_ald.py`](../examples/python/robust_ald.py) |
 | Nanotechnology | Is an AFM cantilever stiffness in spec for every thickness? | `robust` | [`robust_cantilever.py`](../examples/python/robust_cantilever.py) |
 | Nanotechnology | Is the Debye length short enough for a sensor for every salt level? | `robust` | [`robust_debye.py`](../examples/python/robust_debye.py) |
@@ -113,9 +125,14 @@ Run one with `python3 examples/python/NAME.py`.
 - `robust` can give a range wider than the true one when an input appears more than once in the
   formula. The checker then cuts the input ranges in half, again and again, up to 4096 pieces
   (`split` sets this), and checks each piece. This is safe, but it can be slow for many inputs.
-- `robust` handles `+ − × ÷`, whole powers, square roots, `exp` and `log`. Trigonometry and
-  tables are not supported yet.
-- `buckling` uses the energy criterion for loads that keep their direction. It says nothing
-  about imperfections, plasticity or what happens after buckling.
-- `plastic-collapse` assumes ductile members and ignores buckling.
-- `root` shows that a root exists in the range, not that it is the only one.
+- `robust` handles `+ − × ÷`, whole powers, square roots, `exp`, `log`, `sin`, `cos` and `π`.
+  Tables, `tan` (write `sin / cos`) and inverse trigonometric functions are not supported yet. The
+  range of `sin` and `cos` is tight only on narrow angle ranges, so wide angle ranges need more
+  pieces.
+- `buckling` uses the energy criterion for loads that keep their direction. Its second-order
+  check is linear: it takes imperfections as equivalent loads, and ignores yielding, cracking,
+  large rotations and what happens after buckling.
+- `plastic-collapse` assumes ductile members and ignores buckling. Brittle members need a
+  different model, which Englib does not have yet.
+- `root` with `"unique": true` proves the root is the only one *in the range*. It can refuse a
+  root that is in fact unique, when the range of the slope is too wide: narrow the range.

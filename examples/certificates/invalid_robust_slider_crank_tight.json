@@ -1,0 +1,89 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "add",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "const": {
+       "num": 9,
+       "den": 200
+      }
+     },
+     {
+      "op": "cos",
+      "args": [
+       {
+        "input": 0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "op": "sqrt",
+    "args": [
+     {
+      "op": "sub",
+      "args": [
+       {
+        "const": {
+         "num": 9,
+         "den": 400
+        }
+       },
+       {
+        "op": "mul",
+        "args": [
+         {
+          "const": {
+           "num": 81,
+           "den": 40000
+          }
+         },
+         {
+          "op": "pow",
+          "args": [
+           {
+            "op": "sin",
+            "args": [
+             {
+              "input": 0
+             }
+            ]
+           }
+          ],
+          "n": 2
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "crank angle rad",
+   "lo": {
+    "num": 0,
+    "den": 1
+   },
+   "hi": {
+    "num": 3927,
+    "den": 1250
+   }
+  }
+ ],
+ "low": {
+  "num": 11,
+  "den": 100
+ },
+ "high": {
+  "num": 1,
+  "den": 5
+ }
+}

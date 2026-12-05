@@ -1,0 +1,101 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "mul",
+  "args": [
+   {
+    "op": "sin",
+    "args": [
+     {
+      "input": 1
+     }
+    ]
+   },
+   {
+    "op": "add",
+    "args": [
+     {
+      "input": 0
+     },
+     {
+      "op": "div",
+      "args": [
+       {
+        "op": "mul",
+        "args": [
+         {
+          "const": {
+           "num": 3,
+           "den": 1
+          }
+         },
+         {
+          "op": "pow",
+          "args": [
+           {
+            "op": "div",
+            "args": [
+             {
+              "op": "sin",
+              "args": [
+               {
+                "input": 1
+               }
+              ]
+             },
+             {
+              "op": "cos",
+              "args": [
+               {
+                "input": 1
+               }
+              ]
+             }
+            ]
+           }
+          ],
+          "n": 2
+         }
+        ]
+       },
+       {
+        "const": {
+         "num": 2,
+         "den": 1
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "GM m",
+   "lo": {
+    "num": 4,
+    "den": 5
+   },
+   "hi": {
+    "num": 1,
+    "den": 1
+   }
+  },
+  {
+   "name": "heel rad",
+   "lo": {
+    "num": 1,
+    "den": 10
+   },
+   "hi": {
+    "num": 1,
+    "den": 2
+   }
+  }
+ ],
+ "low": {
+  "num": 2,
+  "den": 25
+ }
+}

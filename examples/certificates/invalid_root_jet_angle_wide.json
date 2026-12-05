@@ -1,0 +1,72 @@
+{
+ "kind": "root",
+ "formula": {
+  "op": "sub",
+  "args": [
+   {
+    "op": "div",
+    "args": [
+     {
+      "op": "mul",
+      "args": [
+       {
+        "op": "mul",
+        "args": [
+         {
+          "const": {
+           "num": 800,
+           "den": 1
+          }
+         },
+         {
+          "op": "sin",
+          "args": [
+           {
+            "input": 0
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "op": "cos",
+        "args": [
+         {
+          "input": 0
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "const": {
+       "num": 196133,
+       "den": 20000
+      }
+     }
+    ]
+   },
+   {
+    "const": {
+     "num": 30,
+     "den": 1
+    }
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "angle rad",
+   "lo": {
+    "num": 1,
+    "den": 5
+   },
+   "hi": {
+    "num": 1,
+    "den": 1
+   }
+  }
+ ],
+ "unknown": 0,
+ "unique": true
+}

@@ -32,6 +32,15 @@ All notable changes to Englib are documented here. The format follows
   factor, rate of return, balance temperature) lies in a proved range.
 - `Core.Stability` (energy criterion; positive definiteness by an exact `LDLᵀ` factorisation) and
   the certificate kind `buckling`, which brackets the critical load factor.
+- `robust` and `root` formulas can use `sin`, `cos` and `π`. `Core.TrigBounds` gives exact
+  fractions within about `10⁻¹⁹` of `sin`, `cos` and `π`, with proofs.
+- `Core.Derivative`: the derivative of a formula, by the usual rules, with a proof that it is the
+  derivative. A `root` certificate with `"unique": true` uses it to prove that the root is the
+  only one in its range.
+- `buckling` has an optional second-order check: the sway under a side load or an initial
+  crookedness at a load level, which is the only solution since the structure is stable there.
+- `robust` now cuts the input whose cut narrows the result most, not the widest one.
+- Ten new examples (angles, unique roots, sway).
 
 ## [0.6.0] - 2026-12-04
 

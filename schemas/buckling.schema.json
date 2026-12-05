@@ -47,6 +47,26 @@
     },
     "required": {
       "$ref": "#/$defs/rat"
+    },
+    "level": {
+      "$ref": "#/$defs/rat"
+    },
+    "load": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "displacement": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "limit": {
+      "$ref": "#/$defs/rat"
     }
   },
   "$defs": {

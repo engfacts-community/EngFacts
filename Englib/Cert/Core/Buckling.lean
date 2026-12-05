@@ -14,13 +14,21 @@ A `buckling` certificate claims that a structure is stable for every load factor
 load softens the structure by `μ KG` at the load factor `μ`).
 
 ```json
-{ "kind": "buckling", "K": [[]], "KG": [[]], "factor": {}, "trial": [], "required": {} }
+{ "kind": "buckling", "K": [[]], "KG": [[]], "factor": {}, "trial": [], "required": {},
+  "level": {}, "load": [], "displacement": [], "limit": {} }
 ```
 
 The checker factorises `K` and `K − factor · KG` as `L D Lᵀ` with exact fractions and checks that
 every `D` is positive. An optional `trial` shape gives an upper bound: the structure is not stable
 at its Rayleigh quotient `xᵀ K x / xᵀ KG x` or above. An optional `required` factor must be at most
 `factor`.
+
+The optional second-order check (`level`, `load`, `displacement`, `limit`) is a linear P-Δ
+analysis: at the load factor `level` (at most `factor`), an extra load `f` (a side load, or the
+equivalent forces of an initial out-of-straightness) gives the displacement `u` with
+`(K − level · KG) u = f`. The checker checks this equation exactly and `|uᵢ| ≤ limit`. Since the
+structure is stable at `level`, `u` is the only solution. It does not model yielding, cracking or
+large rotations.
 
 ## Main definitions
 
@@ -32,6 +40,8 @@ at its Rayleigh quotient `xᵀ K x / xᵀ KG x` or above. An optional `required`
 * `Cert.VerifiedBuckling.unstable`: **not stable at the Rayleigh quotient of the trial shape or
   above**.
 * `Cert.VerifiedBuckling.required_stable`: stable at the required factor.
+* `Cert.VerifiedBuckling.second_order`: **every solution of the second-order equation is the
+  certified displacement, so every displacement is within the limit**.
 
 ## Tags
 
@@ -56,6 +66,14 @@ structure BucklingLit where
   trial : Option (Array RatLit) := none
   /-- Required load factor (optional). -/
   required : Option RatLit := none
+  /-- Load factor of the second-order check (optional). -/
+  level : Option RatLit := none
+  /-- Extra load of the second-order check. -/
+  load : Option (Array RatLit) := none
+  /-- Displacement claimed by the second-order check. -/
+  displacement : Option (Array RatLit) := none
+  /-- Largest displacement allowed (absolute value). -/
+  limit : Option RatLit := none
   deriving FromJson, ToJson, Repr
 
 /-- `LDLᵀ` factorisation without pivoting, with exact fractions (untrusted: its result is checked
@@ -103,6 +121,19 @@ structure VerifiedBuckling where
   /-- **Proof** of the check. -/
   ok : Stability.LDLCert K L0 D0 ∧ Stability.LDLCert (K - factor • B) L1 D1 ∧ 0 ≤ factor ∧
     (hasTrial = true → 0 < quadForm B x) ∧ 0 ≤ required ∧ required ≤ factor
+  /-- A second-order check was given. -/
+  hasSecond : Bool
+  /-- Load factor of the second-order check. -/
+  level : ℚ
+  /-- Extra load. -/
+  f : Fin n → ℚ
+  /-- Certified displacement. -/
+  u : Fin n → ℚ
+  /-- Largest displacement allowed. -/
+  limit : ℚ
+  /-- **Proof** of the second-order check. -/
+  ok2 : hasSecond = true → 0 ≤ level ∧ level ≤ factor ∧ (K - level • B) *ᵥ u = f ∧
+    ∀ i, |u i| ≤ limit
 
 /-- **Stable at every load factor from `0` to `factor`.** -/
 theorem VerifiedBuckling.stable (V : VerifiedBuckling) {μ : ℚ} (h0 : 0 ≤ μ) (h1 : μ ≤ V.factor) :
@@ -118,6 +149,14 @@ theorem VerifiedBuckling.required_stable (V : VerifiedBuckling) :
 theorem VerifiedBuckling.unstable (V : VerifiedBuckling) (h : V.hasTrial = true) {μ : ℚ}
     (hμ : quadForm V.K V.x / quadForm V.B V.x ≤ μ) : ¬ Stability.StableAt V.K V.B μ :=
   Stability.not_stable_of_rayleigh (V.ok.2.2.2.1 h) hμ
+
+/-- **Every solution of the second-order equation `(K − level · KG) v = f` is the certified
+displacement, so it is within the limit.** -/
+theorem VerifiedBuckling.second_order (V : VerifiedBuckling) (h : V.hasSecond = true)
+    {v : Fin V.n → ℚ} (hv : (V.K - V.level • V.B) *ᵥ v = V.f) : v = V.u ∧ ∀ i, |v i| ≤ V.limit := by
+  obtain ⟨h0, h1, he, hl⟩ := V.ok2 h
+  have e : v = V.u := (V.stable h0 h1).eq_of_mulVec_eq (hv.trans he.symm)
+  exact ⟨e, fun i => e ▸ hl i⟩
 
 /-- Validate a raw `buckling` certificate. -/
 def verifyBuckling (c : BucklingLit) : Except String VerifiedBuckling := do
@@ -153,9 +192,36 @@ def verifyBuckling (c : BucklingLit) : Except String VerifiedBuckling := do
       checkVector "required" #[r] 1
       pure r.toRat
     | none => pure 0
+  let (hasSecond, level, f, u, lim) ← match c.level, c.load, c.displacement, c.limit with
+    | none, none, none, none => pure (false, (0 : ℚ), (fun _ : Fin n => (0 : ℚ)),
+        (fun _ : Fin n => (0 : ℚ)), (0 : ℚ))
+    | some lv, some fl, some dl, some li => do
+      checkVector "level" #[lv, li] 2
+      checkVector "load" fl n
+      checkVector "displacement" dl n
+      pure (true, lv.toRat, (fun i : Fin n => vecEntry fl i), (fun i : Fin n => vecEntry dl i),
+        li.toRat)
+    | _, _, _, _ => throw "level, load, displacement and limit go together: give all four or none"
   if h : Stability.LDLCert K L0 D0 ∧ Stability.LDLCert (K - lam • B) L1 D1 ∧ 0 ≤ lam ∧
       (hasTrial = true → 0 < quadForm B x) ∧ 0 ≤ required ∧ required ≤ lam then
-    pure ⟨n, K, B, lam, L0, D0, L1, D1, x, hasTrial, required, h⟩
+    if h2 : hasSecond = true → 0 ≤ level ∧ level ≤ lam ∧ (K - level • B) *ᵥ u = f ∧
+        ∀ i, |u i| ≤ lim then
+      pure ⟨n, K, B, lam, L0, D0, L1, D1, x, hasTrial, required, h, hasSecond, level, f, u, lim,
+        h2⟩
+    else
+      unless decide (0 ≤ level ∧ level ≤ lam) do
+        throw s!"level {showDec level 4} must lie between 0 and the certified factor {
+          showDec lam 4}"
+      let r := (K - level • B) *ᵥ u - f
+      for i in List.finRange n do
+        unless r i = 0 do
+          throw s!"displacement: row {i.val + 1} of (K − level KG) u − load is {
+            showDec (r i) 6}, not 0"
+      for i in List.finRange n do
+        unless decide (|u i| ≤ lim) do
+          throw s!"displacement {i.val + 1} is {showDec (u i) 6}, above the limit {
+            showDec lim 6} in size"
+      throw "second-order check failed"
   else
     unless decide (0 ≤ lam) do throw "factor: must not be negative"
     if hasTrial ∧ ¬ decide (0 < quadForm B x) then

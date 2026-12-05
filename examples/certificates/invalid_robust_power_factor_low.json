@@ -1,0 +1,66 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "mul",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "input": 0
+     },
+     {
+      "input": 1
+     }
+    ]
+   },
+   {
+    "op": "cos",
+    "args": [
+     {
+      "input": 2
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "voltage V",
+   "lo": {
+    "num": 225,
+    "den": 1
+   },
+   "hi": {
+    "num": 235,
+    "den": 1
+   }
+  },
+  {
+   "name": "current A",
+   "lo": {
+    "num": 19,
+    "den": 2
+   },
+   "hi": {
+    "num": 21,
+    "den": 2
+   }
+  },
+  {
+   "name": "phase angle rad",
+   "lo": {
+    "num": 1,
+    "den": 4
+   },
+   "hi": {
+    "num": 9,
+    "den": 20
+   }
+  }
+ ],
+ "low": {
+  "num": 2000,
+  "den": 1
+ }
+}

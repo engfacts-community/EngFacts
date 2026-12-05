@@ -235,6 +235,7 @@ import Englib.Core.Bounds
 import Englib.Core.Calculus
 import Englib.Core.Compliance
 import Englib.Core.Country
+import Englib.Core.Derivative
 import Englib.Core.Dynamics.Lyapunov.Continuous
 import Englib.Core.Dynamics.Lyapunov.Discrete
 import Englib.Core.Dynamics.Lyapunov.Disturbance
@@ -261,6 +262,7 @@ import Englib.Core.Saturation
 import Englib.Core.Stability
 import Englib.Core.SteamBalance
 import Englib.Core.SteamEntropy
+import Englib.Core.TrigBounds
 import Englib.Core.Uncertainty
 import Englib.Core.Units
 import Englib.Core.Validity

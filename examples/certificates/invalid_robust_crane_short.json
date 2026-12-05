@@ -1,0 +1,70 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "mul",
+  "args": [
+   {
+    "input": 0
+   },
+   {
+    "op": "cos",
+    "args": [
+     {
+      "op": "mul",
+      "args": [
+       {
+        "input": 1
+       },
+       {
+        "op": "div",
+        "args": [
+         {
+          "op": "pi"
+         },
+         {
+          "const": {
+           "num": 180,
+           "den": 1
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "boom length m",
+   "lo": {
+    "num": 20,
+    "den": 1
+   },
+   "hi": {
+    "num": 401,
+    "den": 20
+   }
+  },
+  {
+   "name": "boom angle deg",
+   "lo": {
+    "num": 55,
+    "den": 1
+   },
+   "hi": {
+    "num": 65,
+    "den": 1
+   }
+  }
+ ],
+ "low": {
+  "num": 8,
+  "den": 1
+ },
+ "high": {
+  "num": 11,
+  "den": 1
+ }
+}

@@ -1,0 +1,121 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "add",
+  "args": [
+   {
+    "op": "div",
+    "args": [
+     {
+      "op": "mul",
+      "args": [
+       {
+        "input": 0
+       },
+       {
+        "op": "sin",
+        "args": [
+         {
+          "op": "mul",
+          "args": [
+           {
+            "input": 1
+           },
+           {
+            "op": "div",
+            "args": [
+             {
+              "op": "pi"
+             },
+             {
+              "const": {
+               "num": 180,
+               "den": 1
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "op": "cos",
+      "args": [
+       {
+        "op": "mul",
+        "args": [
+         {
+          "input": 1
+         },
+         {
+          "op": "div",
+          "args": [
+           {
+            "op": "pi"
+           },
+           {
+            "const": {
+             "num": 180,
+             "den": 1
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "input": 2
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "distance m",
+   "lo": {
+    "num": 2499,
+    "den": 50
+   },
+   "hi": {
+    "num": 2501,
+    "den": 50
+   }
+  },
+  {
+   "name": "angle deg",
+   "lo": {
+    "num": 2999,
+    "den": 100
+   },
+   "hi": {
+    "num": 3001,
+    "den": 100
+   }
+  },
+  {
+   "name": "instrument height m",
+   "lo": {
+    "num": 3,
+    "den": 2
+   },
+   "hi": {
+    "num": 38,
+    "den": 25
+   }
+  }
+ ],
+ "low": {
+  "num": 607,
+  "den": 20
+ },
+ "high": {
+  "num": 152,
+  "den": 5
+ }
+}

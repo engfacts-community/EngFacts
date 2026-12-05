@@ -4,39 +4,151 @@
   "op": "div",
   "args": [
    {
-    "input": 0
+    "op": "mul",
+    "args": [
+     {
+      "op": "sin",
+      "args": [
+       {
+        "op": "mul",
+        "args": [
+         {
+          "input": 0
+         },
+         {
+          "op": "div",
+          "args": [
+           {
+            "op": "pi"
+           },
+           {
+            "const": {
+             "num": 180,
+             "den": 1
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "op": "cos",
+      "args": [
+       {
+        "op": "mul",
+        "args": [
+         {
+          "input": 1
+         },
+         {
+          "op": "div",
+          "args": [
+           {
+            "op": "pi"
+           },
+           {
+            "const": {
+             "num": 180,
+             "den": 1
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
    },
    {
-    "input": 1
+    "op": "mul",
+    "args": [
+     {
+      "op": "cos",
+      "args": [
+       {
+        "op": "mul",
+        "args": [
+         {
+          "input": 0
+         },
+         {
+          "op": "div",
+          "args": [
+           {
+            "op": "pi"
+           },
+           {
+            "const": {
+             "num": 180,
+             "den": 1
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "op": "sin",
+      "args": [
+       {
+        "op": "mul",
+        "args": [
+         {
+          "input": 1
+         },
+         {
+          "op": "div",
+          "args": [
+           {
+            "op": "pi"
+           },
+           {
+            "const": {
+             "num": 180,
+             "den": 1
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
    }
   ]
  },
  "inputs": [
   {
-   "name": "tan friction",
+   "name": "friction angle deg",
    "lo": {
-    "num": 7,
-    "den": 10
+    "num": 32,
+    "den": 1
    },
    "hi": {
-    "num": 3,
-    "den": 4
+    "num": 36,
+    "den": 1
    }
   },
   {
-   "name": "tan slope",
+   "name": "slope angle deg",
    "lo": {
-    "num": 9,
-    "den": 20
+    "num": 20,
+    "den": 1
    },
    "hi": {
-    "num": 3,
-    "den": 5
+    "num": 24,
+    "den": 1
    }
   }
  ],
  "low": {
-  "num": 13,
-  "den": 10
+  "num": 3,
+  "den": 2
  }
 }

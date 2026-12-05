@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
 import Englib.Core.ExpBounds
+import Englib.Core.TrigBounds
 import Englib.Core.Interval
 import Mathlib.Algebra.Order.Field.Rat
 import Mathlib.Analysis.Real.Sqrt
@@ -12,8 +13,9 @@ import Mathlib.Data.Rat.Floor
 /-!
 # Formulas with uncertain inputs
 
-A small language of formulas: inputs, fractions, `+`, `−`, `×`, `÷`, whole powers, square roots,
-`exp` and `log`. Each formula has an exact real value (`Formula.eval`). It also has a range
+A small language of formulas: inputs, fractions, `π`, `+`, `−`, `×`, `÷`, whole powers, square
+roots, `exp`, `log`, `sin` and `cos` (angles in radians).
+Each formula has an exact real value (`Formula.eval`). It also has a range
 (`Formula.enclose`), computed from a range for each input. The value lies in that range for
 every choice of real inputs in their ranges.
 
@@ -29,7 +31,8 @@ and high value, a load between its bounds, a dimension within its tolerance).
   root has a negative argument, a logarithm a non-positive one, or an input is missing.
 * `Formula.toR I`: the same interval seen in `ℝ`.
 * `Formula.checkSplit f low high d box`: checks the limits on the whole box, and if that fails,
-  cuts the widest range in two and checks both halves, up to `d` times deep.
+  cuts in two the range whose cut narrows the result most, and checks both halves, up to `d`
+  times deep.
 
 ## Main statements
 
@@ -44,7 +47,9 @@ and high value, a load between its bounds, a dimension within its tolerance).
 The ends are fractions, so the enclosure is computed exactly. For a square root, the ends are
 fractions within `10⁻⁹` of the true roots, checked by squaring them. The enclosure can be wider
 than the true range when an input appears several times (the dependency problem). A check that
-fails can then be split into smaller ranges, each with its own certificate.
+fails can then be split into smaller ranges, each with its own certificate. For `sin` and `cos`,
+the value at the centre of the range is computed to about `10⁻¹⁹` (`Englib.Core.TrigBounds`) and
+the half width of the range is added: the range is tight for narrow angles only.
 
 ## Tags
 
@@ -77,6 +82,12 @@ inductive Formula where
   | exp (a : Formula)
   /-- Natural logarithm. -/
   | log (a : Formula)
+  /-- The number `π`. -/
+  | pi
+  /-- Sine (radians). -/
+  | sin (a : Formula)
+  /-- Cosine (radians). -/
+  | cos (a : Formula)
   deriving Repr, Inhabited
 
 namespace Formula
@@ -94,6 +105,9 @@ noncomputable def eval (x : ℕ → ℝ) : Formula → ℝ
   | sqrt a => Real.sqrt (eval x a)
   | exp a => Real.exp (eval x a)
   | log a => Real.log (eval x a)
+  | pi => Real.pi
+  | sin a => Real.sin (eval x a)
+  | cos a => Real.cos (eval x a)
 
 /-- A rational interval seen in `ℝ`. -/
 def toR (I : Interval ℚ) : Interval ℝ := ⟨I.lo, I.hi⟩
@@ -137,6 +151,17 @@ def logI (I : Interval ℚ) : Option (Interval ℚ) :=
     some ⟨logGuess I.lo (-1e-9), logGuess I.hi 1e-9 + 1 / 10 ^ 12⟩
   else none
 
+/-- Centre of an interval, rounded down to 20 decimals (to keep the fractions small). -/
+def center (I : Interval ℚ) : ℚ := ⌊(I.lo + I.hi) / 2 * 10 ^ 20⌋ / 10 ^ 20
+
+/-- The interval `value ± (error + e)`, cut to `[−1, 1]` (`p` is the value and its error). -/
+def trigAt (p : ℚ × ℚ) (e : ℚ) : Interval ℚ := ⟨max (-1) (p.1 - (p.2 + e)), min 1 (p.1 + (p.2 + e))⟩
+
+/-- Interval of `sin` or `cos`: the value at the centre, its error, plus the distance to the
+ends (both functions change by at most the change of the angle), cut to `[−1, 1]`. -/
+def trigI (approx : ℚ → ℚ × ℚ) (I : Interval ℚ) : Interval ℚ :=
+  trigAt (approx (center I)) (max (I.hi - center I) (center I - I.lo))
+
 /-- Interval enclosure of a formula, from one interval per input. -/
 def enclose (box : Array (Interval ℚ)) : Formula → Option (Interval ℚ)
   | var i => box[i]?
@@ -176,6 +201,15 @@ def enclose (box : Array (Interval ℚ)) : Formula → Option (Interval ℚ)
   | log a =>
     match enclose box a with
     | some I => logI I
+    | none => none
+  | pi => some ⟨TrigBounds.piLo, TrigBounds.piHi⟩
+  | sin a =>
+    match enclose box a with
+    | some I => some (trigI TrigBounds.sinApprox I)
+    | none => none
+  | cos a =>
+    match enclose box a with
+    | some I => some (trigI TrigBounds.cosApprox I)
     | none => none
 
 /-- The inputs `x` lie in the box. -/
@@ -266,6 +300,38 @@ lemma mem_logI {y : ℝ} {I K : Interval ℚ} (hy : Interval.Mem y (toR I))
   · exact (ExpBounds.le_log h0 hl).trans (Real.log_le_log hpos hlo)
   · exact (Real.log_le_log (hpos.trans_le hlo) hy.2).trans (ExpBounds.log_le hhi0 hh)
 
+/-- Sines and cosines stay in their interval: `g` is `sin` or `cos`, which change by at most the
+change of the angle and stay in `[−1, 1]`. -/
+lemma mem_trigI {g : ℝ → ℝ} (hL : ∀ a b, |g a - g b| ≤ |a - b|) (h1 : ∀ a, |g a| ≤ 1)
+    {approx : ℚ → ℚ × ℚ} (hA : ∀ c : ℚ, |g c - (approx c).1| ≤ (approx c).2)
+    {y : ℝ} {I : Interval ℚ} (hy : Interval.Mem y (toR I)) :
+    Interval.Mem (g y) (toR (trigI approx I)) := by
+  set c := center I
+  have hlo : ((I.lo : ℚ) : ℝ) ≤ y := hy.1
+  have hhi : y ≤ ((I.hi : ℚ) : ℝ) := hy.2
+  have hr : |y - c| ≤ ((max (I.hi - c) (c - I.lo) : ℚ) : ℝ) := by
+    push_cast
+    rw [abs_le]
+    constructor
+    · have := le_max_right ((I.hi : ℝ) - c) ((c : ℝ) - I.lo)
+      linarith
+    · have := le_max_left ((I.hi : ℝ) - c) ((c : ℝ) - I.lo)
+      linarith
+  have hd : |g y - (approx c).1| ≤ (((approx c).2 + max (I.hi - c) (c - I.lo) : ℚ) : ℝ) := by
+    calc |g y - (approx c).1| ≤ |g y - g c| + |g c - (approx c).1| := abs_sub_le _ _ _
+      _ ≤ |y - c| + (approx c).2 := add_le_add (hL _ _) (hA c)
+      _ ≤ _ := by push_cast at hr ⊢; linarith
+  have hg := abs_le.1 (h1 y)
+  have hd' := abs_le.1 hd
+  constructor
+  · change (((max (-1) ((approx c).1 - ((approx c).2 + max (I.hi - c) (c - I.lo)))) : ℚ) : ℝ)
+      ≤ g y
+    push_cast at hd' ⊢
+    exact max_le (by linarith) (by linarith)
+  · change g y ≤ (((min 1 ((approx c).1 + ((approx c).2 + max (I.hi - c) (c - I.lo)))) : ℚ) : ℝ)
+    push_cast at hd' ⊢
+    exact le_min (by linarith) (by linarith)
+
 /-- **Every value lies in the enclosure.** -/
 theorem mem_enclose {box : Array (Interval ℚ)} {x : ℕ → ℝ} (hx : InBox box x) :
     ∀ (f : Formula) {I : Interval ℚ}, enclose box f = some I → Interval.Mem (eval x f) (toR I)
@@ -328,6 +394,22 @@ theorem mem_enclose {box : Array (Interval ℚ)} {x : ℕ → ℝ} (hx : InBox b
     simp only [enclose] at h
     cases ha : enclose box a <;> rw [ha] at h <;> simp only [reduceCtorEq] at h
     exact mem_logI (mem_enclose hx a ha) h
+  | pi, I, h => by
+    simp only [enclose, Option.some.injEq] at h
+    subst h
+    exact ⟨TrigBounds.piLo_lt.le, TrigBounds.lt_piHi.le⟩
+  | sin a, I, h => by
+    simp only [enclose] at h
+    cases ha : enclose box a <;> rw [ha] at h <;> simp only [reduceCtorEq, Option.some.injEq] at h
+    subst h
+    exact mem_trigI Real.abs_sin_sub_sin_le Real.abs_sin_le_one TrigBounds.abs_sin_sub_le
+      (mem_enclose hx a ha)
+  | cos a, I, h => by
+    simp only [enclose] at h
+    cases ha : enclose box a <;> rw [ha] at h <;> simp only [reduceCtorEq, Option.some.injEq] at h
+    subst h
+    exact mem_trigI Real.abs_cos_sub_cos_le Real.abs_cos_le_one TrigBounds.abs_cos_sub_le
+      (mem_enclose hx a ha)
 
 /-- **The upper end of the enclosure bounds every value.** -/
 theorem le_of_enclose {box : Array (Interval ℚ)} {x : ℕ → ℝ} (hx : InBox box x) {f : Formula}
@@ -366,15 +448,43 @@ def widest (box : Array (Interval ℚ)) : ℕ :=
     let w := (box.getD i ⟨0, 0⟩).hi - (box.getD i ⟨0, 0⟩).lo
     if best.2 < w then (i, w) else best) (0, -1)).1
 
-/-- Check the limits on the box; if that fails, split the widest range and check both halves,
+/-- Width of the range of `f` on a box (`none` when there is no range). -/
+def widthOn (f : Formula) (box : Array (Interval ℚ)) : Option ℚ :=
+  (enclose box f).map fun I => I.hi - I.lo
+
+/-- Score of cutting input `i` in two: the larger width of the formula range on the two halves
+(`none` when the input range is a single value or a half has no range). -/
+def splitScore (f : Formula) (box : Array (Interval ℚ)) (i : ℕ) : Option ℚ :=
+  match box[i]? with
+  | some I =>
+    if I.lo < I.hi then
+      match widthOn f (box.set! i (halves I).1), widthOn f (box.set! i (halves I).2) with
+      | some a, some b => some (max a b)
+      | _, _ => none
+    else none
+  | none => none
+
+/-- The input to cut: the one whose cut narrows the formula range most (the widest range when no
+cut gives a range). Any choice is sound; this one keeps the number of pieces small. -/
+def splitIndex (f : Formula) (box : Array (Interval ℚ)) : ℕ :=
+  let best := (List.range box.size).foldl (fun (best : Option (ℕ × ℚ)) i =>
+    match splitScore f box i, best with
+    | some s, some (_, b) => if s < b then some (i, s) else best
+    | some s, none => some (i, s)
+    | none, _ => best) none
+  match best with
+  | some (i, _) => i
+  | none => widest box
+
+/-- Check the limits on the box; if that fails, split the best range and check both halves,
 up to `d` levels deep (at most `2ᵈ` pieces). -/
 def checkSplit (f : Formula) (low high : Option ℚ) : ℕ → Array (Interval ℚ) → Bool
   | 0, box => encloseOk f low high box
   | d + 1, box =>
     encloseOk f low high box ||
-      (if h : widest box < box.size then
-        checkSplit f low high d (box.set (widest box) (halves box[widest box]).1 h) &&
-          checkSplit f low high d (box.set (widest box) (halves box[widest box]).2 h)
+      (if h : splitIndex f box < box.size then
+        checkSplit f low high d (box.set (splitIndex f box) (halves box[splitIndex f box]).1 h) &&
+          checkSplit f low high d (box.set (splitIndex f box) (halves box[splitIndex f box]).2 h)
       else false)
 
 /-- A box check that passes bounds every value in the box. -/
