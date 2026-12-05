@@ -83,6 +83,54 @@ def tableSlope (pts : List (ℚ × ℚ)) (A : Interval ℚ) : Option (Interval �
     some ⟨slopeMin pts, slopeMax pts⟩
   else none
 
+/-- The range of slopes along `x` of every row of a two-input table on `A` (`none` if a row has
+none). -/
+def xSlopeOf : Table2.Rows → Interval ℚ → Option (Interval ℚ)
+  | [], _ => none
+  | [p], A => tableSlope p.2 A
+  | p :: q :: rest, A =>
+    match tableSlope p.2 A, xSlopeOf (q :: rest) A with
+    | some D, some E => some ⟨min D.lo E.lo, max D.hi E.hi⟩
+    | _, _ => none
+
+/-- A guess for the lowest slope along `y` between two neighbouring rows, for `x` in `A`. -/
+def yGuessLo (A : Interval ℚ) : Table2.Rows → ℚ
+  | [p, q] => (Table.rangeLo q.2 A.lo A.hi - Table.rangeHi p.2 A.lo A.hi) / (q.1 - p.1)
+  | p :: q :: r :: rest =>
+    min ((Table.rangeLo q.2 A.lo A.hi - Table.rangeHi p.2 A.lo A.hi) / (q.1 - p.1))
+      (yGuessLo A (q :: r :: rest))
+  | _ => 0
+
+/-- A guess for the highest slope along `y` between two neighbouring rows, for `x` in `A`. -/
+def yGuessHi (A : Interval ℚ) : Table2.Rows → ℚ
+  | [p, q] => (Table.rangeHi q.2 A.lo A.hi - Table.rangeLo p.2 A.lo A.hi) / (q.1 - p.1)
+  | p :: q :: r :: rest =>
+    max ((Table.rangeHi q.2 A.lo A.hi - Table.rangeLo p.2 A.lo A.hi) / (q.1 - p.1))
+      (yGuessHi A (q :: r :: rest))
+  | _ => 0
+
+/-- Between any two neighbouring rows, for `x` in `A`, the value rises by between `m` and `M`
+per unit of `y` (checked from the ranges of the rows). -/
+def YSlopesIn (m M : ℚ) (A : Interval ℚ) (rows : Table2.Rows) : Prop :=
+  rows.IsChain fun p q =>
+    m * (q.1 - p.1) ≤ Table.rangeLo q.2 A.lo A.hi - Table.rangeHi p.2 A.lo A.hi ∧
+      Table.rangeHi q.2 A.lo A.hi - Table.rangeLo p.2 A.lo A.hi ≤ M * (q.1 - p.1)
+
+instance (m M : ℚ) (A : Interval ℚ) (rows : Table2.Rows) : Decidable (YSlopesIn m M A rows) := by
+  unfold YSlopesIn; infer_instance
+
+/-- Slope range of a two-input table read at `(a, b)`, with `a` in `A` (slope `Sa`) and `b` in
+`B` (slope `Sb`): `Rx · Sa + Ry · Sb`, with `Rx` the slopes along `x` of the rows and `Ry` the
+slopes along `y` between rows. -/
+def table2Slope (rows : Table2.Rows) (A B Sa Sb : Interval ℚ) : Option (Interval ℚ) :=
+  if Table2.Sorted rows ∧ Table2.covers rows A.lo A.hi B.lo B.hi = true ∧
+      yGuessLo A rows ≤ yGuessHi A rows ∧ YSlopesIn (yGuessLo A rows) (yGuessHi A rows) A rows then
+    match xSlopeOf rows A with
+    | some R => some (Interval.add (Interval.mul R Sa)
+        (Interval.mul ⟨yGuessLo A rows, yGuessHi A rows⟩ Sb))
+    | none => none
+  else none
+
 /-- A range of slopes of a formula in input `k` on the box. -/
 def slope (box : Array (Interval ℚ)) (k : ℕ) : Formula → Option (Interval ℚ)
   | var i => some (Interval.const (if i = k then 1 else 0))
@@ -151,7 +199,10 @@ def slope (box : Array (Interval ℚ)) (k : ℕ) : Formula → Option (Interval 
       | some D => some (Interval.mul D Sa)
       | none => none
     | _, _ => none
-  | table2 _ _ _ => none
+  | table2 a b rows =>
+    match slope box k a, enclose box a, slope box k b, enclose box b with
+    | some Sa, some A, some Sb, some B => table2Slope rows A B Sa Sb
+    | _, _, _, _ => none
   | atan a =>
     match slope box k a, enclose box a with
     | some Sa, some A =>
@@ -291,6 +342,148 @@ lemma chain {φ : ℝ → ℝ} {D Sa : Interval ℚ} {as at' s t : ℝ}
 
 lemma mem_one : Interval.Mem (1 : ℝ) (toR (Interval.const 1)) := by
   rw [toR_const]; simpa using Interval.mem_const (1 : ℝ)
+
+/-- Every row's slope range lies within `xSlopeOf`, which has a low end at most its high end. -/
+lemma xSlopeOf_spec {A R : Interval ℚ} : ∀ {rows : Table2.Rows}, xSlopeOf rows A = some R →
+    rows ≠ [] ∧ R.lo ≤ R.hi ∧
+      ∀ r ∈ rows, ∃ D, tableSlope r.2 A = some D ∧ R.lo ≤ D.lo ∧ D.hi ≤ R.hi
+  | [], h => by simp [xSlopeOf] at h
+  | [p], h => by
+    simp only [xSlopeOf] at h
+    have hD := h
+    unfold tableSlope at hD
+    split_ifs at hD with hc
+    cases hD
+    refine ⟨List.cons_ne_nil _ _, hc.2.2.1, fun r hr => ?_⟩
+    simp only [List.mem_singleton] at hr
+    subst hr
+    exact ⟨_, h, le_rfl, le_rfl⟩
+  | p :: q :: rest, h => by
+    simp only [xSlopeOf] at h
+    cases h1 : tableSlope p.2 A <;> cases h2 : xSlopeOf (q :: rest) A <;> rw [h1, h2] at h <;>
+      simp only [reduceCtorEq, Option.some.injEq] at h
+    rename_i D E
+    subst h
+    obtain ⟨-, hE, hrest⟩ := xSlopeOf_spec h2
+    refine ⟨List.cons_ne_nil _ _, (min_le_right _ _).trans (hE.trans (le_max_right _ _)),
+      fun r hr => ?_⟩
+    rcases List.mem_cons.1 hr with rfl | hr
+    · exact ⟨D, h1, min_le_left _ _, le_max_left _ _⟩
+    · obtain ⟨D', h3, h4, h5⟩ := hrest r hr
+      exact ⟨D', h3, (min_le_right _ _).trans h4, h5.trans (le_max_right _ _)⟩
+
+/-- A change `d` bounded by `lo (v − u)` and `hi (v − u)` is `ρ (v − u)` with `ρ` in `[lo, hi]`. -/
+lemma of_chord {lo hi d u v : ℝ} (hlh : lo ≤ hi) (huv : u ≤ v)
+    (hb : lo * (v - u) ≤ d ∧ d ≤ hi * (v - u)) : ∃ ρ, lo ≤ ρ ∧ ρ ≤ hi ∧ d = ρ * (v - u) := by
+  rcases huv.lt_or_eq with h | h
+  · have hp : 0 < v - u := sub_pos.2 h
+    refine ⟨d / (v - u), ?_, ?_, by field_simp⟩
+    · rw [le_div_iff₀ hp]; exact hb.1
+    · rw [div_le_iff₀ hp]; exact hb.2
+  · subst h
+    exact ⟨lo, le_rfl, hlh, by simp at hb ⊢; linarith [hb.1, hb.2]⟩
+
+/-- The checked rational bounds between neighbouring rows hold for the rows read at any `x` in
+`A`. -/
+lemma ySlopes_real {m M : ℚ} {A : Interval ℚ} {x : ℝ} (hx : Interval.Mem x (toR A)) :
+    ∀ {rows : Table2.Rows}, (∀ r ∈ rows, Table.Sorted r.2) → YSlopesIn m M A rows →
+    rows.IsChain (fun p q => (m : ℝ) * ((q.1 : ℝ) - p.1) ≤
+        Table.interp q.2 x - Table.interp p.2 x ∧
+      Table.interp q.2 x - Table.interp p.2 x ≤ (M : ℝ) * ((q.1 : ℝ) - p.1))
+  | [], _, _ => List.IsChain.nil
+  | [_], _, _ => List.isChain_singleton _
+  | p :: q :: rest, hs, h => by
+    have h0 := (List.isChain_cons_cons.1 h).1
+    have rq := Table.mem_range q.2 (hs q (by simp)) hx.1 hx.2
+    have rp := Table.mem_range p.2 (hs p (by simp)) hx.1 hx.2
+    simp only [toR] at rq rp
+    rw [← Table.cast_rangeLo, ← Table.cast_rangeHi] at rq rp
+    have c1 : ((m * (q.1 - p.1) : ℚ) : ℝ) ≤
+        ((Table.rangeLo q.2 A.lo A.hi - Table.rangeHi p.2 A.lo A.hi : ℚ) : ℝ) := by
+      exact_mod_cast h0.1
+    have c2 : ((Table.rangeHi q.2 A.lo A.hi - Table.rangeLo p.2 A.lo A.hi : ℚ) : ℝ) ≤
+        ((M * (q.1 - p.1) : ℚ) : ℝ) := by exact_mod_cast h0.2
+    push_cast at c1 c2
+    refine List.IsChain.cons_cons ⟨by linarith [rq.1, rp.2], by linarith [rq.2, rp.1]⟩ ?_
+    exact ySlopes_real hx (fun r hr => hs r (List.mem_cons_of_mem _ hr))
+      (List.isChain_cons_cons.1 h).2
+
+/-- **A two-input table changes by `σ (t − s)` with `σ` in its slope range**, when its inputs
+change by `σa (t − s)` and `σb (t − s)` with `σa`, `σb` in their slope ranges. -/
+lemma table2_slope_mem {rows : Table2.Rows} {A B Sa Sb S : Interval ℚ}
+    (h : table2Slope rows A B Sa Sb = some S) {as at' bs bt s t : ℝ}
+    (has : Interval.Mem as (toR A)) (hat : Interval.Mem at' (toR A))
+    (hbs : Interval.Mem bs (toR B)) (hbt : Interval.Mem bt (toR B))
+    (ha : ∃ σ, Interval.Mem σ (toR Sa) ∧ at' - as = σ * (t - s))
+    (hb : ∃ σ, Interval.Mem σ (toR Sb) ∧ bt - bs = σ * (t - s)) :
+    ∃ σ, Interval.Mem σ (toR S) ∧
+      Table2.interp rows at' bt - Table2.interp rows as bs = σ * (t - s) := by
+  unfold table2Slope at h
+  split_ifs at h with hc
+  obtain ⟨hsort, hcov, hmM, hY⟩ := hc
+  cases hR : xSlopeOf rows A <;> rw [hR] at h <;> simp only [reduceCtorEq, Option.some.injEq] at h
+  rename_i R
+  subst h
+  obtain ⟨hne, hRlh, hrows⟩ := xSlopeOf_spec hR
+  set m := yGuessLo A rows
+  set M := yGuessHi A rows
+  -- Coverage: the rows span `B`.
+  have hcovY : Table.covers (rows.map fun r => (r.1, (0 : ℚ))) B.lo B.hi = true := by
+    simp only [Table2.covers, Bool.and_eq_true] at hcov; exact hcov.1
+  obtain ⟨hfirst, hlast, -⟩ := covers_spec hcovY
+  have hhead : ∀ y : ℝ, Interval.Mem y (toR B) → ∀ r ∈ rows.head?, ((r.1 : ℚ) : ℝ) ≤ y := by
+    intro y hy r hr
+    have : r.1 ≤ B.lo := hfirst (r.1, 0) (by
+      rw [List.head?_map]; exact Option.mem_map_of_mem _ hr)
+    exact (show ((r.1 : ℚ) : ℝ) ≤ (B.lo : ℝ) by exact_mod_cast this).trans hy.1
+  have htail : ∀ y : ℝ, Interval.Mem y (toR B) → ∀ r ∈ rows.getLast?, y ≤ ((r.1 : ℚ) : ℝ) := by
+    intro y hy r hr
+    have : B.hi ≤ r.1 := hlast (r.1, 0) (by
+      rw [List.getLast?_map]; exact Option.mem_map_of_mem _ hr)
+    exact hy.2.trans (show ((B.hi : ℚ) : ℝ) ≤ (r.1 : ℝ) by exact_mod_cast this)
+  -- Along `x`, at `y = bt`.
+  have hX : ∃ ρ, Interval.Mem ρ (toR R) ∧
+      Table2.interp rows at' bt - Table2.interp rows as bt = ρ * (at' - as) := by
+    by_cases he : at' = as
+    · refine ⟨R.lo, ⟨le_rfl, show ((R.lo : ℚ) : ℝ) ≤ ((R.hi : ℚ) : ℝ) by exact_mod_cast hRlh⟩,
+        by rw [he]; ring⟩
+    · have hd : at' - as ≠ 0 := sub_ne_zero.2 he
+      refine ⟨(Table2.interp rows at' bt - Table2.interp rows as bt) / (at' - as), ?_,
+        by field_simp⟩
+      rw [Table2.interp_eq, Table2.interp_eq, ← Table2.interpG_sub_div]
+      refine Table2.interpG_between rows hsort.1 hne (fun r hr => ?_) (hhead bt hbt)
+      obtain ⟨D, hD, hlo, hhi⟩ := hrows r hr
+      obtain ⟨d, hdm, e⟩ := table_slope_mem hD has hat
+      rw [e, mul_div_assoc, div_self hd, mul_one]
+      exact ⟨(show ((R.lo : ℚ) : ℝ) ≤ D.lo by exact_mod_cast hlo).trans hdm.1,
+        hdm.2.trans (show ((D.hi : ℚ) : ℝ) ≤ R.hi by exact_mod_cast hhi)⟩
+  -- Along `y`, at `x = as`.
+  have hY' : ∃ ρ, (m : ℝ) ≤ ρ ∧ ρ ≤ M ∧
+      Table2.interp rows as bt - Table2.interp rows as bs = ρ * (bt - bs) := by
+    have hch := ySlopes_real has hsort.2 hY
+    have hmM' : (m : ℝ) ≤ M := by exact_mod_cast hmM
+    have chord : ∀ u v : ℝ, Interval.Mem u (toR B) → Interval.Mem v (toR B) → u ≤ v →
+        (m : ℝ) * (v - u) ≤ Table2.interp rows as v - Table2.interp rows as u ∧
+          Table2.interp rows as v - Table2.interp rows as u ≤ (M : ℝ) * (v - u) := by
+      intro u v hu hv huv
+      rw [Table2.interp_eq, Table2.interp_eq]
+      exact Table2.chordG rows hsort.1 hch (hhead u hu) (htail v hv) hne huv
+    rcases le_total bs bt with hle | hle
+    · exact of_chord hmM' hle (chord bs bt hbs hbt hle)
+    · obtain ⟨ρ, h1, h2, e⟩ := of_chord hmM' hle (chord bt bs hbt hbs hle)
+      exact ⟨ρ, h1, h2, by linarith⟩
+  obtain ⟨ρx, hρx, ex⟩ := hX
+  obtain ⟨ρy, hρy1, hρy2, ey⟩ := hY'
+  obtain ⟨σa, hσa, ea⟩ := ha
+  obtain ⟨σb, hσb, eb⟩ := hb
+  refine ⟨ρx * σa + ρy * σb, ?_, ?_⟩
+  · rw [toR_add, toR_mul, toR_mul]
+    exact Interval.mem_add (Interval.mem_mul hρx hσa)
+      (Interval.mem_mul (show Interval.Mem ρy (toR ⟨m, M⟩) from ⟨hρy1, hρy2⟩) hσb)
+  · have : Table2.interp rows at' bt - Table2.interp rows as bs =
+        (Table2.interp rows at' bt - Table2.interp rows as bt) +
+          (Table2.interp rows as bt - Table2.interp rows as bs) := by ring
+    rw [this, ex, ey, ea, eb]; ring
 
 /-- **Between two points of the box, `f` changes by `σ (t − s)` with `σ` in the slope range.** -/
 theorem slope_mem {box : Array (Interval ℚ)} {x0 : ℕ → ℝ} {k : ℕ} {s t : ℝ}
@@ -458,7 +651,12 @@ theorem slope_mem {box : Array (Interval ℚ)} {x0 : ℕ → ℝ} {k : ℕ} {s t
     subst h
     exact chain (φ := Table.interp pts) (table_slope_mem hD (mem_enclose hs a hA)
       (mem_enclose ht a hA)) (slope_mem hs ht a ha)
-  | table2 a b rows, S, h => by simp [slope] at h
+  | table2 a b rows, S, h => by
+    simp only [slope] at h
+    cases ha : slope box k a <;> cases hA : enclose box a <;> cases hb : slope box k b <;>
+      cases hB : enclose box b <;> rw [ha, hA, hb, hB] at h <;> simp only [reduceCtorEq] at h
+    exact table2_slope_mem h (mem_enclose hs a hA) (mem_enclose ht a hA) (mem_enclose hs b hB)
+      (mem_enclose ht b hB) (slope_mem hs ht a ha) (slope_mem hs ht b hb)
   | atan a, S, h => by
     simp only [slope] at h
     cases ha : slope box k a <;> cases hA : enclose box a <;> rw [ha, hA] at h <;>

@@ -88,6 +88,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Fluids and heat | Does the pressure drop of a pipe stay below the pump head for every flow? | `robust` | [`robust_pipe.py`](../examples/python/robust_pipe.py) |
 | Fluids and heat | Does an insulated pipe lose less than 500 W for every conductivity? | `robust` | [`robust_insulation.py`](../examples/python/robust_insulation.py) |
 | Fluids and heat | Where does a pump work on its pipe system (pump curve from a table)? | `root` | [`root_pump_curve.py`](../examples/python/root_pump_curve.py) |
+| Fluids and heat | Where does a fan settle on its duct, for any speed (a chart with one curve per speed)? | `root` | [`root_fan_chart.py`](../examples/python/root_fan_chart.py) |
 | Fluids and heat | Does a draining tank keep enough water for one minute? | `trajectory` | [`trajectory_tank.py`](../examples/python/trajectory_tank.py) |
 | Geomatics | Is a surveyed parcel area within its tolerance for every measuring error? | `robust` | [`robust_parcel.py`](../examples/python/robust_parcel.py) |
 | Geomatics | Is a horizontal distance within tolerance for every measuring error? | `robust` | [`robust_slope_distance.py`](../examples/python/robust_slope_distance.py) |
@@ -136,12 +137,10 @@ Run one with `python3 examples/python/NAME.py`.
   formula. The checker then also uses the slopes (the mean-value form), and cuts the input ranges
   in half, again and again, up to 4096 pieces (`split` sets this). With slopes, each halving cuts
   the excess by about four instead of two, so far fewer pieces are needed. It can still be slow
-  for many inputs, and formulas without slopes (two-input tables) get the plain range only.
+  for many inputs.
 - `robust` handles `+ − × ÷`, whole powers, square roots, `exp`, `log`, `sin`, `cos`, `atan`,
   `asin`, `π`, and tables of one or two inputs read on straight lines (in Python also `tan` and
   `acos`). Curved interpolation is not supported yet. A table is never read outside its points.
-  Slopes of two-input tables are not computed yet, so `root` with `"unique": true` and
-  `trajectory` refuse formulas that use them.
 - `buckling` uses the energy criterion for loads that keep their direction. Its second-order
   check is linear: it takes imperfections as equivalent loads, and ignores yielding, cracking,
   large rotations and what happens after buckling.

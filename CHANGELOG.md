@@ -51,8 +51,10 @@ All notable changes to Englib are documented here. The format follows
   instead of about 5,000. `robust` keeps the overlap of both ranges.
 - `Core.Table2`: tables of two inputs (a chart with one curve per value of a second input), read
   by straight lines along each row and between rows. Proved: the value stays within the ranges of
-  the rows in use, and it is continuous in both inputs. `robust` and `root` formulas can read them
-  (example: a heat pump's power by outdoor and water temperature).
+  the rows in use, and it is continuous in both inputs. Its slopes are bounded too (along each row,
+  and between neighbouring rows), so `root` can prove a root is the only one, and `trajectory` and
+  the mean-value range can use these tables. Examples: a heat pump's power by outdoor and water
+  temperature, and where a fan settles on its duct at any speed.
 - `robust` now cuts the input whose cut narrows the result most, not the widest one.
 - `atan` and `asin` in formulas, with proved bounds (`tan` and `acos` in Python). Tighter ranges
   for `sin` and `cos` near their peaks.

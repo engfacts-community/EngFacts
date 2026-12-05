@@ -1566,6 +1566,12 @@ example (t : ℝ) (ht : 0 ≤ t ∧ t ≤ 1) :
     [(0, [(0, 0), (1, 2)]), (1, [(0, 4), (1, 6)])])).map (fun I => (I.lo, I.hi)) = some (0, 6)
 #guard (Table2.interp [((0 : ℚ), [((0 : ℚ), (0 : ℚ)), (1, 2)]), (1, [(0, 4), (1, 6)])]
     (1 / 2 : ℚ) (1 / 2)) = 3
+-- Its slopes on the square: along x every row rises by 2 (slope 2), along y the rows differ by
+-- 4 (slope between 4 − 2 = 2 and 6 − 0 = 6, from the row ranges).
+#guard (Formula.slope #[⟨0, 1⟩, ⟨0, 1⟩] 0 (.table2 (.var 0) (.var 1)
+    [(0, [(0, 0), (1, 2)]), (1, [(0, 4), (1, 6)])])).map (fun I => (I.lo, I.hi)) = some (2, 2)
+#guard (Formula.slope #[⟨0, 1⟩, ⟨0, 1⟩] 1 (.table2 (.var 0) (.var 1)
+    [(0, [(0, 0), (1, 2)]), (1, [(0, 4), (1, 6)])])).map (fun I => (I.lo, I.hi)) = some (2, 6)
 -- Read outside its rows (y up to 2), the table is refused.
 #guard (Formula.enclose #[⟨0, 1⟩, ⟨0, 2⟩] (.table2 (.var 0) (.var 1)
     [(0, [(0, 0), (1, 2)]), (1, [(0, 4), (1, 6)])])).isNone
