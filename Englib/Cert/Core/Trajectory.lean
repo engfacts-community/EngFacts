@@ -26,9 +26,9 @@ the time, and inputs `n + 1, …` are the parameters. `low` and `high` (optional
 limit) bound each state value at every time.
 
 On each step the checker works out, with exact fractions: how far the line is from solving the
-equations (the *defect*), how fast the equations change with the state within `radius` of the line
-(a *Lipschitz bound*, from slope ranges), and from these the Grönwall bound on the distance of the
-true solution. The distance at the end of a step is the start distance of the next.
+equations (the *defect*), how fast errors can grow within `radius` of the line (a *rate*, from
+slope ranges; below 0 when the system damps errors), and from these the Grönwall bound on the
+distance of the true solution. The distance at the end of a step is the start distance of the next.
 
 ## Main definitions
 
@@ -66,7 +66,7 @@ structure TrajectoryLit where
   states : Array (Array RatLit)
   /-- Largest distance (largest component) of the true start from the first state. -/
   startError : RatLit
-  /-- Size of the tube around the path where the Lipschitz bound is computed. -/
+  /-- Size of the tube around the path where the rate is computed. -/
   radius : RatLit
   /-- Lowest value allowed for each state value (optional, `null` for none). -/
   low : Option (Array (Option RatLit)) := none
@@ -107,7 +107,7 @@ structure VerifiedTrajectory where
   E : ℕ → ℚ
   /-- Defect on each step. -/
   Eps : ℕ → ℚ
-  /-- Lipschitz bound on each step. -/
+  /-- Rate on each step (below 0 when the system damps errors). -/
   Ks : ℕ → ℚ
   /-- Tube size. -/
   R : ℚ
@@ -122,7 +122,7 @@ structure VerifiedTrajectory where
 
 /-- **Every true solution stays within the computed distance of the solver's path, on every step**:
 for parameters in their ranges and a true start within `E 0` of the first state, on step `i` the
-largest component of the difference is at most `E (i + 1)`. -/
+largest component of the difference is at most the larger of `E i` and `E (i + 1)`. -/
 theorem VerifiedTrajectory.near (V : VerifiedTrajectory) {p : ℕ → ℝ}
     (hp : ODECheck.ParamsIn V.params p) {x : ℝ → Fin V.n → ℝ}
     (hc : ContinuousOn x (Icc (V.T 0 : ℝ) (V.T V.N)))
@@ -132,7 +132,7 @@ theorem VerifiedTrajectory.near (V : VerifiedTrajectory) {p : ℕ → ℝ}
     ∀ i < V.N, ∀ t ∈ Icc (V.T i : ℝ) (V.T (i + 1)),
       ‖x t - ODE.line (ODECheck.toRv (V.Y i))
         (ODECheck.toRv (ODECheck.dir (V.T i) (V.T (i + 1)) (V.Y i) (V.Y (i + 1)))) (V.T i) t‖ ≤
-        V.E (i + 1) :=
+        max (V.E i) (V.E (i + 1)) :=
   ODECheck.traj_bound V.ok hp hc hx h0
 
 /-- **Every true solution stays within the limits at every time from the first to the last.** -/
@@ -146,7 +146,7 @@ theorem VerifiedTrajectory.holds (V : VerifiedTrajectory) {p : ℕ → ℝ}
     (∀ l ∈ V.low j, (l : ℝ) ≤ x t j) ∧ (∀ u ∈ V.high j, x t j ≤ u) :=
   ODECheck.within_limits V.hN V.ok V.lim hp hc hx h0 ht j
 
-/-- The defect, Lipschitz bound and end distance of one step (computed, then proved by
+/-- The defect, rate and end distance of one step (computed, then proved by
 `ODECheck.StepOk`). -/
 def stepNumbers {n : ℕ} (fs : Fin n → Formula) (params : Array (Interval ℚ)) (names : Array String)
     (i : ℕ) (a b : ℚ) (y0 y1 : Fin n → ℚ) (δ R : ℚ) : Except String (ℚ × ℚ × ℚ) := do
@@ -161,20 +161,21 @@ def stepNumbers {n : ℕ} (fs : Fin n → Formula) (params : Array (Interval ℚ
     | some J => ε := max ε (max (J.hi - d k) (d k - J.lo))
   ε := roundUp ε
   let bxR := ODECheck.box n (ODECheck.lowOf y0 y1 R) (ODECheck.highOf y0 y1 R) ⟨a, b⟩ params
-  let mut K : ℚ := 0
+  -- The rate: the largest, over the equations, of the sum of their rates (can be below 0).
+  let mut Kmax : Option ℚ := none
   for k in List.finRange n do
     let mut s : ℚ := 0
     for j in List.finRange n do
       match Formula.slope bxR j (fs k) with
       | none => throw s!"step {i}: the slope of equation {names.getD k ""} in {
           names.getD j ""} has no range within the radius (narrow the radius or the step)"
-      | some S => s := s + ODECheck.absHi (some S)
-    K := max K s
-  K := roundUp K
+      | some _ => s := s + ODECheck.rate fs bxR k j
+    Kmax := some (match Kmax with | none => s | some m => max m s)
+  let K := roundUp (Kmax.getD 0)
   let e := roundUp (ODECheck.gbUp δ K ε (b - a))
   unless e < R do
     throw s!"step {i}: the distance bound grows to {showDecUp e 9}, not below the radius {
-      showDec R 9} (defect {showDecUp ε 9}, Lipschitz bound {showDecUp K 6}); use shorter steps, {
+      showDec R 9} (defect {showDecUp ε 9}, rate {showDecUp K 6}); use shorter steps, {
       ""}a more accurate solver or a larger radius"
   return (ε, K, e)
 
@@ -203,6 +204,9 @@ def verifyTrajectory (c : TrajectoryLit) : Except String VerifiedTrajectory := d
   let δ := c.startError.toRat
   let R := c.radius.toRat
   unless 0 ≤ δ do throw "startError: must not be below 0"
+  -- The proof needs a start error above 0; a larger one is still true.
+  let δ := max δ (1 / errorScale)
+  unless δ < R do throw "startError: must be below the radius"
   let N := N1 - 1
   for i in [0:N] do
     unless T i < T (i + 1) do throw s!"times: time {i + 1} is not after time {i}"
@@ -216,7 +220,7 @@ def verifyTrajectory (c : TrajectoryLit) : Except String VerifiedTrajectory := d
       pure fun k => (a.getD k none).map RatLit.toRat
   let low ← lim c.low "low"
   let high ← lim c.high "high"
-  -- Step by step: defect, Lipschitz bound, distance.
+  -- Step by step: defect, rate, distance.
   let mut E : Array ℚ := #[δ]
   let mut Eps : Array ℚ := #[]
   let mut Ks : Array ℚ := #[]
@@ -237,8 +241,8 @@ def verifyTrajectory (c : TrajectoryLit) : Except String VerifiedTrajectory := d
         -- Find the first step and value beyond a limit, for the message.
         for i in [0:N] do
           for k in List.finRange n do
-            let lo := ODECheck.lowOf (Y i) (Y (i + 1)) (Ef (i + 1)) k
-            let hi := ODECheck.highOf (Y i) (Y (i + 1)) (Ef (i + 1)) k
+            let lo := ODECheck.lowOf (Y i) (Y (i + 1)) (ODECheck.stepErr Ef i) k
+            let hi := ODECheck.highOf (Y i) (Y (i + 1)) (ODECheck.stepErr Ef i) k
             if let some l := low k then
               unless l ≤ lo do
                 throw s!"{c.state.getD k ""} may go down to {showDec lo 6} on step {i} (from {

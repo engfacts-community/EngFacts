@@ -49,10 +49,12 @@ All notable changes to Englib are documented here. The format follows
   (mean value theorem; tables use their segment slopes). A `root` certificate with tables can now
   prove its root is the only one.
 - `Core.ODE`, `Core.ODECheck`: every true solution of `x' = F(t, x, p)` stays within the
-  Grönwall bound of a solver's path (Mathlib's Grönwall inequality plus a continuous induction);
-  the defect and the Lipschitz bound of each step come from formula ranges and slope ranges.
+  Grönwall bound of a solver's path. Two versions: a Lipschitz bound for any norm, and a one-sided
+  rate for the largest-component norm, which lets errors shrink in systems that damp them. The
+  defect and the rate of each step come from formula ranges and slope ranges.
 - Certificate kind `trajectory`: a solver's path checked for a whole range of parameters, with
-  limits on the state (examples: a draining tank, a spent-fuel pool heating up).
+  limits on the state (examples: a draining tank, a spent-fuel pool heating up, a house cooling
+  at night).
 - Fifteen new examples (angles, inverse angles, unique roots, sway, tables).
 
 ## [0.6.0] - 2026-12-04

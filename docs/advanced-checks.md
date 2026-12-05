@@ -43,6 +43,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Building | Does a wall with a thermal bridge stay above the dew point inside? | `potential-network` | [`network_wall.py`](../examples/python/network_wall.py) |
 | Building | Does a classroom stay below 1000 ppm of CO₂ for every air flow? | `robust` | [`robust_co2.py`](../examples/python/robust_co2.py) |
 | Building | Is the pitch of a roof within its range for every rise and run? | `robust` | [`robust_roof_pitch.py`](../examples/python/robust_roof_pitch.py) |
+| Building | Do two rooms stay above 15 °C for a night after the heating stops? | `trajectory` | [`trajectory_house.py`](../examples/python/trajectory_house.py) |
 | Chemical | Is a reaction fast enough for every temperature and activation energy? | `robust` | [`robust_arrhenius.py`](../examples/python/robust_arrhenius.py) |
 | Chemical | Does a stirred tank reactor reach its conversion for every rate and residence time? | `robust` | [`robust_reactor.py`](../examples/python/robust_reactor.py) |
 | Chemical | Does a heat exchanger meet its duty for every temperature difference? | `robust` | [`robust_lmtd.py`](../examples/python/robust_lmtd.py) |
@@ -139,9 +140,10 @@ Run one with `python3 examples/python/NAME.py`.
 - `buckling` uses the energy criterion for loads that keep their direction. Its second-order
   check is linear: it takes imperfections as equivalent loads, and ignores yielding, cracking,
   large rotations and what happens after buckling.
-- `trajectory` uses Grönwall's bound, which lets errors grow like `e^(K t)` even in systems that
-  settle down or swing (springs, control loops over many periods). Such runs are refused unless
-  they are short; a bound that uses the damping (a logarithmic norm) is not there yet.
+- `trajectory` lets errors shrink when each state value pulls itself back more than the others
+  push it (cooling, draining, mixing). Systems that swing (springs, control loops with
+  overshoot) do not shrink errors in this measure, so their errors grow like `e^(K t)`: only
+  short runs of them pass.
 - `plastic-collapse` assumes ductile members (they yield and keep their strength) and ignores
   buckling. This is the plastic theory itself, not a gap: for brittle members (cast iron, glass,
   unreinforced masonry in tension), check the elastic forces instead, with `linear-system` for the

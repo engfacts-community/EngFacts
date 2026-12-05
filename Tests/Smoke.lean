@@ -1578,7 +1578,7 @@ example : Englib.ODECheck.gbUp (1 / 10) 0 (1 / 100) 2 = 3 / 25 := by
 -- The Grönwall bound is at most its exact upper bound.
 example : gronwallBound ((1 : ℚ) : ℝ) ((1 / 2 : ℚ) : ℝ) ((1 / 10 : ℚ) : ℝ) ((1 : ℚ) : ℝ) ≤
     Englib.ODECheck.gbUp 1 (1 / 2) (1 / 10) 1 :=
-  Englib.ODECheck.gronwallBound_le_gbUp (by norm_num) (by norm_num) (by norm_num)
+  Englib.ODECheck.gronwallBound_le_gbUp (by norm_num) (by norm_num)
 
 -- Rounding up never lowers a bound.
 example : (1 / 3 : ℚ) ≤ Englib.Cert.roundUp (1 / 3) := Englib.Cert.le_roundUp _
@@ -1597,3 +1597,18 @@ example : (1 / 3 : ℚ) ≤ Englib.Cert.roundUp (1 / 3) := Englib.Cert.le_roundU
     \"states\": [[{\"num\": 0, \"den\": 1}], [{\"num\": 1, \"den\": 1}]],
     \"startError\": {\"num\": 0, \"den\": 1}, \"radius\": {\"num\": 1, \"den\": 1},
     \"high\": [{\"num\": 1, \"den\": 2}]}").isOk
+
+-- With a rate below 0 the bound shrinks: from 1, at rate -1 with no defect, after time 1 it is
+-- below 1/2 (e^(-1) ≈ 0.37).
+#guard decide (Englib.ODECheck.gbUp 1 (-1) 0 1 < 1 / 2)
+
+-- x' = -x from 1 over one second, path (1, 2/5): every solution stays above 0 (true value 0.37).
+#guard (Englib.Cert.verifyTrajectoryJson
+  "{\"kind\": \"trajectory\", \"equations\": [{\"op\": \"neg\", \"args\": [{\"input\": 0}]}],
+    \"state\": [\"x\"], \"times\": [{\"num\": 0, \"den\": 1}, {\"num\": 1, \"den\": 4},
+    {\"num\": 1, \"den\": 2}, {\"num\": 3, \"den\": 4}, {\"num\": 1, \"den\": 1}],
+    \"states\": [[{\"num\": 1, \"den\": 1}], [{\"num\": 7788, \"den\": 10000}],
+    [{\"num\": 6065, \"den\": 10000}], [{\"num\": 4724, \"den\": 10000}],
+    [{\"num\": 3679, \"den\": 10000}]],
+    \"startError\": {\"num\": 0, \"den\": 1}, \"radius\": {\"num\": 1, \"den\": 2},
+    \"low\": [{\"num\": 0, \"den\": 1}]}").isOk

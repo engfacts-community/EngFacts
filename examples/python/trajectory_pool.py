@@ -53,7 +53,7 @@ def cert(hours):
 
 
 GOOD = {"trajectory_pool": cert(10)}
-BAD = {"trajectory_pool_one_day": cert(24)}
+BAD = {"trajectory_pool_two_days": cert(48)}
 
 
 def main() -> int:
