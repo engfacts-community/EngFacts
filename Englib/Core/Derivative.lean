@@ -33,6 +33,9 @@ slope bounds how much the result changes when one input changes (a sensitivity).
 
 ## Implementation notes
 
+A table has no derivative at its points, so its derivative is written `1 / 0`, which has no
+range: a check that needs the slope of a table is refused.
+
 The range of the derivative exists only where every step is defined: no divisor range contains 0,
 and the argument of a square root or a logarithm is not 0. That is exactly where the rules hold.
 
@@ -62,6 +65,7 @@ def diff (k : ℕ) : Formula → Formula
   | pi => const 0
   | sin a => mul (cos a) (diff k a)
   | cos a => mul (neg (sin a)) (diff k a)
+  | table _ _ => div (const 1) (const 0)
 
 /-- **Where the range of `diff k f` exists, `diff k f` is the derivative of `f` with respect to
 input `k`** (the other inputs fixed at `x0`). -/
@@ -164,6 +168,8 @@ theorem hasDerivAt_eval {box : Array (Interval ℚ)} {x0 : ℕ → ℝ} {k : ℕ
       simp only [reduceCtorEq] at h
     convert (hasDerivAt_eval hx a ha).cos using 1
     all_goals rfl
+  | table a pts, J, h => by
+    simp [diff, enclose, divI, Interval.const] at h
 
 /-- **A slope range above 0 on `[a, b]` means the formula strictly grows on `[a, b]`** (in input
 `k`, the other inputs fixed). -/

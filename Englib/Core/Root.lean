@@ -127,6 +127,11 @@ theorem continuousOn_eval {box : Array (Interval ℚ)} {x0 : ℕ → ℝ} {k : �
     simp only [enclose] at h
     cases ha : enclose box a <;> rw [ha] at h <;> simp only [reduceCtorEq] at h
     exact Real.continuous_cos.comp_continuousOn (continuousOn_eval hx a ha)
+  | table a pts, I, h => by
+    simp only [enclose] at h
+    cases ha : enclose box a <;> rw [ha] at h <;> simp only [reduceCtorEq] at h
+    exact (Table.continuous_interp pts (sorted_of_tableI h)).comp_continuousOn
+      (continuousOn_eval hx a ha)
 
 /-- **A root between two points of opposite sign**: if the formula is at most 0 at `a` and at
 least 0 at `b` (or the other way round) and its enclosure exists on `[a, b]`, it is 0 at some `t`

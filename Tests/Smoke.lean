@@ -1553,3 +1553,9 @@ example : Formula.diff 0 (.pow (.var 0) 2) =
 example (M : Matrix (Fin 2) (Fin 2) ℚ) (h : Stability.PosDef M) (u v : Fin 2 → ℚ)
     (e : M.mulVec v = M.mulVec u) : v = u :=
   h.eq_of_mulVec_eq e
+
+-- A value read from a table on [a, b] lies between the computed lowest and highest values.
+example (t : ℝ) (ht : 0 ≤ t ∧ t ≤ 1) :
+    Table.rangeLo [((0 : ℚ), (2 : ℚ)), (1, 4)] (0 : ℝ) 1 ≤
+      Table.interp [((0 : ℚ), (2 : ℚ)), (1, 4)] t :=
+  Table.rangeLo_le (by decide) ht.1 ht.2

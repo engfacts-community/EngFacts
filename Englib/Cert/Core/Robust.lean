@@ -20,7 +20,9 @@ dimension within its tolerance.
 
 A formula is `{"input": i}`, `{"const": q}`, `{"op": o, "args": [...]}` with `o` one of `add`,
 `sub`, `mul`, `div` (two arguments), `neg`, `sqrt`, `exp`, `log`, `sin` or `cos` (one; angles in
-radians), or `{"op": "pow", "args": [a], "n": k}`, or `{"op": "pi"}`.
+radians), or `{"op": "pow", "args": [a], "n": k}`, or `{"op": "pi"}`, or
+`{"op": "table", "args": [a], "points": [[x, y], ...]}` (linear interpolation; the `x` must
+increase and cover the range of `a`).
 `low` and `high` are optional; at least one is needed. The checker computes a range for the formula
 with exact fractions. If that range is too wide (an input appears several times), the checker
 cuts one input range in two (the one whose cut narrows the result most) and checks each half, up
@@ -94,6 +96,15 @@ partial def parseFormula (j : Json) : Except String Formula := do
   | "log" => return .log (← arg 0)
   | "sin" => return .sin (← arg 0)
   | "cos" => return .cos (← arg 0)
+  | "table" =>
+    let pts ← j.getObjValAs? (Array (Array RatLit)) "points"
+    let mut out : List (ℚ × ℚ) := []
+    for p in pts do
+      unless p.size = 2 do throw "formula: each table point is [x, y]"
+      for q in p do
+        if q.den = 0 then throw "formula: zero denominator in a table"
+      out := out ++ [(p[0]!.toRat, p[1]!.toRat)]
+    return .table (← arg 0) out
   | "pow" => return .pow (← arg 0) (← j.getObjValAs? Nat "n")
   | o => throw s!"formula: unknown operation {o}"
 
@@ -143,7 +154,8 @@ def verifyRobust (c : RobustLit) : Except String VerifiedRobust := do
   else
     match I with
     | none => throw s!"formula: an input is missing, a divisor range contains 0, a square root {
-        ""}range goes below 0, or a logarithm range is not above 0"
+        ""}range goes below 0, a logarithm range is not above 0, or a table is read outside its {
+        ""}points (or its x do not increase)"
     | some I =>
       let tried := if depth = 0 then "cutting the input ranges was not allowed (split = 0)"
         else s!"cutting the input ranges into up to {2 ^ depth} pieces did not help"

@@ -1464,13 +1464,15 @@ A `combinations` certificate gives, for each check point, the `effects` of each 
 A `robust` certificate gives:
 
 - a `formula`: a tree of inputs, numbers and the operations `add`, `sub`, `mul`, `div`, `neg`,
-  `pow`, `sqrt`, `exp`, `log`, `sin` and `cos` (angles in radians), and the number `{"op": "pi"}`;
+  `pow`, `sqrt`, `exp`, `log`, `sin` and `cos` (angles in radians), the number `{"op": "pi"}`, and
+  tables `{"op": "table", "args": [a], "points": [[x, y], ...]}` read by linear interpolation (the
+  `x` must increase, and the range of `a` must lie within the table);
 - the `inputs`, each with its range `lo` to `hi`;
 - the limits `low`, `high` or both;
 - optionally `split`: how many times the checker may cut the ranges in half (default 12).
 
 In Python, build the formula with `inp(i)`, the usual operators, `sqrt`, `exp`, `log`, `sin`,
-`cos` and `PI`. Schema:
+`cos`, `PI` and `table(f, points)`. Schema:
 [`schemas/robust.schema.json`](../schemas/robust.schema.json).
 
 **What it proves**: for every real value of the inputs in their ranges, the formula stays within

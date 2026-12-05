@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 import Englib.Core.ExpBounds
 import Englib.Core.TrigBounds
+import Englib.Core.Table
 import Englib.Core.Interval
 import Mathlib.Algebra.Order.Field.Rat
 import Mathlib.Analysis.Real.Sqrt
@@ -14,7 +15,8 @@ import Mathlib.Data.Rat.Floor
 # Formulas with uncertain inputs
 
 A small language of formulas: inputs, fractions, `π`, `+`, `−`, `×`, `÷`, whole powers, square
-roots, `exp`, `log`, `sin` and `cos` (angles in radians).
+roots, `exp`, `log`, `sin` and `cos` (angles in radians), and tables read by linear
+interpolation.
 Each formula has an exact real value (`Formula.eval`). It also has a range
 (`Formula.enclose`), computed from a range for each input. The value lies in that range for
 every choice of real inputs in their ranges.
@@ -88,6 +90,8 @@ inductive Formula where
   | sin (a : Formula)
   /-- Cosine (radians). -/
   | cos (a : Formula)
+  /-- A table of points `(x, y)` read at `a` by linear interpolation. -/
+  | table (a : Formula) (pts : List (ℚ × ℚ))
   deriving Repr, Inhabited
 
 namespace Formula
@@ -108,6 +112,7 @@ noncomputable def eval (x : ℕ → ℝ) : Formula → ℝ
   | pi => Real.pi
   | sin a => Real.sin (eval x a)
   | cos a => Real.cos (eval x a)
+  | table a pts => Table.interp pts (eval x a)
 
 /-- A rational interval seen in `ℝ`. -/
 def toR (I : Interval ℚ) : Interval ℝ := ⟨I.lo, I.hi⟩
@@ -162,6 +167,13 @@ ends (both functions change by at most the change of the angle), cut to `[−1, 
 def trigI (approx : ℚ → ℚ × ℚ) (I : Interval ℚ) : Interval ℚ :=
   trigAt (approx (center I)) (max (I.hi - center I) (center I - I.lo))
 
+/-- Interval of a table read on `I`: needs sorted points that cover `I` (no reading outside the
+table). -/
+def tableI (pts : List (ℚ × ℚ)) (I : Interval ℚ) : Option (Interval ℚ) :=
+  if Table.Sorted pts ∧ Table.covers pts I.lo I.hi = true then
+    some ⟨Table.rangeLo pts I.lo I.hi, Table.rangeHi pts I.lo I.hi⟩
+  else none
+
 /-- Interval enclosure of a formula, from one interval per input. -/
 def enclose (box : Array (Interval ℚ)) : Formula → Option (Interval ℚ)
   | var i => box[i]?
@@ -210,6 +222,10 @@ def enclose (box : Array (Interval ℚ)) : Formula → Option (Interval ℚ)
   | cos a =>
     match enclose box a with
     | some I => some (trigI TrigBounds.cosApprox I)
+    | none => none
+  | table a pts =>
+    match enclose box a with
+    | some I => tableI pts I
     | none => none
 
 /-- The inputs `x` lie in the box. -/
@@ -332,6 +348,27 @@ lemma mem_trigI {g : ℝ → ℝ} (hL : ∀ a b, |g a - g b| ≤ |a - b|) (h1 : 
     push_cast at hd' ⊢
     exact le_min (by linarith) (by linarith)
 
+/-- The points of a table that passes `tableI` are sorted. -/
+lemma sorted_of_tableI {pts : List (ℚ × ℚ)} {I K : Interval ℚ} (h : tableI pts I = some K) :
+    Table.Sorted pts := by
+  unfold tableI at h
+  split_ifs at h with hc
+  exact hc.1
+
+/-- Table values stay in the table interval. -/
+lemma mem_tableI {y : ℝ} {pts : List (ℚ × ℚ)} {I K : Interval ℚ} (hy : Interval.Mem y (toR I))
+    (h : tableI pts I = some K) : Interval.Mem (Table.interp pts y) (toR K) := by
+  unfold tableI at h
+  split_ifs at h with hc
+  cases h
+  constructor
+  · change ((Table.rangeLo pts I.lo I.hi : ℚ) : ℝ) ≤ _
+    rw [Table.cast_rangeLo]
+    exact Table.rangeLo_le hc.1 hy.1 hy.2
+  · change _ ≤ ((Table.rangeHi pts I.lo I.hi : ℚ) : ℝ)
+    rw [Table.cast_rangeHi]
+    exact Table.le_rangeHi hc.1 hy.1 hy.2
+
 /-- **Every value lies in the enclosure.** -/
 theorem mem_enclose {box : Array (Interval ℚ)} {x : ℕ → ℝ} (hx : InBox box x) :
     ∀ (f : Formula) {I : Interval ℚ}, enclose box f = some I → Interval.Mem (eval x f) (toR I)
@@ -410,6 +447,10 @@ theorem mem_enclose {box : Array (Interval ℚ)} {x : ℕ → ℝ} (hx : InBox b
     subst h
     exact mem_trigI Real.abs_cos_sub_cos_le Real.abs_cos_le_one TrigBounds.abs_cos_sub_le
       (mem_enclose hx a ha)
+  | table a pts, I, h => by
+    simp only [enclose] at h
+    cases ha : enclose box a <;> rw [ha] at h <;> simp only [reduceCtorEq] at h
+    exact mem_tableI (mem_enclose hx a ha) h
 
 /-- **The upper end of the enclosure bounds every value.** -/
 theorem le_of_enclose {box : Array (Interval ℚ)} {x : ℕ → ℝ} (hx : InBox box x) {f : Formula}

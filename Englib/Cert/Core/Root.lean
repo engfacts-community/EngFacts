@@ -156,7 +156,8 @@ def verifyRoot (c : RootLit) : Except String VerifiedRoot := do
     let hi := box[k].hi
     match hI : Formula.enclose box f with
     | none => throw s!"formula: no range on the whole box (a divisor range contains 0, a square {
-        ""}root or a logarithm has a bad range, or an input is missing)"
+        ""}root or a logarithm has a bad range, a table is read outside its points, or an input {
+        ""}is missing)"
     | some I =>
       match ha : Formula.enclose (box.set k ⟨lo, lo⟩ hk) f,
           hb : Formula.enclose (box.set k ⟨hi, hi⟩ hk) f with
@@ -165,7 +166,8 @@ def verifyRoot (c : RootLit) : Except String VerifiedRoot := do
           if c.unique = some true then
             match hD : Formula.enclose box (Formula.diff k f) with
             | none => throw s!"unique: the slope has no range on the box (a divisor range {
-                ""}contains 0, or a square root or a logarithm has 0 in its range)"
+                ""}contains 0, a square root or a logarithm has 0 in its range, or the formula {
+                ""}reads a table, whose slope jumps at its points)"
             | some D =>
               if hs : 0 < D.lo ∨ D.hi < 0 then
                 pure ⟨f, box, k, hk, I, Ja, Jb, hI, ha, hb, h, true, D, fun _ => ⟨hD, hs⟩⟩

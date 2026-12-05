@@ -83,6 +83,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Fluids and heat | Does an orifice pass enough water for every pressure and discharge coefficient? | `robust` | [`robust_orifice.py`](../examples/python/robust_orifice.py) |
 | Fluids and heat | Does the pressure drop of a pipe stay below the pump head for every flow? | `robust` | [`robust_pipe.py`](../examples/python/robust_pipe.py) |
 | Fluids and heat | Does an insulated pipe lose less than 500 W for every conductivity? | `robust` | [`robust_insulation.py`](../examples/python/robust_insulation.py) |
+| Fluids and heat | Where does a pump work on its pipe system (pump curve from a table)? | `root` | [`root_pump_curve.py`](../examples/python/root_pump_curve.py) |
 | Geomatics | Is a surveyed parcel area within its tolerance for every measuring error? | `robust` | [`robust_parcel.py`](../examples/python/robust_parcel.py) |
 | Geomatics | Is a horizontal distance within tolerance for every measuring error? | `robust` | [`robust_slope_distance.py`](../examples/python/robust_slope_distance.py) |
 | Geomatics | Is a triangular parcel area within tolerance for every side error? | `robust` | [`robust_heron.py`](../examples/python/robust_heron.py) |
@@ -100,6 +101,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Materials | Is a cracked plate safe for every value of its uncertain inputs? | `robust` | [`robust.py`](../examples/python/robust.py) |
 | Materials | Does a restrained bar stay below yield for every temperature rise? | `robust` | [`robust_thermal_stress.py`](../examples/python/robust_thermal_stress.py) |
 | Materials | Is a fine-grained steel strong enough for every grain size? | `robust` | [`robust_hall_petch.py`](../examples/python/robust_hall_petch.py) |
+| Materials | Does a steel tie still carry its load when it gets hot in a fire? | `robust` | [`robust_fire_steel.py`](../examples/python/robust_fire_steel.py) |
 | Mechanical | Is a shaft strong enough in torsion for every torque and diameter? | `robust` | [`robust_shaft.py`](../examples/python/robust_shaft.py) |
 | Mechanical | Does a machine on springs stay clear of its running speed for every stiffness and mass? | `robust` | [`robust_frequency.py`](../examples/python/robust_frequency.py) |
 | Mechanical | Does a shaft stay below yield for every bending and torsion stress? | `robust` | [`robust_vonmises.py`](../examples/python/robust_vonmises.py) |
@@ -125,10 +127,12 @@ Run one with `python3 examples/python/NAME.py`.
 - `robust` can give a range wider than the true one when an input appears more than once in the
   formula. The checker then cuts the input ranges in half, again and again, up to 4096 pieces
   (`split` sets this), and checks each piece. This is safe, but it can be slow for many inputs.
-- `robust` handles `+ − × ÷`, whole powers, square roots, `exp`, `log`, `sin`, `cos` and `π`.
-  Tables, `tan` (write `sin / cos`) and inverse trigonometric functions are not supported yet. The
-  range of `sin` and `cos` is tight only on narrow angle ranges, so wide angle ranges need more
-  pieces.
+- `robust` handles `+ − × ÷`, whole powers, square roots, `exp`, `log`, `sin`, `cos`, `π` and
+  tables read by linear interpolation. `tan` (write `sin / cos`), inverse trigonometric functions
+  and curved interpolation are not supported yet. The range of `sin` and `cos` is tight only on
+  narrow angle ranges, so wide angle ranges need more pieces. A table is never read outside its
+  points.
+- `root` with `"unique": true` cannot use tables (their slope jumps at the points).
 - `buckling` uses the energy criterion for loads that keep their direction. Its second-order
   check is linear: it takes imperfections as equivalent loads, and ignores yielding, cracking,
   large rotations and what happens after buckling.

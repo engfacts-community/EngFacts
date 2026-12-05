@@ -1930,7 +1930,7 @@ def combinations_certificate(*, effects, low, high, capacity) -> dict:
 
 class Formula:
     """A formula for ``robust`` certificates: build it with ``inp(i)``, numbers, + - * / ** -,
-    ``sqrt``, ``exp``, ``log``, ``sin``, ``cos`` (radians) and ``PI``."""
+    ``sqrt``, ``exp``, ``log``, ``sin``, ``cos`` (radians), ``PI`` and ``table``."""
 
     def __init__(self, tree: dict) -> None:
         self.tree = tree
@@ -1979,6 +1979,13 @@ def sin(f) -> Formula:
 def cos(f) -> Formula:
     """Cosine (radians) in a ``robust`` formula."""
     return Formula({"op": "cos", "args": [Formula._w(f).tree]})
+
+
+def table(f, points) -> Formula:
+    """A table of points ``(x, y)`` read at ``f`` by linear interpolation in a ``robust`` formula.
+    The ``x`` must increase; the checker refuses a range of ``f`` outside the table."""
+    pts = [[_rat(Fraction(x)), _rat(Fraction(y))] for x, y in points]
+    return Formula({"op": "table", "args": [Formula._w(f).tree], "points": pts})
 
 
 PI = Formula({"op": "pi"})

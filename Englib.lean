@@ -262,6 +262,7 @@ import Englib.Core.Saturation
 import Englib.Core.Stability
 import Englib.Core.SteamBalance
 import Englib.Core.SteamEntropy
+import Englib.Core.Table
 import Englib.Core.TrigBounds
 import Englib.Core.Uncertainty
 import Englib.Core.Units

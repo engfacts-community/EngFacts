@@ -39,8 +39,11 @@ All notable changes to Englib are documented here. The format follows
   only one in its range.
 - `buckling` has an optional second-order check: the sway under a side load or an initial
   crookedness at a load level, which is the only solution since the structure is stable there.
+- `Core.Table`: tables read by linear interpolation, with exact ranges and a proof that the
+  interpolation is continuous. `robust` and `root` formulas can read tables; a range outside the
+  table is refused.
 - `robust` now cuts the input whose cut narrows the result most, not the widest one.
-- Ten new examples (angles, unique roots, sway).
+- Twelve new examples (angles, unique roots, sway, tables).
 
 ## [0.6.0] - 2026-12-04
 
