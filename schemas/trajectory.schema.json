@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/trajectory.schema.json",
+  "title": "Englib trajectory certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "equations",
+    "state",
+    "times",
+    "states",
+    "startError",
+    "radius"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "trajectory"
+    },
+    "equations": {
+      "type": "array",
+      "minItems": 1
+    },
+    "state": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "parameters": {},
+    "times": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "states": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    },
+    "startError": {
+      "$ref": "#/$defs/rat"
+    },
+    "radius": {
+      "$ref": "#/$defs/rat"
+    },
+    "low": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/rat"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "high": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/rat"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

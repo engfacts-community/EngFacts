@@ -1570,3 +1570,30 @@ example (x0 : ℕ → ℝ) : StrictMonoOn
     obtain rfl : j = 0 := by omega
     simpa [Formula.toR, Interval.Mem] using ht
   · simp [Formula.slope, Formula.enclose, Interval.add, Interval.mul, Interval.const]
+
+-- With no Lipschitz bound, the Grönwall bound is the start error plus the defect times the time.
+example : Englib.ODECheck.gbUp (1 / 10) 0 (1 / 100) 2 = 3 / 25 := by
+  norm_num [Englib.ODECheck.gbUp]
+
+-- The Grönwall bound is at most its exact upper bound.
+example : gronwallBound ((1 : ℚ) : ℝ) ((1 / 2 : ℚ) : ℝ) ((1 / 10 : ℚ) : ℝ) ((1 : ℚ) : ℝ) ≤
+    Englib.ODECheck.gbUp 1 (1 / 2) (1 / 10) 1 :=
+  Englib.ODECheck.gronwallBound_le_gbUp (by norm_num) (by norm_num) (by norm_num)
+
+-- Rounding up never lowers a bound.
+example : (1 / 3 : ℚ) ≤ Englib.Cert.roundUp (1 / 3) := Englib.Cert.le_roundUp _
+
+-- x' = 1 from x = 0 over one second, below 2: the path (0, 1) is exact.
+#guard (Englib.Cert.verifyTrajectoryJson
+  "{\"kind\": \"trajectory\", \"equations\": [{\"const\": {\"num\": 1, \"den\": 1}}],
+    \"state\": [\"x\"], \"times\": [{\"num\": 0, \"den\": 1}, {\"num\": 1, \"den\": 1}],
+    \"states\": [[{\"num\": 0, \"den\": 1}], [{\"num\": 1, \"den\": 1}]],
+    \"startError\": {\"num\": 0, \"den\": 1}, \"radius\": {\"num\": 1, \"den\": 1},
+    \"high\": [{\"num\": 2, \"den\": 1}]}").isOk
+-- The same path, claimed to stay below 1/2: refused.
+#guard !(Englib.Cert.verifyTrajectoryJson
+  "{\"kind\": \"trajectory\", \"equations\": [{\"const\": {\"num\": 1, \"den\": 1}}],
+    \"state\": [\"x\"], \"times\": [{\"num\": 0, \"den\": 1}, {\"num\": 1, \"den\": 1}],
+    \"states\": [[{\"num\": 0, \"den\": 1}], [{\"num\": 1, \"den\": 1}]],
+    \"startError\": {\"num\": 0, \"den\": 1}, \"radius\": {\"num\": 1, \"den\": 1},
+    \"high\": [{\"num\": 1, \"den\": 2}]}").isOk

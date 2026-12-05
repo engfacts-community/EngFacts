@@ -2096,6 +2096,33 @@ def root_certificate(*, formula, inputs, unknown, unique=False) -> dict:
     return cert
 
 
+def _frac(x, den) -> Fraction:
+    """A float rounded to a fraction with denominator at most ``den``; fractions are kept."""
+    return Fraction(x).limit_denominator(den) if isinstance(x, float) else Fraction(x)
+
+
+def trajectory_certificate(*, equations, state, times, states, start_error, radius,
+                           parameters=(), low=None, high=None, den=10**9) -> dict:
+    """A ``trajectory`` certificate: a path computed by an ODE solver, checked by the Lean checker.
+
+    ``equations`` are formulas for ``x' = F(t, x, p)``, one per name in ``state``: inputs
+    ``0 .. n-1`` are the state values, input ``n`` is the time, inputs after it the parameters
+    (``(name, lo, hi)``). ``times`` and ``states`` are the solver's output; floats are rounded to
+    fractions with denominator at most ``den`` (the checker proves its claim about the path it is
+    given, so rounding cannot make a wrong path pass). ``start_error`` (JSON ``startError``) bounds how far the true start
+    is from the first state, ``radius`` is the tube where the checker bounds how fast the equations
+    change. ``low`` and ``high`` give a limit per state value (``None`` for none)."""
+    cert = {"kind": "trajectory", "equations": [_tree(f) for f in equations],
+            "state": list(state), "parameters": _inputs(parameters),
+            "times": [_rat(_frac(t, den)) for t in times],
+            "states": [[_rat(_frac(v, den)) for v in row] for row in states],
+            "startError": _rat(Fraction(start_error)), "radius": _rat(Fraction(radius))}
+    for key, lim in (("low", low), ("high", high)):
+        if lim is not None:
+            cert[key] = [None if v is None else _rat(Fraction(v)) for v in lim]
+    return cert
+
+
 def boiler_certificate(*, feed_pressure, feed_temperature, steam_pressure, steam_temperature,
                        flow, heat, tolerance) -> dict:
     """A ``boiler`` certificate: MPa, K, kg/s, kW, relative tolerance."""

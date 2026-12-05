@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads one hundred and eleven kinds of certificates, distinguished by the `kind` field:
+Englib reads one hundred and twelve kinds of certificates, distinguished by the `kind` field:
 
 | `kind` | Claims | Section |
 |---|---|---|
@@ -107,6 +107,7 @@ Englib reads one hundred and eleven kinds of certificates, distinguished by the 
 | `"robust"` | a design formula stays within limits for every value of its inputs in their ranges | [Robust check certificates](#robust-check-certificates) |
 | `"potential-network"` | the potentials and flows of a network (electric, thermal, groundwater) found by a solver are within limits | [Potential network certificates](#potential-network-certificates) |
 | `"buckling"` | a structure is stable for every load factor up to a given value | [Buckling certificates](#buckling-certificates) |
+| `"trajectory"` | every true solution of a differential equation stays near a solver's path and within limits | [Trajectory certificates](#trajectory-certificates) |
 | `"root"` | an equation has a solution in a given range, for every value of the other inputs | [Root certificates](#root-certificates) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](#steam-generator-certificates) |
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](#containment-certificates) |
@@ -1493,6 +1494,13 @@ A `buckling` certificate gives the stiffness `K`, the geometric stiffness `KG` o
 [`schemas/buckling.schema.json`](../schemas/buckling.schema.json).
 
 **What it proves**: `K − μ KG` is positive definite for every `μ` from 0 to `factor` (the energy criterion), by an exact `LDLᵀ` factorisation the checker computes itself. With a trial shape, the structure is also shown not stable at its Rayleigh quotient, so the critical factor is bracketed. With the second-order check: `(K − level KG) displacement = load` exactly and every displacement is at most `limit` in size; since the structure is stable at `level`, this displacement is the only solution. Not covered: yielding, cracking, large rotations, loads that turn with the structure.
+
+# Trajectory certificates
+
+A `trajectory` certificate gives the path a solver computed for a system of differential equations `x' = F(t, x, p)`: the `equations` (one formula per name in `state`), the `parameters` and their ranges, the `times` and the solver's `states` at those times (joined by straight lines), the `startError` (how far the true start may be from the first state, as the largest difference of one value) and a `radius`. In each equation, inputs `0` to `n − 1` are the state values, input `n` is the time and the inputs after it are the parameters. `low` and `high` (optional; one entry per state value, `null` for none) are limits. Schema:
+[`schemas/trajectory.schema.json`](../schemas/trajectory.schema.json).
+
+**What it proves**: for every value of the parameters in their ranges and every true start within `startError`, the true solution stays near the path at every time, and within the limits. On each step the checker works out three numbers with exact fractions: how far the line is from solving the equations (the defect), how fast the equations can change with the state within `radius` of the line (from slope ranges), and from these the Grönwall bound on the distance at the end of the step, which becomes the start distance of the next step. The distance must stay below `radius`. The bound grows like `e^(K t)`, even for systems that settle down, so long runs of fast or swinging systems are refused: use shorter runs, or check them in pieces.
 
 # Root certificates
 

@@ -108,6 +108,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Core.Root` | roots of nonlinear equations | **formulas are continuous where their range exists; a sign change means a root** |
 | `Core.TrigBounds` | exact bounds for `sin`, `cos` and `π` | **`sin c` and `cos c` within a proved error, about 10⁻¹⁹; `piLo < π < piHi`** |
 | `Core.Table` | tables read by linear interpolation | **the value on `[a, b]` lies between the computed ends; the interpolation is continuous** |
+| `Core.ODE`, `Core.ODECheck` | trajectories of differential equations | **every true solution stays within the Grönwall bound of a solver's path; the check of one path covers a range of parameters** |
 | `Core.Slope` | slopes of formulas between two points | **the change is the slope range times the change of input; a range above 0 means only one root, also with tables** |
 | `Core.Derivative` | derivatives of formulas | **the rules give the true derivative; a slope above 0 means only one root** |
 | `Core.SteamEntropy` | entropy of water, steam and wet steam; second law for turbines | **a turbine that lowers the entropy is refused** |
@@ -634,11 +635,12 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Core.PotentialNetwork` | JSON networks from solver output certificates | soundness by construction |
 | `Cert.Core.Buckling` | JSON buckling load factor certificates | soundness by construction |
 | `Cert.Core.Root` | JSON root of an equation certificates | soundness by construction |
+| `Cert.Core.Trajectory` | JSON trajectory certificates | soundness by construction |
 | `Cert.Materials.Fatigue` | JSON fatigue certificates | soundness by construction |
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Finance.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-1620 theorems in about 54,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+1641 theorems in about 55,000 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -652,7 +654,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-One hundred and eleven certificate kinds:
+One hundred and twelve certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -760,6 +762,7 @@ One hundred and eleven certificate kinds:
 | `potential-network` | the potentials and flows of a network (electric, thermal, groundwater) found by a solver are within limits | [`potential_network.py`](examples/python/potential_network.py) |
 | `buckling` | a structure is stable for every load factor up to a given value | [`buckling.py`](examples/python/buckling.py) |
 | `root` | an equation has a solution in a given range, for every value of the other inputs | [`root.py`](examples/python/root.py) |
+| `trajectory` | every true solution of a differential equation stays near a solver's path and within limits | [`trajectory_tank.py`](examples/python/trajectory_tank.py) |
 | `steam-generator` | enough heat is transferred; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `containment` | pressure within the design one; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `nuclear-steel` | a steel respects the rule of a country (France so far) | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
@@ -804,6 +807,7 @@ Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [erlang](schemas/erlang.schema.json),
 [clash](schemas/clash.schema.json),
 [root](schemas/root.schema.json),
+[trajectory](schemas/trajectory.schema.json),
 [buckling](schemas/buckling.schema.json),
 [potential-network](schemas/potential-network.schema.json),
 [robust](schemas/robust.schema.json),

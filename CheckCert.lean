@@ -45,6 +45,7 @@ import Englib.Cert.Core.PlasticCollapse
 import Englib.Cert.Core.PotentialNetwork
 import Englib.Cert.Core.Robust
 import Englib.Cert.Core.Root
+import Englib.Cert.Core.Trajectory
 import Englib.Cert.Core.SteamBalance
 import Englib.Cert.Core.Uncertainty
 import Englib.Cert.Core.Water
@@ -135,7 +136,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `sampling`, `dosing`, `ac-grid`, `spring`, `joint-group`, `pid`,
 `chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`, `water`, `boiler`,
 `turbine`, `wet-steam`, `wet-turbine`, `cables`, `pv-string`, `erlang`, `clash`,
-`root`,
+`root`, `trajectory`,
 `buckling`,
 `potential-network`,
 `robust`,
@@ -533,6 +534,15 @@ def simpleKindsB (kind contents : String) :
         "the other input ranges cover the real values",
         if V.unique then "a root outside the range is not ruled out"
         else "if several roots exist, the right one was bracketed"])
+  else if kind == "trajectory" then some <| do
+    let V ← verifyTrajectoryJson contents
+    let last := (List.range (V.N + 1)).foldl (fun m i => max m (V.E i)) 0
+    pure ("trajectory-within-limits",
+      s!"  (every true solution stays within {showDecUp last 9} of the path from {
+        showDec (V.T 0) 6} to {showDecUp (V.T V.N) 6}, and within the limits; ",
+      ["the equations are the right model",
+        "the true start is within startError of the first state",
+        "the parameter ranges cover the real values"])
   else none
 
 /-- Kinds reported by a verdict, a message and the evidence still needed. -/

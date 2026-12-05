@@ -92,6 +92,7 @@ import Englib.Cert.Core.PotentialNetwork
 import Englib.Cert.Core.Robust
 import Englib.Cert.Core.Root
 import Englib.Cert.Core.SteamBalance
+import Englib.Cert.Core.Trajectory
 import Englib.Cert.Core.Uncertainty
 import Englib.Cert.Core.Water
 import Englib.Cert.Core.WetSteam
@@ -252,6 +253,8 @@ import Englib.Core.Interval
 import Englib.Core.LimitAnalysis
 import Englib.Core.LinearProgram
 import Englib.Core.LogBounds
+import Englib.Core.ODE
+import Englib.Core.ODECheck
 import Englib.Core.Potential
 import Englib.Core.QuadForm
 import Englib.Core.QuadForm.Deriv

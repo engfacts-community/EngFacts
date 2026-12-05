@@ -86,6 +86,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Fluids and heat | Does the pressure drop of a pipe stay below the pump head for every flow? | `robust` | [`robust_pipe.py`](../examples/python/robust_pipe.py) |
 | Fluids and heat | Does an insulated pipe lose less than 500 W for every conductivity? | `robust` | [`robust_insulation.py`](../examples/python/robust_insulation.py) |
 | Fluids and heat | Where does a pump work on its pipe system (pump curve from a table)? | `root` | [`root_pump_curve.py`](../examples/python/root_pump_curve.py) |
+| Fluids and heat | Does a draining tank keep enough water for one minute? | `trajectory` | [`trajectory_tank.py`](../examples/python/trajectory_tank.py) |
 | Geomatics | Is a surveyed parcel area within its tolerance for every measuring error? | `robust` | [`robust_parcel.py`](../examples/python/robust_parcel.py) |
 | Geomatics | Is a horizontal distance within tolerance for every measuring error? | `robust` | [`robust_slope_distance.py`](../examples/python/robust_slope_distance.py) |
 | Geomatics | Is a triangular parcel area within tolerance for every side error? | `robust` | [`robust_heron.py`](../examples/python/robust_heron.py) |
@@ -116,6 +117,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Nuclear | Has a radioactive source decayed enough for every half-life in its range? | `robust` | [`robust_decay.py`](../examples/python/robust_decay.py) |
 | Nuclear | Is a shield thick enough for every source strength and attenuation? | `robust` | [`robust_shield.py`](../examples/python/robust_shield.py) |
 | Nuclear | Can the cooling remove the decay heat one hour after shutdown? | `robust` | [`robust_decay_heat.py`](../examples/python/robust_decay_heat.py) |
+| Nuclear | Does a spent-fuel pool stay below 60 °C for ten hours after its cooling stops? | `trajectory` | [`trajectory_pool.py`](../examples/python/trajectory_pool.py) |
 | Other engineering | Does a silo wall carry the grain pressure for every friction and density? | `robust` | [`robust_silo.py`](../examples/python/robust_silo.py) |
 | Other engineering | Does a sprayer stay within the label rate for every flow and speed? | `robust` | [`robust_sprayer.py`](../examples/python/robust_sprayer.py) |
 | Other engineering | Does a conveyor carry enough for every load area and speed? | `robust` | [`robust_belt.py`](../examples/python/robust_belt.py) |
@@ -137,6 +139,9 @@ Run one with `python3 examples/python/NAME.py`.
 - `buckling` uses the energy criterion for loads that keep their direction. Its second-order
   check is linear: it takes imperfections as equivalent loads, and ignores yielding, cracking,
   large rotations and what happens after buckling.
+- `trajectory` uses Grönwall's bound, which lets errors grow like `e^(K t)` even in systems that
+  settle down or swing (springs, control loops over many periods). Such runs are refused unless
+  they are short; a bound that uses the damping (a logarithmic norm) is not there yet.
 - `plastic-collapse` assumes ductile members (they yield and keep their strength) and ignores
   buckling. This is the plastic theory itself, not a gap: for brittle members (cast iron, glass,
   unreinforced masonry in tension), check the elastic forces instead, with `linear-system` for the
