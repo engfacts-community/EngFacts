@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
 import Englib.Cert.Core.Robust
-import Englib.Core.Derivative
+import Englib.Core.Slope
 
 /-!
 # Root certificates (JSON)
@@ -97,8 +97,9 @@ structure VerifiedRoot where
   unique : Bool
   /-- Range of the slope in the unknown (only used when `unique`). -/
   D : Interval ℚ
-  /-- **Proof**: the slope stays on one side of 0. -/
-  hD : unique = true → Formula.enclose box (Formula.diff k f) = some D ∧ (0 < D.lo ∨ D.hi < 0)
+  /-- **Proof**: the derivative, or the slope between any two points, stays on one side of 0. -/
+  hD : unique = true → (Formula.enclose box (Formula.diff k f) = some D ∨
+    Formula.slope box k f = some D) ∧ (0 < D.lo ∨ D.hi < 0)
 
 /-- **For every value of the other inputs in their ranges, the formula is 0 for some value of the
 unknown in its range.** -/
@@ -138,9 +139,12 @@ theorem VerifiedRoot.existsUnique (V : VerifiedRoot) (hu : V.unique = true) {x :
   refine ⟨t, ⟨ht, e⟩, fun s ⟨hs, es⟩ => ?_⟩
   have hin : ∀ t ∈ Set.Icc ((V.box[V.k]'V.hk).lo : ℝ) (V.box[V.k]'V.hk).hi,
       Formula.InBox V.box (Function.update x V.k t) := fun t ht => inBox_update hx V.hk ht
-  rcases (V.hD hu).2 with hp | hn
-  · exact (Formula.strictMonoOn_of_diff hin V.hI (V.hD hu).1 hp).injOn hs ht (es.trans e.symm)
-  · exact (Formula.strictAntiOn_of_diff hin V.hI (V.hD hu).1 hn).injOn hs ht (es.trans e.symm)
+  have ee := es.trans e.symm
+  rcases (V.hD hu).1 with hd | hd <;> rcases (V.hD hu).2 with hp | hn
+  · exact (Formula.strictMonoOn_of_diff hin V.hI hd hp).injOn hs ht ee
+  · exact (Formula.strictAntiOn_of_diff hin V.hI hd hn).injOn hs ht ee
+  · exact (Formula.strictMonoOn_of_slope hin hd hp).injOn hs ht ee
+  · exact (Formula.strictAntiOn_of_slope hin hd hn).injOn hs ht ee
 
 /-- Validate a raw `root` certificate. -/
 def verifyRoot (c : RootLit) : Except String VerifiedRoot := do
@@ -164,13 +168,21 @@ def verifyRoot (c : RootLit) : Except String VerifiedRoot := do
       | some Ja, some Jb =>
         if h : lo ≤ hi ∧ ((Ja.hi ≤ 0 ∧ 0 ≤ Jb.lo) ∨ (0 ≤ Ja.lo ∧ Jb.hi ≤ 0)) then
           if c.unique = some true then
-            match hD : Formula.enclose box (Formula.diff k f) with
-            | none => throw s!"unique: the slope has no range on the box (a divisor range {
-                ""}contains 0, a square root or a logarithm has 0 in its range, or the formula {
-                ""}reads a table, whose slope jumps at its points)"
+            let tryD := Formula.enclose box (Formula.diff k f)
+            match hD : tryD with
             | some D =>
               if hs : 0 < D.lo ∨ D.hi < 0 then
-                pure ⟨f, box, k, hk, I, Ja, Jb, hI, ha, hb, h, true, D, fun _ => ⟨hD, hs⟩⟩
+                return ⟨f, box, k, hk, I, Ja, Jb, hI, ha, hb, h, true, D,
+                  fun _ => ⟨Or.inl hD, hs⟩⟩
+              else pure ()
+            | none => pure ()
+            match hS : Formula.slope box k f with
+            | none => throw s!"unique: neither the derivative nor the slope has a range on the box {
+                ""}(a divisor range contains 0, a square root or a logarithm has 0 in its range, {
+                ""}or a table is read outside its points)"
+            | some D =>
+              if hs : 0 < D.lo ∨ D.hi < 0 then
+                pure ⟨f, box, k, hk, I, Ja, Jb, hI, ha, hb, h, true, D, fun _ => ⟨Or.inr hS, hs⟩⟩
               else
                 throw s!"unique: the slope lies in [{showDec D.lo 6}, {showDecUp D.hi 6}], {
                   ""}which contains 0, so the root is not shown to be the only one; {

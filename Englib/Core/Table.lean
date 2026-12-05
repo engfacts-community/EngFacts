@@ -34,6 +34,8 @@ straight line through them (linear interpolation).
 * `Table.rangeLo_le`, `Table.le_rangeHi`: **for every `t` in `[a, b]`, the interpolated value lies
   between `rangeLo` and `rangeHi`**.
 * `Table.continuous_interp`: **the interpolation is continuous**.
+* `Table.chord_bounds`: **inside the table, the value rises by between `m` and `M` per unit, when
+  every segment slope lies between `m` and `M`**.
 * `Table.cast_interp`, `Table.cast_rangeLo`, `Table.cast_rangeHi`: computing with fractions gives
   the same values as in `ℝ`.
 
@@ -161,6 +163,82 @@ def covers (pts : List (ℚ × ℚ)) (a b : ℚ) : Bool :=
   match pts.head?, pts.getLast? with
   | some p, some q => decide (p.1 ≤ a ∧ b ≤ q.1)
   | _, _ => false
+
+/-- Slope of the segment from `p` to `q`. -/
+def sl (p q : ℚ × ℚ) : ℚ := (q.2 - p.2) / (q.1 - p.1)
+
+/-- Every segment slope lies between `m` and `M`. -/
+def SlopesIn (m M : ℚ) (pts : List (ℚ × ℚ)) : Prop :=
+  pts.IsChain fun p q => m ≤ sl p q ∧ sl p q ≤ M
+
+instance (m M : ℚ) (pts : List (ℚ × ℚ)) : Decidable (SlopesIn m M pts) := by
+  unfold SlopesIn; infer_instance
+
+/-- On one segment the value changes by the segment slope times the change of `t`. -/
+lemma seg_sub (x0 y0 x1 y1 : ℚ) (u v : F) :
+    seg x0 y0 x1 y1 v - seg x0 y0 x1 y1 u = (sl (x0, y0) (x1, y1) : F) * (v - u) := by
+  simp only [seg, sl]
+  push_cast
+  ring
+
+/-- **Inside the table, the value rises by between `m` and `M` per unit**, when every segment
+slope lies between `m` and `M`. -/
+theorem chord_bounds {m M : ℚ} : ∀ (pts : List (ℚ × ℚ)), Sorted pts → SlopesIn m M pts →
+    ∀ {u v : F}, (∀ p ∈ pts.head?, (p.1 : F) ≤ u) → (∀ q ∈ pts.getLast?, v ≤ q.1) →
+      pts ≠ [] → u ≤ v →
+      (m : F) * (v - u) ≤ interp pts v - interp pts u ∧
+        interp pts v - interp pts u ≤ (M : F) * (v - u)
+  | [], _, _, _, _, _, _, h, _ => absurd rfl h
+  | [p], _, _, u, v, hu, hv, _, huv => by
+    have h1 : (p.1 : F) ≤ u := hu p rfl
+    have h2 : v ≤ p.1 := hv p rfl
+    have : v - u = 0 := by linarith
+    simp [interp, this]
+  | p :: q :: rest, hs, hm, u, v, hu, hv, _, huv => by
+    have hpq : p.1 < q.1 := (List.isChain_cons_cons.1 hs).1
+    have hs' : Sorted (q :: rest) := (List.isChain_cons_cons.1 hs).2
+    have hm0 := (List.isChain_cons_cons.1 hm).1
+    have hm' : SlopesIn m M (q :: rest) := (List.isChain_cons_cons.1 hm).2
+    have hne : p.1 ≠ q.1 := hpq.ne
+    have hq := interp_head (F := F) q rest hs'
+    have hv' : ∀ r ∈ (q :: rest).getLast?, v ≤ r.1 := by
+      intro r hr
+      exact hv r (by rw [List.getLast?_cons_cons]; exact hr)
+    have tail_eq : ∀ s : F, (q.1 : F) ≤ s → interp (p :: q :: rest) s = interp (q :: rest) s := by
+      intro s hs
+      simp only [interp]
+      split_ifs with h
+      · have : s = q.1 := le_antisymm h hs
+        rw [this, seg_right _ _ _ _ hne, hq]
+      · rfl
+    have seg_case : ∀ {a b : F}, a ≤ b → b ≤ q.1 →
+        (m : F) * (b - a) ≤ interp (p :: q :: rest) b - interp (p :: q :: rest) a ∧
+          interp (p :: q :: rest) b - interp (p :: q :: rest) a ≤ (M : F) * (b - a) := by
+      intro a b hab hb
+      have ha : a ≤ q.1 := hab.trans hb
+      simp only [interp, ha, hb, ↓reduceIte]
+      rw [seg_sub]
+      have e1 : (m : F) ≤ sl (p.1, p.2) (q.1, q.2) := by exact_mod_cast hm0.1
+      have e2 : (sl (p.1, p.2) (q.1, q.2) : F) ≤ M := by exact_mod_cast hm0.2
+      have hd : (0 : F) ≤ b - a := sub_nonneg.2 hab
+      exact ⟨mul_le_mul_of_nonneg_right e1 hd, mul_le_mul_of_nonneg_right e2 hd⟩
+    by_cases h1 : v ≤ q.1
+    · exact seg_case huv h1
+    · rw [not_le] at h1
+      by_cases h2 : (q.1 : F) ≤ u
+      · rw [tail_eq v (h2.trans huv), tail_eq u h2]
+        exact chord_bounds (q :: rest) hs' hm' (fun r hr => by
+          simp only [List.head?_cons, Option.mem_def, Option.some.injEq] at hr
+          rw [← hr]; exact h2) hv' (List.cons_ne_nil _ _) huv
+      · rw [not_le] at h2
+        have A := seg_case h2.le le_rfl
+        have B := chord_bounds (q :: rest) hs' hm' (u := (q.1 : F)) (v := v) (fun r hr => by
+          simp only [List.head?_cons, Option.mem_def, Option.some.injEq] at hr
+          rw [← hr]) hv' (List.cons_ne_nil _ _) h1.le
+        rw [← tail_eq v h1.le, ← tail_eq (q.1 : F) le_rfl] at B
+        constructor
+        · nlinarith [A.1, B.1]
+        · nlinarith [A.2, B.2]
 
 /-- **The interpolation is continuous** (for a sorted table, in `ℝ`). -/
 theorem continuous_interp : ∀ (pts : List (ℚ × ℚ)), Sorted pts →

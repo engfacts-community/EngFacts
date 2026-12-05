@@ -259,6 +259,7 @@ import Englib.Core.Redundancy
 import Englib.Core.Reliability
 import Englib.Core.Root
 import Englib.Core.Saturation
+import Englib.Core.Slope
 import Englib.Core.Stability
 import Englib.Core.SteamBalance
 import Englib.Core.SteamEntropy

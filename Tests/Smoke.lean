@@ -1559,3 +1559,14 @@ example (t : ℝ) (ht : 0 ≤ t ∧ t ≤ 1) :
     Table.rangeLo [((0 : ℚ), (2 : ℚ)), (1, 4)] (0 : ℝ) 1 ≤
       Table.interp [((0 : ℚ), (2 : ℚ)), (1, 4)] t :=
   Table.rangeLo_le (by decide) ht.1 ht.2
+
+-- A formula with a slope range above 0 strictly grows: here 2 t + 1 on [0, 1].
+example (x0 : ℕ → ℝ) : StrictMonoOn
+    (fun t => Formula.eval (Function.update x0 0 t) (.add (.mul (.const 2) (.var 0)) (.const 1)))
+    (Set.Icc 0 1) := by
+  refine Formula.strictMonoOn_of_slope (box := #[⟨0, 1⟩]) (S := ⟨2, 2⟩) ?_ ?_ (by norm_num)
+  · intro t ht j hj
+    simp only [List.size_toArray, List.length_cons, List.length_nil] at hj
+    obtain rfl : j = 0 := by omega
+    simpa [Formula.toR, Interval.Mem] using ht
+  · simp [Formula.slope, Formula.enclose, Interval.add, Interval.mul, Interval.const]

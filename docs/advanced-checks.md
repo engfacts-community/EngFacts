@@ -42,6 +42,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Building | Does a wall meet a U-value limit for every conductivity in its range? | `robust` | [`robust_uvalue.py`](../examples/python/robust_uvalue.py) |
 | Building | Does a wall with a thermal bridge stay above the dew point inside? | `potential-network` | [`network_wall.py`](../examples/python/network_wall.py) |
 | Building | Does a classroom stay below 1000 ppm of CO₂ for every air flow? | `robust` | [`robust_co2.py`](../examples/python/robust_co2.py) |
+| Building | Is the pitch of a roof within its range for every rise and run? | `robust` | [`robust_roof_pitch.py`](../examples/python/robust_roof_pitch.py) |
 | Chemical | Is a reaction fast enough for every temperature and activation energy? | `robust` | [`robust_arrhenius.py`](../examples/python/robust_arrhenius.py) |
 | Chemical | Does a stirred tank reactor reach its conversion for every rate and residence time? | `robust` | [`robust_reactor.py`](../examples/python/robust_reactor.py) |
 | Chemical | Does a heat exchanger meet its duty for every temperature difference? | `robust` | [`robust_lmtd.py`](../examples/python/robust_lmtd.py) |
@@ -56,6 +57,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Communications | Does a radio link receive enough power for every distance and gain? | `robust` | [`robust_link.py`](../examples/python/robust_link.py) |
 | Communications | Can a channel carry the data rate for every noise level? | `robust` | [`robust_shannon.py`](../examples/python/robust_shannon.py) |
 | Communications | Does enough light reach the end of a fibre for every loss? | `robust` | [`robust_fibre.py`](../examples/python/robust_fibre.py) |
+| Communications | How much does light bend when it passes from water into glass? | `robust` | [`robust_refraction.py`](../examples/python/robust_refraction.py) |
 | Control | Does a control loop keep its steady error small for every plant gain? | `robust` | [`robust_servo.py`](../examples/python/robust_servo.py) |
 | Control | Does a control loop overshoot less than 10 % for every damping? | `robust` | [`robust_overshoot.py`](../examples/python/robust_overshoot.py) |
 | Control | Does a control loop settle within 2 s for every damping and speed? | `robust` | [`robust_settling.py`](../examples/python/robust_settling.py) |
@@ -88,6 +90,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Geomatics | Is a horizontal distance within tolerance for every measuring error? | `robust` | [`robust_slope_distance.py`](../examples/python/robust_slope_distance.py) |
 | Geomatics | Is a triangular parcel area within tolerance for every side error? | `robust` | [`robust_heron.py`](../examples/python/robust_heron.py) |
 | Geomatics | Is a building height measured by angle within its tolerance? | `robust` | [`robust_survey_height.py`](../examples/python/robust_survey_height.py) |
+| Geomatics | Is an angle found from three measured sides within its tolerance? | `robust` | [`robust_triangle_angle.py`](../examples/python/robust_triangle_angle.py) |
 | Industrial biotechnology | Does a fermenter supply enough oxygen for every transfer rate? | `robust` | [`robust_fermenter.py`](../examples/python/robust_fermenter.py) |
 | Industrial biotechnology | Does a sterilisation reach 12 log reductions for every temperature? | `robust` | [`robust_sterilize.py`](../examples/python/robust_sterilize.py) |
 | Industrial biotechnology | Does a batch make enough product for every yield? | `robust` | [`robust_yield.py`](../examples/python/robust_yield.py) |
@@ -127,16 +130,17 @@ Run one with `python3 examples/python/NAME.py`.
 - `robust` can give a range wider than the true one when an input appears more than once in the
   formula. The checker then cuts the input ranges in half, again and again, up to 4096 pieces
   (`split` sets this), and checks each piece. This is safe, but it can be slow for many inputs.
-- `robust` handles `+ − × ÷`, whole powers, square roots, `exp`, `log`, `sin`, `cos`, `π` and
-  tables read by linear interpolation. `tan` (write `sin / cos`), inverse trigonometric functions
-  and curved interpolation are not supported yet. The range of `sin` and `cos` is tight only on
-  narrow angle ranges, so wide angle ranges need more pieces. A table is never read outside its
-  points.
-- `root` with `"unique": true` cannot use tables (their slope jumps at the points).
+- `robust` handles `+ − × ÷`, whole powers, square roots, `exp`, `log`, `sin`, `cos`, `atan`,
+  `asin`, `π` and tables read by linear interpolation (in Python also `tan` and `acos`). Curved
+  interpolation and functions of two table inputs are not supported yet. A table is never read
+  outside its points.
 - `buckling` uses the energy criterion for loads that keep their direction. Its second-order
   check is linear: it takes imperfections as equivalent loads, and ignores yielding, cracking,
   large rotations and what happens after buckling.
-- `plastic-collapse` assumes ductile members and ignores buckling. Brittle members need a
-  different model, which Englib does not have yet.
-- `root` with `"unique": true` proves the root is the only one *in the range*. It can refuse a
-  root that is in fact unique, when the range of the slope is too wide: narrow the range.
+- `plastic-collapse` assumes ductile members (they yield and keep their strength) and ignores
+  buckling. This is the plastic theory itself, not a gap: for brittle members (cast iron, glass,
+  unreinforced masonry in tension), check the elastic forces instead, with `linear-system` for the
+  analysis and `robust` or `combinations` for the strength.
+- `root` with `"unique": true` proves the root is the only one *in the range*, from the range of
+  the derivative or, for formulas with tables, of the slope between any two points. It can refuse
+  a root that is in fact unique when that range is too wide: narrow the range.

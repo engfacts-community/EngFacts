@@ -43,7 +43,12 @@ All notable changes to Englib are documented here. The format follows
   interpolation is continuous. `robust` and `root` formulas can read tables; a range outside the
   table is refused.
 - `robust` now cuts the input whose cut narrows the result most, not the widest one.
-- Twelve new examples (angles, unique roots, sway, tables).
+- `atan` and `asin` in formulas, with proved bounds (`tan` and `acos` in Python). Tighter ranges
+  for `sin` and `cos` near their peaks.
+- `Core.Slope`: the range of the rise over run of a formula between any two points, with a proof
+  (mean value theorem; tables use their segment slopes). A `root` certificate with tables can now
+  prove its root is the only one.
+- Fifteen new examples (angles, inverse angles, unique roots, sway, tables).
 
 ## [0.6.0] - 2026-12-04
 

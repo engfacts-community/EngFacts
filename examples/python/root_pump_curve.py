@@ -55,8 +55,10 @@ LO = F(bisect(lambda q: g(q, 20), 0, 50) - 0.01).limit_denominator(1000)
 HI = F(bisect(lambda q: g(q, 18), 0, 50) + 0.01).limit_denominator(1000)
 
 
+# The pump head falls and the system head rises with the flow, so the operating point is the only
+# one: the checker proves it from the slopes of the table segments.
 GOOD = {"root_pump_curve": root_certificate(formula=BALANCE, inputs=[("Q", LO, HI), ("lift", 18, 20)],
-                                            unknown=0)}
+                                            unknown=0, unique=True)}
 BAD = {"root_pump_curve_beyond": root_certificate(formula=BALANCE,
                                                   inputs=[("Q", LO, 60), ("lift", 18, 20)], unknown=0)}
 

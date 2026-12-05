@@ -1464,7 +1464,7 @@ A `combinations` certificate gives, for each check point, the `effects` of each 
 A `robust` certificate gives:
 
 - a `formula`: a tree of inputs, numbers and the operations `add`, `sub`, `mul`, `div`, `neg`,
-  `pow`, `sqrt`, `exp`, `log`, `sin` and `cos` (angles in radians), the number `{"op": "pi"}`, and
+  `pow`, `sqrt`, `exp`, `log`, `sin`, `cos`, `atan` and `asin` (angles in radians), the number `{"op": "pi"}`, and
   tables `{"op": "table", "args": [a], "points": [[x, y], ...]}` read by linear interpolation (the
   `x` must increase, and the range of `a` must lie within the table);
 - the `inputs`, each with its range `lo` to `hi`;
@@ -1472,7 +1472,7 @@ A `robust` certificate gives:
 - optionally `split`: how many times the checker may cut the ranges in half (default 12).
 
 In Python, build the formula with `inp(i)`, the usual operators, `sqrt`, `exp`, `log`, `sin`,
-`cos`, `PI` and `table(f, points)`. Schema:
+`cos`, `tan`, `atan`, `asin`, `acos`, `PI` and `table(f, points)`. Schema:
 [`schemas/robust.schema.json`](../schemas/robust.schema.json).
 
 **What it proves**: for every real value of the inputs in their ranges, the formula stays within
@@ -1499,7 +1499,7 @@ A `buckling` certificate gives the stiffness `K`, the geometric stiffness `KG` o
 A `root` certificate gives a `formula` and `inputs` as for `robust`, and the number of the `unknown` input. The range of the unknown is where the solution lies. With `"unique": true` the checker also proves that the root is the only one in that range. Schema:
 [`schemas/root.schema.json`](../schemas/root.schema.json).
 
-**What it proves**: the formula has opposite signs at the two ends of the unknown range, for every value of the other inputs, and it is continuous in between, so it is 0 somewhere in the range (the intermediate value theorem). With `"unique": true`: the checker works out the slope of the formula (its derivative in the unknown) and a range for it on the whole box; if that range stays above 0 or below 0, the formula only grows or only falls, so the root is the only one in the range. A root outside the range is not ruled out.
+**What it proves**: the formula has opposite signs at the two ends of the unknown range, for every value of the other inputs, and it is continuous in between, so it is 0 somewhere in the range (the intermediate value theorem). With `"unique": true`: the checker works out the slope of the formula in the unknown and a range for it on the whole box, first as a derivative and, if that fails (for example with a table), as the rise over run between any two points; if that range stays above 0 or below 0, the formula only grows or only falls, so the root is the only one in the range. A root outside the range is not ruled out.
 
 # Bill certificates
 
