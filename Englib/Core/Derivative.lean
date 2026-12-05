@@ -68,6 +68,7 @@ def diff (k : ℕ) : Formula → Formula
   | sin a => mul (cos a) (diff k a)
   | cos a => mul (neg (sin a)) (diff k a)
   | table _ _ => div (const 1) (const 0)
+  | table2 _ _ _ => div (const 1) (const 0)
   | atan a => mul (div (const 1) (add (const 1) (pow a 2))) (diff k a)
   | asin a => mul (div (const 1) (sqrt (sub (const 1) (pow a 2)))) (diff k a)
 
@@ -192,6 +193,8 @@ theorem hasDerivAt_eval {box : Array (Interval ℚ)} {x0 : ℕ → ℝ} {k : ℕ
     convert (hasDerivAt_eval hx a ha).cos using 1
     all_goals rfl
   | table a pts, J, h => by
+    simp [diff, enclose, divI, Interval.const] at h
+  | table2 a b rows, J, h => by
     simp [diff, enclose, divI, Interval.const] at h
   | atan a, J, h => by
     obtain ⟨_, Q, -, hQ⟩ := mul_parts h

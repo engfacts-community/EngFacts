@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 import Englib.Core.ExpBounds
 import Englib.Core.TrigBounds
 import Englib.Core.Table
+import Englib.Core.Table2
 import Englib.Core.Interval
 import Mathlib.Algebra.Order.Field.Rat
 import Mathlib.Analysis.Real.Sqrt
@@ -92,6 +93,9 @@ inductive Formula where
   | cos (a : Formula)
   /-- A table of points `(x, y)` read at `a` by linear interpolation. -/
   | table (a : Formula) (pts : List (ℚ × ℚ))
+  /-- A table of two inputs read at `(a, b)`: rows `(y, points along x)`, each row read at `a`
+  by linear interpolation, then a straight line between rows at `b`. -/
+  | table2 (a b : Formula) (rows : List (ℚ × List (ℚ × ℚ)))
   /-- Arctangent (radians). -/
   | atan (a : Formula)
   /-- Arcsine (radians), for an argument in `[−1, 1]`. -/
@@ -117,6 +121,7 @@ noncomputable def eval (x : ℕ → ℝ) : Formula → ℝ
   | sin a => Real.sin (eval x a)
   | cos a => Real.cos (eval x a)
   | table a pts => Table.interp pts (eval x a)
+  | table2 a b rows => Table2.interp rows (eval x a) (eval x b)
   | atan a => Real.arctan (eval x a)
   | asin a => Real.arcsin (eval x a)
 
@@ -214,6 +219,13 @@ def tableI (pts : List (ℚ × ℚ)) (I : Interval ℚ) : Option (Interval ℚ) 
     some ⟨Table.rangeLo pts I.lo I.hi, Table.rangeHi pts I.lo I.hi⟩
   else none
 
+/-- Interval of a table of two inputs read on `I × J`: needs sorted rows that cover `I × J` (no
+reading outside the table). -/
+def table2I (rows : List (ℚ × List (ℚ × ℚ))) (I J : Interval ℚ) : Option (Interval ℚ) :=
+  if Table2.Sorted rows ∧ Table2.covers rows I.lo I.hi J.lo J.hi = true then
+    some ⟨Table2.rangeLo rows I.lo I.hi J.lo J.hi, Table2.rangeHi rows I.lo I.hi J.lo J.hi⟩
+  else none
+
 /-- Interval enclosure of a formula, from one interval per input. -/
 def enclose (box : Array (Interval ℚ)) : Formula → Option (Interval ℚ)
   | var i => box[i]?
@@ -267,6 +279,10 @@ def enclose (box : Array (Interval ℚ)) : Formula → Option (Interval ℚ)
     match enclose box a with
     | some I => tableI pts I
     | none => none
+  | table2 a b rows =>
+    match enclose box a, enclose box b with
+    | some I, some J => table2I rows I J
+    | _, _ => none
   | atan a =>
     match enclose box a with
     | some I => some (atanI I)
@@ -506,6 +522,31 @@ lemma sorted_of_tableI {pts : List (ℚ × ℚ)} {I K : Interval ℚ} (h : table
   split_ifs at h with hc
   exact hc.1
 
+/-- The rows of a table that passes `table2I` are sorted. -/
+lemma sorted_of_table2I {rows : List (ℚ × List (ℚ × ℚ))} {I J K : Interval ℚ}
+    (h : table2I rows I J = some K) : Table2.Sorted rows := by
+  unfold table2I at h
+  split_ifs at h with hc
+  exact hc.1
+
+/-- Values of a table of two inputs stay in the table interval. -/
+lemma mem_table2I {u v : ℝ} {rows : List (ℚ × List (ℚ × ℚ))} {I J K : Interval ℚ}
+    (hu : Interval.Mem u (toR I)) (hv : Interval.Mem v (toR J)) (h : table2I rows I J = some K) :
+    Interval.Mem (Table2.interp rows u v) (toR K) := by
+  unfold table2I at h
+  split_ifs at h with hc
+  cases h
+  have hf : ∀ r ∈ rows.head?, ((r.1 : ℚ) : ℝ) ≤ (J.lo : ℝ) := fun r hr => by
+    exact_mod_cast Table2.first_le hc.2 r hr
+  have hm := Table2.mem_range (F := ℝ) rows hc.1 hu.1 hu.2 hf hv.1 hv.2
+  constructor
+  · change ((Table2.rangeLo rows I.lo I.hi J.lo J.hi : ℚ) : ℝ) ≤ _
+    rw [Table2.cast_rangeLo]
+    exact hm.1
+  · change _ ≤ ((Table2.rangeHi rows I.lo I.hi J.lo J.hi : ℚ) : ℝ)
+    rw [Table2.cast_rangeHi]
+    exact hm.2
+
 /-- Table values stay in the table interval. -/
 lemma mem_tableI {y : ℝ} {pts : List (ℚ × ℚ)} {I K : Interval ℚ} (hy : Interval.Mem y (toR I))
     (h : tableI pts I = some K) : Interval.Mem (Table.interp pts y) (toR K) := by
@@ -604,6 +645,11 @@ theorem mem_enclose {box : Array (Interval ℚ)} {x : ℕ → ℝ} (hx : InBox b
     simp only [enclose] at h
     cases ha : enclose box a <;> rw [ha] at h <;> simp only [reduceCtorEq] at h
     exact mem_tableI (mem_enclose hx a ha) h
+  | table2 a b rows, I, h => by
+    simp only [enclose] at h
+    cases ha : enclose box a <;> cases hb : enclose box b <;> rw [ha, hb] at h <;>
+      simp only [reduceCtorEq] at h
+    exact mem_table2I (mem_enclose hx a ha) (mem_enclose hx b hb) h
   | atan a, I, h => by
     simp only [enclose] at h
     cases ha : enclose box a <;> rw [ha] at h <;> simp only [reduceCtorEq, Option.some.injEq] at h

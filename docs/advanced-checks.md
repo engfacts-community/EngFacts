@@ -42,6 +42,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Building | Does a wall meet a U-value limit for every conductivity in its range? | `robust` | [`robust_uvalue.py`](../examples/python/robust_uvalue.py) |
 | Building | Does a wall with a thermal bridge stay above the dew point inside? | `potential-network` | [`network_wall.py`](../examples/python/network_wall.py) |
 | Building | Does a classroom stay below 1000 ppm of CO₂ for every air flow? | `robust` | [`robust_co2.py`](../examples/python/robust_co2.py) |
+| Building | Does a heat pump heat a house on a cold day (power from a chart with two inputs)? | `robust` | [`robust_heat_pump.py`](../examples/python/robust_heat_pump.py) |
 | Building | Is the pitch of a roof within its range for every rise and run? | `robust` | [`robust_roof_pitch.py`](../examples/python/robust_roof_pitch.py) |
 | Building | Do two rooms stay above 15 °C for a night after the heating stops? | `trajectory` | [`trajectory_house.py`](../examples/python/trajectory_house.py) |
 | Chemical | Is a reaction fast enough for every temperature and activation energy? | `robust` | [`robust_arrhenius.py`](../examples/python/robust_arrhenius.py) |
@@ -135,9 +136,10 @@ Run one with `python3 examples/python/NAME.py`.
   formula. The checker then cuts the input ranges in half, again and again, up to 4096 pieces
   (`split` sets this), and checks each piece. This is safe, but it can be slow for many inputs.
 - `robust` handles `+ − × ÷`, whole powers, square roots, `exp`, `log`, `sin`, `cos`, `atan`,
-  `asin`, `π` and tables read by linear interpolation (in Python also `tan` and `acos`). Curved
-  interpolation and functions of two table inputs are not supported yet. A table is never read
-  outside its points.
+  `asin`, `π`, and tables of one or two inputs read on straight lines (in Python also `tan` and
+  `acos`). Curved interpolation is not supported yet. A table is never read outside its points.
+  Slopes of two-input tables are not computed yet, so `root` with `"unique": true` and
+  `trajectory` refuse formulas that use them.
 - `buckling` uses the energy criterion for loads that keep their direction. Its second-order
   check is linear: it takes imperfections as equivalent loads, and ignores yielding, cracking,
   large rotations and what happens after buckling.

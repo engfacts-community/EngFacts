@@ -1,0 +1,256 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "sub",
+  "args": [
+   {
+    "op": "table2",
+    "args": [
+     {
+      "input": 0
+     },
+     {
+      "input": 1
+     }
+    ],
+    "rows": [
+     {
+      "at": {
+       "num": 35,
+       "den": 1
+      },
+      "points": [
+       [
+        {
+         "num": -15,
+         "den": 1
+        },
+        {
+         "num": 7,
+         "den": 1
+        }
+       ],
+       [
+        {
+         "num": -7,
+         "den": 1
+        },
+        {
+         "num": 9,
+         "den": 1
+        }
+       ],
+       [
+        {
+         "num": 2,
+         "den": 1
+        },
+        {
+         "num": 11,
+         "den": 1
+        }
+       ],
+       [
+        {
+         "num": 7,
+         "den": 1
+        },
+        {
+         "num": 25,
+         "den": 2
+        }
+       ],
+       [
+        {
+         "num": 15,
+         "den": 1
+        },
+        {
+         "num": 14,
+         "den": 1
+        }
+       ]
+      ]
+     },
+     {
+      "at": {
+       "num": 45,
+       "den": 1
+      },
+      "points": [
+       [
+        {
+         "num": -15,
+         "den": 1
+        },
+        {
+         "num": 6,
+         "den": 1
+        }
+       ],
+       [
+        {
+         "num": -7,
+         "den": 1
+        },
+        {
+         "num": 8,
+         "den": 1
+        }
+       ],
+       [
+        {
+         "num": 2,
+         "den": 1
+        },
+        {
+         "num": 10,
+         "den": 1
+        }
+       ],
+       [
+        {
+         "num": 7,
+         "den": 1
+        },
+        {
+         "num": 23,
+         "den": 2
+        }
+       ],
+       [
+        {
+         "num": 15,
+         "den": 1
+        },
+        {
+         "num": 13,
+         "den": 1
+        }
+       ]
+      ]
+     },
+     {
+      "at": {
+       "num": 55,
+       "den": 1
+      },
+      "points": [
+       [
+        {
+         "num": -15,
+         "den": 1
+        },
+        {
+         "num": 5,
+         "den": 1
+        }
+       ],
+       [
+        {
+         "num": -7,
+         "den": 1
+        },
+        {
+         "num": 7,
+         "den": 1
+        }
+       ],
+       [
+        {
+         "num": 2,
+         "den": 1
+        },
+        {
+         "num": 9,
+         "den": 1
+        }
+       ],
+       [
+        {
+         "num": 7,
+         "den": 1
+        },
+        {
+         "num": 21,
+         "den": 2
+        }
+       ],
+       [
+        {
+         "num": 15,
+         "den": 1
+        },
+        {
+         "num": 12,
+         "den": 1
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "op": "mul",
+    "args": [
+     {
+      "input": 2
+     },
+     {
+      "op": "sub",
+      "args": [
+       {
+        "const": {
+         "num": 20,
+         "den": 1
+        }
+       },
+       {
+        "input": 0
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "outdoor temperature C",
+   "lo": {
+    "num": -7,
+    "den": 1
+   },
+   "hi": {
+    "num": 2,
+    "den": 1
+   }
+  },
+  {
+   "name": "flow temperature C",
+   "lo": {
+    "num": 35,
+    "den": 1
+   },
+   "hi": {
+    "num": 55,
+    "den": 1
+   }
+  },
+  {
+   "name": "heat loss kW/K",
+   "lo": {
+    "num": 1,
+    "den": 4
+   },
+   "hi": {
+    "num": 7,
+    "den": 25
+   }
+  }
+ ],
+ "low": {
+  "num": 0,
+  "den": 1
+ }
+}

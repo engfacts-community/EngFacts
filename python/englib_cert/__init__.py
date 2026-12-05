@@ -1931,7 +1931,7 @@ def combinations_certificate(*, effects, low, high, capacity) -> dict:
 class Formula:
     """A formula for ``robust`` certificates: build it with ``inp(i)``, numbers, + - * / ** -,
     ``sqrt``, ``exp``, ``log``, ``sin``, ``cos``, ``tan``, ``atan``, ``asin``, ``acos`` (radians),
-    ``PI`` and ``table``."""
+    ``PI``, ``table`` and ``table2``."""
 
     def __init__(self, tree: dict) -> None:
         self.tree = tree
@@ -1987,6 +1987,19 @@ def table(f, points) -> Formula:
     The ``x`` must increase; the checker refuses a range of ``f`` outside the table."""
     pts = [[_rat(Fraction(x)), _rat(Fraction(y))] for x, y in points]
     return Formula({"op": "table", "args": [Formula._w(f).tree], "points": pts})
+
+
+def table2(f, g, rows) -> Formula:
+    """A table of two inputs read at ``(f, g)`` in a ``robust`` formula. ``rows`` is a list of
+    ``(y, points)``: each row sits at one value ``y`` of ``g`` and has points ``(x, z)`` along
+    ``f``. Each row is read at ``f`` on straight lines, then the value at ``g`` is read on the
+    straight line between the two rows around it. The ``y`` and the ``x`` of each row must
+    increase; the checker refuses ranges outside the table."""
+    out = [{"at": _rat(Fraction(y)),
+            "points": [[_rat(Fraction(x)), _rat(Fraction(z))] for x, z in pts]}
+           for y, pts in rows]
+    return Formula({"op": "table2", "args": [Formula._w(f).tree, Formula._w(g).tree],
+                    "rows": out})
 
 
 def atan(f) -> Formula:

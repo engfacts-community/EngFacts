@@ -151,6 +151,7 @@ def slope (box : Array (Interval ℚ)) (k : ℕ) : Formula → Option (Interval 
       | some D => some (Interval.mul D Sa)
       | none => none
     | _, _ => none
+  | table2 _ _ _ => none
   | atan a =>
     match slope box k a, enclose box a with
     | some Sa, some A =>
@@ -457,6 +458,7 @@ theorem slope_mem {box : Array (Interval ℚ)} {x0 : ℕ → ℝ} {k : ℕ} {s t
     subst h
     exact chain (φ := Table.interp pts) (table_slope_mem hD (mem_enclose hs a hA)
       (mem_enclose ht a hA)) (slope_mem hs ht a ha)
+  | table2 a b rows, S, h => by simp [slope] at h
   | atan a, S, h => by
     simp only [slope] at h
     cases ha : slope box k a <;> cases hA : enclose box a <;> rw [ha, hA] at h <;>

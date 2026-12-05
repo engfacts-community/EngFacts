@@ -23,7 +23,10 @@ A formula is `{"input": i}`, `{"const": q}`, `{"op": o, "args": [...]}` with `o`
 (one; angles in radians; `asin` needs an argument range within `[−1, 1]`), or
 `{"op": "pow", "args": [a], "n": k}`, or `{"op": "pi"}`, or
 `{"op": "table", "args": [a], "points": [[x, y], ...]}` (linear interpolation; the `x` must
-increase and cover the range of `a`).
+increase and cover the range of `a`), or
+`{"op": "table2", "args": [a, b], "rows": [{"at": y, "points": [[x, z], ...]}, ...]}` (a table of
+two inputs: each row is read at `a`, then a straight line between rows at `b`; the `y` of the
+rows must increase and cover the range of `b`, each row must cover the range of `a`).
 `low` and `high` are optional; at least one is needed. The checker computes a range for the formula
 with exact fractions. If that range is too wide (an input appears several times), the checker
 cuts one input range in two (the one whose cut narrows the result most) and checks each half, up
@@ -73,6 +76,17 @@ structure RobustLit where
   split : Option Nat := none
   deriving FromJson, ToJson
 
+/-- Read the points `[[x, y], ...]` of a table. -/
+def parsePoints (j : Json) : Except String (List (ℚ × ℚ)) := do
+  let pts ← j.getObjValAs? (Array (Array RatLit)) "points"
+  let mut out : List (ℚ × ℚ) := []
+  for p in pts do
+    unless p.size = 2 do throw "formula: each table point is [x, y]"
+    for q in p do
+      if q.den = 0 then throw "formula: zero denominator in a table"
+    out := out ++ [(p[0]!.toRat, p[1]!.toRat)]
+  return out
+
 /-- Read a formula from its JSON tree (the result is checked by the proof, not trusted). -/
 partial def parseFormula (j : Json) : Except String Formula := do
   if let .ok i := j.getObjValAs? Nat "input" then return .var i
@@ -99,15 +113,15 @@ partial def parseFormula (j : Json) : Except String Formula := do
   | "cos" => return .cos (← arg 0)
   | "atan" => return .atan (← arg 0)
   | "asin" => return .asin (← arg 0)
-  | "table" =>
-    let pts ← j.getObjValAs? (Array (Array RatLit)) "points"
-    let mut out : List (ℚ × ℚ) := []
-    for p in pts do
-      unless p.size = 2 do throw "formula: each table point is [x, y]"
-      for q in p do
-        if q.den = 0 then throw "formula: zero denominator in a table"
-      out := out ++ [(p[0]!.toRat, p[1]!.toRat)]
-    return .table (← arg 0) out
+  | "table" => return .table (← arg 0) (← parsePoints j)
+  | "table2" =>
+    let rows ← j.getObjValAs? (Array Json) "rows"
+    let mut out : List (ℚ × List (ℚ × ℚ)) := []
+    for r in rows do
+      let y ← r.getObjValAs? RatLit "at"
+      if y.den = 0 then throw "formula: zero denominator in a table"
+      out := out ++ [(y.toRat, ← parsePoints r)]
+    return .table2 (← arg 0) (← arg 1) out
   | "pow" => return .pow (← arg 0) (← j.getObjValAs? Nat "n")
   | o => throw s!"formula: unknown operation {o}"
 

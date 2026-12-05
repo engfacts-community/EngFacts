@@ -1560,6 +1560,16 @@ example (t : ℝ) (ht : 0 ≤ t ∧ t ≤ 1) :
       Table.interp [((0 : ℚ), (2 : ℚ)), (1, 4)] t :=
   Table.rangeLo_le (by decide) ht.1 ht.2
 
+-- A table of two inputs: rows at y = 0 (values 0 to 2) and y = 1 (values 4 to 6). On the whole
+-- square the computed range is [0, 6], and at (1/2, 1/2) the value is 1 + 2 = 3.
+#guard (Formula.enclose #[⟨0, 1⟩, ⟨0, 1⟩] (.table2 (.var 0) (.var 1)
+    [(0, [(0, 0), (1, 2)]), (1, [(0, 4), (1, 6)])])).map (fun I => (I.lo, I.hi)) = some (0, 6)
+#guard (Table2.interp [((0 : ℚ), [((0 : ℚ), (0 : ℚ)), (1, 2)]), (1, [(0, 4), (1, 6)])]
+    (1 / 2 : ℚ) (1 / 2)) = 3
+-- Read outside its rows (y up to 2), the table is refused.
+#guard (Formula.enclose #[⟨0, 1⟩, ⟨0, 2⟩] (.table2 (.var 0) (.var 1)
+    [(0, [(0, 0), (1, 2)]), (1, [(0, 4), (1, 6)])])).isNone
+
 -- A formula with a slope range above 0 strictly grows: here 2 t + 1 on [0, 1].
 example (x0 : ℕ → ℝ) : StrictMonoOn
     (fun t => Formula.eval (Function.update x0 0 t) (.add (.mul (.const 2) (.var 0)) (.const 1)))

@@ -42,6 +42,10 @@ All notable changes to Englib are documented here. The format follows
 - `Core.Table`: tables read by linear interpolation, with exact ranges and a proof that the
   interpolation is continuous. `robust` and `root` formulas can read tables; a range outside the
   table is refused.
+- `Core.Table2`: tables of two inputs (a chart with one curve per value of a second input), read
+  by straight lines along each row and between rows. Proved: the value stays within the ranges of
+  the rows in use, and it is continuous in both inputs. `robust` and `root` formulas can read them
+  (example: a heat pump's power by outdoor and water temperature).
 - `robust` now cuts the input whose cut narrows the result most, not the widest one.
 - `atan` and `asin` in formulas, with proved bounds (`tan` and `acos` in Python). Tighter ranges
   for `sin` and `cos` near their peaks.
